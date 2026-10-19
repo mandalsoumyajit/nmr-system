@@ -14,7 +14,7 @@ Opening, in this order (each step's reason in ``hardware.py``):
 3. open the chosen buffer configuration with AutoConfigure off: nothing changes on the pins until
    an instrument's ``Configure`` is called;
 4. W1 and W2 to 0 V; DigitalOut stopped with each AFE line's idle level at its safe level;
-5. V+ to 5.0 V, then wait for it to settle and check the readback;
+5. V+ to 5.0 V, then poll its readback until it has ramped into tolerance (about 0.2 s);
 6. only then drive the six AFE lines to their safe levels with DigitalIO, and read them back.
 
 Closing reverses 4-6: put every AFE line at high impedance (DigitalIO released and DigitalOut
@@ -66,6 +66,7 @@ class DeviceInfo:
 @dataclass(frozen=True)
 class Status:
     vplus_v: float
+    vplus_a: float
     usb_v: float
     usb_a: float
     dio_levels: dict[str, int]
@@ -124,6 +125,7 @@ class AD3:
         self._require_ad3 = require_ad3
         self.hdwf = c_int(api.HDWF_NONE)
         self.info: DeviceInfo | None = None
+        self.vplus_rise_s: float | None = None
 
     # --- open / close --------------------------------------------------------------------
     @property
@@ -249,11 +251,18 @@ class AD3:
         api.check(dwf, dwf.FDwfAnalogIOChannelNodeSet(h, c_int(hw.AIO_VPLUS), c_int(hw.AIO_NODE_ENABLE), c_double(1.0)), "V+ enable")
         api.check(dwf, dwf.FDwfAnalogIOEnableSet(h, c_int(1)), "FDwfAnalogIOEnableSet")
         api.check(dwf, dwf.FDwfAnalogIOConfigure(h), "FDwfAnalogIOConfigure")
-        self._sleep(hw.V_PLUS_SETTLE_S)
-        vplus = self._read_aio(hw.AIO_VPLUS, hw.AIO_NODE_VOLTAGE)
-        if abs(vplus - hw.V_PLUS) > hw.V_PLUS_TOLERANCE:
-            raise SafeStateError(f"V+ reads {vplus:.3f} V, not {hw.V_PLUS:.2f} +- {hw.V_PLUS_TOLERANCE:.2f} V: "
-                                 "the AFE's AD3 side may be shorted; the DIO lines were not driven")
+        waited = 0.0
+        while True:                      # V+ ramps; wait for it to arrive (hardware.py)
+            self._sleep(hw.V_PLUS_POLL_S)
+            waited += hw.V_PLUS_POLL_S
+            vplus = self._read_aio(hw.AIO_VPLUS, hw.AIO_NODE_VOLTAGE)
+            if abs(vplus - hw.V_PLUS) <= hw.V_PLUS_TOLERANCE:
+                break
+            if waited >= hw.V_PLUS_TIMEOUT_S - 1e-9:
+                raise SafeStateError(f"V+ reads {vplus:.3f} V {waited:.2f} s after it was enabled, not "
+                                     f"{hw.V_PLUS:.2f} +- {hw.V_PLUS_TOLERANCE:.2f} V: the AFE's AD3 side may be "
+                                     "shorted; the DIO lines were not driven")
+        self.vplus_rise_s = waited
 
         # value first, then enable, so no line passes through the wrong level
         api.check(dwf, dwf.FDwfDigitalIOOutputSet(h, c_uint(hw.DIO_SAFE_VALUE)), "FDwfDigitalIOOutputSet")
@@ -274,12 +283,12 @@ class AD3:
         return v.value
 
     def status(self) -> Status:
-        """V+ and USB readback, and the level of every AFE line."""
+        """V+ (voltage, current) and USB readback, and the level of every AFE line."""
         dwf, h = self.dwf, self.hdwf
         api.check(dwf, dwf.FDwfAnalogIOStatus(h), "FDwfAnalogIOStatus")
         vals = []
-        for ch, node in ((hw.AIO_VPLUS, hw.AIO_NODE_VOLTAGE), (hw.AIO_SYSMON, hw.AIO_NODE_USB_VOLTAGE),
-                         (hw.AIO_SYSMON, hw.AIO_NODE_USB_CURRENT)):
+        for ch, node in ((hw.AIO_VPLUS, hw.AIO_NODE_VOLTAGE), (hw.AIO_VPLUS, hw.AIO_NODE_CURRENT),
+                         (hw.AIO_SYSMON, hw.AIO_NODE_USB_VOLTAGE), (hw.AIO_SYSMON, hw.AIO_NODE_USB_CURRENT)):
             v = c_double()
             api.check(dwf, dwf.FDwfAnalogIOChannelNodeStatus(h, c_int(ch), c_int(node), byref(v)), "FDwfAnalogIOChannelNodeStatus")
             vals.append(v.value)
@@ -287,7 +296,7 @@ class AD3:
         pins = c_uint()
         api.check(dwf, dwf.FDwfDigitalIOInputStatus(h, byref(pins)), "FDwfDigitalIOInputStatus")
         levels = {line.name: pins.value >> line.dio & 1 for line in hw.DIO_LINES}
-        return Status(vals[0], vals[1], vals[2], levels)
+        return Status(vals[0], vals[1], vals[2], vals[3], levels)
 
 
 def _as_tuple(x: Any) -> tuple:

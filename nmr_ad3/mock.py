@@ -20,8 +20,8 @@ What is modelled:
 Assumptions, to check on the bench (S1): when a pin is enabled in DigitalIO, DigitalIO sets it;
 otherwise a configured DigitalOut idle level does; otherwise it reads 0 (the AFE pulls the gradient
 lines down; the others read whatever the far side drives, taken as 0).  The AnalogIO channel and
-node layout follows Digilent's AD3 power and system-monitor examples (V+ channel 0, node 0 enable,
-node 1 voltage; system monitor channel 2, node 2 USB voltage, node 3 USB current).
+node layout is the bench AD3's (see ``hardware.py``).  V+ ramps linearly to its set voltage over
+``vplus_rise_s`` after it is applied (the bench AD3 reached 4.995 V within 0.2 s).
 """
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ class MockDWF:
     """Drop-in for the object ``dwf_api.load_dwf()`` returns."""
 
     USB_V = 5.0
-    USB_IDLE_A = 0.30           # the AD3 itself
+    USB_IDLE_A = 0.685          # the bench AD3 itself, V+ on with nothing on the header
     USB_VPLUS_LOAD_A = 0.04     # the AFE's AD3 side on V+ (an estimate)
 
     def __init__(self, devices: list[MockDeviceSpec] | None = None) -> None:
@@ -88,6 +88,9 @@ class MockDWF:
         self.timeline: list[tuple] = []
         self.fail: dict[str, tuple[int, str]] = {}
         self.vplus_error_v = 0.0
+        self.vplus_rise_s = 0.15
+        self.vplus_load_a = 0.0         # nothing on the header
+        self._vplus_on_at: float | None = None
         self.clock_s = 0.0
         self._next_handle = 1
         self._enum_config_device = 0
@@ -349,8 +352,12 @@ class MockDWF:
         h = self._h(hdwf)
         if h is None:
             return self._error(0x10, "invalid handle")
+        was = self.vplus_v(_val(hdwf))
         h.analog_io.applied = dict(h.analog_io.pending)
-        self.timeline.append(("vplus", self.vplus_v(_val(hdwf))))
+        now = self.vplus_v(_val(hdwf))
+        if now and not was:
+            self._vplus_on_at = self.clock_s
+        self.timeline.append(("vplus", now))
         return True
 
     def vplus_v(self, hdwf: int) -> float:
@@ -364,8 +371,11 @@ class MockDWF:
         if h is None:
             return self._error(0x10, "invalid handle")
         v = self.vplus_v(_val(hdwf))
+        if v and self._vplus_on_at is not None and self.vplus_rise_s > 0:
+            v *= min(1.0, (self.clock_s - self._vplus_on_at) / self.vplus_rise_s)
         h.io_status = {
             (0, 1): v + (self.vplus_error_v if v else 0.0),
+            (0, 2): self.vplus_load_a if v else 0.0,
             (2, 2): self.USB_V,
             (2, 3): self.USB_IDLE_A + (self.USB_VPLUS_LOAD_A if v else 0.0),
         }

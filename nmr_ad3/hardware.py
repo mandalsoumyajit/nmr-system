@@ -51,15 +51,20 @@ W1 = 0                  # RF drive -> T_TX_ISO -> THS3092 bridge
 W2 = 1                  # gradient current set-point, 0.90 A per volt (capped at 4.49 A)
 ANALOG_OUT_SAFE_V = 0.0
 
-# AnalogIO: the AD3's positive user supply (Digilent's AD3 power example: channel 0, node 0
-# enable, node 1 voltage), and its system monitor (channel 2: node 2 USB voltage, node 3 USB
-# current).  The AD3 reports no current for V+ itself; the USB current is the closest proxy.
+# AnalogIO, as the bench AD3 lists it (WaveForms 3.25.1): channel 0 "Positive Supply" (V+) with
+# nodes 0 Enable, 1 Voltage [V], 2 Current [A]; channel 1 "Negative Supply" (V-), the same;
+# channel 2 "System Monitor" with nodes 0 Temp, 1 Die, 2 VUSB, 3 IUSB, 4 VAUX, 5 IAUX, 6 VCC1,
+# 7 VCC2; channel 3 "Power Supply" (V+-), node 0 Limit [W].
 AIO_VPLUS = 0
 AIO_NODE_ENABLE = 0
 AIO_NODE_VOLTAGE = 1
+AIO_NODE_CURRENT = 2
 AIO_SYSMON = 2
 AIO_NODE_USB_VOLTAGE = 2
 AIO_NODE_USB_CURRENT = 3
 V_PLUS = 5.0
 V_PLUS_TOLERANCE = 0.25          # readback must be within this of V_PLUS
-V_PLUS_SETTLE_S = 0.10           # wait after enabling V+ before driving any DIO
+# V+ ramps after it is enabled: on the bench AD3 (nothing on the header) it read 0.68 V at 0.1 s
+# and 4.995 V at 0.2 s.  The readback is polled until it is in tolerance, or V_PLUS_TIMEOUT_S.
+V_PLUS_POLL_S = 0.02
+V_PLUS_TIMEOUT_S = 1.0

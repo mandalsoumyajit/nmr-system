@@ -1,0 +1,2191 @@
+{
+ "remedies": [
+  {
+   "variant": "as built",
+   "extra_gain_dB": 0.0,
+   "N": 5,
+   "fs_MHz": 25.0,
+   "zone": 1,
+   "zone_MHz": [
+    12.5,
+    25.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": false,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.2821431633364159,
+   "adc_density_nV": 222.9366259724947,
+   "penalty_dB": 0.8091890635934219
+  },
+  {
+   "variant": "as built",
+   "extra_gain_dB": 0.0,
+   "N": 15,
+   "fs_MHz": 8.333333333333332,
+   "zone": 4,
+   "zone_MHz": [
+    16.666666666666664,
+    20.833333333333332
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 3.3669628880816016,
+   "adc_density_nV": 386.13756305234017,
+   "penalty_dB": 4.123340809154408
+  },
+  {
+   "variant": "as built",
+   "extra_gain_dB": 0.0,
+   "N": 16,
+   "fs_MHz": 7.8125,
+   "zone": 4,
+   "zone_MHz": [
+    15.625,
+    19.53125
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 3.7025001788006002,
+   "adc_density_nV": 398.8011602791546,
+   "penalty_dB": 4.450094012401516
+  },
+  {
+   "variant": "as built",
+   "extra_gain_dB": 0.0,
+   "N": 19,
+   "fs_MHz": 6.578947368421052,
+   "zone": 5,
+   "zone_MHz": [
+    16.44736842105263,
+    19.736842105263158
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 4.31342170993314,
+   "adc_density_nV": 434.5834890559005,
+   "penalty_dB": 5.082712881339551
+  },
+  {
+   "variant": "as built",
+   "extra_gain_dB": 0.0,
+   "N": 22,
+   "fs_MHz": 5.681818181818182,
+   "zone": 6,
+   "zone_MHz": [
+    17.045454545454547,
+    19.886363636363637
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 4.947825449855164,
+   "adc_density_nV": 467.63581180230415,
+   "penalty_dB": 5.717487970581738
+  },
+  {
+   "variant": "as built",
+   "extra_gain_dB": 0.0,
+   "N": 25,
+   "fs_MHz": 5.0,
+   "zone": 7,
+   "zone_MHz": [
+    17.5,
+    20.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": true,
+   "rx_fold_dB": 5.511811399568534,
+   "adc_density_nV": 498.5014503489433,
+   "penalty_dB": 6.280043908577968
+  },
+  {
+   "variant": "as built",
+   "extra_gain_dB": 8.0,
+   "N": 5,
+   "fs_MHz": 25.0,
+   "zone": 1,
+   "zone_MHz": [
+    12.5,
+    25.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": false,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.2821431633364159,
+   "adc_density_nV": 88.75266937865317,
+   "penalty_dB": 0.3700583754607539
+  },
+  {
+   "variant": "as built",
+   "extra_gain_dB": 8.0,
+   "N": 15,
+   "fs_MHz": 8.333333333333332,
+   "zone": 4,
+   "zone_MHz": [
+    16.666666666666664,
+    20.833333333333332
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 3.3669628880816016,
+   "adc_density_nV": 153.72413267118978,
+   "penalty_dB": 3.4959777594815673
+  },
+  {
+   "variant": "as built",
+   "extra_gain_dB": 8.0,
+   "N": 16,
+   "fs_MHz": 7.8125,
+   "zone": 4,
+   "zone_MHz": [
+    15.625,
+    19.53125
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 3.7025001788006002,
+   "adc_density_nV": 158.765601532186,
+   "penalty_dB": 3.8299078344316646
+  },
+  {
+   "variant": "as built",
+   "extra_gain_dB": 8.0,
+   "N": 19,
+   "fs_MHz": 6.578947368421052,
+   "zone": 5,
+   "zone_MHz": [
+    16.44736842105263,
+    19.736842105263158
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 4.31342170993314,
+   "adc_density_nV": 173.01080319731125,
+   "penalty_dB": 4.444804132179252
+  },
+  {
+   "variant": "as built",
+   "extra_gain_dB": 8.0,
+   "N": 22,
+   "fs_MHz": 5.681818181818182,
+   "zone": 6,
+   "zone_MHz": [
+    17.045454545454547,
+    19.886363636363637
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 4.947825449855164,
+   "adc_density_nV": 186.16916988610302,
+   "penalty_dB": 5.07927604137503
+  },
+  {
+   "variant": "as built",
+   "extra_gain_dB": 8.0,
+   "N": 25,
+   "fs_MHz": 5.0,
+   "zone": 7,
+   "zone_MHz": [
+    17.5,
+    20.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": true,
+   "rx_fold_dB": 5.511811399568534,
+   "adc_density_nV": 198.4570019152325,
+   "penalty_dB": 5.642999507343005
+  },
+  {
+   "variant": "+ one 2-pole section, 2 MHz wide",
+   "extra_gain_dB": 0.0,
+   "N": 5,
+   "fs_MHz": 25.0,
+   "zone": 1,
+   "zone_MHz": [
+    12.5,
+    25.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": false,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.0022886676027260907,
+   "adc_density_nV": 222.9366259724947,
+   "penalty_dB": 0.6070160758269428
+  },
+  {
+   "variant": "+ one 2-pole section, 2 MHz wide",
+   "extra_gain_dB": 0.0,
+   "N": 15,
+   "fs_MHz": 8.333333333333332,
+   "zone": 4,
+   "zone_MHz": [
+    16.666666666666664,
+    20.833333333333332
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.2682921667027554,
+   "adc_density_nV": 386.13756305234017,
+   "penalty_dB": 1.796015334225316
+  },
+  {
+   "variant": "+ one 2-pole section, 2 MHz wide",
+   "extra_gain_dB": 0.0,
+   "N": 16,
+   "fs_MHz": 7.8125,
+   "zone": 4,
+   "zone_MHz": [
+    15.625,
+    19.53125
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.5838404072253682,
+   "adc_density_nV": 398.8011602791546,
+   "penalty_dB": 2.101136435562649
+  },
+  {
+   "variant": "+ one 2-pole section, 2 MHz wide",
+   "extra_gain_dB": 0.0,
+   "N": 19,
+   "fs_MHz": 6.578947368421052,
+   "zone": 5,
+   "zone_MHz": [
+    16.44736842105263,
+    19.736842105263158
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.5349135285689465,
+   "adc_density_nV": 434.5834890559005,
+   "penalty_dB": 2.3022142029791337
+  },
+  {
+   "variant": "+ one 2-pole section, 2 MHz wide",
+   "extra_gain_dB": 0.0,
+   "N": 22,
+   "fs_MHz": 5.681818181818182,
+   "zone": 6,
+   "zone_MHz": [
+    17.045454545454547,
+    19.886363636363637
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.7360830184661931,
+   "adc_density_nV": 467.63581180230415,
+   "penalty_dB": 2.6538965539566064
+  },
+  {
+   "variant": "+ one 2-pole section, 2 MHz wide",
+   "extra_gain_dB": 0.0,
+   "N": 25,
+   "fs_MHz": 5.0,
+   "zone": 7,
+   "zone_MHz": [
+    17.5,
+    20.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": true,
+   "rx_fold_dB": 1.311629906794327,
+   "adc_density_nV": 498.5014503489433,
+   "penalty_dB": 3.2221812598297466
+  },
+  {
+   "variant": "+ one 2-pole section, 2 MHz wide",
+   "extra_gain_dB": 8.0,
+   "N": 5,
+   "fs_MHz": 25.0,
+   "zone": 1,
+   "zone_MHz": [
+    12.5,
+    25.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": false,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.0022886676027260907,
+   "adc_density_nV": 88.75266937865317,
+   "penalty_dB": 0.10392641241472603
+  },
+  {
+   "variant": "+ one 2-pole section, 2 MHz wide",
+   "extra_gain_dB": 8.0,
+   "N": 15,
+   "fs_MHz": 8.333333333333332,
+   "zone": 4,
+   "zone_MHz": [
+    16.666666666666664,
+    20.833333333333332
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.2682921667027554,
+   "adc_density_nV": 153.72413267118978,
+   "penalty_dB": 0.5491892132439917
+  },
+  {
+   "variant": "+ one 2-pole section, 2 MHz wide",
+   "extra_gain_dB": 8.0,
+   "N": 16,
+   "fs_MHz": 7.8125,
+   "zone": 4,
+   "zone_MHz": [
+    15.625,
+    19.53125
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.5838404072253682,
+   "adc_density_nV": 158.765601532186,
+   "penalty_dB": 0.8625373836148653
+  },
+  {
+   "variant": "+ one 2-pole section, 2 MHz wide",
+   "extra_gain_dB": 8.0,
+   "N": 19,
+   "fs_MHz": 6.578947368421052,
+   "zone": 5,
+   "zone_MHz": [
+    16.44736842105263,
+    19.736842105263158
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.5349135285689465,
+   "adc_density_nV": 173.01080319731125,
+   "penalty_dB": 0.8675205741328611
+  },
+  {
+   "variant": "+ one 2-pole section, 2 MHz wide",
+   "extra_gain_dB": 8.0,
+   "N": 22,
+   "fs_MHz": 5.681818181818182,
+   "zone": 6,
+   "zone_MHz": [
+    17.045454545454547,
+    19.886363636363637
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.7360830184661931,
+   "adc_density_nV": 186.16916988610302,
+   "penalty_dB": 1.1023340209174224
+  },
+  {
+   "variant": "+ one 2-pole section, 2 MHz wide",
+   "extra_gain_dB": 8.0,
+   "N": 25,
+   "fs_MHz": 5.0,
+   "zone": 7,
+   "zone_MHz": [
+    17.5,
+    20.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": true,
+   "rx_fold_dB": 1.311629906794327,
+   "adc_density_nV": 198.4570019152325,
+   "penalty_dB": 1.6762367550091821
+  },
+  {
+   "variant": "+ two 2-pole sections, 2 MHz wide each",
+   "extra_gain_dB": 0.0,
+   "N": 5,
+   "fs_MHz": 25.0,
+   "zone": 1,
+   "zone_MHz": [
+    12.5,
+    25.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": false,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 2.0570343223086682e-05,
+   "adc_density_nV": 222.9366259724947,
+   "penalty_dB": 0.649820311095894
+  },
+  {
+   "variant": "+ two 2-pole sections, 2 MHz wide each",
+   "extra_gain_dB": 0.0,
+   "N": 15,
+   "fs_MHz": 8.333333333333332,
+   "zone": 4,
+   "zone_MHz": [
+    16.666666666666664,
+    20.833333333333332
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.019358625809572504,
+   "adc_density_nV": 386.13756305234017,
+   "penalty_dB": 1.7279403366560668
+  },
+  {
+   "variant": "+ two 2-pole sections, 2 MHz wide each",
+   "extra_gain_dB": 0.0,
+   "N": 16,
+   "fs_MHz": 7.8125,
+   "zone": 4,
+   "zone_MHz": [
+    15.625,
+    19.53125
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.10468331247648496,
+   "adc_density_nV": 398.8011602791546,
+   "penalty_dB": 1.8776422796469703
+  },
+  {
+   "variant": "+ two 2-pole sections, 2 MHz wide each",
+   "extra_gain_dB": 0.0,
+   "N": 19,
+   "fs_MHz": 6.578947368421052,
+   "zone": 5,
+   "zone_MHz": [
+    16.44736842105263,
+    19.736842105263158
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.06463956781897762,
+   "adc_density_nV": 434.5834890559005,
+   "penalty_dB": 2.1173422426398396
+  },
+  {
+   "variant": "+ two 2-pole sections, 2 MHz wide each",
+   "extra_gain_dB": 0.0,
+   "N": 22,
+   "fs_MHz": 5.681818181818182,
+   "zone": 6,
+   "zone_MHz": [
+    17.045454545454547,
+    19.886363636363637
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.09708247897769551,
+   "adc_density_nV": 467.63581180230415,
+   "penalty_dB": 2.3873525953257886
+  },
+  {
+   "variant": "+ two 2-pole sections, 2 MHz wide each",
+   "extra_gain_dB": 0.0,
+   "N": 25,
+   "fs_MHz": 5.0,
+   "zone": 7,
+   "zone_MHz": [
+    17.5,
+    20.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": true,
+   "rx_fold_dB": 0.3920581413072347,
+   "adc_density_nV": 498.5014503489433,
+   "penalty_dB": 2.790858319980374
+  },
+  {
+   "variant": "+ two 2-pole sections, 2 MHz wide each",
+   "extra_gain_dB": 8.0,
+   "N": 5,
+   "fs_MHz": 25.0,
+   "zone": 1,
+   "zone_MHz": [
+    12.5,
+    25.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": false,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 2.0570343223086682e-05,
+   "adc_density_nV": 88.75266937865317,
+   "penalty_dB": 0.10971343020500268
+  },
+  {
+   "variant": "+ two 2-pole sections, 2 MHz wide each",
+   "extra_gain_dB": 8.0,
+   "N": 15,
+   "fs_MHz": 8.333333333333332,
+   "zone": 4,
+   "zone_MHz": [
+    16.666666666666664,
+    20.833333333333332
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.019358625809572504,
+   "adc_density_nV": 153.72413267118978,
+   "penalty_dB": 0.3390843917231007
+  },
+  {
+   "variant": "+ two 2-pole sections, 2 MHz wide each",
+   "extra_gain_dB": 8.0,
+   "N": 16,
+   "fs_MHz": 7.8125,
+   "zone": 4,
+   "zone_MHz": [
+    15.625,
+    19.53125
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.10468331247648496,
+   "adc_density_nV": 158.765601532186,
+   "penalty_dB": 0.4385388199532767
+  },
+  {
+   "variant": "+ two 2-pole sections, 2 MHz wide each",
+   "extra_gain_dB": 8.0,
+   "N": 19,
+   "fs_MHz": 6.578947368421052,
+   "zone": 5,
+   "zone_MHz": [
+    16.44736842105263,
+    19.736842105263158
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.06463956781897762,
+   "adc_density_nV": 173.01080319731125,
+   "penalty_dB": 0.46181828613594883
+  },
+  {
+   "variant": "+ two 2-pole sections, 2 MHz wide each",
+   "extra_gain_dB": 8.0,
+   "N": 22,
+   "fs_MHz": 5.681818181818182,
+   "zone": 6,
+   "zone_MHz": [
+    17.045454545454547,
+    19.886363636363637
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.09708247897769551,
+   "adc_density_nV": 186.16916988610302,
+   "penalty_dB": 0.5505541651279676
+  },
+  {
+   "variant": "+ two 2-pole sections, 2 MHz wide each",
+   "extra_gain_dB": 8.0,
+   "N": 25,
+   "fs_MHz": 5.0,
+   "zone": 7,
+   "zone_MHz": [
+    17.5,
+    20.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": true,
+   "rx_fold_dB": 0.3920581413072347,
+   "adc_density_nV": 198.4570019152325,
+   "penalty_dB": 0.8720356772574451
+  },
+  {
+   "variant": "+ two 2-pole sections, 3 MHz wide each",
+   "extra_gain_dB": 0.0,
+   "N": 5,
+   "fs_MHz": 25.0,
+   "zone": 1,
+   "zone_MHz": [
+    12.5,
+    25.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": false,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 9.37318203692825e-05,
+   "adc_density_nV": 222.9366259724947,
+   "penalty_dB": 0.6018052514498531
+  },
+  {
+   "variant": "+ two 2-pole sections, 3 MHz wide each",
+   "extra_gain_dB": 0.0,
+   "N": 15,
+   "fs_MHz": 8.333333333333332,
+   "zone": 4,
+   "zone_MHz": [
+    16.666666666666664,
+    20.833333333333332
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.07541836894281947,
+   "adc_density_nV": 386.13756305234017,
+   "penalty_dB": 1.6534689724983833
+  },
+  {
+   "variant": "+ two 2-pole sections, 3 MHz wide each",
+   "extra_gain_dB": 0.0,
+   "N": 16,
+   "fs_MHz": 7.8125,
+   "zone": 4,
+   "zone_MHz": [
+    15.625,
+    19.53125
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.32248529013206767,
+   "adc_density_nV": 398.8011602791546,
+   "penalty_dB": 1.910683858393441
+  },
+  {
+   "variant": "+ two 2-pole sections, 3 MHz wide each",
+   "extra_gain_dB": 0.0,
+   "N": 19,
+   "fs_MHz": 6.578947368421052,
+   "zone": 5,
+   "zone_MHz": [
+    16.44736842105263,
+    19.736842105263158
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.22288077181718446,
+   "adc_density_nV": 434.5834890559005,
+   "penalty_dB": 2.0881088704346067
+  },
+  {
+   "variant": "+ two 2-pole sections, 3 MHz wide each",
+   "extra_gain_dB": 0.0,
+   "N": 22,
+   "fs_MHz": 5.681818181818182,
+   "zone": 6,
+   "zone_MHz": [
+    17.045454545454547,
+    19.886363636363637
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.3287230080617908,
+   "adc_density_nV": 467.63581180230415,
+   "penalty_dB": 2.386759656419452
+  },
+  {
+   "variant": "+ two 2-pole sections, 3 MHz wide each",
+   "extra_gain_dB": 0.0,
+   "N": 25,
+   "fs_MHz": 5.0,
+   "zone": 7,
+   "zone_MHz": [
+    17.5,
+    20.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": true,
+   "rx_fold_dB": 0.9105540115547985,
+   "adc_density_nV": 498.5014503489433,
+   "penalty_dB": 2.958548760718358
+  },
+  {
+   "variant": "+ two 2-pole sections, 3 MHz wide each",
+   "extra_gain_dB": 8.0,
+   "N": 5,
+   "fs_MHz": 25.0,
+   "zone": 1,
+   "zone_MHz": [
+    12.5,
+    25.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": false,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 9.37318203692825e-05,
+   "adc_density_nV": 88.75266937865317,
+   "penalty_dB": 0.10119493885957273
+  },
+  {
+   "variant": "+ two 2-pole sections, 3 MHz wide each",
+   "extra_gain_dB": 8.0,
+   "N": 15,
+   "fs_MHz": 8.333333333333332,
+   "zone": 4,
+   "zone_MHz": [
+    16.666666666666664,
+    20.833333333333332
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.07541836894281947,
+   "adc_density_nV": 153.72413267118978,
+   "penalty_dB": 0.36699298067902425
+  },
+  {
+   "variant": "+ two 2-pole sections, 3 MHz wide each",
+   "extra_gain_dB": 8.0,
+   "N": 16,
+   "fs_MHz": 7.8125,
+   "zone": 4,
+   "zone_MHz": [
+    15.625,
+    19.53125
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.32248529013206767,
+   "adc_density_nV": 158.765601532186,
+   "penalty_dB": 0.6162247418382684
+  },
+  {
+   "variant": "+ two 2-pole sections, 3 MHz wide each",
+   "extra_gain_dB": 8.0,
+   "N": 19,
+   "fs_MHz": 6.578947368421052,
+   "zone": 5,
+   "zone_MHz": [
+    16.44736842105263,
+    19.736842105263158
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.22288077181718446,
+   "adc_density_nV": 173.01080319731125,
+   "penalty_dB": 0.5772744184171206
+  },
+  {
+   "variant": "+ two 2-pole sections, 3 MHz wide each",
+   "extra_gain_dB": 8.0,
+   "N": 22,
+   "fs_MHz": 5.681818181818182,
+   "zone": 6,
+   "zone_MHz": [
+    17.045454545454547,
+    19.886363636363637
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": false,
+   "rx_fold_dB": 0.3287230080617908,
+   "adc_density_nV": 186.16916988610302,
+   "penalty_dB": 0.7271399756025314
+  },
+  {
+   "variant": "+ two 2-pole sections, 3 MHz wide each",
+   "extra_gain_dB": 8.0,
+   "N": 25,
+   "fs_MHz": 5.0,
+   "zone": 7,
+   "zone_MHz": [
+    17.5,
+    20.0
+   ],
+   "echo_in_one_zone": true,
+   "record_ok_one_channel": true,
+   "record_ok_two_channels": true,
+   "rx_fold_dB": 0.9105540115547985,
+   "adc_density_nV": 198.4570019152325,
+   "penalty_dB": 1.3066407837426506
+  }
+ ],
+ "model": {
+  "S0_nV_rtHz": 602.56,
+  "adc_rms_uV": 788.2,
+  "echo_half_bw_MHz": 0.5,
+  "record_limit_MSps": 10.0,
+  "integrated_rx_noise_mVrms_model": 1.7932432937429277,
+  "integrated_rx_noise_mVrms_ltspice": 1.553
+ },
+ "f0_MHz": {
+  "low": 17.708,
+  "nominal": 18.292,
+  "high": 18.853
+ },
+ "rows": {
+  "low": [
+   {
+    "N": 1,
+    "fs_MHz": 125.0,
+    "zone": 0,
+    "zone_MHz": [
+     0.0,
+     62.5
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 0.0,
+    "adc_density_nV": 99.70029006978865,
+    "penalty_dB": 0.11792047347795054
+   },
+   {
+    "N": 2,
+    "fs_MHz": 62.5,
+    "zone": 0,
+    "zone_MHz": [
+     0.0,
+     31.25
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 0.04113976248620274,
+    "adc_density_nV": 140.99750238922672,
+    "penalty_dB": 0.27172646158006564
+   },
+   {
+    "N": 3,
+    "fs_MHz": 41.666666666666664,
+    "zone": 0,
+    "zone_MHz": [
+     0.0,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 1.2197782753372453,
+    "adc_density_nV": 172.6859679302288,
+    "penalty_dB": 1.4824669619591788
+   },
+   {
+    "N": 4,
+    "fs_MHz": 31.25,
+    "zone": 1,
+    "zone_MHz": [
+     15.625,
+     31.25
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 1.0695796535883382,
+    "adc_density_nV": 199.4005801395773,
+    "penalty_dB": 1.428129689154689
+   },
+   {
+    "N": 5,
+    "fs_MHz": 25.0,
+    "zone": 1,
+    "zone_MHz": [
+     12.5,
+     25.0
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 0.28104319346740325,
+    "adc_density_nV": 222.9366259724947,
+    "penalty_dB": 0.8079714634384603
+   },
+   {
+    "N": 6,
+    "fs_MHz": 20.833333333333332,
+    "zone": 1,
+    "zone_MHz": [
+     10.416666666666666,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 1.31037799520707,
+    "adc_density_nV": 244.21483787845486,
+    "penalty_dB": 1.810815563543159
+   },
+   {
+    "N": 7,
+    "fs_MHz": 17.857142857142858,
+    "zone": 1,
+    "zone_MHz": [
+     8.928571428571429,
+     17.857142857142858
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.1942186903231766,
+    "adc_density_nV": 263.7821731656633,
+    "penalty_dB": 3.577797542806525
+   },
+   {
+    "N": 8,
+    "fs_MHz": 15.625,
+    "zone": 2,
+    "zone_MHz": [
+     15.625,
+     23.4375
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 1.4789923732769548,
+    "adc_density_nV": 281.99500477845345,
+    "penalty_dB": 2.1109776198726298
+   },
+   {
+    "N": 9,
+    "fs_MHz": 13.888888888888888,
+    "zone": 2,
+    "zone_MHz": [
+     13.888888888888888,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 1.6039199278249692,
+    "adc_density_nV": 299.10087020936595,
+    "penalty_dB": 2.2903197717010157
+   },
+   {
+    "N": 10,
+    "fs_MHz": 12.5,
+    "zone": 2,
+    "zone_MHz": [
+     12.5,
+     18.75
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.1944677259917773,
+    "adc_density_nV": 315.28000000000003,
+    "penalty_dB": 3.732574777227616
+   },
+   {
+    "N": 11,
+    "fs_MHz": 11.363636363636363,
+    "zone": 3,
+    "zone_MHz": [
+     17.045454545454547,
+     22.727272727272727
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.107042260600075,
+    "adc_density_nV": 330.6684536510854,
+    "penalty_dB": 3.706642958290625
+   },
+   {
+    "N": 12,
+    "fs_MHz": 10.416666666666666,
+    "zone": 3,
+    "zone_MHz": [
+     15.625,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 2.4826222323845255,
+    "adc_density_nV": 345.3719358604576,
+    "penalty_dB": 3.2252280697566027
+   },
+   {
+    "N": 13,
+    "fs_MHz": 9.615384615384617,
+    "zone": 3,
+    "zone_MHz": [
+     14.423076923076923,
+     19.230769230769234
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.252346614814628,
+    "adc_density_nV": 359.4745080252562,
+    "penalty_dB": 3.931267387193124
+   },
+   {
+    "N": 14,
+    "fs_MHz": 8.928571428571429,
+    "zone": 3,
+    "zone_MHz": [
+     13.392857142857144,
+     17.857142857142858
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.8719148795729357,
+    "adc_density_nV": 373.04432680312937,
+    "penalty_dB": 4.508991916162079
+   },
+   {
+    "N": 15,
+    "fs_MHz": 8.333333333333332,
+    "zone": 4,
+    "zone_MHz": [
+     16.666666666666664,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.592571493261343,
+    "adc_density_nV": 386.13756305234017,
+    "penalty_dB": 4.313340236235426
+   },
+   {
+    "N": 16,
+    "fs_MHz": 7.8125,
+    "zone": 4,
+    "zone_MHz": [
+     15.625,
+     19.53125
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.738413398309123,
+    "adc_density_nV": 398.8011602791546,
+    "penalty_dB": 4.4800133685953885
+   },
+   {
+    "N": 17,
+    "fs_MHz": 7.352941176470588,
+    "zone": 4,
+    "zone_MHz": [
+     14.705882352941176,
+     18.38235294117647
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.297189547792277,
+    "adc_density_nV": 411.07482686245817,
+    "penalty_dB": 4.99371489000974
+   },
+   {
+    "N": 18,
+    "fs_MHz": 6.944444444444444,
+    "zone": 5,
+    "zone_MHz": [
+     17.36111111111111,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.423282098284157,
+    "adc_density_nV": 422.99250716768023,
+    "penalty_dB": 5.138124956605781
+   },
+   {
+    "N": 19,
+    "fs_MHz": 6.578947368421052,
+    "zone": 5,
+    "zone_MHz": [
+     16.44736842105263,
+     19.736842105263158
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.444849042458076,
+    "adc_density_nV": 434.5834890559005,
+    "penalty_dB": 5.192736741574713
+   },
+   {
+    "N": 20,
+    "fs_MHz": 6.25,
+    "zone": 5,
+    "zone_MHz": [
+     15.625,
+     18.75
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.758522755716164,
+    "adc_density_nV": 445.8732519449894,
+    "penalty_dB": 5.49215504356431
+   },
+   {
+    "N": 21,
+    "fs_MHz": 5.9523809523809526,
+    "zone": 5,
+    "zone_MHz": [
+     14.880952380952381,
+     17.857142857142858
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 5.018048852604311,
+    "adc_density_nV": 456.8841260538606,
+    "penalty_dB": 5.744311834347636
+   },
+   {
+    "N": 22,
+    "fs_MHz": 5.681818181818182,
+    "zone": 6,
+    "zone_MHz": [
+     17.045454545454547,
+     19.886363636363637
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 5.111105559486923,
+    "adc_density_nV": 467.63581180230415,
+    "penalty_dB": 5.8543294754383135
+   },
+   {
+    "N": 23,
+    "fs_MHz": 5.434782608695652,
+    "zone": 6,
+    "zone_MHz": [
+     16.304347826086957,
+     19.02173913043478
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 5.288524974859275,
+    "adc_density_nV": 478.14579400011456,
+    "penalty_dB": 6.034211418092887
+   },
+   {
+    "N": 24,
+    "fs_MHz": 5.208333333333333,
+    "zone": 6,
+    "zone_MHz": [
+     15.625,
+     18.229166666666664
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 5.522012574659005,
+    "adc_density_nV": 488.4296757569097,
+    "penalty_dB": 6.260059130379656
+   },
+   {
+    "N": 25,
+    "fs_MHz": 5.0,
+    "zone": 7,
+    "zone_MHz": [
+     17.5,
+     20.0
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 5.672552911072347,
+    "adc_density_nV": 498.5014503489433,
+    "penalty_dB": 6.4147905720187435
+   },
+   {
+    "N": 26,
+    "fs_MHz": 4.807692307692308,
+    "zone": 7,
+    "zone_MHz": [
+     16.82692307692308,
+     19.230769230769234
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 5.812559298603751,
+    "adc_density_nV": 508.37372457671336,
+    "penalty_dB": 6.559575365458948
+   },
+   {
+    "N": 27,
+    "fs_MHz": 4.62962962962963,
+    "zone": 7,
+    "zone_MHz": [
+     16.203703703703702,
+     18.51851851851852
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 5.994828096053222,
+    "adc_density_nV": 518.0579037906863,
+    "penalty_dB": 6.738947224084681
+   },
+   {
+    "N": 28,
+    "fs_MHz": 4.464285714285714,
+    "zone": 7,
+    "zone_MHz": [
+     15.625,
+     17.857142857142858
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 6.155885367495875,
+    "adc_density_nV": 527.5643463313266,
+    "penalty_dB": 6.899514204068349
+   },
+   {
+    "N": 29,
+    "fs_MHz": 4.310344827586206,
+    "zone": 8,
+    "zone_MHz": [
+     17.241379310344826,
+     19.39655172413793
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 6.2909693416056,
+    "adc_density_nV": 536.9024933449276,
+    "penalty_dB": 7.03732772346884
+   },
+   {
+    "N": 30,
+    "fs_MHz": 4.166666666666666,
+    "zone": 8,
+    "zone_MHz": [
+     16.666666666666664,
+     18.75
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 6.439813078760689,
+    "adc_density_nV": 546.0809786103156,
+    "penalty_dB": 7.185917098326905
+   }
+  ],
+  "nominal": [
+   {
+    "N": 1,
+    "fs_MHz": 125.0,
+    "zone": 0,
+    "zone_MHz": [
+     0.0,
+     62.5
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 0.0,
+    "adc_density_nV": 99.70029006978865,
+    "penalty_dB": 0.11797752641994036
+   },
+   {
+    "N": 2,
+    "fs_MHz": 62.5,
+    "zone": 0,
+    "zone_MHz": [
+     0.0,
+     31.25
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 0.041905149700460144,
+    "adc_density_nV": 140.99750238922672,
+    "penalty_dB": 0.27256239064585963
+   },
+   {
+    "N": 3,
+    "fs_MHz": 41.666666666666664,
+    "zone": 0,
+    "zone_MHz": [
+     0.0,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 1.3701042144734483,
+    "adc_density_nV": 172.6859679302288,
+    "penalty_dB": 1.6242330516805905
+   },
+   {
+    "N": 4,
+    "fs_MHz": 31.25,
+    "zone": 1,
+    "zone_MHz": [
+     15.625,
+     31.25
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 0.8059075654636143,
+    "adc_density_nV": 199.4005801395773,
+    "penalty_dB": 1.1861242988319622
+   },
+   {
+    "N": 5,
+    "fs_MHz": 25.0,
+    "zone": 1,
+    "zone_MHz": [
+     12.5,
+     25.0
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 0.2821431633364159,
+    "adc_density_nV": 222.9366259724947,
+    "penalty_dB": 0.8091890635934219
+   },
+   {
+    "N": 6,
+    "fs_MHz": 20.833333333333332,
+    "zone": 1,
+    "zone_MHz": [
+     10.416666666666666,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 1.4523882376273922,
+    "adc_density_nV": 244.21483787845486,
+    "penalty_dB": 1.9378180008825119
+   },
+   {
+    "N": 7,
+    "fs_MHz": 17.857142857142858,
+    "zone": 2,
+    "zone_MHz": [
+     17.857142857142858,
+     26.78571428571429
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.0025381544936853,
+    "adc_density_nV": 263.7821731656633,
+    "penalty_dB": 3.4028394097535104
+   },
+   {
+    "N": 8,
+    "fs_MHz": 15.625,
+    "zone": 2,
+    "zone_MHz": [
+     15.625,
+     23.4375
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 1.2517480919612396,
+    "adc_density_nV": 281.99500477845345,
+    "penalty_dB": 1.9155151851772156
+   },
+   {
+    "N": 9,
+    "fs_MHz": 13.888888888888888,
+    "zone": 2,
+    "zone_MHz": [
+     13.888888888888888,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 1.6876580705383382,
+    "adc_density_nV": 299.10087020936595,
+    "penalty_dB": 2.3622226163397673
+   },
+   {
+    "N": 10,
+    "fs_MHz": 12.5,
+    "zone": 2,
+    "zone_MHz": [
+     12.5,
+     18.75
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.244995059926486,
+    "adc_density_nV": 315.28000000000003,
+    "penalty_dB": 3.7774897349910264
+   },
+   {
+    "N": 11,
+    "fs_MHz": 11.363636363636363,
+    "zone": 3,
+    "zone_MHz": [
+     17.045454545454547,
+     22.727272727272727
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 2.790761569312956,
+    "adc_density_nV": 330.6684536510854,
+    "penalty_dB": 3.4327583454102766
+   },
+   {
+    "N": 12,
+    "fs_MHz": 10.416666666666666,
+    "zone": 3,
+    "zone_MHz": [
+     15.625,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 2.3770329339136897,
+    "adc_density_nV": 345.3719358604576,
+    "penalty_dB": 3.136747001189217
+   },
+   {
+    "N": 13,
+    "fs_MHz": 9.615384615384617,
+    "zone": 3,
+    "zone_MHz": [
+     14.423076923076923,
+     19.230769230769234
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.3212609014694188,
+    "adc_density_nV": 359.4745080252562,
+    "penalty_dB": 3.9905798381093356
+   },
+   {
+    "N": 14,
+    "fs_MHz": 8.928571428571429,
+    "zone": 4,
+    "zone_MHz": [
+     17.857142857142858,
+     22.321428571428573
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.691983295086438,
+    "adc_density_nV": 373.04432680312937,
+    "penalty_dB": 4.3543550262061625
+   },
+   {
+    "N": 15,
+    "fs_MHz": 8.333333333333332,
+    "zone": 4,
+    "zone_MHz": [
+     16.666666666666664,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.3669628880816016,
+    "adc_density_nV": 386.13756305234017,
+    "penalty_dB": 4.123340809154408
+   },
+   {
+    "N": 16,
+    "fs_MHz": 7.8125,
+    "zone": 4,
+    "zone_MHz": [
+     15.625,
+     19.53125
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.7025001788006002,
+    "adc_density_nV": 398.8011602791546,
+    "penalty_dB": 4.450094012401516
+   },
+   {
+    "N": 17,
+    "fs_MHz": 7.352941176470588,
+    "zone": 4,
+    "zone_MHz": [
+     14.705882352941176,
+     18.38235294117647
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.207863117243708,
+    "adc_density_nV": 411.07482686245817,
+    "penalty_dB": 4.918062595906797
+   },
+   {
+    "N": 18,
+    "fs_MHz": 6.944444444444444,
+    "zone": 5,
+    "zone_MHz": [
+     17.36111111111111,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.214731103117497,
+    "adc_density_nV": 422.99250716768023,
+    "penalty_dB": 4.962213345992623
+   },
+   {
+    "N": 19,
+    "fs_MHz": 6.578947368421052,
+    "zone": 5,
+    "zone_MHz": [
+     16.44736842105263,
+     19.736842105263158
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.31342170993314,
+    "adc_density_nV": 434.5834890559005,
+    "penalty_dB": 5.082712881339551
+   },
+   {
+    "N": 20,
+    "fs_MHz": 6.25,
+    "zone": 5,
+    "zone_MHz": [
+     15.625,
+     18.75
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.67210205025807,
+    "adc_density_nV": 445.8732519449894,
+    "penalty_dB": 5.419616543057399
+   },
+   {
+    "N": 21,
+    "fs_MHz": 5.9523809523809526,
+    "zone": 6,
+    "zone_MHz": [
+     17.857142857142858,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.856320152324853,
+    "adc_density_nV": 456.8841260538606,
+    "penalty_dB": 5.608222441844067
+   },
+   {
+    "N": 22,
+    "fs_MHz": 5.681818181818182,
+    "zone": 6,
+    "zone_MHz": [
+     17.045454545454547,
+     19.886363636363637
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.947825449855164,
+    "adc_density_nV": 467.63581180230415,
+    "penalty_dB": 5.717487970581738
+   },
+   {
+    "N": 23,
+    "fs_MHz": 5.434782608695652,
+    "zone": 6,
+    "zone_MHz": [
+     16.304347826086957,
+     19.02173913043478
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 5.171483108494438,
+    "adc_density_nV": 478.14579400011456,
+    "penalty_dB": 5.936189672054855
+   },
+   {
+    "N": 24,
+    "fs_MHz": 5.208333333333333,
+    "zone": 7,
+    "zone_MHz": [
+     18.229166666666664,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 5.383761315648781,
+    "adc_density_nV": 488.4296757569097,
+    "penalty_dB": 6.144048764105908
+   },
+   {
+    "N": 25,
+    "fs_MHz": 5.0,
+    "zone": 7,
+    "zone_MHz": [
+     17.5,
+     20.0
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 5.511811399568534,
+    "adc_density_nV": 498.5014503489433,
+    "penalty_dB": 6.280043908577968
+   },
+   {
+    "N": 26,
+    "fs_MHz": 4.807692307692308,
+    "zone": 7,
+    "zone_MHz": [
+     16.82692307692308,
+     19.230769230769234
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 5.672975014331492,
+    "adc_density_nV": 508.37372457671336,
+    "penalty_dB": 6.442695533245278
+   },
+   {
+    "N": 27,
+    "fs_MHz": 4.62962962962963,
+    "zone": 7,
+    "zone_MHz": [
+     16.203703703703702,
+     18.51851851851852
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 5.858541689156286,
+    "adc_density_nV": 518.0579037906863,
+    "penalty_dB": 6.624751192961579
+   },
+   {
+    "N": 28,
+    "fs_MHz": 4.464285714285714,
+    "zone": 8,
+    "zone_MHz": [
+     17.857142857142858,
+     20.089285714285715
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 6.003175861730572,
+    "adc_density_nV": 527.5643463313266,
+    "penalty_dB": 6.771540640882465
+   },
+   {
+    "N": 29,
+    "fs_MHz": 4.310344827586206,
+    "zone": 8,
+    "zone_MHz": [
+     17.241379310344826,
+     19.39655172413793
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 6.142361952540087,
+    "adc_density_nV": 536.9024933449276,
+    "penalty_dB": 6.9128721158579145
+   },
+   {
+    "N": 30,
+    "fs_MHz": 4.166666666666666,
+    "zone": 8,
+    "zone_MHz": [
+     16.666666666666664,
+     18.75
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 6.298567036501199,
+    "adc_density_nV": 546.0809786103156,
+    "penalty_dB": 7.067619807286748
+   }
+  ],
+  "high": [
+   {
+    "N": 1,
+    "fs_MHz": 125.0,
+    "zone": 0,
+    "zone_MHz": [
+     0.0,
+     62.5
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 0.0,
+    "adc_density_nV": 99.70029006978865,
+    "penalty_dB": 0.11793497730669858
+   },
+   {
+    "N": 2,
+    "fs_MHz": 62.5,
+    "zone": 0,
+    "zone_MHz": [
+     0.0,
+     31.25
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 0.04444596838759479,
+    "adc_density_nV": 140.99750238922672,
+    "penalty_dB": 0.2748897444971404
+   },
+   {
+    "N": 3,
+    "fs_MHz": 41.666666666666664,
+    "zone": 0,
+    "zone_MHz": [
+     0.0,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 1.5821934960389235,
+    "adc_density_nV": 172.6859679302288,
+    "penalty_dB": 1.8244554528596995
+   },
+   {
+    "N": 4,
+    "fs_MHz": 31.25,
+    "zone": 1,
+    "zone_MHz": [
+     15.625,
+     31.25
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 0.6285422595418444,
+    "adc_density_nV": 199.4005801395773,
+    "penalty_dB": 1.0237698479844952
+   },
+   {
+    "N": 5,
+    "fs_MHz": 25.0,
+    "zone": 1,
+    "zone_MHz": [
+     12.5,
+     25.0
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 0.2995223799567863,
+    "adc_density_nV": 222.9366259724947,
+    "penalty_dB": 0.8244048592117746
+   },
+   {
+    "N": 6,
+    "fs_MHz": 20.833333333333332,
+    "zone": 1,
+    "zone_MHz": [
+     10.416666666666666,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 1.6594986725669825,
+    "adc_density_nV": 244.21483787845486,
+    "penalty_dB": 2.123326021332307
+   },
+   {
+    "N": 7,
+    "fs_MHz": 17.857142857142858,
+    "zone": 2,
+    "zone_MHz": [
+     17.857142857142858,
+     26.78571428571429
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 2.8341922427041375,
+    "adc_density_nV": 263.7821731656633,
+    "penalty_dB": 3.249436748168528
+   },
+   {
+    "N": 8,
+    "fs_MHz": 15.625,
+    "zone": 2,
+    "zone_MHz": [
+     15.625,
+     23.4375
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 1.1290030197536187,
+    "adc_density_nV": 281.99500477845345,
+    "penalty_dB": 1.8101488142005238
+   },
+   {
+    "N": 9,
+    "fs_MHz": 13.888888888888888,
+    "zone": 2,
+    "zone_MHz": [
+     13.888888888888888,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 1.8593408974901808,
+    "adc_density_nV": 299.10087020936595,
+    "penalty_dB": 2.5093999894227026
+   },
+   {
+    "N": 10,
+    "fs_MHz": 12.5,
+    "zone": 3,
+    "zone_MHz": [
+     18.75,
+     25.0
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.3208125783836233,
+    "adc_density_nV": 315.28000000000003,
+    "penalty_dB": 3.8444453216856194
+   },
+   {
+    "N": 11,
+    "fs_MHz": 11.363636363636363,
+    "zone": 3,
+    "zone_MHz": [
+     17.045454545454547,
+     22.727272727272727
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 2.5713809620577006,
+    "adc_density_nV": 330.6684536510854,
+    "penalty_dB": 3.2439616003203002
+   },
+   {
+    "N": 12,
+    "fs_MHz": 10.416666666666666,
+    "zone": 3,
+    "zone_MHz": [
+     15.625,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": false,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 2.4201276456384737,
+    "adc_density_nV": 345.3719358604576,
+    "penalty_dB": 3.17270172341543
+   },
+   {
+    "N": 13,
+    "fs_MHz": 9.615384615384617,
+    "zone": 3,
+    "zone_MHz": [
+     14.423076923076923,
+     19.230769230769234
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.4696428840947426,
+    "adc_density_nV": 359.4745080252562,
+    "penalty_dB": 4.117856366084304
+   },
+   {
+    "N": 14,
+    "fs_MHz": 8.928571428571429,
+    "zone": 4,
+    "zone_MHz": [
+     17.857142857142858,
+     22.321428571428573
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.5821627871255184,
+    "adc_density_nV": 373.04432680312937,
+    "penalty_dB": 4.2600093712569835
+   },
+   {
+    "N": 15,
+    "fs_MHz": 8.333333333333332,
+    "zone": 4,
+    "zone_MHz": [
+     16.666666666666664,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.301872888996242,
+    "adc_density_nV": 386.13756305234017,
+    "penalty_dB": 4.068463504105951
+   },
+   {
+    "N": 16,
+    "fs_MHz": 7.8125,
+    "zone": 4,
+    "zone_MHz": [
+     15.625,
+     19.53125
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 3.8106621914056698,
+    "adc_density_nV": 398.8011602791546,
+    "penalty_dB": 4.541083879049759
+   },
+   {
+    "N": 17,
+    "fs_MHz": 7.352941176470588,
+    "zone": 5,
+    "zone_MHz": [
+     18.38235294117647,
+     22.058823529411764
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.207753690947155,
+    "adc_density_nV": 411.07482686245817,
+    "penalty_dB": 4.9177301531073185
+   },
+   {
+    "N": 18,
+    "fs_MHz": 6.944444444444444,
+    "zone": 5,
+    "zone_MHz": [
+     17.36111111111111,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.149812566739916,
+    "adc_density_nV": 422.99250716768023,
+    "penalty_dB": 4.907370118305589
+   },
+   {
+    "N": 19,
+    "fs_MHz": 6.578947368421052,
+    "zone": 5,
+    "zone_MHz": [
+     16.44736842105263,
+     19.736842105263158
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.3577996533050865,
+    "adc_density_nV": 434.5834890559005,
+    "penalty_dB": 5.11966199512869
+   },
+   {
+    "N": 20,
+    "fs_MHz": 6.25,
+    "zone": 6,
+    "zone_MHz": [
+     18.75,
+     21.875
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.717282992926969,
+    "adc_density_nV": 445.8732519449894,
+    "penalty_dB": 5.457435679588442
+   },
+   {
+    "N": 21,
+    "fs_MHz": 5.9523809523809526,
+    "zone": 6,
+    "zone_MHz": [
+     17.857142857142858,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.834458883334784,
+    "adc_density_nV": 456.8841260538606,
+    "penalty_dB": 5.5895904221899855
+   },
+   {
+    "N": 22,
+    "fs_MHz": 5.681818181818182,
+    "zone": 6,
+    "zone_MHz": [
+     17.045454545454547,
+     19.886363636363637
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 4.962041921501163,
+    "adc_density_nV": 467.63581180230415,
+    "penalty_dB": 5.72914162284081
+   },
+   {
+    "N": 23,
+    "fs_MHz": 5.434782608695652,
+    "zone": 6,
+    "zone_MHz": [
+     16.304347826086957,
+     19.02173913043478
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 5.217882053351963,
+    "adc_density_nV": 478.14579400011456,
+    "penalty_dB": 5.974876969556277
+   },
+   {
+    "N": 24,
+    "fs_MHz": 5.208333333333333,
+    "zone": 7,
+    "zone_MHz": [
+     18.229166666666664,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": false,
+    "rx_fold_dB": 5.396174170265021,
+    "adc_density_nV": 488.4296757569097,
+    "penalty_dB": 6.1542161906383015
+   },
+   {
+    "N": 25,
+    "fs_MHz": 5.0,
+    "zone": 7,
+    "zone_MHz": [
+     17.5,
+     20.0
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 5.523986180839256,
+    "adc_density_nV": 498.5014503489433,
+    "penalty_dB": 6.289990300437901
+   },
+   {
+    "N": 26,
+    "fs_MHz": 4.807692307692308,
+    "zone": 7,
+    "zone_MHz": [
+     16.82692307692308,
+     19.230769230769234
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 5.709974924293734,
+    "adc_density_nV": 508.37372457671336,
+    "penalty_dB": 6.473451399197691
+   },
+   {
+    "N": 27,
+    "fs_MHz": 4.62962962962963,
+    "zone": 8,
+    "zone_MHz": [
+     18.51851851851852,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 5.886363959286946,
+    "adc_density_nV": 518.0579037906863,
+    "penalty_dB": 6.64783015134655
+   },
+   {
+    "N": 28,
+    "fs_MHz": 4.464285714285714,
+    "zone": 8,
+    "zone_MHz": [
+     17.857142857142858,
+     20.089285714285715
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 6.022086536875307,
+    "adc_density_nV": 527.5643463313266,
+    "penalty_dB": 6.787133919747125
+   },
+   {
+    "N": 29,
+    "fs_MHz": 4.310344827586206,
+    "zone": 8,
+    "zone_MHz": [
+     17.241379310344826,
+     19.39655172413793
+    ],
+    "echo_in_one_zone": true,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 6.173209838252368,
+    "adc_density_nV": 536.9024933449276,
+    "penalty_dB": 6.938463398577408
+   },
+   {
+    "N": 30,
+    "fs_MHz": 4.166666666666666,
+    "zone": 9,
+    "zone_MHz": [
+     18.75,
+     20.833333333333332
+    ],
+    "echo_in_one_zone": false,
+    "record_ok_one_channel": true,
+    "record_ok_two_channels": true,
+    "rx_fold_dB": 6.33040956252763,
+    "adc_density_nV": 546.0809786103156,
+    "penalty_dB": 7.094054428653486
+   }
+  ]
+ }
+}

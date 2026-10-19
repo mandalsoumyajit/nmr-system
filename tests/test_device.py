@@ -52,6 +52,7 @@ def test_safe_state_order_outputs_then_vplus_then_dio():
     vplus_on = next(i for i, e in enumerate(t) if e[0] == "vplus" and e[1] > 0)
     dio_on = next(i for i, e in enumerate(t) if e[0] == "digital_io" and e[1] == hw.DIO_MASK)
     sleep = next(i for i, e in enumerate(t) if e[0] == "sleep")
+    assert ad3.vplus_rise_s == pytest.approx(0.16)                       # 0.15 s ramp, 20 ms polls
     assert {t[i][1] for i in ao if i < vplus_on} == {hw.W1, hw.W2}        # both at 0 V first
     assert all(t[i][2] == 0.0 for i in ao)
     assert any(i < vplus_on for i in events(dwf, "digital_out"))          # DigitalOut idles set first
@@ -123,10 +124,22 @@ def test_an_sdk_failure_carries_the_sdk_message():
 def test_a_sagging_vplus_stops_before_any_line_is_driven():
     ad3, dwf = make()
     dwf.vplus_error_v = -1.2          # e.g. a short on the AFE's +5V_AD3
-    with pytest.raises(SafeStateError, match="V\\+ reads 3.800 V"):
+    with pytest.raises(SafeStateError, match="V\\+ reads 3.800 V 1.00 s after"):
         ad3.open()
     assert not any(e[0] == "digital_io" and e[1] == hw.DIO_MASK for e in dwf.timeline)
     assert not dwf.handles and dwf.timeline[-1][0] == "close"
+
+
+def test_a_slow_vplus_is_waited_for_and_a_dead_one_is_not():
+    ad3, dwf = make()
+    dwf.vplus_rise_s = 0.6
+    with ad3:
+        assert ad3.vplus_rise_s == pytest.approx(0.58)       # in tolerance at 95 % of the ramp, 0.57 s
+    ad3, dwf = make()
+    dwf.vplus_rise_s = 1e9                   # never arrives
+    with pytest.raises(SafeStateError, match="1.00 s after it was enabled"):
+        ad3.open()
+    assert not any(e[0] == "digital_io" and e[1] == hw.DIO_MASK for e in dwf.timeline)
 
 
 def test_a_line_read_back_at_the_wrong_level_fails_the_open(monkeypatch):
