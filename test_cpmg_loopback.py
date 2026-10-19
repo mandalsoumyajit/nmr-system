@@ -20,7 +20,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from nmr_ad3 import (
+from nmr_ad3.legacy import (
     AD3NMRSpectrometer,
     CPMGPulseProgram,
     SyntheticSpinEchoConfig,
