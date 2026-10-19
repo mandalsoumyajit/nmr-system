@@ -30,6 +30,7 @@ an earlier section disagrees, the table below says which value is in the boards.
 | Gradient efficiency | 89.01 mT/m/A | **89.42 mT/m/A** at the 5.2 mm paddle (Biot-Savart, `verify_bore_cross_section.py`) | §12.2 |
 | Ballast inductor | Murata `1410475C` (100 µH, 7.5 A, 28 mΩ) | Murata **`1410460C`** (100 µH, 6.0 A, 33 mΩ, Ø24.4 × 18.5 mm): no `1410475C` exists in the 1400-series datasheet (`docs/kmp_1400.pdf`); the 1410460C is the 100 µH part closest to the figures used in §11.5 | §12.4 |
 | EPC2152 gate supply | `VDD` = +5 V_AD3 (§12 of rev 2) | `VDD` = +12 V_GRAD (datasheet range 11–13 V, UVLO 6.5 V; 5 V would never switch the bridge) — as §11.5 already stated | §12.4 |
+| Magnet / f0 | $B_0 = 473.7$ mT, $f_0 = 20.17$ MHz (bars at 8.675 mm, zero wall at the bore) | **$B_0 = 429.6$ mT, $f_0 = 18.29$ MHz** (the printed holder's >= 1.0 mm walls put the bars at 9.099 mm; 17.7-18.9 MHz with the bar tolerance).  **The match network and both band-pass stages, designed for 20.17 MHz, must be retuned** | Halbach doc section 5 |
 | Number of boards | two (probe + transceiver) | three: main probe board, aux (top) probe board, AFE board | §12 |
 
 ---

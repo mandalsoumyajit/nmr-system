@@ -21,3 +21,4 @@ _autosave-*
 kicad/NMR_Probe_Aux_Top/drc_test.json
 kicad/**/*.net
 *-LIO-*.pdf
+magnet_holder/out/holder_section.json

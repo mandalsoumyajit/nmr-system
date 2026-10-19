@@ -4,6 +4,9 @@
 
 To modernize the EECS 397 pulsed NMR spectrometer alongside the Digilent Analog Discovery 3 (AD3), we evaluated low-cost permanent-magnet Halbach dipoles ($<\$14$ magnet cost) and zero-hand-winding RF probe coils using the 3-D magnetostatic and PEEC solvers in `MRSpinDynamics` ([`magnetostatics.py`](https://github.com/supertjhok/MRSpinDynamics/blob/main/PythonSpinDynamics/src/spin_dynamics/fields/magnetostatics.py), [`coil_peec.py`](https://github.com/supertjhok/MRSpinDynamics/blob/main/PythonSpinDynamics/src/spin_dynamics/fields/coil_peec.py), and [`coil_properties.py`](https://github.com/supertjhok/MRSpinDynamics/blob/main/PythonSpinDynamics/src/spin_dynamics/fields/coil_properties.py)).
 
+> [!IMPORTANT]
+> **Revision 3 (2026-10-19):** the printed holder (section 5) puts a wall in front of every bar, so the bars sit at $R_c = 9.099$ mm instead of 8.675 mm: **$B_0 = 429.6$ mT, $f_0 = 18.29$ MHz** (horizontal, same homogeneity).  The figures below are the rev-2 design point; the RF chain must be retuned for the new $f_0$ (section 5.3).
+
 ### Selected Baseline Configuration
 - **Magnet**: 4-bar Halbach dipole using four **K&J Magnetics `BX044-N52`** square neodymium bars ($1^{\prime\prime} \times 1/4^{\prime\prime} \times 1/4^{\prime\prime} = 25.4\text{ mm} \times 6.35\text{ mm} \times 6.35\text{ mm}$, Grade N52, $B_r = 1.48\text{ T}$, magnetized through thickness, $\$3.30\text{ each} = \mathbf{\$13.20\text{ total}}$).
   - Square pockets in the 3D-printed holder mechanically lock all 4 bars against Halbach magnetic torque (eliminating the rotational slip of cylindrical rods) and increase the bore field by **$\sim 24\text{--}26\%$** ($\frac{4}{\pi} = 1.273\times$ cross-sectional area).
@@ -100,3 +103,96 @@ From Page 2 of 1515sq.pdf, the `2929SQ` series (`330 nH` to `500 nH`) is a machi
 | **`2929SQ-391`** | **`390`** | **`12.32`** | **`7.49 × 7.24`** | **`6.05 × 5.80`** | **`5.0`** | **`114.3`** | **`0.432`** | **`159.6`** | **`1.213`** | **`1.015`** | **`1.7%`** | `1.38 A` / **`0.41 W`** / `68.4 V` |
 | **`2929SQ-431`** | **`430`** | **`13.21`** | **`7.49 × 7.24`** | **`6.05 × 5.80`** | **`5.0`** | **`114.3`** | **`0.477`** | **`144.8`** | **`1.234`** | **`1.013`** | **`1.4%`** | `1.36 A` / **`0.44 W`** / `74.1 V` |
 | **`2929SQ-501`** | **`500`** | **`14.00`** | **`7.49 × 7.24`** | **`6.13 × 5.88`** | **`5.0`** | **`114.3`** | **`0.554`** | **`124.5`** | **`1.342`** | **`1.011`** | **`1.2%`** | `1.25 A` / **`0.43 W`** / `79.2 V` |
+
+---
+
+## 5. Revision 3: The 3D-Printed Magnet Holder (`magnet_holder/`)
+
+The holder is a parametric model.  [geometry.py](../magnet_holder/geometry.py) holds every dimension; the B0 simulation ([simulate_b0.py](../magnet_holder/simulate_b0.py), `MRSpinDynamics`) and the CAD model ([build_holder.py](../magnet_holder/build_holder.py), build123d / OpenCascade) both import it, so the magnets the field is computed for are the pockets that get printed.  [check_fit.py](../magnet_holder/check_fit.py) checks the built solid by boolean overlap.
+
+| File | What it is |
+| :--- | :--- |
+| [halbach_holder.step](../magnet_holder/out/halbach_holder.step), [halbach_holder.stl](../magnet_holder/out/halbach_holder.stl) | the holder, ready to print |
+| [magnet_holder_views.png](../results/magnet_holder_views.png) | 3D views, the z = 0 section and the engraved insertion face |
+| [magnet_holder_b0.png](../results/magnet_holder_b0.png), [magnet_holder_b0.json](../results/magnet_holder_b0.json) | B0 re-simulation, forces, tolerances, layout trade-off |
+
+```
+python magnet_holder/simulate_b0.py                                       # B0, forces (asserts B0 horizontal)
+python magnet_holder/build_holder.py    # STEP + STL
+python magnet_holder/check_fit.py       # fits (exits non-zero on any overlap)
+```
+
+Frame: x horizontal (across the probe boards), y up, z along the bore with +z toward the probe board's base.
+
+### 5.1 Material at the bore and between the pockets
+
+In the rev-2 geometry ($R_c = 8.675$ mm, $D_\text{bore} = 11.0$ mm) each bar's inner face was tangent to the bore circle: **zero wall** in front of every magnet.  The probe stack does not need the full circle: the boards reach only $|y| \le 4.48$ mm and the coil body $|x| \le 3.745$ mm, and the circle is tight only at the stack's corners (about $60^\circ$ off horizontal).  The printed bore is therefore the 11.0 mm circle **with flats** above and below the boards ($|y| = 4.78$) and beside the coil ($|x| = 4.145$), and the wall in front of each bar stands on a flat:
+
+| Where | Rev 3 | Load it carries |
+| :--- | :---: | :--- |
+| Bore-side wall, top/bottom bars | **1.00 mm** | set-screw preload only: these bars are pushed **outward** by 14.8 N |
+| Bore-side wall, side bars | **1.64 mm** | the side bars are pulled **inward** by 12.9 N each (bending stress about 1 MPa) |
+| Web between adjacent pockets | **3.19 mm** | |
+| Outer wall (set screws) | 3.5 mm | |
+| Closed far end of the pockets | 3.2 mm | |
+| Board face to flat / coil side to flat | 0.30 / 0.40 mm | board corner to bore 0.32 mm, coil corner 0.29 mm (as in the bore-fit check) |
+
+Magnetic forces (equivalent surface charge on each bar's two magnetised faces, in the field of the other three; no torque on any bar, no axial force).
+
+### 5.2 Oversized pockets and the self-centring seat
+
+Sintered NdFeB bars are often further off nominal size than the catalogue $\pm 0.1$ mm, so the pockets are **7.05 mm square (0.35 mm per side over nominal)**.  A bar loose in an oversized pocket is not where the field was computed:
+
+* left free, the side bars (pulled in) and the top/bottom bars (pushed out) would sit a pocket clearance apart and break the four-fold symmetry;
+* sideways, one bar 0.35 mm off-centre nearly doubles the field spread over the sample (25.7 k to 47 k ppm), and all four slipping the same way tilts B0 by 4.3 deg off horizontal.
+
+So each bar is **seated**: two set screws push it inward onto the two bore-side corners of its pocket, which are **30-degree bevels**.  The bar's two inner edges land on the bevels, which centres it sideways whatever its width; the bevels are also the slot-corner stress relief, and the outer pocket corners are rounded ($r = 0.7$ mm).  A 30-degree bevel moves a bar only 0.58x as far radially as its width error (a 45-degree one would move it 1:1).  The seat centres bars from **6.10 to 6.60 mm** wide; the fit check covers both ends of that range.
+
+### 5.3 B0 re-simulated (all four bars at one radius)
+
+The user chose the four-fold symmetric layout, so the field over the sample stays as uniform as rev 2's.  Seated nominal bars sit at $R_c = 9.099$ mm:
+
+| | Rev 2 (zero wall) | **Rev 3 holder** |
+| :--- | :---: | :---: |
+| Bar centre radius | 8.675 mm | **9.099 mm** (all four) |
+| $B_0$ at the centre | 473.7 mT | **429.6 mT** |
+| Direction | +x | **+x, horizontal** (angle $< 10^{-14}$ deg; `simulate_b0.py` asserts it) |
+| $^1$H $f_0$ | 20.17 MHz | **18.29 MHz** |
+| Axial $\pm 0.1$ % / $\pm 1$ % length | 2.0 / 5.8 mm | 1.8 / 5.4 mm |
+| Spread over the water sample ($r \le 2.1$, $\lvert z \rvert \le 2.5$ mm) | 25.5 k ppm | 25.7 k ppm |
+
+**Magnet size tolerance** (bars of another width seat at another radius and carry more or less flux): 6.10 mm bars give 415.9 mT (17.71 MHz), 6.60 mm bars 442.8 mT (18.85 MHz).
+
+**The layout trade-off** (top/bottom bars at the minimum radius their 1.0 mm wall allows): moving the side bars in toward the coil raises B0 but breaks the symmetry.
+
+| Side-bar radius | $B_0$ | $f_0$ | Spread over the sample |
+| :---: | :---: | :---: | :---: |
+| 8.46 mm (closest the side walls allow) | 465.9 mT | 19.84 MHz | 53.4 k ppm |
+| 8.75 mm | 448.7 mT | 19.11 MHz | 40.6 k ppm |
+| **9.10 mm (symmetric: chosen)** | **429.6 mT** | **18.29 MHz** | **25.7 k ppm** |
+
+> [!IMPORTANT]
+> **The RF chain is tuned for 20.17 MHz and the magnet now gives 18.29 MHz** (17.7–18.9 MHz with the bar tolerance).  The probe's tank and match ($C_1$, $C_{2a}$, $C_{2b}$; the 330 nH coil needs about 230 pF at 18.29 MHz against 170 pF at 20.17 MHz) and both AD8045 MFB band-pass stages must be redesigned for the new $f_0$ before the system is used.  Either tune per magnet set (measure $f_0$ after assembly) or design the band-pass for the 17.7–18.9 MHz band.
+
+### 5.4 Verifying the pocket positions give a horizontal B0
+
+The probe boards' gradient is $\partial B_x / \partial x$ with the wires across the board width (`analyze_four_wire_z_gradient.py`), so B0 must lie along x: horizontal, in the plane of the boards.  The Halbach $k = 2$ rule (MRSpinDynamics `halbach_dipole_magnets`) magnetises a bar at azimuth $\phi$ at $2\phi$: for B0 along +x the pockets sit **on the axes** (top, bottom, sides; not at 45 deg), the side bars point **+x** and the top/bottom bars **-x**, all four horizontal.  The holder's feet are on the -y side, so its "horizontal" is the bench's.  Reversing one bar drops B0 to 183 mT (a side bar) or 246 mT (top or bottom), which is why the orientation is engraved.
+
+### 5.5 Features
+
+* **Blind pockets**, open at +z (the insertion face), closed at -z: the end wall is every bar's axial stop, so the four bars line up by pushing them home.  Lead-in chamfers at the openings.
+* **Set screws**: two M3 tap holes (2.5 mm) per bar on the outer surface, 13 mm apart along the bar, pushing it onto its seat.  The top/bottom bars' two screws carry 7.4 N each against the magnetic push.  **Use non-magnetic screws** (nylon or brass; not steel, which is pulled toward the N52 bars and shifts the field).  Tap after printing; an M3 x 6 screw sits below the surface.
+* **Paddle slots**: the end wall takes the tips of both probe paddles (the main board below the coil, the aux board above), 5.5 x 1.1 mm slots 1.6 mm deep, so the tips are held in the bore at the far end; the probe's base is held by its standoffs.
+* **Tube path**: a 5.3 mm hole with an entry chamfer on the axis of the end wall, between the two slots: the 5 mm NMR tube slides in from the far end, between the boards and through the coil.
+* **Orientation markings**, engraved 0.5 mm on the insertion face: an arrow beside each pocket in its magnetisation direction (arrows point S -> N), and B0.
+* **Feet**: two flanges under the ends put the bore axis **19.48 mm above the base plate**, the coil centre of a main probe board on **15 mm M2 standoffs** (15 + 0.8 board + 0.06 solder + 3.62 half coil).  M3 clearance holes outside the body screw it down.  `STANDOFF_H` in `geometry.py` changes it for other standoffs (the build refuses one too short for the body).
+
+### 5.6 Fit checks on the built solid
+
+`check_fit.py` intersects the holder with each part that goes into it and requires zero overlap: every bar seated at 6.10, 6.35 and 6.60 mm width, and 0.3 mm long; both probe boards with their tips in the slots; the coil; the NMR tube along the whole holder; and every set-screw hole open into its pocket.  It also requires that a bar 0.02 mm past its seat **does** touch the bevels (the seat holds it), and, so that the checks can fail, that a too-wide bar and a paddle pushed past its slot bottom do overlap.  All pass.
+
+### 5.7 Printing and assembly
+
+* **Material** PETG or ASA (not PLA, which creeps under a constant 13–15 N); 4 perimeters, 40 % infill or more.
+* **Orientation**: far end down on the bed, insertion face up: the pockets, bevels, slots and tube hole are then vertical walls, and the engraving is on top.
+* **Insert the bars one at a time** with a non-magnetic push rod, each in its arrow's direction (find the N face with a compass or a marked magnet); tighten its two set screws before the next.  The side bars are drawn in and the top/bottom bars pushed out as the array fills.
