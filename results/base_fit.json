@@ -252,7 +252,7 @@
   },
   {
    "check": "tiles A and B do not overlap",
-   "overlap_mm3": 0,
+   "overlap_mm3": 0.0,
    "ok": true
   },
   {
@@ -330,9 +330,9 @@
    ],
    "probe_xy": [
     149.0,
-    -13.5
+    -36.9
    ],
-   "span_mm": 50.9
+   "span_mm": 38.2
   },
   {
    "afe": "J_GRAD_OUT",
@@ -343,9 +343,9 @@
    ],
    "probe_xy": [
     165.5,
-    0.9
+    -51.3
    ],
-   "span_mm": 88.9
+   "span_mm": 52.4
   }
  ]
 }

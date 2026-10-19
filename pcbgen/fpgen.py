@@ -246,13 +246,14 @@ def write_footprint(fp: CustomFootprint, lib_dir: pathlib.Path, model_dir: pathl
 def gradient_loop_footprint(name: str, layer: str, lane_y: float, lib_dir: pathlib.Path, *,
                             wire_y: float = 2.40, width: float = 0.50, x_tip: float = -13.0,
                             x_fan: float = 19.0, x_pad: float = 24.0, pad_d: float = 1.4,
-                            drill: float = 0.7, chamfer: float = 0.6) -> None:
+                            drill: float = 0.7, chamfer: float = 0.6, mirror: bool = False) -> None:
     """One planar U-turn of the four-wire z-gradient, as a net-tie footprint.
 
     Footprint origin = RF coil centre, +x toward the board's rear (out of the
     magnet).  Current enters at pad 1 (lane -lane_y), runs tip-ward along
     y = -wire_y, crosses at x_tip and returns rear-ward along y = +wire_y to pad 2
-    (lane +lane_y).  The copper is footprint graphics on ``layer`` so the turn is a
+    (lane +lane_y); ``mirror`` reflects the turn across the bore axis (pad 1 at +lane_y),
+    which a rotation of the footprint cannot do.  The copper is footprint graphics on ``layer`` so the turn is a
     real component in the schematic and real copper on the board; the pads are
     plated holes that carry the turn to the series connection.
     """
@@ -265,6 +266,8 @@ def gradient_loop_footprint(name: str, layer: str, lane_y: float, lib_dir: pathl
         pts_fwd += [(x_fan + (lane_y - wire_y), -lane_y), (x_fan, -wire_y)]
     pts_fwd += [(x_tip + chamfer, -wire_y), (x_tip, -wire_y + chamfer)]
     pts = pts_fwd + [(x, -y) for (x, y) in reversed(pts_fwd)]
+    m = -1.0 if mirror else 1.0
+    pts = [(x, m * y) for (x, y) in pts]
     lines = [
         f'(footprint "{name}"', "\t(version 20241229)", '\t(generator "pcbnew")', '\t(generator_version "10.0")',
         '\t(layer "F.Cu")',
@@ -282,9 +285,9 @@ def gradient_loop_footprint(name: str, layer: str, lane_y: float, lib_dir: pathl
         (x1, y1), (x2, y2) = pts[i], pts[i + 1]
         lines.append(f'\t(fp_line (start {x1:.3f} {y1:.3f}) (end {x2:.3f} {y2:.3f}) (stroke (width 0.05) (type dash)) (layer "F.Fab") (uuid "{_uuid(name + f"fab{i}")}"))')
     # courtyard only around the two plated ends (the turn itself is copper, not a body)
-    for k, y in enumerate((-lane_y, lane_y)):
+    for k, y in enumerate((-m * lane_y, m * lane_y)):
         lines.append(f'\t(fp_rect (start {x_pad - 0.65:.2f} {y - 0.65:.2f}) (end {x_pad + 0.65:.2f} {y + 0.65:.2f}) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd") (uuid "{_uuid(name + f"crt{k}")}"))')
-    for num, y in (("1", -lane_y), ("2", lane_y)):
+    for num, y in (("1", -m * lane_y), ("2", m * lane_y)):
         lines.append(f'\t(pad "{num}" thru_hole circle (at {x_pad:.3f} {y:.3f}) (size {pad_d} {pad_d}) (drill {drill}) (layers "*.Cu" "*.Mask") (uuid "{_uuid(name + "pad" + num)}"))')
     lines.append(")")
     (lib_dir / f"{name}.kicad_mod").write_text("\n".join(lines) + "\n", encoding="utf-8")
