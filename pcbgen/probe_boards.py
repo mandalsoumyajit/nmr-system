@@ -120,7 +120,8 @@ def build_main(pcb_path, proj_name: str, insts: list[dict], short_map: dict[str,
     L.place("C2B", 38.0, 3.4, 0, center=True)
 
     # --- RX balun on the balanced line, beyond 45 mm (stray B0 < 0.4 mT, section 8.3) ---------
-    L.place("T_RX", 47.5, 4.6, 0, center=True)
+    # (PWB-2-BLC, 1:2: turned 180 deg, its balanced pins 4/6 on the side that faces the match)
+    L.place("T_RX", 47.5, 4.6, 180, center=True)
 
     # --- T/R switch next to the control header, so every supply's vias sit in one cluster and
     # each supply island on In2 is a single piece.  A rotation cannot mirror the package, so the

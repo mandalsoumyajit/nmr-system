@@ -1,6 +1,6 @@
 {
- "sources": "fdcb1ed1a110bc877f106fa6b55705bc8203589958d74de46fafd3953ab001c5",
- "outputs": "8e5a2721468b20b895932f53803bd40dab100e6314136696cd34b2527bee1948",
+ "sources": "01cc5f4fff1295a1510515f58d51b316552452fc6bbc3bca0f1adbf8fa39afe3",
+ "outputs": "1085fd1557450ee8540b07f56ef221650668f453ad0b563be2ca442f4a5a131d",
  "project_settings": {
   "digest": "f87e92f175a509c3e163f27d81ca4c88d68dbadda8f3fe5362179b19d80b4708",
   "keys": [
@@ -217,6 +217,7 @@
   "unconnected": 0,
   "parity": 0,
   "ignored_drc_checks": 0,
-  "ignored_erc_checks": 0
+  "ignored_erc_checks": 0,
+  "sch_layout": 0
  }
 }

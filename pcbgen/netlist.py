@@ -51,6 +51,37 @@ def parse(path: pathlib.Path) -> dict[tuple[str, str], str]:
     return out
 
 
+def verify_intent(insts: list[dict], pins: dict[tuple[str, str], str]) -> list[str]:
+    """The schematic's connectivity against the pin map the generator placed: every pin of one
+    intended net on one exported net, and no exported net holding pins of two intended nets.
+    apply() takes the exported netlist as the truth, and DRC's parity compares the board with it,
+    so without this a label that failed to join (or a wire that touched the wrong pin) would carry
+    a split or a short into the board with every check clean."""
+    intended: dict[str, set[tuple[str, str]]] = {}
+    for inst in insts:
+        for pin, net in inst["pin_nets"].items():
+            if not net.startswith("NC"):
+                intended.setdefault(net, set()).add((inst["ref"], pin))
+    exported_of_intended: dict[str, set[str]] = {}
+    intended_of_exported: dict[str, set[str]] = {}
+    out = []
+    for net, members in intended.items():
+        for key in members:
+            full = pins.get(key)
+            if full is None:
+                out.append(f"{key[0]}.{key[1]} ({net}) is on no net in the schematic")
+                continue
+            exported_of_intended.setdefault(net, set()).add(full)
+            intended_of_exported.setdefault(full, set()).add(net)
+    for net, fulls in sorted(exported_of_intended.items()):
+        if len(fulls) > 1:
+            out.append(f"{net} is split in the schematic: {sorted(fulls)}")
+    for full, nets in sorted(intended_of_exported.items()):
+        if len(nets) > 1:
+            out.append(f"schematic net {full} shorts {sorted(nets)}")
+    return out
+
+
 def apply(insts: list[dict], pins: dict[tuple[str, str], str]) -> dict[str, str]:
     """Rewrite each instance's pin_nets with the schematic's full net names; return short->full."""
     short: dict[str, set[str]] = {}

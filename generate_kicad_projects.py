@@ -31,6 +31,7 @@ from __future__ import annotations
 import heapq
 import json
 import math
+import os
 import pathlib
 import subprocess
 import sys
@@ -334,6 +335,21 @@ def get_master_symbol_defs() -> dict[str, dict]:
         ],
         bw=20.32, bh=15.24, descr="Coilcraft PWB Series Wideband RF Balun / Transformer",
     )
+    # the same part drawn the other way round, for a balun whose balanced winding faces left: the
+    # secondary (6, 4) on the left, its centre tap (5) on the bottom edge (left of the value text)
+    # where its ground symbol hangs clear of the two lines, the primary (3, 2, 1) on the right
+    define(
+        "NMR:PWB_Balun_R", "T", "PWB2010L", "NMR_Custom:Coilcraft_PWB",
+        [
+            ("6", "SEC_6", -12.70,  2.54, 0, "passive"),
+            ("4", "SEC_4", -12.70, -2.54, 0, "passive"),
+            ("5", "SEC_CT", -7.62, -10.16, 90, "passive"),
+            ("3", "PRI_3",  12.70,  2.54, 180, "passive"),
+            ("2", "PRI_CT", 12.70,  0.00, 180, "passive"),
+            ("1", "PRI_1",  12.70, -2.54, 180, "passive"),
+        ],
+        bw=20.32, bh=15.24, descr="Coilcraft PWB Series Wideband RF Balun / Transformer",
+    )
     define(
         "NMR:GALI-74+", "U", "GALI-74+", "Package_TO_SOT_SMD:SOT-89-3",
         [
@@ -355,20 +371,25 @@ def get_master_symbol_defs() -> dict[str, dict]:
 
     # ADGS5412BCPZ: the part is made only in the 24-lead 4 x 4 mm LFCSP (CP-24-17); pin numbers
     # from docs/ADGS5412.pdf Table 9.  The exposed pad (footprint pad 25) is tied to VSS per the
-    # datasheet.  Left = switch terminals and SPI, right = supplies and the not-connected pins.
+    # datasheet.  Drawn for the probe's signal flow: left = the match side of each switch (D1 and S3
+    # on MATCH_P, D2 and S4 on MATCH_N, side by side) and SPI; right = the TX inputs (S1, S2), the
+    # RX outputs to the balun (D4 above D3, as the balun's pins lie) and the supplies.  Slots are
+    # 5.08 mm apart, +6 at the top; the not-connected pins fill the gaps between groups.
     adgs_left = [
-        ("1", "D1"), ("2", "S1"), ("18", "D2"), ("17", "S2"), ("14", "S3"), ("13", "D3"),
-        ("5", "S4"), ("6", "D4"), ("21", "~{CS}"), ("22", "SCLK"), ("23", "SDI"), ("20", "SDO"),
+        (6, "1", "D1"), (5, "14", "S3"), (4, "7", "NIC"), (3, "18", "D2"), (2, "5", "S4"),
+        (1, "8", "NIC"), (0, "10", "NIC"), (-1, "12", "NIC"),
+        (-2, "21", "~{CS}"), (-3, "22", "SCLK"), (-4, "23", "SDI"), (-6, "20", "SDO"),
     ]
     adgs_right = [
-        ("15", "VDD"), ("3", "VSS"), ("25", "EP(VSS)"), ("9", "RESET/VL"), ("4", "GND"), ("11", "GND"),
-        ("7", "NIC"), ("8", "NIC"), ("10", "NIC"), ("12", "NIC"), ("16", "NIC"), ("19", "NIC"), ("24", "NIC"),
+        (6, "2", "S1"), (5, "16", "NIC"), (4, "17", "S2"), (3, "19", "NIC"), (2, "24", "NIC"),
+        (1, "6", "D4"), (0, "13", "D3"),
+        (-1, "15", "VDD"), (-2, "3", "VSS"), (-3, "25", "EP(VSS)"), (-4, "9", "RESET/VL"), (-5, "4", "GND"), (-6, "11", "GND"),
     ]
     adgs_pins = []
-    for i, (pn, nm) in enumerate(adgs_left):
-        adgs_pins.append((pn, nm, -15.24, (6 - i) * 5.08, 0, "passive"))
-    for i, (pn, nm) in enumerate(adgs_right):
-        adgs_pins.append((pn, nm, 15.24, (6 - i) * 5.08, 180, "no_connect" if nm == "NIC" else "passive"))
+    for k, pn, nm in adgs_left:
+        adgs_pins.append((pn, nm, -15.24, k * 5.08, 0, "no_connect" if nm == "NIC" else "passive"))
+    for k, pn, nm in adgs_right:
+        adgs_pins.append((pn, nm, 15.24, k * 5.08, 180, "no_connect" if nm == "NIC" else "passive"))
     define(
         "NMR:ADGS5412", "U", "ADGS5412BCPZ", "Package_CSP:LFCSP-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm",
         adgs_pins, bw=25.40, bh=71.12, descr="ADI ADGS5412 +-15 V quad SPST switch, SPI controlled, LFCSP-24",
@@ -403,27 +424,21 @@ def get_master_symbol_defs() -> dict[str, dict]:
         ("NMR:INA240", "INA240A1D", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "TI INA240 High-Speed Current Sense Amplifier",
          [("8", "IN+"), ("1", "IN-"), ("7", "REF1"), ("3", "REF2")],
          [("5", "OUT"), ("6", "VS"), ("2", "GND"), ("4", "NC")]),
+        # (-IN above +IN, and SHDN beside V-: the sense line comes in on top and the set-point divider
+        # hangs below +IN without crossing it)
         ("NMR:TLV3501", "TLV3501AID", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "TI TLV3501 4.5ns Rail-to-Rail High-Speed Comparator",
-         [("3", "+IN"), ("2", "-IN"), ("8", "~{SHDN}"), ("1", "NC"), ("5", "NC")],
-         [("6", "OUT"), ("7", "V+"), ("4", "V-")]),
+         [("2", "-IN"), ("3", "+IN"), ("1", "NC"), ("5", "NC")],
+         [("6", "OUT"), ("7", "V+"), ("4", "V-"), ("8", "~{SHDN}")]),
         ("NMR:AD8410A", "AD8410AWBRZ", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "ADI AD8410A 2.2 MHz Current-Sense Amplifier, G = 20 V/V",
          [("8", "+IN"), ("1", "-IN"), ("7", "VREF1"), ("3", "VREF2")],
          [("5", "OUT"), ("6", "VS"), ("2", "GND"), ("4", "NC")]),
         ("NMR:74LVC2G04", "SN74LVC2G04DBVR", "Package_TO_SOT_SMD:SOT-23-6", "Dual Inverter, Low-Voltage CMOS",
          [("1", "1A"), ("3", "2A"), ("2", "GND")],
          [("6", "1Y"), ("4", "2Y"), ("5", "VCC")]),
-        ("NMR:74LVC2G32", "SN74LVC2G32DCTR", "Package_SO:SSOP-8_2.95x2.8mm_P0.65mm", "Dual 2-Input OR Gate, Low-Voltage CMOS",
-         [("1", "1A"), ("2", "1B"), ("5", "2A"), ("6", "2B"), ("4", "GND")],
-         [("7", "1Y"), ("3", "2Y"), ("8", "VCC")]),
         # TI TS5A3166 (docs/ts5a3166.pdf, SCDS186E) DBV SOT-23-5: 1 NO, 2 COM, 3 GND, 4 IN (high = ON), 5 V+
         ("NMR:TS5A3166", "TS5A3166DBVR", "Package_TO_SOT_SMD:SOT-23-5", "TI TS5A3166 0.9 ohm SPST Analog Switch",
          [("2", "COM"), ("4", "IN"), ("3", "GND")],
-         [("1", "NO"), ("5", "V+")]),
-        # Alpha & Omega (docs/ao3407a.pdf, ao3400a.pdf) SOT-23: 1 G, 2 S, 3 D; docs/ao4407a.pdf SOIC-8: 1-3 S, 4 G, 5-8 D
-        ("NMR:AO3407A", "AO3407A", "Package_TO_SOT_SMD:SOT-23", "AOS AO3407A -30 V -4.3 A P-MOSFET (VGS +-20 V)",
-         [("3", "D"), ("1", "G")], [("2", "S")]),
-        ("NMR:AO3400A", "AO3400A", "Package_TO_SOT_SMD:SOT-23", "AOS AO3400A 30 V 5.7 A N-MOSFET (VGS +-12 V)",
-         [("3", "D"), ("1", "G")], [("2", "S")]),
+         [("5", "V+"), ("1", "NO")]),
         ("NMR:Fuse", "Fuse", "Fuse:Fuse_1206_3216Metric", "Fuse",
          [("1", "1")], [("2", "2")]),
     ]
@@ -435,6 +450,26 @@ def get_master_symbol_defs() -> dict[str, dict]:
         for i, (pn, nm) in enumerate(r_pins):
             pins.append((pn, nm, 12.70, ((n - 1) / 2 - i) * 5.08, 180, "no_connect" if nm == "NC" else "passive"))
         define(sid, "U", val, fp_, pins, bw=20.32, bh=n * 5.08 + 2.54, descr=desc)
+    # Alpha & Omega (docs/ao3407a.pdf, ao3400a.pdf) SOT-23: 1 G, 2 S, 3 D; docs/ao4407a.pdf SOIC-8: 1-3 S,
+    # 4 G, 5-8 D.  The SOT-23 parts are drawn drain left, source right and the gate on the bottom edge
+    # (right of the value text), so the gate divider hangs below the transistor in line
+    for sid_, val_, desc_ in (("NMR:AO3407A", "AO3407A", "AOS AO3407A -30 V -4.3 A P-MOSFET (VGS +-20 V)"),
+                              ("NMR:AO3400A", "AO3400A", "AOS AO3400A 30 V 5.7 A N-MOSFET (VGS +-12 V)")):
+        define(sid_, "Q", val_, "Package_TO_SOT_SMD:SOT-23",
+               [("3", "D", -12.70, 0.0, 0, "passive"), ("2", "S", 12.70, 0.0, 180, "passive"),
+                ("1", "G", 7.62, -7.62, 90, "passive")],
+               bw=20.32, bh=10.16, descr=desc_)
+    # 74LVC2G32 dual OR, drawn so that 1A and 1B sit 10.16 mm apart, level with the 74LVC08 outputs
+    # that drive them (2Y and 3Y), and 2A/2B below them
+    define(
+        "NMR:74LVC2G32", "U", "SN74LVC2G32DCTR", "Package_SO:SSOP-8_2.95x2.8mm_P0.65mm",
+        [("1", "1A", -12.70, 12.70, 0, "passive"), ("2", "1B", -12.70, 2.54, 0, "passive"),
+         ("5", "2A", -12.70, -2.54, 0, "passive"), ("6", "2B", -12.70, -7.62, 0, "passive"),
+         ("4", "GND", -12.70, -12.70, 0, "passive"),
+         ("7", "1Y", 12.70, 7.62, 180, "passive"), ("3", "2Y", 12.70, -5.08, 180, "passive"),
+         ("8", "VCC", 12.70, -12.70, 180, "passive")],
+        bw=20.32, bh=33.02, descr="Dual 2-Input OR Gate, Low-Voltage CMOS",
+    )
     # AO4407A with its four drain pins stacked at one point and its three source pins at another (one
     # electrical pin each, as for any power MOSFET): drawn as a column, the sheet router joined them with
     # a wire that a label stub then met in a four-way junction
@@ -469,23 +504,21 @@ def get_master_symbol_defs() -> dict[str, dict]:
         bw=20.32, bh=25.40, descr="EPC2152 80V 15A ePower Stage Monolithic eGaN Half-Bridge",
     )
 
-    # Functional 74LVC08AD Symbol: Left = Control Inputs + Power/GND, Right = 4 Gate Outputs + Tied Inputs
-    lvc_left = [
-        ("1", "1A"), ("4", "2A"), ("9", "3A"), ("2", "1B"),
-        ("5", "2B"), ("10", "3B"), ("7", "GND"),
+    # 74LVC08AD drawn gate by gate: the inputs of gates 1-4 down the left in pairs (A over B), each
+    # output on the right level with the middle of its pair, GND and VCC at the bottom corners
+    lvc_pins = [
+        ("1", "1A", -12.70, 20.32, 0, "passive"), ("2", "1B", -12.70, 15.24, 0, "passive"),
+        ("4", "2A", -12.70, 10.16, 0, "passive"), ("5", "2B", -12.70, 5.08, 0, "passive"),
+        ("9", "3A", -12.70, 0.0, 0, "passive"), ("10", "3B", -12.70, -5.08, 0, "passive"),
+        ("12", "4A", -12.70, -10.16, 0, "passive"), ("13", "4B", -12.70, -15.24, 0, "passive"),
+        ("7", "GND", -12.70, -20.32, 0, "passive"),
+        ("3", "1Y", 12.70, 17.78, 180, "passive"), ("6", "2Y", 12.70, 7.62, 180, "passive"),
+        ("8", "3Y", 12.70, -2.54, 180, "passive"), ("11", "4Y", 12.70, -12.70, 180, "passive"),
+        ("14", "VCC", 12.70, -20.32, 180, "passive"),
     ]
-    lvc_right = [
-        ("3", "1Y"), ("6", "2Y"), ("11", "4Y"), ("8", "3Y"),
-        ("14", "VCC"), ("12", "4A"), ("13", "4B"),
-    ]
-    lvc_pins = []
-    for i in range(7):
-        y_pos = (3 - i) * 5.08
-        lvc_pins.append((lvc_left[i][0], lvc_left[i][1], -12.70, y_pos, 0, "passive"))
-        lvc_pins.append((lvc_right[i][0], lvc_right[i][1], 12.70, y_pos, 180, "passive"))
     define(
         "NMR:74LVC08AD", "U", "74LVC08AD", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
-        lvc_pins, bw=20.32, bh=35.56, descr="Quad 2-Input Gate Logic for Bang-Bang H-Bridge Control",
+        lvc_pins, bw=20.32, bh=48.26, descr="Quad 2-Input Gate Logic for Bang-Bang H-Bridge Control",
     )
 
     # Functional ISO7740DW Symbol: Left = Side 1 (AD3), Right = Side 2 (AFE, aligned A..D with J_PROBE_CTRL P5..P8)
@@ -651,6 +684,14 @@ def _power_instance_lines(proj_name: str, root_uuid: str, sid: str, ref: str, va
     ]
 
 
+# Title block of the A4 drawing sheet (bottom right, from its left / top edge, mm): nothing is routed
+# there.  A signal net whose pins span more than SCH_LABEL_SPAN grid steps (x + y) is drawn as labels.
+SCH_TITLE_BLOCK = (175.26, 162.56)
+SCH_LABEL_SPAN = 60
+# KiCad's stroke font, average advance per character over its size (capitals and digits)
+SCH_CHAR_W = 0.85
+
+
 class SubSheetBuilder:
     """Builds a spacious A4 child schematic sheet (`.kicad_sch`) with convention-driven
     symbol orientations, a 2.54 mm grid orthogonal wire router, automatic T-junctions,
@@ -683,6 +724,11 @@ class SubSheetBuilder:
         self.instances: list[dict] = []
         self.boxes: list[tuple[float, float, float, float, str]] = []
         self.notes: list[tuple[float, float, str]] = []
+        # nets drawn as a short stub and a label at every pin instead of a wire between them
+        self.label_nets: set[str] = set()
+        # nets that also appear on another sheet of the project (set by prune_single_ports): their
+        # labels must be global; a net only this sheet uses gets local labels
+        self.shared_nets: set[str] = set()
 
     def place(self, sym_id: str, ref: str, val: str, x: float, y: float, pin_nets: dict[str, str], fp_override: str | None = None) -> None:
         sdef = MASTER_SYMBOLS[sym_id]
@@ -702,6 +748,10 @@ class SubSheetBuilder:
 
     def add_box(self, x1: float, y1: float, x2: float, y2: float, title: str) -> None:
         self.boxes.append((x1, y1, x2, y2, title))
+
+    def labels(self, *nets: str) -> None:
+        """Connect these nets by labels at their pins, not by wires (long or cross-sheet runs)."""
+        self.label_nets.update(nets)
 
     def render(self) -> str:
         lines = [
@@ -748,6 +798,19 @@ class SubSheetBuilder:
         v_edge_owner: dict[tuple[int, int], str] = {}
         pin_records: list[dict] = []
 
+        # drawn extents (mm: x0, y0, x1, y1) of symbol bodies and visible text, so that a net label
+        # can be put where it covers nothing
+        occupied: list[tuple[float, float, float, float]] = []
+
+        def text_rect(s_: str, x_: float, y_: float, size_: float, just_: str) -> tuple[float, float, float, float]:
+            w_ = len(s_) * size_ * SCH_CHAR_W
+            x0_ = x_ if just_ == "left" else (x_ - w_ if just_ == "right" else x_ - w_ / 2)
+            return (x0_, y_ - size_ * 0.6, x0_ + w_, y_ + size_ * 0.6)
+
+        def is_free(r_: tuple[float, float, float, float]) -> bool:
+            return all(min(r_[2], o[2]) - max(r_[0], o[0]) <= 0.1 or min(r_[3], o[3]) - max(r_[1], o[1]) <= 0.1
+                       for o in occupied)
+
         def add_grid_seg(gx1: int, gy1: int, gx2: int, gy2: int, net: str) -> None:
             point_owner[(gx1, gy1)] = net
             point_owner[(gx2, gy2)] = net
@@ -776,9 +839,14 @@ class SubSheetBuilder:
             if orient == "V":
                 ref_pos = f"(at {sx + bw/2 + 1.8:.2f} {sy - 1.3:.2f} 0) (effects (font (size 1.15 1.15) bold) (justify left))"
                 val_pos = f"(at {sx + bw/2 + 1.8:.2f} {sy + 1.3:.2f} 0) (effects (font (size 1.0 1.0)) (justify left))"
+                occupied.append(text_rect(ref, sx + bw / 2 + 1.8, sy - 1.3, 1.15, "left"))
+                occupied.append(text_rect(val, sx + bw / 2 + 1.8, sy + 1.3, 1.0, "left"))
             else:
                 ref_pos = f"(at {sx:.2f} {sy - bh/2 - 1.9:.2f} 0) (effects (font (size 1.2 1.2) bold))"
                 val_pos = f"(at {sx:.2f} {sy + bh/2 + 1.9:.2f} 0) (effects (font (size 1.0 1.0)))"
+                occupied.append(text_rect(ref, sx, sy - bh / 2 - 1.9, 1.2, "center"))
+                occupied.append(text_rect(val, sx, sy + bh / 2 + 1.9, 1.0, "center"))
+            occupied.append((sx - bw / 2, sy - bh / 2, sx + bw / 2, sy + bh / 2))
 
             lines.extend([
                 "\t(symbol",
@@ -853,6 +921,21 @@ class SubSheetBuilder:
                     "egy": egy,
                     "pang": pang,
                 })
+
+        # Routing window: nothing is drawn outside the sheet's dashed box, under the box's title or in
+        # the title block (bottom right of the A4 frame), so a wire that cannot find a way inside
+        # becomes a pair of labels instead of a detour round the sheet
+        if self.boxes:
+            bx1, by1, bx2, by2, _ = self.boxes[0]
+            win = (int(math.ceil(bx1 / 2.54)) + 1, int(math.ceil((by1 + 6.5) / 2.54)),
+                   int(math.floor(bx2 / 2.54)) - 1, int(math.floor(by2 / 2.54)) - 1)
+        else:
+            win = (4, 4, NX - 5, NY - 5)
+        for wx in range(NX):
+            for wy in range(NY):
+                in_tb = wx * 2.54 >= SCH_TITLE_BLOCK[0] and wy * 2.54 >= SCH_TITLE_BLOCK[1]
+                if in_tb or not (win[0] <= wx <= win[2] and win[1] <= wy <= win[3]):
+                    blocked_body[wx][wy] = True
 
         # Unblock escape points so the router can enter/exit them freely for their own net
         for pr in pin_records:
@@ -947,6 +1030,7 @@ class SubSheetBuilder:
             pwr_uuid = det_uuid(f"{self.proj_name}_{self.filename}_{pwr_ref}")
             px_mm, py_mm = sx_g * 2.54, sy_g * 2.54
             val_y_mm = py_mm + 2.85 if is_gnd else py_mm - 2.20
+            occupied.append(text_rect(net_name, px_mm, val_y_mm, 0.85, "center"))
             lines.extend([
                 "\t(symbol",
                 f'\t\t(lib_id "{psid}")',
@@ -987,13 +1071,22 @@ class SubSheetBuilder:
                     flag_lib_needed.append(True)
 
         # --- Group ONLY signal pins by net into clusters ---
+        label_mode_nets: set[str] = set()
         pins_by_net: dict[str, list[dict]] = {}
         for pr in signal_pins:
             pins_by_net.setdefault(pr["net"], []).append(pr)
 
-        clusters: list[tuple[str, list[dict]]] = [
-            (net_name, plist) for net_name, plist in pins_by_net.items()
-        ]
+        clusters: list[tuple[str, list[dict]]] = []
+        for net_name, plist in pins_by_net.items():
+            xs_n = [p["egx"] for p in plist]
+            ys_n = [p["egy"] for p in plist]
+            span_n = (max(xs_n) - min(xs_n)) + (max(ys_n) - min(ys_n))
+            if len(plist) > 1 and (net_name in self.label_nets or span_n > SCH_LABEL_SPAN):
+                # one singleton cluster per pin: each gets its stub and label below
+                label_mode_nets.add(net_name)
+                clusters.extend((net_name, [p_]) for p_ in plist)
+            else:
+                clusters.append((net_name, plist))
 
         # Sort signal clusters: compact span first, then longer signal nets
         def cluster_sort_key(item: tuple[str, list[dict]]) -> tuple[float, str]:
@@ -1137,19 +1230,23 @@ class SubSheetBuilder:
                             if (p1x - prev_x == 0) != (p2x - p1x == 0):
                                 hard_terminal[(p1x, p1y)] = net_name
                 else:
+                    # no way through: this net is drawn as labels at its pieces
+                    label_mode_nets.add(net_name)
                     routed_clusters.append((net_name, [target_pin], {(goal[0], goal[1])}))
 
             routed_clusters.append((net_name, clist, tree_pts))
 
         # --- Emit ONE clean label per routed signal cluster ---
         emitted_hlabels: set[str] = set()
+        wired_labels: list[tuple[int, str, list[dict]]] = []
         port_set = set(self.ports)
         clusters_per_net: dict[str, int] = {}
         for net_name, _, _ in routed_clusters:
             clusters_per_net[net_name] = clusters_per_net.get(net_name, 0) + 1
 
         for c_idx, (net_name, clist, tree_pts) in enumerate(routed_clusters):
-            is_port_hlbl = (net_name in port_set) and (net_name not in emitted_hlabels)
+            # a port net drawn as labels gets a hierarchical label at every pin
+            is_port_hlbl = (net_name in port_set) and (net_name not in emitted_hlabels or net_name in label_mode_nets)
             needs_flag = is_port_hlbl or (net_name in port_set) or (clusters_per_net[net_name] > 1) or (len(clist) == 1)
 
             if needs_flag:
@@ -1182,8 +1279,18 @@ class SubSheetBuilder:
                 lx_mm, ly_mm = best_lbl_pt[0] * 2.54, best_lbl_pt[1] * 2.54
                 lang = best_lbl_pt[2]
                 just = "right" if lang == 180 else ("left" if lang == 0 else ("left" if lang == 90 else "right"))
+                lw_ = len(net_name) * 0.95 * SCH_CHAR_W + 1.5
+                occupied.append({0: (lx_mm, ly_mm - 0.7, lx_mm + lw_, ly_mm + 0.7),
+                                 180: (lx_mm - lw_, ly_mm - 0.7, lx_mm, ly_mm + 0.7),
+                                 90: (lx_mm - 0.7, ly_mm - lw_, lx_mm + 0.7, ly_mm),
+                                 270: (lx_mm - 0.7, ly_mm, lx_mm + 0.7, ly_mm + lw_)}[lang])
 
-                if is_port_hlbl:
+                if net_name in label_mode_nets and net_name not in port_set and net_name not in self.shared_nets:
+                    ljust = "right bottom" if lang in (180, 270) else "left bottom"
+                    lines.append(
+                        f'\t(label "{net_name}" (at {lx_mm:.2f} {ly_mm:.2f} {lang}) (effects (font (size 0.95 0.95)) (justify {ljust})) (uuid "{det_uuid(f"{self.filename}_llbl_{c_idx}_{net_name}")}"))'
+                    )
+                elif is_port_hlbl:
                     emitted_hlabels.add(net_name)
                     lines.append(
                         f'\t(hierarchical_label "{net_name}" (shape bidirectional) (at {lx_mm:.2f} {ly_mm:.2f} {lang}) (effects (font (size 1.0 1.0) bold) (justify {just})) (uuid "{det_uuid(f"{self.filename}_hlbl_{c_idx}_{net_name}")}"))'
@@ -1193,17 +1300,46 @@ class SubSheetBuilder:
                         f'\t(global_label "{net_name}" (shape bidirectional) (at {lx_mm:.2f} {ly_mm:.2f} {lang}) (effects (font (size 0.95 0.95)) (justify {just})) (uuid "{det_uuid(f"{self.filename}_glbl_{c_idx}_{net_name}")}") (property "Intersheetrefs" "${{INTERSHEET_REFS}}" (at 0 0 0) (effects (font (size 1.0 1.0)) (hide yes))))'
                     )
             else:
-                # Internal fully-wired net: place a clean wire net label `(label ...)` on a horizontal wire segment
-                h_pts = sorted((gx, gy) for (gx, gy), eo in h_edge_owner.items() if eo == net_name)
-                if h_pts:
-                    mid_pt = h_pts[len(h_pts) // 2]
-                    wx_mm, wy_mm = mid_pt[0] * 2.54, mid_pt[1] * 2.54
+                wired_labels.append((c_idx, net_name, clist))
+
+        # Internal fully-wired nets, after every flag is down: a label on one of the net's horizontal
+        # runs, the longest first, at the first spot along it where the text covers no symbol, text or
+        # label (else at the start of the longest run)
+        for c_idx, net_name, clist in wired_labels:
+            h_set = {pt for pt, eo in h_edge_owner.items() if eo == net_name}
+            runs: list[tuple[int, int, int]] = []
+            for (gx, gy) in h_set:
+                if (gx - 1, gy) in h_set:
+                    continue
+                n_run = 0
+                while (gx + n_run, gy) in h_set:
+                    n_run += 1
+                runs.append((n_run, gx, gy))
+            runs.sort(key=lambda r_: (-r_[0], r_[2], r_[1]))
+            tw_ = len(net_name) * 0.85 * SCH_CHAR_W
+            spot: tuple[float, float] | None = None
+            for n_run, gx, gy in runs:
+                for k_ in range(n_run):
+                    x_mm = (gx + k_) * 2.54 + 0.5
+                    if x_mm + tw_ > (gx + n_run) * 2.54 + 0.01:
+                        break
+                    r_ = (x_mm, gy * 2.54 - 1.3, x_mm + tw_, gy * 2.54 - 0.1)
+                    if is_free(r_):
+                        spot = (x_mm, gy * 2.54)
+                        break
+                if spot is not None:
+                    break
+            if spot is None:
+                if runs:
+                    n_run, gx, gy = runs[0]
+                    spot = ((gx + (1 if n_run > 2 else 0)) * 2.54 + 0.5, gy * 2.54)
                 else:
-                    pr0 = clist[0]
-                    wx_mm, wy_mm = pr0["egx"] * 2.54, pr0["egy"] * 2.54
-                lines.append(
-                    f'\t(label "{net_name}" (at {wx_mm:.2f} {wy_mm:.2f} 0) (fields_autoplaced yes) (effects (font (size 0.85 0.85)) (justify left bottom)) (uuid "{det_uuid(f"{self.filename}_nlbl_{c_idx}_{net_name}")}"))'
-                )
+                    spot = (clist[0]["egx"] * 2.54, clist[0]["egy"] * 2.54)
+            wx_mm, wy_mm = spot
+            occupied.append((wx_mm, wy_mm - 1.3, wx_mm + tw_, wy_mm - 0.1))
+            lines.append(
+                f'\t(label "{net_name}" (at {wx_mm:.2f} {wy_mm:.2f} 0) (fields_autoplaced yes) (effects (font (size 0.85 0.85)) (justify left bottom)) (uuid "{det_uuid(f"{self.filename}_nlbl_{c_idx}_{net_name}")}"))'
+            )
 
         # --- Emit merged maximal collinear `(wire ...)` segments and automatic `(junction ...)` dots ---
         all_nets_on_sheet = sorted(set( list(h_edge_owner.values()) + list(v_edge_owner.values()) ))
@@ -1285,6 +1421,13 @@ def prune_single_ports(subsheets: list) -> None:
             counts[p_] = counts.get(p_, 0) + 1
     for sub in subsheets:
         sub.ports = [p_ for p_ in sub.ports if counts[p_] > 1]
+    sheets_of: dict[str, set[int]] = {}
+    for i_, sub in enumerate(subsheets):
+        for inst in sub.instances:
+            for n_ in inst["pin_nets"].values():
+                sheets_of.setdefault(n_, set()).add(i_)
+    for sub in subsheets:
+        sub.shared_nets = {n_ for n_, ss in sheets_of.items() if len(ss) > 1}
 
 
 def build_root_sheet_text(
@@ -1497,43 +1640,28 @@ def build_project_1_probe_main() -> dict:
     s2.place("NMR:C", "C2A", "47pF_C0G_100V_MatchP", G(80), G(31), {"1": "COIL_P", "2": "MATCH_P"})
     s2.place("NMR:C", "C2B", "47pF_C0G_100V_MatchN", G(80), G(37), {"1": "COIL_N", "2": "MATCH_N"})
 
-    # Sheet 3: ADGS5412 Quad SPST T/R Duplexer, Decoupling C3..C8, PWB2010L RX Balun, Diff TX Coax, & M3 Standoffs (A4)
+    # Sheet 3: ADGS5412 Quad SPST T/R Duplexer, Decoupling C3..C8, PWB-2-BLC RX Balun, Diff TX Coax, & M2 Standoffs (A4)
     s3 = SubSheetBuilder(
         proj_name, "probe_duplexer_baluns.kicad_sch",
         "2_ADGS5412_Duplexer_And_PWB2010L_Baluns",
-        "Sheet 3: ADGS5412 Duplexer, RX Balun, Diff TX Coax & M3 Holes",
+        "Sheet 3: ADGS5412 Duplexer, RX Balun, Diff TX Coax & M2 Holes",
         3, root_uuid, det_uuid(f"{proj_name}_s3_sym"),
         comment1="ADGS5412BCPZ (LFCSP-24) 28 mm from the coil, decoupled on F.Cu at its pins",
-        comment2="PWB2010L RX balun + differential TX coax (J_TX_P, J_TX_N) + 4x M3 holes",
+        comment2="PWB-2-BLC 1:2 RX balun + TS5A3166 RX clamp + differential TX coax + 4x M2 holes",
         ports=["MATCH_P", "MATCH_N"],
     )
-    s3.add_box(12.0, 14.0, 283.0, 170.0, "PWB2010L 2:1 RX Balun -> ADGS5412 T/R Duplexer (Series SW3 + Shunt Clamp SW4 | Diff Series TX SW1, SW2), Decoupling, & M3 Holes")
+    s3.add_box(12.0, 14.0, 283.0, 170.0, "ADGS5412 T/R Switch (TX: SW1, SW2 | RX: SW3, SW4 in MATCH_P/N) -> PWB-2-BLC 1:2 RX Balun -> TS5A3166 RX Clamp, & M2 Holes")
+    # Left to right: the match (ports MATCH_P/N) and its bleeders, the switch, then the TX coax at
+    # the top right of it and the RX path below: balun, clamp, RX SMA.  The control header sits at
+    # the left with its SPI rows level with the switch's SPI pins.
+    # docs/ADGS5412.pdf Table 9: SW1 = D1/S1, SW2 = D2/S2, SW3 = D3/S3, SW4 = D4/S4; EP to VSS.
     # RX: SW3 and SW4 are series switches in MATCH_P and MATCH_N ahead of the balun (each OFF switch
     # sees only its own leg, about +-8.5 V pk in TX, inside the +-12 V rails; with the switch after the
-    # 1:1 balun it saw the full ~17 V pk differential to ground), and a TS5A3166 shunts the 50 ohm RX
+    # balun it saw the full ~17 V pk differential to ground), and a TS5A3166 shunts the 50 ohm RX
     # line to ground during TX, driven straight from AD3 DIO10 through the isolator (TR_GATE_ISO, high
     # = TX = clamp on; the ISO7740's outputs default high, so an undriven AD3 leaves it clamped).
-    # The PWB2010L is 1:1 (Coilcraft Doc 591-2, type B).
     s3.place(
-        "NMR:PWB_Balun", "T_RX", "PWB2010L_1:1_RX", G(28), G(17),
-        {"1": "RX_BAL_P", "2": "NC_TRX_2", "3": "RX_BAL_N", "6": "RX_50_OUT", "5": "NC_TRX_5", "4": "GND_AFE"},
-    )
-    s3.place(
-        "NMR:Conn_8Pin_R", "J_AFE_CTRL", "IDC_2x04_IsoSPI_Pwr", G(14), G(34),
-        {
-            "1": "+12V_AFE", "2": "-12V_AFE", "3": "+5V_AFE", "4": "GND_AFE",
-            "5": "SPI_CS_ISO", "6": "SPI_SCLK_ISO", "7": "SPI_SDI_ISO", "8": "TR_GATE_ISO",
-        },
-    )
-    s3.place("NMR:TS5A3166", "U_CLAMP", "TS5A3166DBVR_RX_Clamp", G(78), G(14),
-             {"2": "RX_50_OUT", "1": "GND_AFE", "3": "GND_AFE", "4": "TR_GATE_ISO", "5": "+5V_AFE"})
-    s3.place("NMR:C_V", "C_CLAMP_DEC", "100nF_Clamp_Dec", G(88), G(16), {"1": "+5V_AFE", "2": "GND_AFE"})
-    # DC path for the tank in RX (C2A/C2B block DC and the balun has no primary centre tap)
-    s3.place("NMR:R_V", "R_BLEED_P", "100k_Bleed", G(40), G(10), {"1": "MATCH_P", "2": "GND_AFE"})
-    s3.place("NMR:R_V", "R_BLEED_N", "100k_Bleed", G(46), G(10), {"1": "MATCH_N", "2": "GND_AFE"})
-    # docs/ADGS5412.pdf Table 9: SW1 = D1/S1, SW2 = D2/S2, SW3 = D3/S3, SW4 = D4/S4; EP to VSS
-    s3.place(
-        "NMR:ADGS5412", "U1", "ADGS5412BCPZ", G(56), G(26),
+        "NMR:ADGS5412", "U1", "ADGS5412BCPZ", G(46), G(32),
         {
             "1": "MATCH_P", "2": "TX_IN_P", "18": "MATCH_N", "17": "TX_IN_N",
             "14": "MATCH_P", "13": "RX_BAL_P", "5": "MATCH_N", "6": "RX_BAL_N",
@@ -1543,12 +1671,36 @@ def build_project_1_probe_main() -> dict:
             "19": "NC_U1_19", "24": "NC_U1_24",
         },
     )
+    # DC path for the tank in RX (C2A/C2B block DC); the balun's grounded centre tap is a second
+    # one only while SW3/SW4 are on
+    s3.place("NMR:R_V", "R_BLEED_P", "100k_Bleed", G(28), G(25), {"1": "MATCH_P", "2": "GND_AFE"})
+    s3.place("NMR:R_V", "R_BLEED_N", "100k_Bleed", G(32), G(29), {"1": "MATCH_N", "2": "GND_AFE"})
+    s3.place(
+        "NMR:Conn_8Pin_R", "J_AFE_CTRL", "IDC_2x04_IsoSPI_Pwr", G(14), G(37),
+        {
+            "1": "+12V_AFE", "2": "-12V_AFE", "3": "+5V_AFE", "4": "GND_AFE",
+            "5": "SPI_CS_ISO", "6": "SPI_SCLK_ISO", "7": "SPI_SDI_ISO", "8": "TR_GATE_ISO",
+        },
+    )
     # SDO is open drain (Table 9): pulled up to VL.  Nothing carries it off the board (the IDC's
-    # pin 8 is unused here), so register readback means probing R_SDO's pad
-    s3.place("NMR:R_V", "R_SDO", "10k", G(88), G(46), {"1": "+5V_AFE", "2": "ADGS_SDO"})
-    s3.place("NMR:Conn_SMA", "J_RX", "SMA_RX_50Ohm_VNA", G(96), G(16), {"1": "RX_50_OUT", "2": "GND_AFE"}, fp_override="Connector_Coaxial:SMA_Amphenol_132134_Vertical")
-    s3.place("NMR:Conn_SMA", "J_TX_P", "SMA_TX_P_50Ohm", G(96), G(26), {"1": "TX_IN_P", "2": "GND_AFE"}, fp_override="Connector_Coaxial:SMA_Amphenol_132134_Vertical")
-    s3.place("NMR:Conn_SMA", "J_TX_N", "SMA_TX_N_50Ohm", G(96), G(34), {"1": "TX_IN_N", "2": "GND_AFE"}, fp_override="Connector_Coaxial:SMA_Amphenol_132134_Vertical")
+    # pin 8 is TR_GATE), so register readback means probing R_SDO's pad
+    s3.place("NMR:R", "R_SDO", "10k", G(31), G(44), {"1": "+5V_AFE", "2": "ADGS_SDO"})
+    s3.place("NMR:Conn_SMA", "J_TX_P", "SMA_TX_P_50Ohm", G(106), G(17), {"1": "TX_IN_P", "2": "GND_AFE"}, fp_override="Connector_Coaxial:SMA_Amphenol_132134_Vertical")
+    s3.place("NMR:Conn_SMA", "J_TX_N", "SMA_TX_N_50Ohm", G(106), G(23), {"1": "TX_IN_N", "2": "GND_AFE"}, fp_override="Connector_Coaxial:SMA_Amphenol_132134_Vertical")
+    # The balun is a Coilcraft PWB-2-BLC (Doc 591-2, type B, 1:2: 0.20-400 MHz, 0.35 dB), so the
+    # match sees the GALI-74+ 50 ohm as the 100 ohm section 6 designed for; primary (pins 1-3) on
+    # the 50 ohm side, secondary (6-4) on the balanced side with its centre tap (5) grounded.  Which
+    # end of each winding is which only sets the RX phase, so the pins are the ones that keep each
+    # net on the pad it had before, with the part turned 180 deg on the board.
+    s3.place(
+        "NMR:PWB_Balun_R", "T_RX", "PWB-2-BLC_1:2_RX", G(68), G(31),
+        {"4": "RX_BAL_P", "5": "GND_AFE", "6": "RX_BAL_N", "3": "RX_50_OUT", "2": "NC_TRX_2", "1": "GND_AFE"},
+    )
+    s3.place("NMR:TS5A3166", "U_CLAMP", "TS5A3166DBVR_RX_Clamp", G(88), G(32),
+             {"2": "RX_50_OUT", "1": "GND_AFE", "3": "GND_AFE", "4": "TR_GATE_ISO", "5": "+5V_AFE"})
+    s3.place("NMR:C_V", "C_CLAMP_DEC", "100nF_Clamp_Dec", G(99), G(33), {"1": "+5V_AFE", "2": "GND_AFE"})
+    s3.place("NMR:Conn_SMA", "J_RX", "SMA_RX_50Ohm_VNA", G(90), G(23), {"1": "RX_50_OUT", "2": "GND_AFE"}, fp_override="Connector_Coaxial:SMA_Amphenol_132134_Vertical")
+    s3.labels("TR_GATE_ISO", "TX_IN_P", "TX_IN_N")
     # Vertical Top-to-Bottom Supply Decoupling Banks (+12V_AFE, -12V_AFE, +5V_AFE -> GND_AFE)
     s3.place("NMR:C_V", "C3", "100nF_VDD", G(22), G(54), {"1": "+12V_AFE", "2": "GND_AFE"})
     s3.place("NMR:C_V", "C6", "4.7uF_25V_X7R_VDD", G(32), G(54), {"1": "+12V_AFE", "2": "GND_AFE"})
@@ -1611,7 +1763,13 @@ def build_project_1_probe_main() -> dict:
 
     all_insts = [inst for sub in subsheets for inst in sub.instances]
     net_pins = netlist.parse(netlist.export(sch_path, proj_dir / f"{proj_name}.net"))
+    bad_nets = netlist.verify_intent(all_insts, net_pins)
+    if bad_nets:
+        raise SystemExit(f"{proj_name}: the schematic does not connect what the generator placed:\n  "
+                         + "\n  ".join(bad_nets))
     short_map = netlist.apply(all_insts, net_pins)
+    if SCH_ONLY:
+        return {"name": proj_name, "sch": sch_path, "pcb": None, "dir": proj_dir}
     pcb_path = probe_boards.build_main(proj_dir / f"{proj_name}.kicad_pcb", proj_name, all_insts, short_map)
     return {"name": proj_name, "sch": sch_path, "pcb": pcb_path, "dir": proj_dir, "sheets": 4}
 
@@ -1668,7 +1826,13 @@ def build_project_2_probe_aux_top() -> dict:
 
     all_insts = [inst for sub in subsheets for inst in sub.instances]
     net_pins = netlist.parse(netlist.export(sch_path, proj_dir / f"{proj_name}.net"))
+    bad_nets = netlist.verify_intent(all_insts, net_pins)
+    if bad_nets:
+        raise SystemExit(f"{proj_name}: the schematic does not connect what the generator placed:\n  "
+                         + "\n  ".join(bad_nets))
     short_map = netlist.apply(all_insts, net_pins)
+    if SCH_ONLY:
+        return {"name": proj_name, "sch": sch_path, "pcb": None, "dir": proj_dir}
     pcb_path = probe_boards.build_aux(proj_dir / f"{proj_name}.kicad_pcb", proj_name, all_insts, short_map)
     return {"name": proj_name, "sch": sch_path, "pcb": pcb_path, "dir": proj_dir, "sheets": 2}
 
@@ -1782,12 +1946,12 @@ def build_project_3_afe_board() -> dict:
     # the 400 ohm across the secondary that every receiver simulation has (simulate_gali74_ltc6269_
     # ltspice.py, simulate_bandpass_retune.py): without it the PWB1040L drives the AD3's 1 Mohm input
     # through an unterminated cable and the response is not the simulated one
-    s3.place("NMR:R_V", "R_CH1_TERM", "402R_1%", G(100), G(44), {"1": "CH1_RF_OUT", "2": "GND_AD3"})
+    s3.place("NMR:R_V", "R_CH1_TERM", "402R_1%", G(106), G(39), {"1": "CH1_RF_OUT", "2": "GND_AD3"})
     # the 5 V mid-rail reference for both stages
     s3.place("NMR:R_V", "R_VREF1", "10k", G(88), G(58), {"1": "+10V_LT3042", "2": "BPF_VREF"})
     s3.place("NMR:R_V", "R_VREF2", "10k", G(94), G(58), {"1": "BPF_VREF", "2": "GND_AFE"})
     s3.place("NMR:C_V", "C_VREF", "100nF", G(100), G(58), {"1": "BPF_VREF", "2": "GND_AFE"})
-    s3.place("NMR:Conn_SMA", "J_CH1_OUT", "SMA_AD3_CH1_Coax", G(104), G(49), {"1": "CH1_RF_OUT", "2": "GND_AD3"})
+    s3.place("NMR:Conn_SMA", "J_CH1_OUT", "SMA_AD3_CH1_Coax", G(108), G(48), {"1": "CH1_RF_OUT", "2": "GND_AD3"})
 
     # Bottom Tier: Per-Stage +10V_LT3042 Decoupling Capacitors (Vertical Top-to-Bottom)
     s3.place("NMR:C_V", "C_BPF1_DEC", "100nF_BPF1_Dec", G(30), G(56), {"1": "+10V_LT3042", "2": "GND_AFE"})
@@ -1810,41 +1974,44 @@ def build_project_3_afe_board() -> dict:
     # whose channel then turns on (gate held at half the rail by 470k/470k, 6 V on a full 12.6 V pack:
     # within the AO3400A's +-12 V, and both are specified on at 4.5 V, a 9 V pack)
     s4.place("NMR:ScrewTerm_3Pin_R", "J_BAT_AFE", "ScrewTerm_+-12V_AFE", G(14), G(16), {"1": "BAT_P12", "2": "GND_AFE", "3": "BAT_N12"})
-    s4.place("NMR:Fuse", "F_AFE_P", "2A_Fast_Littelfuse_0466002.NR", G(14), G(44), {"1": "BAT_P12", "2": "BAT_P12_F"})
-    s4.place("NMR:AO3407A", "Q_REV_P", "AO3407A_RevPol", G(26), G(44), {"3": "BAT_P12_F", "2": "+12V_AFE", "1": "QP_GATE"})
-    s4.place("NMR:R_V", "R_QP1", "470k", G(36), G(44), {"1": "+12V_AFE", "2": "QP_GATE"})
-    s4.place("NMR:R_V", "R_QP2", "470k", G(42), G(44), {"1": "QP_GATE", "2": "GND_AFE"})
-    s4.place("NMR:Fuse", "F_AFE_N", "2A_Fast_Littelfuse_0466002.NR", G(14), G(54), {"1": "BAT_N12", "2": "BAT_N12_F"})
-    s4.place("NMR:AO3400A", "Q_REV_N", "AO3400A_RevPol", G(26), G(54), {"3": "BAT_N12_F", "2": "-12V_AFE", "1": "QN_GATE"})
-    s4.place("NMR:R_V", "R_QN1", "470k", G(36), G(54), {"1": "-12V_AFE", "2": "QN_GATE"})
-    s4.place("NMR:R_V", "R_QN2", "470k", G(42), G(54), {"1": "QN_GATE", "2": "GND_AFE"})
+    # (left column, below the battery terminal: fuse -> MOSFET -> rail, the gate divider under each;
+    # the terminal's two battery leads reach the fuses by label)
+    s4.place("NMR:Fuse", "F_AFE_P", "2A_Fast_Littelfuse_0466002.NR", G(16), G(32), {"1": "BAT_P12", "2": "BAT_P12_F"})
+    s4.place("NMR:AO3407A", "Q_REV_P", "AO3407A_RevPol", G(32), G(32), {"3": "BAT_P12_F", "2": "+12V_AFE", "1": "QP_GATE"})
+    s4.place("NMR:R", "R_QP1", "470k", G(39), G(36), {"1": "QP_GATE", "2": "+12V_AFE"})
+    s4.place("NMR:R_V", "R_QP2", "470k", G(35), G(39), {"1": "QP_GATE", "2": "GND_AFE"})
+    s4.place("NMR:Fuse", "F_AFE_N", "2A_Fast_Littelfuse_0466002.NR", G(16), G(48), {"1": "BAT_N12", "2": "BAT_N12_F"})
+    s4.place("NMR:AO3400A", "Q_REV_N", "AO3400A_RevPol", G(32), G(48), {"3": "BAT_N12_F", "2": "-12V_AFE", "1": "QN_GATE"})
+    s4.place("NMR:R", "R_QN1", "470k", G(39), G(52), {"1": "QN_GATE", "2": "-12V_AFE"})
+    s4.place("NMR:R_V", "R_QN2", "470k", G(35), G(55), {"1": "QN_GATE", "2": "GND_AFE"})
+    s4.labels("BAT_P12", "BAT_N12")
     s4.place("NMR:C_V", "C_LDO_IN", "4.7uF_25V_LDO_In", G(28), G(16), {"1": "+12V_AFE", "2": "GND_AFE"})
     s4.place(
-        "NMR:LT3042", "U_LDO", "LT3042EDD_+10V_RX", G(46), G(16),
+        "NMR:LT3042", "U_LDO", "LT3042EDD_+10V_RX", G(52), G(16),
         {
             "1": "+12V_AFE", "2": "+12V_AFE", "3": "+12V_AFE", "4": "NC_LDO_PG", "5": "GND_AFE",
             "6": "+12V_AFE", "7": "LT3042_SET", "8": "GND_AFE", "9": "+10V_LT3042", "10": "+10V_LT3042", "11": "GND_AFE",
         },
     )
-    s4.place("NMR:R_V", "R_SET", "100k_0.1%", G(64), G(18), {"1": "LT3042_SET", "2": "GND_AFE"})
-    s4.place("NMR:C_V", "C_SET", "4.7uF_X7R", G(76), G(18), {"1": "LT3042_SET", "2": "GND_AFE"})
-    s4.place("NMR:C_V", "C_LDO_OUT", "10uF_X7R", G(90), G(16), {"1": "+10V_LT3042", "2": "GND_AFE"})
+    s4.place("NMR:R_V", "R_SET", "100k_0.1%", G(70), G(18), {"1": "LT3042_SET", "2": "GND_AFE"})
+    s4.place("NMR:C_V", "C_SET", "4.7uF_X7R", G(82), G(18), {"1": "LT3042_SET", "2": "GND_AFE"})
+    s4.place("NMR:C_V", "C_LDO_OUT", "10uF_X7R", G(96), G(16), {"1": "+10V_LT3042", "2": "GND_AFE"})
 
     s4.place(
-        "NMR:LT3042", "U_LDO_5V", "LT3042EDD_+5V_AFE", G(46), G(33),
+        "NMR:LT3042", "U_LDO_5V", "LT3042EDD_+5V_AFE", G(52), G(33),
         {
             "1": "+12V_AFE", "2": "+12V_AFE", "3": "+12V_AFE", "4": "NC_LDO5_PG", "5": "GND_AFE",
             "6": "+12V_AFE", "7": "LT3042_SET5", "8": "GND_AFE", "9": "+5V_AFE", "10": "+5V_AFE", "11": "GND_AFE",
         },
     )
-    s4.place("NMR:R_V", "R_SET_5V", "49.9k_0.1%", G(64), G(35), {"1": "LT3042_SET5", "2": "GND_AFE"})
-    s4.place("NMR:C_V", "C_SET_5V", "1.0uF_X7R", G(76), G(35), {"1": "LT3042_SET5", "2": "GND_AFE"})
+    s4.place("NMR:R_V", "R_SET_5V", "49.9k_0.1%", G(70), G(35), {"1": "LT3042_SET5", "2": "GND_AFE"})
+    s4.place("NMR:C_V", "C_SET_5V", "1.0uF_X7R", G(82), G(35), {"1": "LT3042_SET5", "2": "GND_AFE"})
     # the LT3042 needs >= 4.7 uF at its output; a 4.7 uF X7R 0805 keeps about 3 uF at 5 V of bias
-    s4.place("NMR:C_V", "C_5V_OUT", "10uF_16V_X7R", G(90), G(33), {"1": "+5V_AFE", "2": "GND_AFE"})
+    s4.place("NMR:C_V", "C_5V_OUT", "10uF_16V_X7R", G(96), G(33), {"1": "+5V_AFE", "2": "GND_AFE"})
 
-    s4.place("NMR:C_V", "C_ISO_D1", "100nF_VCC1_Dec", G(18), G(54), {"1": "+3V3_AD3", "2": "GND_AD3"})
+    s4.place("NMR:C_V", "C_ISO_D1", "100nF_VCC1_Dec", G(44), G(58), {"1": "+3V3_AD3", "2": "GND_AD3"})
     s4.place(
-        "NMR:ISO7740DW", "U_ISO", "ISO7740DW", G(46), G(54),
+        "NMR:ISO7740DW", "U_ISO", "ISO7740DW", G(62), G(54),
         {
             "1": "+3V3_AD3", "2": "GND_AD3", "3": "AD3_SPI_CS", "4": "AD3_SPI_SCLK",
             "5": "AD3_SPI_SDI", "6": "AD3_TR_GATE", "7": "+3V3_AD3", "8": "GND_AD3",
@@ -1852,7 +2019,8 @@ def build_project_3_afe_board() -> dict:
             "13": "SPI_SCLK_ISO", "14": "SPI_CS_ISO", "15": "GND_AFE", "16": "+5V_AFE",
         },
     )
-    s4.place("NMR:C_V", "C_ISO_D2", "100nF_VCC2_Dec", G(66), G(64), {"1": "+5V_AFE", "2": "GND_AFE"})
+    # (VCC2 decoupling drawn right of the header, clear of the four channel lines)
+    s4.place("NMR:C_V", "C_ISO_D2", "100nF_VCC2_Dec", G(104), G(52), {"1": "+5V_AFE", "2": "GND_AFE"})
     s4.place(
         "NMR:Conn_8Pin", "J_PROBE_CTRL", "Header_To_Probe_IsoSPI", G(96), G(52),
         {
@@ -1877,13 +2045,13 @@ def build_project_3_afe_board() -> dict:
     # the current the bridge returns to the battery at the end of a pulse (third-quadrant discharge,
     # section 11.6) still flows, which a series diode would block
     s5.place("NMR:ScrewTerm_2Pin_R", "J_BAT_GRAD", "ScrewTerm_Bat_+12V_Grad", G(12), G(18), {"1": "BAT_GRAD", "2": "GND_AD3"})
-    s5.place("NMR:Fuse", "F_GRAD", "7A_SlowBlow_Littelfuse_0454007.MR", G(12), G(61), {"1": "BAT_GRAD", "2": "BAT_GRAD_F"},
+    s5.place("NMR:Fuse", "F_GRAD", "7A_SlowBlow_Littelfuse_0454007.MR", G(12), G(62), {"1": "BAT_GRAD", "2": "BAT_GRAD_F"},
              fp_override="Fuse:Fuse_Littelfuse-NANO2-451_453")
-    s5.place("NMR:AO4407A", "Q_REV_G", "AO4407A_RevPol", G(32), G(61),
+    s5.place("NMR:AO4407A", "Q_REV_G", "AO4407A_RevPol", G(32), G(62),
              {"5": "BAT_GRAD_F", "6": "BAT_GRAD_F", "7": "BAT_GRAD_F", "8": "BAT_GRAD_F",
               "1": "+12V_GRAD", "2": "+12V_GRAD", "3": "+12V_GRAD", "4": "QG_GATE"})
-    s5.place("NMR:R_V", "R_QG1", "470k", G(50), G(60), {"1": "+12V_GRAD", "2": "QG_GATE"})
-    s5.place("NMR:R_V", "R_QG2", "470k", G(58), G(60), {"1": "QG_GATE", "2": "GND_AD3"})
+    s5.place("NMR:R_V", "R_QG1", "470k", G(50), G(61), {"1": "+12V_GRAD", "2": "QG_GATE"})
+    s5.place("NMR:R_V", "R_QG2", "470k", G(58), G(61), {"1": "QG_GATE", "2": "GND_AD3"})
     s5.place("NMR:C_V", "C_GDEC1", "10uF_25V_X7R_1210", G(12), G(34), {"1": "+12V_GRAD", "2": "GND_AD3"})
     s5.place("NMR:C_V", "C_GDEC2", "10uF_25V_X7R_1210", G(22), G(34), {"1": "+12V_GRAD", "2": "GND_AD3"})
     s5.place("NMR:C_V", "C_VIN_A", "100nF_VINA_Dec", G(12), G(52), {"1": "+12V_GRAD", "2": "GND_AD3"})
@@ -1920,30 +2088,31 @@ def build_project_3_afe_board() -> dict:
         "Sheet 6: Bang-Bang Controller, Direct AD3 2x15 Plug & M3 Holes",
         6, root_uuid, det_uuid(f"{proj_name}_s6_sym"),
         comment1="Direct AD3 2x15 Socket J_AD3_PLUG (Digital) + Coaxial SMA Analog",
-        comment2="INA240 + TLV3501 + 74LVC08 + MCP1700-3V3 + 4x M3 Standoffs",
+        comment2="AD8410A + TLV3501 + 74LVC08 / 2G04 / 2G32 + MCP1700-3V3 + 4x M3 Standoffs",
         ports=["HSIN_A", "LSIN_A", "HSIN_B", "LSIN_B", "SHUNT_P", "SW_B", "AD3_SPI_CS", "AD3_SPI_SCLK", "AD3_SPI_SDI", "AD3_TR_GATE"],
     )
-    s6.add_box(12.0, 14.0, 283.0, 170.0, "Closed-Loop Bang-Bang Controller (INA240 -> TLV3501 -> 74LVC08), Direct AD3 2x15 Plug, & Coax Analog")
+    s6.add_box(12.0, 14.0, 283.0, 170.0, "Closed-Loop Bang-Bang Controller (AD8410A -> TLV3501 -> 74LVC08 / 2G04 / 2G32), Direct AD3 2x15 Plug, & Coax Analog")
     # Upper Signal Chain (Left-to-Right): U_CS (INA240) & J_W2_IN -> R_HYST_IN -> U_CMP (TLV3501 with Top Hysteresis R_HYST_FB)
     # AD8410A (20 V/V, 1.0 V/A on the 50 mOhm shunt): 2.2 MHz and 10 V/us against the INA240's
     # 400 kHz and 2 V/us, so the loop's sensing delay no longer sets the ripple (simulate_gradient_logic_fix.py);
     # its inputs see 0 V during a pulse (LS_B on) and ~VIN + 2.5 V while the current discharges into
     # the battery, inside its -2 V .. +70 V range; same pinout as the INA240
     s6.place(
-        "NMR:AD8410A", "U_CS", "AD8410AWBRZ_1.0V_A", G(20), G(18),
+        "NMR:AD8410A", "U_CS", "AD8410AWBRZ_1.0V_A", G(16), G(19),
         {"1": "SW_B", "2": "GND_AD3", "3": "GND_AD3", "4": "NC_CS4", "5": "VSENSE_OUT", "6": "+5V_AD3", "7": "GND_AD3", "8": "SHUNT_P"},
     )
-    s6.place("NMR:Conn_SMA", "J_CH2_MON", "SMA_AD3_CH2_Coax", G(44), G(12), {"1": "VSENSE_OUT", "2": "GND_AD3"})
-    s6.place("NMR:Conn_SMA_R", "J_W2_IN", "SMA_AD3_W2_Coax", G(38), G(24), {"1": "W2_VREF", "2": "GND_AD3"})
+    s6.place("NMR:Conn_SMA", "J_CH2_MON", "SMA_AD3_CH2_Coax", G(30), G(29), {"1": "VSENSE_OUT", "2": "GND_AD3"})
+    s6.place("NMR:Conn_SMA_R", "J_W2_IN", "SMA_AD3_W2_Coax", G(32), G(21), {"1": "W2_VREF", "2": "GND_AD3"})
     # comparator +IN: W2 through 1k, a 9.09k leg to ground and 249k of hysteresis from the output.
     # The divider caps the set-point at 0.90 A/V x 5 V = 4.49 A, below the sense output's 4.98 V
     # ceiling (above it the loop cannot see the current and HS_A would stay on) and the 6 A parts;
     # the band is 18 mV = 18 mA
-    s6.place("NMR:R", "R_HYST_IN", "1.0k", G(52), G(20), {"1": "W2_VREF", "2": "CMP_INP"})
-    s6.place("NMR:R", "R_HYST_FB", "249k_Hyst18mA", G(68), G(12), {"1": "CMP_INP", "2": "CMP_OUT"})
-    s6.place("NMR:R_V", "R_REF_DIV", "9.09k_Imax4.5A", G(56), G(28), {"1": "CMP_INP", "2": "GND_AD3"})
+    s6.place("NMR:R", "R_HYST_IN", "1.0k", G(41), G(18), {"1": "W2_VREF", "2": "CMP_INP"})
+    # (hysteresis resistor hanging from +IN beside the divider; its far end joins CMP_OUT by label)
+    s6.place("NMR:R_V", "R_HYST_FB", "249k_Hyst18mA", G(52), G(21), {"1": "CMP_INP", "2": "CMP_OUT"})
+    s6.place("NMR:R_V", "R_REF_DIV", "9.09k_Imax4.5A", G(45), G(21), {"1": "CMP_INP", "2": "GND_AD3"})
     s6.place(
-        "NMR:TLV3501", "U_CMP", "TLV3501AID_BangBang", G(68), G(23),
+        "NMR:TLV3501", "U_CMP", "TLV3501AID_BangBang", G(62), G(19),
         {"1": "NC_C1", "3": "CMP_INP", "2": "VSENSE_OUT", "4": "GND_AD3", "5": "NC_C5", "6": "CMP_OUT", "7": "+5V_AD3", "8": "GND_AD3"},
     )
     s6.place(
@@ -1954,7 +2123,7 @@ def build_project_3_afe_board() -> dict:
 
     # Lower Digital Chain (Left-to-Right): J_AD3_PLUG -> U_LOGIC (74LVC08AD) + Vertical Decoupling Bank + M3 Standoffs
     s6.place(
-        "NMR:Conn_AD3_2x15", "J_AD3_PLUG", "AD3_2x15_Direct_Plug", G(20), G(48),
+        "NMR:Conn_AD3_2x15", "J_AD3_PLUG", "AD3_2x15_Direct_Plug", G(20), G(50),
         {
             "19": "GND_AD3", "20": "GND_AD3", "23": "+5V_AD3", "25": "GND_AD3", "26": "GND_AD3",
             "15": "AD3_SPI_CS", "16": "AD3_GRAD_EN", "13": "AD3_SPI_SCLK", "14": "AD3_IDLE_CLAMP",
@@ -1970,7 +2139,7 @@ def build_project_3_afe_board() -> dict:
     # commands both FETs of one half-bridge on.  The pull-downs make the unpowered or undriven AD3
     # state "all off".  (Rev 3 until 2026-10-19 had LSIN_A = LSIN_B = E.C, which cannot make a pulse.)
     s6.place(
-        "NMR:74LVC08AD", "U_LOGIC", "74LVC08AD_GateCtrl", G(52), G(48),
+        "NMR:74LVC08AD", "U_LOGIC", "74LVC08AD_GateCtrl", G(58), G(40),
         {
             "1": "AD3_GRAD_EN", "2": "CMP_OUT", "3": "HSIN_A",
             "4": "AD3_GRAD_EN", "5": "CMP_OUT_N", "6": "LSA_PWM",
@@ -1979,25 +2148,28 @@ def build_project_3_afe_board() -> dict:
         },
     )
     s6.place(
-        "NMR:74LVC2G04", "U_INV", "74LVC2G04_Inv", G(52), G(62),
+        "NMR:74LVC2G04", "U_INV", "74LVC2G04_Inv", G(38), G(40),
         {"1": "CMP_OUT", "6": "CMP_OUT_N", "3": "AD3_GRAD_EN", "4": "AD3_GRAD_EN_N", "2": "GND_AD3", "5": "+5V_AD3"},
     )
     s6.place(
-        "NMR:74LVC2G32", "U_OR", "74LVC2G32_Or", G(72), G(62),
+        "NMR:74LVC2G32", "U_OR", "74LVC2G32_Or", G(80), G(42),
         {"1": "LSA_PWM", "2": "LSA_CLAMP", "7": "LSIN_A", "5": "AD3_GRAD_EN", "6": "AD3_IDLE_CLAMP", "3": "LSIN_B",
          "4": "GND_AD3", "8": "+5V_AD3"},
     )
-    s6.place("NMR:C_V", "C_INV_DEC", "100nF_INV_Dec", G(62), G(70), {"1": "+5V_AD3", "2": "GND_AD3"})
-    s6.place("NMR:C_V", "C_OR_DEC", "100nF_OR_Dec", G(82), G(70), {"1": "+5V_AD3", "2": "GND_AD3"})
-    s6.place("NMR:R_V", "R_PD_GEN", "10k_PullDown", G(30), G(64), {"1": "AD3_GRAD_EN", "2": "GND_AD3"})
-    s6.place("NMR:R_V", "R_PD_CLAMP", "10k_PullDown", G(36), G(66), {"1": "AD3_IDLE_CLAMP", "2": "GND_AD3"})
-    s6.place("NMR:C_V", "C_CS_DEC", "100nF_CS_Dec", G(74), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
-    s6.place("NMR:C_V", "C_CMP_DEC", "100nF_CMP_Dec", G(82), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
-    s6.place("NMR:C_V", "C_LOG_DEC", "100nF_LOG_Dec", G(90), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s6.place("NMR:C_V", "C_INV_DEC", "100nF_INV_Dec", G(47), G(57), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s6.place("NMR:C_V", "C_OR_DEC", "100nF_OR_Dec", G(61), G(57), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s6.place("NMR:R_V", "R_PD_GEN", "10k_PullDown", G(34), G(57), {"1": "AD3_GRAD_EN", "2": "GND_AD3"})
+    s6.place("NMR:R_V", "R_PD_CLAMP", "10k_PullDown", G(40), G(57), {"1": "AD3_IDLE_CLAMP", "2": "GND_AD3"})
+    s6.place("NMR:C_V", "C_CS_DEC", "100nF_CS_Dec", G(68), G(57), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s6.place("NMR:C_V", "C_CMP_DEC", "100nF_CMP_Dec", G(75), G(57), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s6.place("NMR:C_V", "C_LOG_DEC", "100nF_LOG_Dec", G(54), G(57), {"1": "+5V_AD3", "2": "GND_AD3"})
     s6.place("NMR:MountingHole_M3", "H1", "M3_Standoff_TL", G(104), G(44), {"1": "GND_AD3"})
     s6.place("NMR:MountingHole_M3", "H2", "M3_Standoff_TR", G(104), G(48), {"1": "GND_AFE"})   # in the AFE domain
     s6.place("NMR:MountingHole_M3", "H3", "M3_Standoff_BL", G(104), G(52), {"1": "GND_AD3"})
     s6.place("NMR:MountingHole_M3", "H4", "M3_Standoff_BR", G(104), G(56), {"1": "GND_AD3"})
+    # the enable, the idle clamp and the comparator output each reach four to six pins across the
+    # sheet: drawn as labels at their pins
+    s6.labels("AD3_GRAD_EN", "AD3_IDLE_CLAMP", "CMP_OUT")
 
     subsheets = [s2, s3, s4, s5, s6]
     prune_single_ports(subsheets)
@@ -2027,7 +2199,13 @@ def build_project_3_afe_board() -> dict:
 
     all_insts = [inst for sub in subsheets for inst in sub.instances]
     net_pins = netlist.parse(netlist.export(sch_path, proj_dir / f"{proj_name}.net"))
+    bad_nets = netlist.verify_intent(all_insts, net_pins)
+    if bad_nets:
+        raise SystemExit(f"{proj_name}: the schematic does not connect what the generator placed:\n  "
+                         + "\n  ".join(bad_nets))
     short_map = netlist.apply(all_insts, net_pins)
+    if SCH_ONLY:
+        return {"name": proj_name, "sch": sch_path, "pcb": None, "dir": proj_dir}
     pcb_path = afe_board.build(proj_dir / f"{proj_name}.kicad_pcb", proj_name, all_insts, short_map)
     return {"name": proj_name, "sch": sch_path, "pcb": pcb_path, "dir": proj_dir, "sheets": 6}
 
@@ -2133,10 +2311,30 @@ def check(p: dict) -> dict:
         "ignored_drc_checks": len(drc.get("ignored_checks", [])),
         "ignored_erc_checks": len(erc.get("ignored_checks", [])),
     }
+    # what ERC does not look at: every sheet inside its frame, no symbol, field or label over
+    # another (tools/check_schematic_layout.py, which also runs on its own)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "check_schematic_layout", pathlib.Path(__file__).resolve().parent / "tools" / "check_schematic_layout.py")
+    lay = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lay)
+    lay_problems = []
+    for sheet in sorted(pdir.glob("*.kicad_sch")):
+        if sheet != sch:
+            lay_problems += [f"{sheet.name}: {m}" for m in lay.check_sheet(sheet)[0]]
+    res["sch_layout"] = len(lay_problems)
+    for m in lay_problems[:10]:
+        print(f"   [layout] {m}")
     print(f"   [{name}] ERC {res['erc_errors']} err / {res['erc_warnings']} warn | DRC {res['drc_errors']} err / "
           f"{res['drc_warnings']} warn | unconnected {res['unconnected']} | parity {res['parity']} | "
-          f"ignored checks DRC {res['ignored_drc_checks']} ERC {res['ignored_erc_checks']}")
+          f"ignored checks DRC {res['ignored_drc_checks']} ERC {res['ignored_erc_checks']} | "
+          f"schematic layout {res['sch_layout']}")
     return res
+
+
+# NMR_SCH_ONLY=1: write the schematics and check their connectivity against the pin map, no board
+# (a schematic layout iteration; never a gate record)
+SCH_ONLY = os.environ.get("NMR_SCH_ONLY") == "1"
 
 
 def main() -> None:
@@ -2152,6 +2350,8 @@ def main() -> None:
         print(f"3. Building {key} ...")
         with stage(f"build: {key}"):
             p = fn()
+        if SCH_ONLY:
+            continue
         write_project_tables_and_pro(p["dir"], p["name"])
         res = check(p)
         # only a build of every board is a gate record: a partial build cannot vouch for the rest

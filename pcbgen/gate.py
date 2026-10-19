@@ -29,7 +29,7 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROJECTS = ("NMR_Probe_Main", "NMR_Probe_Aux_Top", "NMR_AFE_Transceiver_Gradient")
 CHECK_KEYS = ("erc_errors", "erc_warnings", "drc_errors", "drc_warnings", "unconnected", "parity",
-              "ignored_drc_checks", "ignored_erc_checks")
+              "ignored_drc_checks", "ignored_erc_checks", "sch_layout")
 
 
 def _digest(paths: list[pathlib.Path]) -> str:
@@ -43,7 +43,8 @@ def _digest(paths: list[pathlib.Path]) -> str:
 
 
 def source_files() -> list[pathlib.Path]:
-    return [ROOT / "generate_kicad_projects.py"] + sorted((ROOT / "pcbgen").glob("*.py"))
+    return ([ROOT / "generate_kicad_projects.py"] + sorted((ROOT / "pcbgen").glob("*.py"))
+            + [ROOT / "tools" / "check_schematic_layout.py"])
 
 
 def output_files(project: str) -> list[pathlib.Path]:

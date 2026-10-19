@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import time
 
 DRC_SEVERITIES = {
     "annular_width": "error",
@@ -151,7 +152,21 @@ def write_project(proj_dir: pathlib.Path, proj_name: str, sym_lib: pathlib.Path,
         "schematic": {"drawing": {"default_line_thickness": 6.0}},
         "text_variables": text_vars or {},
     }
-    (proj_dir / f"{proj_name}.kicad_pro").write_text(json.dumps(pro, indent=2) + "\n", encoding="utf-8")
+    write_retrying(proj_dir / f"{proj_name}.kicad_pro", json.dumps(pro, indent=2) + "\n")
+
+
+def write_retrying(path: pathlib.Path, text: str, tries: int = 8) -> None:
+    """Write a file that something else may hold for a moment: the checkout may be in a synced folder, which
+    opens a file it sees change to sync it, and a rewrite inside that window fails with EINVAL
+    (Errno 22) -- twice running for the aux board, whose pcbnew save lands under a second before."""
+    for k in range(tries):
+        try:
+            path.write_text(text, encoding="utf-8")
+            return
+        except OSError:
+            if k == tries - 1:
+                raise
+            time.sleep(0.5 * (k + 1))
 
 
 def netclass(name: str, track: float, clearance: float, via_d: float = 0.6, via_drill: float = 0.3,
