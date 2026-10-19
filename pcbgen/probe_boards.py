@@ -82,7 +82,8 @@ def aux_outline() -> list[tuple[float, float]]:
 
 PROBE_CLASSES = {
     "sig": NetClass("sig", 0.25, 0.20, via_dia=0.45, via_drill=0.2, layers=(0, 3)),
-    "rf_hv": NetClass("rf_hv", 0.50, 0.60, via_dia=0.8, via_drill=0.4, layers=(0, 1)),
+    # the coil pair (drawn whole by coil_pair; F.Cu only should anything of it ever be routed)
+    "rf_hv": NetClass("rf_hv", 0.50, 0.60, via_dia=0.8, via_drill=0.4, layers=(0,)),
     "rf": NetClass("rf", 0.40, 0.30, via_dia=0.5, via_drill=0.25, layers=(0, 3)),
     "grad": NetClass("grad", 1.20, 0.35, via_dia=1.0, via_drill=0.5, layers=(1, 2, 3), via_cost=3.0),
     "stub": NetClass("stub", 0.40, 0.20),
@@ -97,12 +98,14 @@ def build_main(pcb_path, proj_name: str, insts: list[dict], short_map: dict[str,
 
     # --- in the bore: coil, C1, gradient turns (all on F.Cu / inner layers) -----------------
     L.place("L1", 0.0, 0.0, 0)
-    L.place("C1", 9.0, 0.0, 90)                      # tank capacitor next to the coil: carries the tank current
+    # tank capacitor next to the coil: carries the tank current.  C1, C_TRIM and the C2 pair all
+    # put COIL_N on the +y side and COIL_P on the -y side, so the pair runs to the match uncrossed
+    L.place("C1", 9.0, 0.0, 270)
     for tag in ("L2", "L3", "L4"):
         L.place(f"L_GBOT_{tag}", 0.0, 0.0, 0)
 
     # --- just past the aux board, reachable with both boards mounted: trimmer and match -----
-    L.place("C_TRIM", 34.0, -6.0, 90, center=True)
+    L.place("C_TRIM", 34.0, -6.0, 270, center=True)
     L.place("C2A", 38.0, -8.6, 0, center=True)
     L.place("C2B", 38.0, -3.4, 0, center=True)
 
@@ -170,6 +173,36 @@ def gradient_crossovers(L, prefix: str, main: bool) -> None:
         L.draw(f"{prefix}_L4_OUT", "B.Cu", [(X_LANE_PAD, l4), (x, l4), (x, -4.6)], 1.2)
 
 
+def coil_pair(L) -> None:
+    """COIL_P and COIL_N from the coil to the trimmer and the match pair, side by side on F.Cu
+    (rf_hv, 0.5 mm) at C1's pitch down the centre of the paddle, so the two legs see the same
+    layer, the same distance to the gradient turns and enclose no loop of their own.  Only the
+    coil's tip lead (pad 1, at the far end of the coil) must pass under pad 2: it crosses on In1
+    down the centre line, between the gradient wires, and comes up just short of C1."""
+    w = 0.5
+    (p1x, p1y), (n1x, n1y) = L.pad_xy("L1", "1"), L.pad_xy("L1", "2")
+    (cpx, cpy), (cnx, cny) = L.pad_xy("C1", "1"), L.pad_xy("C1", "2")
+    (tpx, tpy), (tnx, tny) = L.pad_xy("C_TRIM", "1"), L.pad_xy("C_TRIM", "2")
+    (mpx, mpy), (mnx, mny) = L.pad_xy("C2A", "1"), L.pad_xy("C2B", "1")
+    assert cny > cpy and tny > tpy and mny > mpy, "COIL_N must be on the +y side at C1, C_TRIM and C2"
+    # tip lead: pad 1 -> via -> In1 under pad 2 -> via (0.7 mm off the centre line keeps 0.6 mm
+    # to the In1 gradient wire) -> C1 pad 1
+    xa, xb, yb = p1x + 1.75, cpx - 1.9, -0.7
+    L.draw("COIL_P", "F.Cu", [(p1x, p1y), (xa, p1y)], w)
+    L.via("COIL_P", xa, p1y, 0.8, 0.4)
+    L.draw("COIL_P", "In1.Cu", [(xa, p1y), (xb - abs(yb), p1y), (xb, yb)], w)
+    L.via("COIL_P", xb, yb, 0.8, 0.4)
+    L.draw("COIL_P", "F.Cu", [(xb, yb), (xb + abs(cpy - yb), cpy), (cpx, cpy)], w)
+    L.draw("COIL_N", "F.Cu", [(n1x, cny), (cnx, cny)], w)
+    # the pair out of the paddle at C1's pitch; past the lane vias each leg turns 45 deg onto its
+    # trimmer pad, then steps onto its match capacitor
+    xp, xn = tpx - (cpy - tpy), tnx - (cny - tny)
+    L.draw("COIL_P", "F.Cu", [(cpx, cpy), (xp, cpy), (tpx, tpy)], w)
+    L.draw("COIL_N", "F.Cu", [(cnx, cny), (xn, cny), (tnx, tny)], w)
+    L.draw("COIL_P", "F.Cu", [(tpx, tpy), (tpx + abs(mpy - tpy), mpy), (mpx, mpy)], w)
+    L.draw("COIL_N", "F.Cu", [(tnx, tny), (tnx + abs(mny - tny), mny), (mnx, mny)], w)
+
+
 def finish_probe(L, pcb_path, main: bool):
     from .project import net_clearance_map
     R = L.start_router(PROBE_CLASSES, grid=0.1, net_clearance=net_clearance_map())
@@ -196,8 +229,9 @@ def finish_probe(L, pcb_path, main: bool):
         # the IDC's +5V pin (3) is an inner pin of the 2x4 and joins the B.Cu pour only from the
         # rear side of its row: keep every routed line out of that strip
         L.keepout_classes(("sig", "rf", "rf_hv"), "B.Cu", [(65.0, 0.0), (78.4, 0.0), (78.4, 2.8), (65.0, 2.8)])
-        # the gradient series links are fixed geometry: draw them before anything is routed
+        # the gradient series links and the coil pair are fixed geometry: draw them before anything is routed
         gradient_crossovers(L, "GBOT", main=True)
+        coil_pair(L)
         # the fine-pitch switch escapes next: plane pins straight to vias, signal pins to stubs
         L.escape("U1", {"GND_AFE", "+12V_AFE", "-12V_AFE", "+5V_AFE"})
         # supplies and grounds: no traces, a via beside every pad down to its plane.
@@ -227,7 +261,8 @@ def finish_probe(L, pcb_path, main: bool):
         def stage():
             # RF, control and the gradient route first (the series links between the gradient
             # turns are already drawn), then every supply pad takes a via beside it
-            unrouted = L.route_all([("COIL_P", "rf_hv"), ("COIL_N", "rf_hv"), ("RX_BAL_SEC", "rf"), ("RX_50_OUT", "rf"),
+            # (the coil pair is drawn whole by coil_pair: nothing of it is left to route)
+            unrouted = L.route_all([("RX_BAL_SEC", "rf"), ("RX_50_OUT", "rf"),
                          ("MATCH_P", "rf"), ("MATCH_N", "rf"), ("TX_IN_P", "rf"), ("TX_IN_N", "rf"),
                          ("SPI_CS_ISO", "sig"), ("SPI_SCLK_ISO", "sig"), ("SPI_SDI_ISO", "sig"), ("ADGS_SDO", "sig"),
                          ("GBOT_OUT_RAW", "grad"), ("TO_AUX_TOP_P", "grad"), ("FROM_AUX_TOP_N", "grad"),
