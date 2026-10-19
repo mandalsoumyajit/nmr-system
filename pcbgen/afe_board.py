@@ -129,6 +129,11 @@ def place(L) -> None:
     L.place("R_MFB2_3", 66.0, 47.5, 0, center=True)
     L.place("C_BPF2_DEC", 60.5, 38.5, 90, center=True)
     L.place("C_BPF2_BLK", 60.5, 34.5, 90, center=True)
+    # the band-pass's 5 V mid-rail reference, beside stage 2, and the output coupling into T_RX_ISO
+    L.place("R_VREF1", 60.5, 43.0, 90, center=True)
+    L.place("R_VREF2", 60.5, 47.0, 90, center=True)
+    L.place("C_VREF", 57.2, 45.0, 90, center=True)
+    L.place("C_RX_T2", 45.0, 47.0, 0, center=True)
     # +5 V LT3042 for the isolator's AFE side and the probe's logic
     L.place("U_LDO_5V", 50.0, 33.0, 270, center=True)
     L.place("R_SET_5V", 45.5, 33.0, 90, center=True)
@@ -252,7 +257,8 @@ def finish(L, pcb_path):
     rf = [("W1_RF_P", "rf"), ("TX_IN_P", "rf"), ("TX_IN_N", "rf"), ("TX_FB_P", "rf"), ("TX_FB_N", "rf"),
           ("TX_PA_P", "rf"), ("TX_PA_N", "rf"), ("RX_SMA_50", "rf"), ("LNA_IN", "rf"), ("LNA_OUT", "rf"),
           ("LNA_BIAS_MID", "rf"), ("BPF1_S1", "rf"), ("BPF1_MID", "rf"), ("BPF1_INN", "rf"), ("BPF1_OUT", "rf"),
-          ("BPF2_MID", "rf"), ("BPF2_INN", "rf"), ("BPF2_OUT", "rf"), ("CH1_RF_OUT", "rf")]
+          ("BPF2_MID", "rf"), ("BPF2_INN", "rf"), ("BPF2_OUT", "rf"), ("RX_T2_PRI", "rf"), ("CH1_RF_OUT", "rf"),
+          ("BPF_VREF", "rf")]
     grad = [(n, "grad") for n in ("SW_A", "SW_B", "L_EXT_OUT", "GRAD_OUT_P", "GRAD_OUT_N", "SHUNT_P")]
     sig = [(n, "sig") for n in ("LT3042_SET", "LT3042_SET5", "AD3_SPI_CS", "AD3_SPI_SCLK", "AD3_SPI_SDI",
                                 "AD3_TR_GATE", "SPI_CS_ISO", "SPI_SCLK_ISO", "SPI_SDI_ISO", "TR_GATE_ISO",

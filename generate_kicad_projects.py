@@ -1686,29 +1686,39 @@ def build_project_3_afe_board() -> dict:
     s3.place("NMR:C", "C_LNA_OUT", "10nF_C0G", G(52), G(17), {"1": "LNA_OUT", "2": "BPF1_S1"})
 
     # Middle Tier: Stage 1 MFB Bandpass Filter (U_BPF1) -> Stage 2 MFB Bandpass Filter (U_BPF2) -> T_RX_ISO -> J_CH1_OUT
-    s3.place("NMR:R", "R_MFB1_1", "25.5R", G(12), G(36), {"1": "BPF1_S1", "2": "BPF1_MID"})
-    s3.place("NMR:R_V", "R_MFB1_2", "1.69R", G(18), G(44), {"1": "BPF1_MID", "2": "GND_AFE"})
-    s3.place("NMR:C", "C_MFB1_A", "47pF_C0G", G(24), G(36), {"1": "BPF1_MID", "2": "BPF1_INN"})
-    s3.place("NMR:C", "C_MFB1_B", "47pF_C0G", G(36), G(25), {"1": "BPF1_MID", "2": "BPF1_OUT"})
-    s3.place("NMR:R", "R_MFB1_3", "336R", G(36), G(31), {"1": "BPF1_INN", "2": "BPF1_OUT"})
+    # Case 5 of section 7 (simulate_gali74_ltc6269_ltspice.py), retuned for the rev-3 magnet's
+    # f0 = 18.29 MHz (17.71-18.85 MHz with the bar tolerance) in simulate_bandpass_retune.py:
+    # R1 = 56, R2 = 240 to the mid-rail, C1 = C2 = 43 pF (was 39 pF for 20.17 MHz), R3 = 620 per
+    # stage.  Single supply on +10V_LT3042: +IN and the R2 shunts sit on a 5 V mid-rail reference
+    # (BPF_VREF), and the output is AC-coupled into T_RX_ISO so the bias drives no DC into it.
+    s3.place("NMR:R", "R_MFB1_1", "56R", G(12), G(36), {"1": "BPF1_S1", "2": "BPF1_MID"})
+    s3.place("NMR:R_V", "R_MFB1_2", "240R", G(18), G(44), {"1": "BPF1_MID", "2": "BPF_VREF"})
+    s3.place("NMR:C", "C_MFB1_A", "43pF_C0G", G(24), G(36), {"1": "BPF1_MID", "2": "BPF1_INN"})
+    s3.place("NMR:C", "C_MFB1_B", "43pF_C0G", G(36), G(25), {"1": "BPF1_MID", "2": "BPF1_OUT"})
+    s3.place("NMR:R", "R_MFB1_3", "620R", G(36), G(31), {"1": "BPF1_INN", "2": "BPF1_OUT"})
     s3.place(
         "NMR:AD8045", "U_BPF1", "AD8045ARDZ_MFB1", G(36), G(39),
-        {"1": "NC_B1", "2": "BPF1_INN", "3": "GND_AFE", "4": "GND_AFE", "5": "NC_B1B", "6": "BPF1_OUT", "7": "+10V_LT3042", "8": "NC_B1C", "9": "GND_AFE"},
+        {"1": "NC_B1", "2": "BPF1_INN", "3": "BPF_VREF", "4": "GND_AFE", "5": "NC_B1B", "6": "BPF1_OUT", "7": "+10V_LT3042", "8": "NC_B1C", "9": "GND_AFE"},
     )
 
-    s3.place("NMR:R", "R_MFB2_1", "25.5R", G(52), G(36), {"1": "BPF1_OUT", "2": "BPF2_MID"})
-    s3.place("NMR:R_V", "R_MFB2_2", "1.69R", G(58), G(44), {"1": "BPF2_MID", "2": "GND_AFE"})
-    s3.place("NMR:C", "C_MFB2_A", "47pF_C0G", G(64), G(36), {"1": "BPF2_MID", "2": "BPF2_INN"})
-    s3.place("NMR:C", "C_MFB2_B", "47pF_C0G", G(76), G(25), {"1": "BPF2_MID", "2": "BPF2_OUT"})
-    s3.place("NMR:R", "R_MFB2_3", "336R", G(76), G(31), {"1": "BPF2_INN", "2": "BPF2_OUT"})
+    s3.place("NMR:R", "R_MFB2_1", "56R", G(52), G(36), {"1": "BPF1_OUT", "2": "BPF2_MID"})
+    s3.place("NMR:R_V", "R_MFB2_2", "240R", G(58), G(44), {"1": "BPF2_MID", "2": "BPF_VREF"})
+    s3.place("NMR:C", "C_MFB2_A", "43pF_C0G", G(64), G(36), {"1": "BPF2_MID", "2": "BPF2_INN"})
+    s3.place("NMR:C", "C_MFB2_B", "43pF_C0G", G(76), G(25), {"1": "BPF2_MID", "2": "BPF2_OUT"})
+    s3.place("NMR:R", "R_MFB2_3", "620R", G(76), G(31), {"1": "BPF2_INN", "2": "BPF2_OUT"})
     s3.place(
         "NMR:AD8045", "U_BPF2", "AD8045ARDZ_MFB2", G(76), G(39),
-        {"1": "NC_B2", "2": "BPF2_INN", "3": "GND_AFE", "4": "GND_AFE", "5": "NC_B2B", "6": "BPF2_OUT", "7": "+10V_LT3042", "8": "NC_B2C", "9": "GND_AFE"},
+        {"1": "NC_B2", "2": "BPF2_INN", "3": "BPF_VREF", "4": "GND_AFE", "5": "NC_B2B", "6": "BPF2_OUT", "7": "+10V_LT3042", "8": "NC_B2C", "9": "GND_AFE"},
     )
+    s3.place("NMR:C", "C_RX_T2", "470pF_C0G", G(86), G(32), {"1": "BPF2_OUT", "2": "RX_T2_PRI"})
     s3.place(
         "NMR:PWB_Balun", "T_RX_ISO", "PWB1040L_1:2_StepUp", G(94), G(38),
-        {"1": "BPF2_OUT", "2": "GND_AFE", "3": "GND_AFE", "6": "CH1_RF_OUT", "5": "GND_AD3", "4": "GND_AD3"},
+        {"1": "RX_T2_PRI", "2": "GND_AFE", "3": "GND_AFE", "6": "CH1_RF_OUT", "5": "GND_AD3", "4": "GND_AD3"},
     )
+    # the 5 V mid-rail reference for both stages
+    s3.place("NMR:R_V", "R_VREF1", "10k", G(88), G(58), {"1": "+10V_LT3042", "2": "BPF_VREF"})
+    s3.place("NMR:R_V", "R_VREF2", "10k", G(94), G(58), {"1": "BPF_VREF", "2": "GND_AFE"})
+    s3.place("NMR:C_V", "C_VREF", "100nF", G(100), G(58), {"1": "BPF_VREF", "2": "GND_AFE"})
     s3.place("NMR:Conn_SMA", "J_CH1_OUT", "SMA_AD3_CH1_Coax", G(104), G(49), {"1": "CH1_RF_OUT", "2": "GND_AD3"})
 
     # Bottom Tier: Per-Stage +10V_LT3042 Decoupling Capacitors (Vertical Top-to-Bottom)

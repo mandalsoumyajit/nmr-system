@@ -172,7 +172,7 @@ The user chose the four-fold symmetric layout, so the field over the sample stay
 | **9.10 mm (symmetric: chosen)** | **429.6 mT** | **18.29 MHz** | **25.7 k ppm** |
 
 > [!IMPORTANT]
-> **The RF chain is tuned for 20.17 MHz and the magnet now gives 18.29 MHz** (17.7–18.9 MHz with the bar tolerance).  The probe's tank and match ($C_1$, $C_{2a}$, $C_{2b}$; the 330 nH coil needs about 230 pF at 18.29 MHz against 170 pF at 20.17 MHz) and both AD8045 MFB band-pass stages must be redesigned for the new $f_0$ before the system is used.  Either tune per magnet set (measure $f_0$ after assembly) or design the band-pass for the 17.7–18.9 MHz band.
+> **The RF chain was tuned for 20.17 MHz and the magnet now gives 18.29 MHz** (17.7–18.9 MHz with the bar tolerance).  The receiver band-pass is retuned for that whole band (43 pF; RF doc section 7.3).  The probe's tank and match are not yet: $C_1$ needs 208 pF (196–223 pF across the band) and $C_{2a} = C_{2b}$ 46 pF, beyond the fitted 150 pF + 5–30 pF trimmer.
 
 ### 5.4 Verifying the pocket positions give a horizontal B0
 

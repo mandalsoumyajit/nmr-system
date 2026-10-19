@@ -30,7 +30,7 @@ an earlier section disagrees, the table below says which value is in the boards.
 | Gradient efficiency | 89.01 mT/m/A | **89.42 mT/m/A** at the 5.2 mm paddle (Biot-Savart, `verify_bore_cross_section.py`) | §12.2 |
 | Ballast inductor | Murata `1410475C` (100 µH, 7.5 A, 28 mΩ) | Murata **`1410460C`** (100 µH, 6.0 A, 33 mΩ, Ø24.4 × 18.5 mm): no `1410475C` exists in the 1400-series datasheet (`docs/kmp_1400.pdf`); the 1410460C is the 100 µH part closest to the figures used in §11.5 | §12.4 |
 | EPC2152 gate supply | `VDD` = +5 V_AD3 (§12 of rev 2) | `VDD` = +12 V_GRAD (datasheet range 11–13 V, UVLO 6.5 V; 5 V would never switch the bridge) — as §11.5 already stated | §12.4 |
-| Magnet / f0 | $B_0 = 473.7$ mT, $f_0 = 20.17$ MHz (bars at 8.675 mm, zero wall at the bore) | **$B_0 = 429.6$ mT, $f_0 = 18.29$ MHz** (the printed holder's >= 1.0 mm walls put the bars at 9.099 mm; 17.7-18.9 MHz with the bar tolerance).  **The match network and both band-pass stages, designed for 20.17 MHz, must be retuned** | Halbach doc section 5 |
+| Magnet / f0 | $B_0 = 473.7$ mT, $f_0 = 20.17$ MHz (bars at 8.675 mm, zero wall at the bore) | **$B_0 = 429.6$ mT, $f_0 = 18.29$ MHz** (the printed holder's >= 1.0 mm walls put the bars at 9.099 mm; 17.7-18.9 MHz with the bar tolerance).  The band-pass is retuned (43 pF, section 7.3).  **The probe match is not**: $C_1$ needs 208 pF at 18.29 MHz (196–223 pF across the band) and $C_{2a} = C_{2b}$ 46 pF, against the fitted 150 pF + 5–30 pF trimmer (155–180 pF) and 39 pF | Halbach doc section 5, section 7.3 |
 | Number of boards | two (probe + transceiver) | three: main probe board, aux (top) probe board, AFE board | §12 |
 
 ---
@@ -306,6 +306,23 @@ The complete LTspice simulation results ([ltspice_gali74_ltc6269_bandpass.json](
 > 1. **Zero Extra LDOs Required:** Because the `AD8045` tolerates a full $12\text{ V}$ supply span (`+VS = +12 V`, `-VS = GND`) and the MFB biquad is AC-coupled at both input (`C1`, `C2`) and output (`C_T2`), both `AD8045` stages operate directly off the **same $+12\text{ V}$ LDO rail** that powers the `GALI-74+` LNA, `THS3092` TX amplifier, and `ADGS5412` switch—eliminating the $5\text{ V}$ / $\pm 2.5\text{ V}$ LDOs required by the `LTC6269`.
 > 2. **Exact Centering at $20.18\text{ MHz}$ Without $Q$-Peaking:** Thanks to the `AD8045`'s $1\text{ GHz}$ bandwidth and $2.5\text{ GHz}$ secondary poles, the 2-stage MFB biquad peaks at **$20.18\text{ MHz}$** with a clean, flat $-3\text{ dB}$ passband of **$16.60\text{--}24.27\text{ MHz}$** ($\text{BW} = 7.67\text{ MHz}$), providing **$57.7\text{ dB}$ ($765\text{ V/V}$)** active RX gain ($3,932\text{ V/V}$ total from coil EMF to AD3 ADC).
 > 3. **Lowest Noise Figure ($5.52\text{ dB}$) and Lowest Integrated Broadband Noise ($1.55\text{ mV}_{\text{rms}}$):** Because `AD8045.sub` has lower input voltage noise ($3.0\text{ nV}/\sqrt{\text{Hz}}$ vs. $4.17\text{ nV}/\sqrt{\text{Hz}}$ for `LTC6269.sub`), the system Noise Figure improves by $0.24\text{ dB}$ to **$5.52\text{ dB}$** at peak (**$5.97\text{ dB}$** at $f_0$), and total integrated broadband noise ($0.1\text{--}200\text{ MHz}$) drops to **$1.55\text{ mV}_{\text{rms}}$** ($4.7\times$ lower than the wideband unfiltered chain).
+
+
+### 7.3 Retune for the Revision-3 Magnet ($f_0 = 18.29$ MHz)
+
+The rev-3 magnet holder ([Halbach doc section 5](Halbach_Magnet_and_Coil_Analysis.md)) puts $B_0$ at 429.6 mT: $f_0 = 18.29$ MHz, and **17.71–18.85 MHz** across the bar-size tolerance.  [simulate_bandpass_retune.py](../simulate_bandpass_retune.py) runs the Case 5 receiver from a 50 $\Omega$ source at the `GALI-74+` input to the AD3 input in LTspice (`AD8045.sub`), on the AFE board's **+10 V `LT3042` rail** with a 5 V mid-rail reference ([bandpass_retune.png](../results/bandpass_retune.png), [bandpass_retune.json](../results/bandpass_retune.json)).  Its 39 pF run reproduces section 7.2 (peak 20.18 MHz, $-3$ dB band 16.60–24.27 MHz), so the netlist is the one simulated before.
+
+Scaling both capacitors of each stage by $20.18 / 18.29$ gives 43 pF, an E24 value; the resistors (and so the gain and $Q$) are unchanged:
+
+| Per stage: $R_1 = 56$, $R_2 = 240$, $R_3 = 620\,\Omega$ | Peak | Gain (50 $\Omega$ source to AD3) | $-3$ dB band | Gain at 18.29 MHz | Variation over 17.71–18.85 MHz | Rejection at 1 / 100 MHz |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| $C_1 = C_2 = 39$ pF (rev 2, for 20.17 MHz) | 20.18 MHz | 51.7 dB | 16.60–24.27 MHz | 50.90 dB | 1.01 dB | -80 / -36 dB |
+| **$C_1 = C_2 = 43$ pF (rev 3)** | 18.51 MHz | 51.6 dB | 15.14–22.26 MHz | 51.58 dB | 0.16 dB | -78 / -37 dB |
+| $C_1 = C_2 = 47$ pF | 17.08 MHz | 51.5 dB | 13.96–20.54 MHz | 51.00 dB | 0.80 dB | -77 / -38 dB |
+
+**43 pF C0G in both stages**: the whole magnet tolerance band sits within 0.16 dB of the peak, the 18.29 MHz gain is 0.01 dB below it, and the out-of-band rejection is unchanged.
+
+**The schematic now is Case 5.**  The rev-2 schematic carried other values (25.5 $\Omega$, 1.69 $\Omega$, 47 pF, 336 $\Omega$ per stage, which no design script produced: by the MFB formula they put the pole near 147 MHz), and it tied both AD8045 `+IN` pins and the $R_2$ shunts to ground on a single +10 V supply, where the outputs would sit at the negative rail.  Rev 3 adds what Case 5 has: `R_VREF1`/`R_VREF2` (10 k / 10 k from +10 V) and `C_VREF` (100 nF) make the 5 V reference `BPF_VREF` for `+IN` and both $R_2$; and `C_RX_T2` (470 pF) AC-couples the second stage into `T_RX_ISO`, so the 5 V bias drives no DC into the transformer winding.
 
 ---
 
@@ -1015,6 +1032,7 @@ Every IC's symbol now lists every pin of its package, numbered from its datashee
 | `INA240A1D` | NC pin 4 tied to GND | ERC error | pin 4 open (TI SBOS662C: 1 IN−, 8 IN+) |
 | `ISO7740DW` | pin 7 called EN1 | — | pin 7 NC; EN2 (10) high = outputs enabled (TI SLLSEP4J) |
 | Murata `1410475C` | not a real part number | — | `1410460C` (see the status table) |
+| Receiver band-pass (`U_BPF1/2` network) | values not from any design (25.5 / 1.69 Ω, 47 pF, 336 Ω); `+IN` and $R_2$ to ground on a single +10 V supply; no output coupling | outputs at the negative rail; DC into `T_RX_ISO` | Case 5 of section 7 retuned to 43 pF, 5 V mid-rail reference, 470 pF output coupling (section 7.3) |
 | AFE mounting hole H2 | GND_AD3 in the AFE domain | standoff would bridge the isolation | GND_AFE |
 
 Not verified against a datasheet in `docs/` (no copy there): the THS3092 PowerPAD variant (DDA0008B assumed) and its connection to VS−, and LT3042 PGFB-to-IN for the unused power-good function.

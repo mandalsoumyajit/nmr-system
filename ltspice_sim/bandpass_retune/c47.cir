@@ -1,0 +1,54 @@
+* Case 5 receiver band-pass, R1=56 R2=240 C1=47p C2=47p R3=620
+.temp 20
+.lib "AD8045.sub"
+
+.subckt GALI74P rf_in rf_out gnd
+R_IN rf_in gnd 50.0 noiseless
+C_IN rf_in gnd 0.6p
+R_VN vn 0 10.776089
+E_SUM sig_in 0 rf_in vn 1.0
+G_AMP 0 n_bw sig_in 0 0.35977
+R_BW n_bw 0 100.0 noiseless
+C_BW n_bw 0 1.730p
+E_OUT out_th gnd n_bw 0 1.0
+R_OUT out_th rf_out 50.0 noiseless
+.ends GALI74P
+
+VRX vrx 0 10.0
+VSRC src 0 AC 1
+RSRC src lna_in 50
+* GALI-74+, biased from the +10 V rail (82.5 ohm, 4.7 uH choke)
+C_BLK_IN lna_in gali_in 1n
+XGALI gali_in gali_out 0 GALI74P
+L_RFC gali_out bias_node 4.7u Rser=0.2
+R_BIAS_GALI vrx bias_node 82.5
+C_BYP_GALI bias_node 0 100n
+* mid-rail reference for the two single-supply AD8045 stages
+R_DIV1 vrx vref 10k
+R_DIV2 vref 0 10k
+C_VREF vref 0 100n
+C_CP_GALI gali_out bp_in 1n
+* stage 1
+R1_A bp_in bp_a 56
+R2_A bp_a vref 240
+C1_A bp_a inn_a 47p
+C2_A out_a bp_a 47p
+R3_A out_a inn_a 620
+XU4A vref inn_a vrx 0 out_a fb_a AD8045
+* stage 2
+R1_B out_a bp_b 56
+R2_B bp_b vref 240
+C1_B bp_b inn_b 47p
+C2_B out_b bp_b 47p
+R3_B out_b inn_b 620
+XU4B vref inn_b vrx 0 out_b fb_b AD8045
+* T2: PWB1040L 1:2 into the AD3 input
+C_T2 out_b t2_pri 470p
+R_T2P t2_pri t2_p 10.0
+L_T2P t2_p 0 38u
+L_T2S rx_adc 0 152u
+K_T2 L_T2P L_T2S 0.9995
+R_AD3 rx_adc 0 400
+C_AD3 rx_adc 0 33p
+.ac dec 400 1Meg 100Meg
+.end
