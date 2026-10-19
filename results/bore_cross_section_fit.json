@@ -1,0 +1,71 @@
+{
+  "inputs": {
+    "R_bore": 5.5,
+    "bore_tol": 0.1,
+    "coil_B": 7.49,
+    "coil_C": 7.24,
+    "coil_tol": 0.254,
+    "pcb": 0.8,
+    "pcb_tol": 0.08,
+    "solder": 0.06
+  },
+  "paddle_options": [
+    {
+      "paddle_width_mm": 6.0,
+      "stack_height_nominal_mm": 8.9,
+      "board_corner_radius_nominal_mm": 5.366796064692602,
+      "clearance_nominal_mm": 0.13320393530739771,
+      "clearance_rss_3sigma_mm": -0.02030249008556062,
+      "clearance_worst_case_mm": -0.1836214950513968,
+      "gradient_wire_x0_mm": 2.4,
+      "G_mT_per_m_per_A": 90.63723418098691
+    },
+    {
+      "paddle_width_mm": 5.6,
+      "stack_height_nominal_mm": 8.9,
+      "board_corner_radius_nominal_mm": 5.2576135270672,
+      "clearance_nominal_mm": 0.24238647293280025,
+      "clearance_rss_3sigma_mm": 0.08703707111075168,
+      "clearance_worst_case_mm": -0.0769360960303338,
+      "gradient_wire_x0_mm": 2.25,
+      "G_mT_per_m_per_A": 90.51960455247932
+    },
+    {
+      "paddle_width_mm": 5.4,
+      "stack_height_nominal_mm": 8.9,
+      "board_corner_radius_nominal_mm": 5.205045629002689,
+      "clearance_nominal_mm": 0.2949543709973108,
+      "clearance_rss_3sigma_mm": 0.13868422983904344,
+      "clearance_worst_case_mm": -0.02557176710436604,
+      "gradient_wire_x0_mm": 2.1500000000000004,
+      "G_mT_per_m_per_A": 90.11392993685295
+    },
+    {
+      "paddle_width_mm": 5.2,
+      "stack_height_nominal_mm": 8.9,
+      "board_corner_radius_nominal_mm": 5.153882032022076,
+      "clearance_nominal_mm": 0.34611796797792405,
+      "clearance_rss_3sigma_mm": 0.1889299100570337,
+      "clearance_worst_case_mm": 0.02442291470022795,
+      "gradient_wire_x0_mm": 2.0500000000000003,
+      "G_mT_per_m_per_A": 89.42262305631246
+    },
+    {
+      "paddle_width_mm": 5.0,
+      "stack_height_nominal_mm": 8.9,
+      "board_corner_radius_nominal_mm": 5.1041649659861115,
+      "clearance_nominal_mm": 0.39583503401388853,
+      "clearance_rss_3sigma_mm": 0.2377337723987847,
+      "clearance_worst_case_mm": 0.07300938615431818,
+      "gradient_wire_x0_mm": 1.9500000000000002,
+      "G_mT_per_m_per_A": 88.42589946606358
+    }
+  ],
+  "coil": {
+    "coil_corner_radius_nominal_mm": 5.208591460270234,
+    "clearance_nominal_mm": 0.2914085397297663,
+    "clearance_worst_case_mm": -0.00907690830884711,
+    "note": "2929SQ corners are rounded (Doc 720-2 drawing), so the square-corner figure is conservative"
+  },
+  "G_reference_x0_2p40_coil_7p37": "89.01 mT/m/A (section 10.2)"
+}

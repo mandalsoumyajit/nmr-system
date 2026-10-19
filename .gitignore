@@ -19,3 +19,5 @@ _autosave-*
 /test_nt.kicad_*
 /test_via.kicad_*
 kicad/NMR_Probe_Aux_Top/drc_test.json
+kicad/**/*.net
+*-LIO-*.pdf

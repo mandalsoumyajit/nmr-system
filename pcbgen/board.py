@@ -1,0 +1,272 @@
+"""Board-assembly helpers shared by the three NMR boards."""
+
+from __future__ import annotations
+
+import math
+import pathlib
+
+import pcbnew
+
+from .fpgen import STD_FP_DIR
+
+CUSTOM_FP_DIR: pathlib.Path | None = None     # set by the generator
+
+
+def P(x: float, y: float) -> pcbnew.VECTOR2I:
+    return pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
+
+
+STD_3D_DIR = STD_FP_DIR.parent / "3dmodels"
+# KiCad library footprints whose model file the shipped library does not carry, and the file
+# that models the same part (same body; the suffix is a plating/packaging variant)
+MODEL_FIX = {
+    "SMA_Amphenol_132134_Vertical.step": "SMA_Amphenol_132134-10_Vertical.step",
+    # same 4 x 4 x 0.75 mm body; the exposed pad (2.5 vs 2.3 mm) is underneath and not seen
+    "LFCSP-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm.step": "LFCSP-24-1EP_4x4mm_P0.5mm_EP2.3x2.3mm.step",
+}
+
+
+def resolve_model(path: str) -> pathlib.Path | None:
+    """The file a footprint's model path names, or None for a project-relative path."""
+    for var in ("${KICAD10_3DMODEL_DIR}", "${KICAD9_3DMODEL_DIR}", "${KICAD8_3DMODEL_DIR}"):
+        if path.startswith(var):
+            return STD_3D_DIR / path[len(var):].lstrip("/")
+    return None
+
+
+def _fix_models(fp: pcbnew.FOOTPRINT) -> None:
+    # (SWIG hands out copies of the model entries: rebuild the list rather than edit in place)
+    models = list(fp.Models())
+    if not any(pathlib.PurePosixPath(m.m_Filename).name in MODEL_FIX for m in models):
+        return
+    fp.Models().clear()
+    for m in models:
+        name = pathlib.PurePosixPath(m.m_Filename).name
+        if name in MODEL_FIX:
+            m.m_Filename = m.m_Filename[: -len(name)] + MODEL_FIX[name]
+        fp.Add3DModel(m)
+
+
+def model_report(board: pcbnew.BOARD, custom_3d: pathlib.Path | None, no_model: tuple[str, ...] = ()) -> list[str]:
+    """Every footprint that should have a 3D body and has none, or names a file that is not there."""
+    out = []
+    for fp in board.GetFootprints():
+        ref = fp.GetReference()
+        if ref.startswith(no_model):
+            continue
+        models = list(fp.Models())
+        if not models:
+            out.append(f"3D {ref}: no model")
+            continue
+        for m in models:
+            f = resolve_model(m.m_Filename)
+            if f is None and custom_3d is not None and "NMR_Custom.3dshapes" in m.m_Filename:
+                f = custom_3d / pathlib.PurePosixPath(m.m_Filename).name
+            if f is not None and not f.exists():
+                out.append(f"3D {ref}: model file missing: {m.m_Filename}")
+    return out
+
+
+def load_fp(libname: str) -> pcbnew.FOOTPRINT:
+    """Load ``Lib:Footprint`` from KiCad's library, or ``NMR_Custom:Name`` from ours."""
+    lib, name = libname.split(":", 1)
+    path = CUSTOM_FP_DIR if lib == "NMR_Custom" else STD_FP_DIR / f"{lib}.pretty"
+    fp = pcbnew.FootprintLoad(str(path), name)
+    if fp is None:
+        raise FileNotFoundError(f"footprint {libname} not found in {path}")
+    fp.SetFPIDAsString(libname)
+    _fix_models(fp)
+    return fp
+
+
+def place(
+    board: pcbnew.BOARD,
+    libname: str,
+    ref: str,
+    value: str,
+    x: float,
+    y: float,
+    rot: float,
+    pad_nets: dict[str, pcbnew.NETINFO_ITEM],
+    bottom: bool = False,
+) -> pcbnew.FOOTPRINT:
+    fp = load_fp(libname)
+    board.Add(fp)
+    fp.SetReference(ref)
+    fp.SetValue(value)
+    fp.SetPosition(P(x, y))
+    fp.SetOrientationDegrees(rot)
+    if bottom:
+        fp.Flip(P(x, y), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+    for pad in fp.Pads():
+        n = pad.GetNumber()
+        if n in pad_nets:
+            pad.SetNet(pad_nets[n])
+    # keep the reference readable: small, upright, on silkscreen
+    r = fp.Reference()
+    r.SetTextSize(P(0.8, 0.8))
+    r.SetTextThickness(pcbnew.FromMM(0.12))
+    return fp
+
+
+def set_ref(fp: pcbnew.FOOTPRINT, dx: float, dy: float, angle: float = 0.0, size: float = 0.8) -> None:
+    """Move a footprint's reference to an offset from its origin (board frame)."""
+    pos = fp.GetPosition()
+    r = fp.Reference()
+    r.SetPosition(pcbnew.VECTOR2I(pos.x + pcbnew.FromMM(dx), pos.y + pcbnew.FromMM(dy)))
+    r.SetTextAngleDegrees(angle)
+    r.SetTextSize(P(size, size))
+    r.SetKeepUpright(True)
+
+
+def text(board: pcbnew.BOARD, s: str, x: float, y: float, size: float = 1.0, layer: int = pcbnew.F_SilkS,
+         angle: float = 0.0, justify: str = "center", bold: bool = False) -> pcbnew.PCB_TEXT:
+    t = pcbnew.PCB_TEXT(board)
+    t.SetLayer(layer)
+    t.SetText(s)
+    t.SetPosition(P(x, y))
+    t.SetTextSize(P(size, size))
+    t.SetTextThickness(pcbnew.FromMM(max(0.10, size * (0.2 if bold else 0.15))))
+    t.SetTextAngleDegrees(angle)
+    if justify == "left":
+        t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
+    elif justify == "right":
+        t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_RIGHT)
+    if layer in (pcbnew.B_SilkS, pcbnew.B_Fab, pcbnew.B_Cu):
+        t.SetMirrored(True)
+    board.Add(t)
+    return t
+
+
+def pad_pos(fp: pcbnew.FOOTPRINT, num: str) -> tuple[float, float]:
+    for p in fp.Pads():
+        if p.GetNumber() == num:
+            c = p.GetPosition()
+            return pcbnew.ToMM(c.x), pcbnew.ToMM(c.y)
+    raise KeyError(f"{fp.GetReference()} has no pad {num}")
+
+
+def label_pins(board: pcbnew.BOARD, fp: pcbnew.FOOTPRINT, labels: dict[str, str], dx: float, dy: float,
+               size: float = 0.7, angle: float = 0.0, justify: str = "center",
+               layer: int = pcbnew.F_SilkS) -> None:
+    """Silkscreen a function label next to each listed pin of a connector."""
+    for num, s in labels.items():
+        x, y = pad_pos(fp, num)
+        text(board, s, x + dx, y + dy, size, layer, angle, justify)
+
+
+def outline(board: pcbnew.BOARD, pts: list[tuple[float, float]], fillet: float = 0.0) -> list[tuple[float, float]]:
+    """Closed Edge.Cuts polygon with optional rounded convex corners.
+
+    Returns the polygon (unrounded) for the router."""
+    n = len(pts)
+    if fillet <= 0:
+        for i in range(n):
+            s = pcbnew.PCB_SHAPE(board)
+            s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+            s.SetLayer(pcbnew.Edge_Cuts)
+            s.SetStart(P(*pts[i]))
+            s.SetEnd(P(*pts[(i + 1) % n]))
+            s.SetWidth(pcbnew.FromMM(0.1))
+            board.Add(s)
+        return pts
+    # trim each corner by `fillet` along both edges and join with an arc
+    trimmed = []
+    for i in range(n):
+        p0, p1, p2 = pts[i - 1], pts[i], pts[(i + 1) % n]
+        v1 = (p0[0] - p1[0], p0[1] - p1[1])
+        v2 = (p2[0] - p1[0], p2[1] - p1[1])
+        l1, l2 = math.hypot(*v1), math.hypot(*v2)
+        f = min(fillet, l1 / 2.01, l2 / 2.01)
+        a = (p1[0] + v1[0] / l1 * f, p1[1] + v1[1] / l1 * f)
+        b = (p1[0] + v2[0] / l2 * f, p1[1] + v2[1] / l2 * f)
+        # arc mid-point: corner pulled toward the chord
+        cos_t = (v1[0] * v2[0] + v1[1] * v2[1]) / (l1 * l2)
+        theta = math.acos(max(-1.0, min(1.0, cos_t)))
+        if abs(theta - math.pi) < 1e-6:
+            trimmed.append((a, None, b))
+            continue
+        bis = ((v1[0] / l1 + v2[0] / l2), (v1[1] / l1 + v2[1] / l2))
+        bl = math.hypot(*bis)
+        rad = f * math.tan(theta / 2)
+        dc = rad / math.sin(theta / 2)
+        cx, cy = p1[0] + bis[0] / bl * dc, p1[1] + bis[1] / bl * dc
+        mid = (cx - bis[0] / bl * rad, cy - bis[1] / bl * rad)
+        trimmed.append((a, mid, b))
+    for i in range(n):
+        a, mid, b = trimmed[i]
+        if mid is not None:
+            arc = pcbnew.PCB_SHAPE(board)
+            arc.SetShape(pcbnew.SHAPE_T_ARC)
+            arc.SetLayer(pcbnew.Edge_Cuts)
+            arc.SetArcGeometry(P(*a), P(*mid), P(*b))
+            arc.SetWidth(pcbnew.FromMM(0.1))
+            board.Add(arc)
+        nxt = trimmed[(i + 1) % n][0]
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetStart(P(*b))
+        s.SetEnd(P(*nxt))
+        s.SetWidth(pcbnew.FromMM(0.1))
+        board.Add(s)
+    return pts
+
+
+def zone(board: pcbnew.BOARD, layer: int, net: pcbnew.NETINFO_ITEM | None, pts: list[tuple[float, float]],
+         clearance: float = 0.30, min_width: float = 0.25, priority: int = 0, thermal: bool = True,
+         keepout: bool = False, name: str = "") -> pcbnew.ZONE:
+    z = pcbnew.ZONE(board)
+    z.SetLayer(layer)
+    if keepout:
+        z.SetIsRuleArea(True)
+        z.SetDoNotAllowTracks(True)
+        z.SetDoNotAllowVias(True)
+        z.SetDoNotAllowZoneFills(True)
+        z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowFootprints(False)
+    else:
+        z.SetNet(net)
+        z.SetLocalClearance(pcbnew.FromMM(clearance))
+        z.SetMinThickness(pcbnew.FromMM(min_width))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL if thermal else pcbnew.ZONE_CONNECTION_FULL)
+        z.SetThermalReliefGap(pcbnew.FromMM(0.3))
+        z.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.4))
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+    z.SetAssignedPriority(priority)
+    if name:
+        z.SetZoneName(name)
+    ol = z.Outline()
+    ol.NewOutline()
+    for x, y in pts:
+        ol.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))
+    board.Add(z)
+    return z
+
+
+def stitch(board: pcbnew.BOARD, router, netname: str, region: list[tuple[float, float]], pitch: float,
+           dia: float = 0.6, drill: float = 0.3, clearance: float = 0.25) -> int:
+    """Drop stitching vias of ``netname`` on a grid inside ``region`` wherever they fit."""
+    from .router import _poly_inside, _poly_dist
+    import numpy as np
+    net = router.net_codes[netname]
+    xs = [p[0] for p in region]
+    ys = [p[1] for p in region]
+    n = 0
+    rv = round(dia / 2 + clearance, 4)
+    if rv not in router.radii:
+        rv = min(r for r in router.radii if r >= rv) if any(r >= rv for r in router.radii) else max(router.radii)
+    # (with a "stitch" net class the radius is exact and carries other nets' class clearance)
+    x = min(xs) + pitch / 2
+    while x < max(xs):
+        y = min(ys) + pitch / 2
+        while y < max(ys):
+            px, py = np.array([[x]]), np.array([[y]])
+            if _poly_inside(px, py, region)[0, 0] and _poly_dist(px, py, region)[0, 0] == 0:
+                ix, iy = router.to_idx(x, y)
+                if router._via_free(ix, iy, rv, net) and router.hole_ok(x, y, drill) and                         all(router.cu[l][iy, ix] in (0,) for l in range(router.n_layers)):
+                    router.add_via(net, x, y, dia, drill)
+                    n += 1
+            y += pitch
+        x += pitch
+    return n

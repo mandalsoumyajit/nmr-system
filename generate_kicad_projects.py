@@ -31,20 +31,30 @@ from __future__ import annotations
 import heapq
 import json
 import math
-import os
 import pathlib
 import subprocess
+import sys
 import uuid
-import pcbnew
 
-WORKDIR = pathlib.Path(str(__import__("pathlib").Path(__file__).resolve().parents[0]))
+WORKDIR = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(WORKDIR))
+
+import pcbnew  # noqa: E402  (KiCad's own Python: run this script with KiCad's python.exe)
+
+from pcbgen import afe_board, custom_parts, netlist, probe_boards  # noqa: E402
+from pcbgen import board as pcb_board  # noqa: E402
+from pcbgen.project import DESIGN_RULES, NETCLASS_PATTERNS, NETCLASSES, write_dru, write_project  # noqa: E402
+
 KICAD_ROOT = WORKDIR / "kicad"
 LIB_DIR = KICAD_ROOT / "libraries"
 FP_LIB_DIR = LIB_DIR / "NMR_Custom.pretty"
+MODEL_DIR = LIB_DIR / "NMR_Custom.3dshapes"
+MODEL_VAR = "${KIPRJMOD}/../libraries/NMR_Custom.3dshapes"
 KICAD_CLI = pathlib.Path(__import__("os").environ.get("ProgramFiles", "/")) / "KiCad/10.0/bin/kicad-cli.exe"
 
-for d in [KICAD_ROOT, LIB_DIR, FP_LIB_DIR]:
+for d in [KICAD_ROOT, LIB_DIR, FP_LIB_DIR, MODEL_DIR]:
     d.mkdir(parents=True, exist_ok=True)
+pcb_board.CUSTOM_FP_DIR = FP_LIB_DIR
 
 
 def det_uuid(seed: str) -> str:
@@ -53,243 +63,14 @@ def det_uuid(seed: str) -> str:
 
 
 # ===========================================================================
-# PART 1: Custom KiCad Footprint Library (`NMR_Custom.pretty/*.kicad_mod`)
+# PART 1: Footprints and 3D models for parts KiCad's library does not carry
 # ===========================================================================
 def write_custom_footprints() -> None:
-    """Creates custom footprints for all RF, Power, Screw Terminal, AD3 2x15, and Standoff parts."""
-
-    def make_fp(
-        name: str,
-        descr: str,
-        smd_pads: list[tuple[str, float, float, float, float]],
-        body_w: float,
-        body_h: float,
-        tht_pads: list[tuple[str, float, float, float, float]] | None = None,
-        net_tie_group: str | None = None,
-        smd_layer: str = "F.Cu",
-    ) -> None:
-        lines = [
-            f'(footprint "{name}"',
-            "\t(version 20241229)",
-            '\t(generator "pcbnew")',
-            '\t(generator_version "10.0")',
-            '\t(layer "F.Cu")',
-            f'\t(descr "{descr}")',
-        ]
-        if net_tie_group:
-            lines.append(f'\t(net_tie_pad_groups "{net_tie_group}")')
-        lines.extend([
-            f'\t(fp_text reference "REF**" (at 0 {-body_h/2 - 1.2:.2f}) (layer "F.Fab") (uuid "{det_uuid(name+"_ref")}")',
-            "\t\t(effects (font (size 0.8 0.8) (thickness 0.12)))",
-            "\t)",
-            f'\t(fp_text value "{name}" (at 0 {body_h/2 + 1.2:.2f}) (layer "F.Fab") (uuid "{det_uuid(name+"_val")}")',
-            "\t\t(effects (font (size 0.8 0.8) (thickness 0.12)))",
-            "\t)",
-            f'\t(fp_rect (start {-body_w/2:.2f} {-body_h/2:.2f}) (end {body_w/2:.2f} {body_h/2:.2f}) (stroke (width 0.12) (type solid)) (fill none) (layer "F.Fab") (uuid "{det_uuid(name+"_silk")}"))',
-            f'\t(fp_rect (start {-body_w/2 - 0.15:.2f} {-body_h/2 - 0.15:.2f}) (end {body_w/2 + 0.15:.2f} {body_h/2 + 0.15:.2f}) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd") (uuid "{det_uuid(name+"_crtyd")}"))',
-        ])
-        for idx, (pnum, px, py, pw, ph) in enumerate(smd_pads):
-            if smd_layer == "F.Cu":
-                lyrs = '"F.Cu" "F.Paste" "F.Mask"'
-            elif smd_layer == "B.Cu":
-                lyrs = '"B.Cu" "B.Paste" "B.Mask"'
-            else:
-                lyrs = f'"{smd_layer}"'
-            lines.append(
-                f'\t(pad "{pnum}" smd rect (at {px:.3f} {py:.3f}) (size {pw:.3f} {ph:.3f}) (layers {lyrs}) (uuid "{det_uuid(f"{name}_pad_{idx}_{pnum}")}"))'
-            )
-        if tht_pads:
-            for idx, (pnum, px, py, dia, drill) in enumerate(tht_pads):
-                lines.append(
-                    f'\t(pad "{pnum}" thru_hole circle (at {px:.3f} {py:.3f}) (size {dia:.3f} {dia:.3f}) (drill {drill:.3f}) (layers "*.Cu" "*.Mask") (uuid "{det_uuid(f"{name}_tht_{idx}_{pnum}")}"))'
-                )
-        lines.append(")")
-        (FP_LIB_DIR / f"{name}.kicad_mod").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-    make_fp(
-        "Coilcraft_2929SQ-331",
-        "Coilcraft 2929SQ-331 330nH Q=114 Air-Core Square Inductor (7.37x7.37x10.29mm)",
-        [("1", -3.00, 0.0, 1.40, 1.40), ("2", 3.00, 0.0, 1.40, 1.40)],
-        7.40, 7.40,
-    )
-    make_fp(
-        "Coilcraft_PWB_6Pad",
-        "Coilcraft PWB Series Wideband RF Transformer (PWB2010L / PWB2010-1L / PWB1040L)",
-        [
-            ("1", -2.50, -2.00, 0.90, 0.70),
-            ("2", -2.50,  0.00, 0.90, 0.70),
-            ("3", -2.50,  2.00, 0.90, 0.70),
-            ("4",  2.50,  2.00, 0.90, 0.70),
-            ("5",  2.50,  0.00, 0.90, 0.70),
-            ("6",  2.50, -2.00, 0.90, 0.70),
-        ],
-        6.00, 6.20,
-    )
-    make_fp(
-        "MiniCircuits_SOT-89_GALI74",
-        "Mini-Circuits GALI-74+ SOT-89 MMIC LNA",
-        [
-            ("1", -1.50,  1.50, 0.70, 0.80),
-            ("2",  0.00, -1.00, 0.90, 0.90),
-            ("3",  1.50,  1.50, 0.70, 0.80),
-        ],
-        4.50, 4.20,
-    )
-    make_fp(
-        "SOT-23-3_LDO",
-        "SOT-23-3 Low-Dropout Regulator (MCP1700-3302E +3.3V LDO)",
-        [
-            ("1", -1.00,  1.00, 0.65, 0.70),  # GND
-            ("2",  0.00, -1.00, 0.65, 0.70),  # VOUT
-            ("3",  1.00,  1.00, 0.65, 0.70),  # VIN
-        ],
-        3.00, 2.80,
-    )
-    make_fp(
-        "EPC_EPC2152_ePower",
-        "EPC2152 80V 15A Monolithic eGaN Half-Bridge Driver + FET Stage",
-        [
-            ("1", -1.50, -1.50, 0.75, 0.44),
-            ("2", -1.50, -0.50, 0.75, 0.44),
-            ("5", -1.50,  0.50, 0.75, 0.44),
-            ("4", -1.50,  1.50, 0.75, 0.44),
-            ("6",  1.50, -1.00, 0.80, 0.44),
-            ("3",  1.50,  0.00, 0.80, 0.44),
-            ("7",  1.50,  1.00, 0.80, 0.44),
-        ],
-        4.00, 3.80,
-    )
-    make_fp(
-        "Murata_1410475C_100uH_7.5A",
-        "Murata 1410475C 100uH 7.5A 28mOhm Radial Bobbin Inductor (Pitch 15.0 mm)",
-        [],
-        18.0, 14.0,
-        tht_pads=[
-            ("1", -7.50, 0.0, 2.40, 1.30),
-            ("2",  7.50, 0.0, 2.40, 1.30),
-        ],
-    )
-    make_fp(
-        "Trimmer_Cap_SMD_NonMag",
-        "Non-Magnetic SMD Trimmer Capacitor 5-30 pF",
-        [("1", -1.50, 0.0, 0.90, 1.00), ("2", 1.50, 0.0, 0.90, 1.00)],
-        4.20, 3.60,
-    )
-    make_fp(
-        "SMA_Edge_50Ohm",
-        "50-Ohm Coaxial SMA Connector (Signal + Ground Leg)",
-        [],
-        6.00, 6.00,
-        tht_pads=[
-            ("1", -1.50, 0.0, 1.50, 0.85),
-            ("2",  1.50, 0.0, 1.50, 0.85),
-        ],
-    )
-    make_fp(
-        "ScrewTerm_2Pin_5.08mm",
-        "2-Pin High-Current PCB Screw Terminal Block (5.08 mm Pitch, 15A Rated)",
-        [],
-        10.16, 7.50,
-        tht_pads=[
-            ("1", -2.50, 0.0, 2.20, 1.20),
-            ("2",  2.50, 0.0, 2.20, 1.20),
-        ],
-    )
-    make_fp(
-        "ScrewTerm_3Pin_5.08mm",
-        "3-Pin Bipolar Battery PCB Screw Terminal Block (5.08 mm Pitch, +-12V & GND)",
-        [],
-        15.24, 7.50,
-        tht_pads=[
-            ("1", -5.00, 0.0, 2.20, 1.20),
-            ("2",  0.00, 0.0, 2.20, 1.20),
-            ("3",  5.00, 0.0, 2.20, 1.20),
-        ],
-    )
-    make_fp(
-        "Conn_2Pin_Header",
-        "2-Pin Compact Inter-Board Header (3.00 mm Grid Pitch)",
-        [],
-        5.50, 3.50,
-        tht_pads=[
-            ("1", -1.50, 0.0, 1.50, 0.85),
-            ("2",  1.50, 0.0, 1.50, 0.85),
-        ],
-    )
-    make_fp(
-        "Conn_8Pin_Ctrl",
-        "1x08 Header (2.50 mm Grid-Aligned Pitch) for Isolated SPI & Power",
-        [],
-        20.5, 3.2,
-        tht_pads=[
-            (str(i + 1), (i - 4) * 2.50, 0.0, 1.50, 0.85) for i in range(8)
-        ],
-    )
-    # Direct Analog Discovery 3 2x15 Right-Angle Female Edge Receptacle
-    ad3_pads = []
-    for col in range(15):
-        x_pos = (col - 7) * 2.50
-        p_odd = str(2 * col + 1)
-        p_even = str(2 * col + 2)
-        ad3_pads.append((p_odd, x_pos, -1.50, 1.40, 0.80))
-        ad3_pads.append((p_even, x_pos, 1.50, 1.40, 0.80))
-    make_fp(
-        "Conn_AD3_2x15_Socket_RA",
-        "Digilent Analog Discovery 3 Direct Plug-In 2x15 Right-Angle Female Receptacle",
-        [],
-        38.5, 6.0,
-        tht_pads=ad3_pads,
-    )
-    make_fp(
-        "MountingHole_M3_Standoff",
-        "M3 Corner Standoff Mounting Hole (3.2 mm Drill, 5.4 mm Pad)",
-        [],
-        6.0, 6.0,
-        tht_pads=[("1", 0.0, 0.0, 5.40, 3.20)],
-    )
-
-    # Planar Gradient Turn Net-Tie Footprints (outer-layer net-ties for L2, L3, L4 transitions)
-    for lyr_tag, lyr_name in [("L2_In1Cu", "F.Cu"), ("L3_In2Cu", "F.Cu"), ("L4_BCu", "F.Cu")]:
-        make_fp(
-            f"Planar_GradTurn_{lyr_tag}",
-            f"Planar Copper Gradient Turn Net-Tie ({lyr_tag})",
-            [
-                ("1", -0.50, 0.0, 1.10, 0.44),
-                ("2",  0.50, 0.0, 1.10, 0.44),
-            ],
-            1.80, 0.80,
-            net_tie_group="1,2",
-            smd_layer=lyr_name,
-        )
-
-    tssop24_pads = []
-    for i in range(12):
-        tssop24_pads.append((str(i + 1), -3.00, (i - 5.5) * 1.00, 0.80, 0.44))
-        tssop24_pads.append((str(24 - i), 3.00, (i - 5.5) * 1.00, 0.80, 0.44))
-    make_fp("ADI_TSSOP-24_ADGS5412", "Analog Devices ADGS5412BRUZ 24-Lead Package", tssop24_pads, 4.60, 12.40)
-
-    soic8_pads = []
-    for i in range(4):
-        soic8_pads.append((str(i + 1), -2.50, (i - 1.5) * 1.00, 0.80, 0.44))
-        soic8_pads.append((str(8 - i),  2.50, (i - 1.5) * 1.00, 0.80, 0.44))
-    make_fp("SOIC-8_Standard", "Standard SOIC-8 Package", soic8_pads, 3.90, 5.60)
-
-    soic14_pads = []
-    for i in range(7):
-        soic14_pads.append((str(i + 1), -2.50, (i - 3.0) * 1.00, 0.80, 0.44))
-        soic14_pads.append((str(14 - i), 2.50, (i - 3.0) * 1.00, 0.80, 0.44))
-    make_fp("SOIC-14_Standard", "Standard SOIC-14 Package", soic14_pads, 3.90, 8.60)
-
-    soic16w_pads = []
-    for i in range(8):
-        soic16w_pads.append((str(i + 1), -4.50, (i - 3.5) * 1.00, 0.80, 0.44))
-        soic16w_pads.append((str(16 - i), 4.50, (i - 3.5) * 1.00, 0.80, 0.44))
-    make_fp("SOIC-16W_ISO7740", "Wide-Body SOIC-16W Digital Isolator (ISO7740DW)", soic16w_pads, 7.50, 9.80)
-
-    make_fp("SMD_0805", "0805 SMD Passive (2.0x1.25mm)", [("1", -1.00, 0.0, 0.75, 0.70), ("2", 1.00, 0.0, 0.75, 0.70)], 2.4, 1.4)
-    make_fp("SMD_1210", "1210 SMD Passive (3.2x2.5mm)", [("1", -1.50, 0.0, 0.80, 0.90), ("2", 1.50, 0.0, 0.80, 0.90)], 3.4, 2.2)
-    make_fp("SMD_1812_FerriteBead", "1812 High-Current RF Ferrite Bead (Wurth 74279226101 6A)", [("1", -2.00, 0.0, 0.90, 1.10), ("2", 2.00, 0.0, 0.90, 1.10)], 4.6, 2.6)
-    make_fp("SMD_2512_Shunt", "2512 1W Current Sense Shunt (50 mOhm)", [("1", -2.50, 0.0, 1.00, 1.20), ("2", 2.50, 0.0, 1.00, 1.20)], 5.8, 2.8)
+    """Datasheet land patterns (pcbgen/custom_parts.py) and the gradient turns."""
+    for old in FP_LIB_DIR.glob("*.kicad_mod"):
+        old.unlink()
+    custom_parts.write_all(FP_LIB_DIR, MODEL_DIR, MODEL_VAR, probe_boards.PADDLE_HALF)
+    probe_boards.write_loop_footprints(FP_LIB_DIR)
 
 
 # ===========================================================================
@@ -346,9 +127,9 @@ def get_master_symbol_defs() -> dict[str, dict]:
         "\t\t\t\t(rectangle (start -2.54 1.016) (end 2.54 -1.016) (stroke (width 0.254) (type default)) (fill (type background)))"
     ]
     for sid, pref, val, fp, desc in [
-        ("NMR:R", "R", "R", "NMR_Custom:SMD_0805", "Resistor"),
-        ("NMR:R_Shunt", "R", "50m", "NMR_Custom:SMD_2512_Shunt", "Current Sense Shunt Resistor 2512"),
-        ("NMR:FerriteBead", "FB", "74279226101_100R_6A", "NMR_Custom:SMD_1812_FerriteBead", "High-Current RF Choke Ferrite Bead (6A, 100 Ohm @ 100 MHz)"),
+        ("NMR:R", "R", "R", "Resistor_SMD:R_0805_2012Metric", "Resistor"),
+        ("NMR:R_Shunt", "R", "50m", "Resistor_SMD:R_2512_6332Metric", "Current Sense Shunt Resistor 2512"),
+        ("NMR:FerriteBead", "FB", "74279226101_100R_6A", "Inductor_SMD:L_1812_4532Metric", "High-Current RF Choke Ferrite Bead (6A, 100 Ohm @ 100 MHz)"),
     ]:
         define(
             sid, pref, val, fp,
@@ -366,7 +147,7 @@ def get_master_symbol_defs() -> dict[str, dict]:
         "\t\t\t\t(rectangle (start -1.016 2.54) (end 1.016 -2.54) (stroke (width 0.254) (type default)) (fill (type background)))"
     ]
     define(
-        "NMR:R_V", "R", "R", "NMR_Custom:SMD_0805",
+        "NMR:R_V", "R", "R", "Resistor_SMD:R_0805_2012Metric",
         [("1", "1", 0.0, 5.08, 270, "passive"), ("2", "2", 0.0, -5.08, 90, "passive")],
         bw=2.032, bh=5.08, descr="Vertical Resistor (Top-to-Bottom DC/Shunt Path)",
         hide_pins=True, pin_len=2.54, gfx=r_v_gfx, orient="V",
@@ -390,25 +171,25 @@ def get_master_symbol_defs() -> dict[str, dict]:
         "\t\t\t\t(polyline (pts (xy 1.27 2.032) (xy 2.286 2.032) (xy 2.286 1.016)) (stroke (width 0.22) (type default)) (fill (type none)))",
     ]
     define(
-        "NMR:C", "C", "C", "NMR_Custom:SMD_0805",
+        "NMR:C", "C", "C", "Capacitor_SMD:C_0805_2012Metric",
         [("1", "1", -5.08, 0.0, 0, "passive"), ("2", "2", 5.08, 0.0, 180, "passive")],
         bw=5.08, bh=4.572, descr="Non-Magnetic Ceramic Capacitor (Horizontal)",
         hide_pins=True, pin_len=2.54, gfx=c_h_gfx, orient="H",
     )
     define(
-        "NMR:C_V", "C", "C", "NMR_Custom:SMD_0805",
+        "NMR:C_V", "C", "C", "Capacitor_SMD:C_0805_2012Metric",
         [("1", "1", 0.0, 5.08, 270, "passive"), ("2", "2", 0.0, -5.08, 90, "passive")],
         bw=4.572, bh=5.08, descr="Non-Magnetic Ceramic Capacitor (Vertical Shunt/Decoupling)",
         hide_pins=True, pin_len=2.54, gfx=c_v_gfx, orient="V",
     )
     define(
-        "NMR:C_Trim", "C", "5-30pF_Trim", "NMR_Custom:Trimmer_Cap_SMD_NonMag",
+        "NMR:C_Trim", "C", "5-30pF_Trim", "Capacitor_SMD:C_Trimmer_Voltronics_JZ",
         [("1", "1", -5.08, 0.0, 0, "passive"), ("2", "2", 5.08, 0.0, 180, "passive")],
         bw=5.08, bh=4.572, descr="Non-Magnetic SMD Trimmer Capacitor",
         hide_pins=True, pin_len=2.54, gfx=c_h_gfx, orient="H",
     )
     define(
-        "NMR:C_Trim_V", "C", "5-30pF_Trim", "NMR_Custom:Trimmer_Cap_SMD_NonMag",
+        "NMR:C_Trim_V", "C", "5-30pF_Trim", "Capacitor_SMD:C_Trimmer_Voltronics_JZ",
         [("1", "1", 0.0, 5.08, 270, "passive"), ("2", "2", 0.0, -5.08, 90, "passive")],
         bw=4.572, bh=5.08, descr="Non-Magnetic SMD Trimmer Capacitor (Vertical)",
         hide_pins=True, pin_len=2.54, gfx=ctrim_v_gfx, orient="V",
@@ -428,9 +209,9 @@ def get_master_symbol_defs() -> dict[str, dict]:
         "\t\t\t\t(arc (start 0 -1.27) (mid 0.889 -1.905) (end 0 -2.54) (stroke (width 0.28) (type default)) (fill (type none)))",
     ]
     for sid, val, fp, desc in [
-        ("NMR:L_Coil", "2929SQ-331", "NMR_Custom:Coilcraft_2929SQ-331", "Coilcraft 2929SQ-331 330nH RF Probe Coil"),
-        ("NMR:L_Ballast", "1410475C_100uH", "NMR_Custom:Murata_1410475C_100uH_7.5A", "Murata 1410475C 100uH 7.5A 28mOhm Inductor"),
-        ("NMR:L_Choke", "4.7uH", "NMR_Custom:SMD_1210", "RF Bias Choke Inductor"),
+        ("NMR:L_Coil", "2929SQ-331", "NMR_Custom:Coilcraft_2929SQ", "Coilcraft 2929SQ-331 330nH RF Probe Coil"),
+        ("NMR:L_Ballast", "1410475C_100uH", "NMR_Custom:Murata_1410475C", "Murata 1410475C 100uH 7.5A 28mOhm Inductor"),
+        ("NMR:L_Choke", "4.7uH", "Inductor_SMD:L_1210_3225Metric", "RF Bias Choke Inductor"),
         ("NMR:L_GradTurn_L2", "Grad_Turn_L2", "NMR_Custom:Planar_GradTurn_L2_In1Cu", "PCB Copper Gradient Coil Turn on L2 (In1.Cu)"),
         ("NMR:L_GradTurn_L3", "Grad_Turn_L3", "NMR_Custom:Planar_GradTurn_L3_In2Cu", "PCB Copper Gradient Coil Turn on L3 (In2.Cu)"),
         ("NMR:L_GradTurn_L4", "Grad_Turn_L4", "NMR_Custom:Planar_GradTurn_L4_BCu", "PCB Copper Gradient Coil Turn on L4 (B.Cu)"),
@@ -441,13 +222,13 @@ def get_master_symbol_defs() -> dict[str, dict]:
             bw=5.08, bh=2.54, descr=desc, hide_pins=True, pin_len=2.54, gfx=l_h_gfx, orient="H",
         )
     define(
-        "NMR:L_Coil_V", "L", "2929SQ-331", "NMR_Custom:Coilcraft_2929SQ-331",
+        "NMR:L_Coil_V", "L", "2929SQ-331", "NMR_Custom:Coilcraft_2929SQ",
         [("1", "1", 0.0, 5.08, 270, "passive"), ("2", "2", 0.0, -5.08, 90, "passive")],
         bw=2.54, bh=5.08, descr="Coilcraft 2929SQ-331 330nH RF Probe Coil (Vertical)",
         hide_pins=True, pin_len=2.54, gfx=l_v_gfx, orient="V",
     )
     define(
-        "NMR:L_Choke_V", "L", "4.7uH", "NMR_Custom:SMD_1210",
+        "NMR:L_Choke_V", "L", "4.7uH", "Inductor_SMD:L_1210_3225Metric",
         [("1", "1", 0.0, 5.08, 270, "passive"), ("2", "2", 0.0, -5.08, 90, "passive")],
         bw=2.54, bh=5.08, descr="RF Bias Choke Inductor (Vertical)",
         hide_pins=True, pin_len=2.54, gfx=l_v_gfx, orient="V",
@@ -455,14 +236,14 @@ def get_master_symbol_defs() -> dict[str, dict]:
 
     # --- 5. Connectors (Left-Facing for Right Edge & Right-Facing `_R` for Left Edge) ---
     define(
-        "NMR:MountingHole_M3", "H", "M3_Standoff", "NMR_Custom:MountingHole_M3_Standoff",
+        "NMR:MountingHole_M3", "H", "M3_Standoff", "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
         [("1", "GND", -5.08, 0.0, 0, "passive")],
         bw=5.08, bh=3.81, descr="M3 Corner Standoff Mounting Hole (3.2 mm Drill)",
     )
     for base_sid, val, fp, p1_name, p2_name, desc in [
-        ("NMR:Conn_SMA", "SMA_50Ohm", "NMR_Custom:SMA_Edge_50Ohm", "SIG", "GND", "50-Ohm Coaxial SMA Connector"),
-        ("NMR:ScrewTerm_2Pin", "ScrewTerm_2Pin", "NMR_Custom:ScrewTerm_2Pin_5.08mm", "P1", "P2", "2-Pin High-Current 5.08mm Screw Terminal Block"),
-        ("NMR:Conn_2Pin", "Conn_2Pin", "NMR_Custom:Conn_2Pin_Header", "P1", "P2", "2-Pin Inter-Board Gradient Header"),
+        ("NMR:Conn_SMA", "SMA_50Ohm", "Connector_Coaxial:SMA_Amphenol_132289_EdgeMount", "SIG", "GND", "50-Ohm Coaxial SMA Connector"),
+        ("NMR:ScrewTerm_2Pin", "ScrewTerm_2Pin", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal", "P1", "P2", "2-Pin High-Current 5.08mm Screw Terminal Block"),
+        ("NMR:Conn_2Pin", "Conn_2Pin", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", "P1", "P2", "2-Pin Inter-Board Gradient Header"),
     ]:
         define(
             base_sid, "J", val, fp,
@@ -476,7 +257,7 @@ def get_master_symbol_defs() -> dict[str, dict]:
         )
 
     define(
-        "NMR:ScrewTerm_3Pin", "J", "ScrewTerm_3Pin", "NMR_Custom:ScrewTerm_3Pin_5.08mm",
+        "NMR:ScrewTerm_3Pin", "J", "ScrewTerm_3Pin", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
         [
             ("1", "V+", -7.62, 5.08, 0, "passive"),
             ("2", "GND", -7.62, 0.0, 0, "passive"),
@@ -485,7 +266,7 @@ def get_master_symbol_defs() -> dict[str, dict]:
         bw=10.16, bh=15.24, descr="3-Pin Bipolar Battery 5.08mm Screw Terminal Block",
     )
     define(
-        "NMR:ScrewTerm_3Pin_R", "J", "ScrewTerm_3Pin", "NMR_Custom:ScrewTerm_3Pin_5.08mm",
+        "NMR:ScrewTerm_3Pin_R", "J", "ScrewTerm_3Pin", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
         [
             ("1", "V+", 7.62, 5.08, 180, "passive"),
             ("3", "V-", 7.62, 0.0, 180, "passive"),
@@ -494,14 +275,24 @@ def get_master_symbol_defs() -> dict[str, dict]:
         bw=10.16, bh=15.24, descr="3-Pin Bipolar Battery 5.08mm Screw Terminal Block (Right-Facing)",
     )
 
+    # Board-to-board stacking header (2 x 2, 2.54 mm): pins soldered through both probe boards,
+    # two pins per gradient lead
+    for sfx, px_, ang_ in (("", -7.62, 0), ("_R", 7.62, 180)):
+        define(
+            f"NMR:Conn_Stack_2x2{sfx}", "J", "Stack_2x2", "Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical",
+            [("1", "A", px_, 5.08, ang_, "passive"), ("2", "A", px_, 2.54, ang_, "passive"),
+             ("3", "B", px_, -2.54, ang_, "passive"), ("4", "B", px_, -5.08, ang_, "passive")],
+            bw=10.16, bh=15.24, descr="2x2 2.54 mm board-stacking header (gradient interconnect)",
+        )
+
     conn8_order = ["1", "2", "3", "5", "6", "7", "8", "4"]
     define(
-        "NMR:Conn_8Pin", "J", "Conn_8Pin", "NMR_Custom:Conn_8Pin_Ctrl",
+        "NMR:Conn_8Pin", "J", "Conn_8Pin", "Connector_IDC:IDC-Header_2x04_P2.54mm_Vertical",
         [(pnum, f"P{pnum}", -10.16, (3.5 - idx) * 5.08, 0, "passive") for idx, pnum in enumerate(conn8_order)],
         bw=15.24, bh=40.64, descr="8-Pin Control & Isolated Supply Header (Left-Facing)",
     )
     define(
-        "NMR:Conn_8Pin_R", "J", "Conn_8Pin", "NMR_Custom:Conn_8Pin_Ctrl",
+        "NMR:Conn_8Pin_R", "J", "Conn_8Pin", "Connector_IDC:IDC-Header_2x04_P2.54mm_Vertical",
         [(pnum, f"P{pnum}", 10.16, (3.5 - idx) * 5.08, 180, "passive") for idx, pnum in enumerate(conn8_order)],
         bw=15.24, bh=40.64, descr="8-Pin Control & Isolated Supply Header (Right-Facing)",
     )
@@ -523,13 +314,13 @@ def get_master_symbol_defs() -> dict[str, dict]:
         ad3_sym_pins.append((ad3_left[i][0], ad3_left[i][1], -15.24, y_pos, 0, "passive"))
         ad3_sym_pins.append((ad3_right[i][0], ad3_right[i][1], 15.24, y_pos, 180, "passive"))
     define(
-        "NMR:Conn_AD3_2x15", "J", "AD3_2x15_Direct_Plug", "NMR_Custom:Conn_AD3_2x15_Socket_RA",
+        "NMR:Conn_AD3_2x15", "J", "AD3_2x15_Direct_Plug", "Connector_PinSocket_2.54mm:PinSocket_2x15_P2.54mm_Horizontal",
         ad3_sym_pins, bw=25.40, bh=40.64, descr="Digilent Analog Discovery 3 Direct 2x15 Right-Angle Socket",
     )
 
     # --- 6. Wideband Baluns & Active ICs (Functional Left-to-Right Signal Flow on 2.54 mm Grid) ---
     define(
-        "NMR:PWB_Balun", "T", "PWB2010L", "NMR_Custom:Coilcraft_PWB_6Pad",
+        "NMR:PWB_Balun", "T", "PWB2010L", "NMR_Custom:Coilcraft_PWB",
         [
             ("1", "PRI_1", -12.70,  5.08, 0, "passive"),
             ("2", "PRI_CT", -12.70, 0.00, 0, "passive"),
@@ -541,7 +332,7 @@ def get_master_symbol_defs() -> dict[str, dict]:
         bw=20.32, bh=15.24, descr="Coilcraft PWB Series Wideband RF Balun / Transformer",
     )
     define(
-        "NMR:GALI-74+", "U", "GALI-74+", "NMR_Custom:MiniCircuits_SOT-89_GALI74",
+        "NMR:GALI-74+", "U", "GALI-74+", "Package_TO_SOT_SMD:SOT-89-3",
         [
             ("1", "RF_IN",  -10.16,  2.54, 0, "passive"),
             ("2", "GND",    -10.16, -2.54, 0, "passive"),
@@ -550,7 +341,7 @@ def get_master_symbol_defs() -> dict[str, dict]:
         bw=15.24, bh=10.16, descr="Mini-Circuits GALI-74+ DC-1GHz +24.2dB MMIC LNA",
     )
     define(
-        "NMR:MCP1700_3V3", "U", "MCP1700-3302E", "NMR_Custom:SOT-23-3_LDO",
+        "NMR:MCP1700_3V3", "U", "MCP1700-3302E", "Package_TO_SOT_SMD:SOT-23",
         [
             ("3", "VIN",  -10.16,  2.54, 0, "passive"),
             ("1", "GND",  -10.16, -2.54, 0, "passive"),
@@ -559,25 +350,25 @@ def get_master_symbol_defs() -> dict[str, dict]:
         bw=15.24, bh=10.16, descr="MCP1700-3302E +3.3V 250mA Low-Quiescent LDO Regulator",
     )
 
-    # Functional ADGS5412BRUZ Symbol: Left = Probe Match (D1, D2) + RX Balun Sec (S3) + Power + Shunt/IC GND (D4, GND) + SPI; Right = RX Out + Shunt Clamp (D3, S4) + Diff TX (S1, S2)
+    # ADGS5412BCPZ: the part is made only in the 24-lead 4 x 4 mm LFCSP (CP-24-17); pin numbers
+    # from docs/ADGS5412.pdf Table 9.  The exposed pad (footprint pad 25) is tied to VSS per the
+    # datasheet.  Left = switch terminals and SPI, right = supplies and the not-connected pins.
     adgs_left = [
-        ("2", "D1_MP"), ("5", "S3_RXIN"), ("4", "D2_MN"), ("9", "VDD"),
-        ("10", "VSS"), ("24", "EP_PAD"), ("11", "VL"), ("8", "D4_GND"),
-        ("12", "GND"), ("13", "CS"), ("14", "SCLK"), ("15", "SDI"),
+        ("1", "D1"), ("2", "S1"), ("18", "D2"), ("17", "S2"), ("14", "S3"), ("13", "D3"),
+        ("5", "S4"), ("6", "D4"), ("21", "~{CS}"), ("22", "SCLK"), ("23", "SDI"), ("20", "SDO"),
     ]
     adgs_right = [
-        ("6", "D3_RXOUT"), ("7", "S4_RXCL"), ("1", "S1_TXP"), ("3", "S2_TXN"),
-        ("16", "SDO"), ("17", "NC17"), ("18", "NC18"), ("19", "NC19"),
-        ("20", "NC20"), ("21", "NC21"), ("22", "NC22"), ("23", "NC23"),
+        ("15", "VDD"), ("3", "VSS"), ("25", "EP(VSS)"), ("9", "RESET/VL"), ("4", "GND"), ("11", "GND"),
+        ("7", "NIC"), ("8", "NIC"), ("10", "NIC"), ("12", "NIC"), ("16", "NIC"), ("19", "NIC"), ("24", "NIC"),
     ]
     adgs_pins = []
-    for i in range(12):
-        y_pos = (5.5 - i) * 5.08
-        adgs_pins.append((adgs_left[i][0], adgs_left[i][1], -15.24, y_pos, 0, "passive"))
-        adgs_pins.append((adgs_right[i][0], adgs_right[i][1], 15.24, y_pos, 180, "passive"))
+    for i, (pn, nm) in enumerate(adgs_left):
+        adgs_pins.append((pn, nm, -15.24, (6 - i) * 5.08, 0, "passive"))
+    for i, (pn, nm) in enumerate(adgs_right):
+        adgs_pins.append((pn, nm, 15.24, (6 - i) * 5.08, 180, "no_connect" if nm == "NIC" else "passive"))
     define(
-        "NMR:ADGS5412BRUZ", "U", "ADGS5412BRUZ", "NMR_Custom:ADI_TSSOP-24_ADGS5412",
-        adgs_pins, bw=25.40, bh=60.96, descr="ADI ADGS5412 High-Voltage Quad SPST SPI Switch",
+        "NMR:ADGS5412", "U", "ADGS5412BCPZ", "Package_CSP:LFCSP-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm",
+        adgs_pins, bw=25.40, bh=71.12, descr="ADI ADGS5412 +-15 V quad SPST switch, SPI controlled, LFCSP-24",
     )
 
     # Functional SOIC-8 Symbols: Left = Inputs, Right = Outputs (aligned with Feedback) & Power
@@ -617,7 +408,7 @@ def get_master_symbol_defs() -> dict[str, dict]:
         define(sid, "U", val, "NMR_Custom:SOIC-8_Standard", pins, bw=20.32, bh=20.32, descr=desc)
 
     define(
-        "NMR:EPC2152", "U", "EPC2152", "NMR_Custom:EPC_EPC2152_ePower",
+        "NMR:EPC2152", "U", "EPC2152", "NMR_Custom:EPC2152",
         [
             ("1", "HSin",  -12.70,  7.62, 0, "passive"),
             ("2", "LSin",  -12.70,  2.54, 0, "passive"),
@@ -645,7 +436,7 @@ def get_master_symbol_defs() -> dict[str, dict]:
         lvc_pins.append((lvc_left[i][0], lvc_left[i][1], -12.70, y_pos, 0, "passive"))
         lvc_pins.append((lvc_right[i][0], lvc_right[i][1], 12.70, y_pos, 180, "passive"))
     define(
-        "NMR:74LVC08AD", "U", "74LVC08AD", "NMR_Custom:SOIC-14_Standard",
+        "NMR:74LVC08AD", "U", "74LVC08AD", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
         lvc_pins, bw=20.32, bh=35.56, descr="Quad 2-Input Gate Logic for Bang-Bang H-Bridge Control",
     )
 
@@ -664,7 +455,7 @@ def get_master_symbol_defs() -> dict[str, dict]:
         iso_pins.append((iso_left[i][0], iso_left[i][1], -15.24, y_pos, 0, "passive"))
         iso_pins.append((iso_right[i][0], iso_right[i][1], 15.24, y_pos, 180, "passive"))
     define(
-        "NMR:ISO7740DW", "U", "ISO7740DW", "NMR_Custom:SOIC-16W_ISO7740",
+        "NMR:ISO7740DW", "U", "ISO7740DW", "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm",
         iso_pins, bw=25.40, bh=40.64, descr="TI ISO7740DW Quad-Channel High-Speed Digital Isolator",
     )
 
@@ -710,6 +501,106 @@ def get_master_symbol_defs() -> dict[str, dict]:
 
 
 MASTER_SYMBOLS = get_master_symbol_defs()
+# board-only items: holes and the copper gradient turns are not bought parts
+for _sid in ("NMR:MountingHole_M3", "NMR:L_GradTurn_L2", "NMR:L_GradTurn_L3", "NMR:L_GradTurn_L4"):
+    MASTER_SYMBOLS[_sid]["in_bom"] = False
+MASTER_SYMBOLS["NMR:PWR_FLAG"] = {
+    "sym_id": "NMR:PWR_FLAG", "ref_prefix": "#FLG", "default_val": "PWR_FLAG", "default_fp": "",
+    "pins": [("1", "pwr", 0.0, 0.0, 90, "power_out")], "box_w": 2.54, "box_h": 2.54,
+    "descr": "Marks a rail as driven for ERC", "hide_pins": True, "pin_len": 0.0,
+    "gfx": [
+        "\t\t\t\t(polyline (pts (xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)) (stroke (width 0) (type default)) (fill (type none)))",
+    ],
+    "orient": "P", "is_power": True, "is_flag": True, "is_gnd": False, "val_y": 3.30,
+}
+
+FLAGGED_RAILS: dict[str, set[str]] = {}
+
+SCH_DATE = "2026-10-19"
+SCH_REV = "3.0"
+
+
+def _lib_symbol_lines(sid: str) -> list[str]:
+    """The (symbol ...) block for a sheet's lib_symbols section."""
+    sdef = MASTER_SYMBOLS[sid]
+    short_name = sid.split(":")[1]
+    bw, bh = sdef["box_w"], sdef["box_h"]
+    out = [f'\t\t(symbol "{sid}"']
+    if sdef.get("is_power", False):
+        out.append("\t\t\t(power global)")
+    if sdef.get("hide_pins", False):
+        out.append("\t\t\t(pin_numbers (hide yes))")
+        out.append("\t\t\t(pin_names (offset 0) (hide yes))")
+    else:
+        out.append("\t\t\t(pin_names (offset 1.016))")
+    # these schematics document the boards; the circuits are simulated in LTspice, not here
+    out.extend(["\t\t\t(exclude_from_sim yes)", f"\t\t\t(in_bom {'no' if (sdef.get('is_power') or not sdef.get('in_bom', True)) else 'yes'})", "\t\t\t(on_board yes)"])
+    if sdef.get("is_power", False):
+        vy = sdef["val_y"]
+        out.extend([
+            f'\t\t\t(property "Reference" "{sdef["ref_prefix"]}" (at 0 {vy:.3f} 0) (effects (font (size 0.85 0.85)) (hide yes)))',
+            f'\t\t\t(property "Value" "{sdef["default_val"]}" (at 0 {vy:.3f} 0) (effects (font (size 0.85 0.85) bold)))',
+            '\t\t\t(property "Footprint" "" (at 0 0 0) (effects (font (size 0.85 0.85)) (hide yes)))',
+            '\t\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (size 0.85 0.85)) (hide yes)))',
+            f'\t\t\t(property "Description" "{sdef["descr"]}" (at 0 0 0) (effects (font (size 0.85 0.85)) (hide yes)))',
+        ])
+    else:
+        out.extend([
+            f'\t\t\t(property "Reference" "{sdef["ref_prefix"]}" (at 0 {bh/2 + 2.0:.3f} 0) (effects (font (size 1.25 1.25) bold)))',
+            f'\t\t\t(property "Value" "{sdef["default_val"]}" (at 0 {-bh/2 - 2.0:.3f} 0) (effects (font (size 1.05 1.05))))',
+            f'\t\t\t(property "Footprint" "{sdef["default_fp"]}" (at 0 0 0) (effects (font (size 1.05 1.05)) (hide yes)))',
+            f'\t\t\t(property "Datasheet" "{sdef.get("datasheet", "~")}" (at 0 0 0) (effects (font (size 1.05 1.05)) (hide yes)))',
+            f'\t\t\t(property "Description" "{sdef["descr"]}" (at 0 0 0) (effects (font (size 1.05 1.05)) (hide yes)))',
+        ])
+    out.append(f'\t\t\t(symbol "{short_name}_0_1"')
+    if sdef.get("gfx"):
+        out.extend(sdef["gfx"])
+    else:
+        out.append(f'\t\t\t\t(rectangle (start {-bw/2:.3f} {bh/2:.3f}) (end {bw/2:.3f} {-bh/2:.3f}) (stroke (width 0.254) (type default)) (fill (type background)))')
+    out.extend(["\t\t\t)", f'\t\t\t(symbol "{short_name}_1_1"'])
+    plen = sdef.get("pin_len", 2.54)
+    for pnum, pname, px, py, pang, ptype in sdef["pins"]:
+        out.extend([
+            f'\t\t\t\t(pin {ptype} line (at {px:.3f} {py:.3f} {pang}) (length {plen:.2f})',
+            f'\t\t\t\t\t(name "{pname}" (effects (font (size 1.0 1.0))))',
+            f'\t\t\t\t\t(number "{pnum}" (effects (font (size 0.9 0.9))))',
+            "\t\t\t\t)",
+        ])
+    out.extend(["\t\t\t)", "\t\t)"])
+    return out
+
+
+def _power_instance_lines(proj_name: str, root_uuid: str, sid: str, ref: str, val: str, x: float, y: float,
+                          seed: str, sheet_path: str, rot: int = 0) -> list[str]:
+    sdef = MASTER_SYMBOLS[sid]
+    vy = y + (sdef["val_y"] if rot == 0 else -sdef["val_y"]) if not sdef.get("is_gnd") else y + 2.85
+    if sdef.get("is_flag"):
+        vy = y - 3.3 if rot == 0 else y + 3.3
+    return [
+        "\t(symbol",
+        f'\t\t(lib_id "{sid}")',
+        f"\t\t(at {x:.2f} {y:.2f} {rot})",
+        "\t\t(unit 1)",
+        "\t\t(exclude_from_sim yes)",
+        "\t\t(in_bom no)",
+        "\t\t(on_board yes)",
+        "\t\t(dnp no)",
+        f'\t\t(uuid "{det_uuid(proj_name + seed)}")',
+        f'\t\t(property "Reference" "{ref}" (at {x:.2f} {vy:.2f} 0) (effects (font (size 0.85 0.85)) (hide yes)))',
+        f'\t\t(property "Value" "{val}" (at {x:.2f} {vy:.2f} 0) (effects (font (size 0.85 0.85) bold)))',
+        f'\t\t(property "Footprint" "" (at {x:.2f} {y:.2f} 0) (effects (font (size 0.85 0.85)) (hide yes)))',
+        f'\t\t(property "Datasheet" "" (at {x:.2f} {y:.2f} 0) (effects (font (size 0.85 0.85)) (hide yes)))',
+        f'\t\t(pin "1" (uuid "{det_uuid(proj_name + seed + "_p1")}"))',
+        "\t\t(instances",
+        f'\t\t\t(project "{proj_name}"',
+        f'\t\t\t\t(path "{sheet_path}"',
+        f'\t\t\t\t\t(reference "{ref}")',
+        "\t\t\t\t\t(unit 1)",
+        "\t\t\t\t)",
+        "\t\t\t)",
+        "\t\t)",
+        "\t)",
+    ]
 
 
 class SubSheetBuilder:
@@ -774,8 +665,8 @@ class SubSheetBuilder:
             '\t(paper "A4")',
             "\t(title_block",
             f'\t\t(title "{self.title}")',
-            '\t\t(date "2026-10-18")',
-            '\t\t(rev "2.0")',
+            f'\t\t(date "{SCH_DATE}")',
+            f'\t\t(rev "{SCH_REV}")',
             '\t\t(company "EECS 397 / 326 / 600 Pulsed NMR System")',
             f'\t\t(comment 1 "{self.comment1}")',
             f'\t\t(comment 2 "{self.comment2}")',
@@ -786,60 +677,10 @@ class SubSheetBuilder:
             {inst["sym_id"] for inst in self.instances}
             | {f"NMR:{net}" for inst in self.instances for net in inst["pin_nets"].values() if net in POWER_RAIL_NETS}
         )
+        if any(MASTER_SYMBOLS[s_].get("is_power") for s_ in used_sids):
+            used_sids.append("NMR:PWR_FLAG")
         for sid in used_sids:
-            sdef = MASTER_SYMBOLS[sid]
-            short_name = sid.split(":")[1]
-            bw, bh = sdef["box_w"], sdef["box_h"]
-            lines.append(f'\t\t(symbol "{sid}"')
-            if sdef.get("is_power", False):
-                lines.append("\t\t\t(power global)")
-            if sdef.get("hide_pins", False):
-                lines.append("\t\t\t(pin_numbers (hide yes))")
-                lines.append("\t\t\t(pin_names (offset 0) (hide yes))")
-            else:
-                lines.append("\t\t\t(pin_names (offset 1.016))")
-            lines.extend([
-                "\t\t\t(exclude_from_sim no)",
-                "\t\t\t(in_bom yes)",
-                "\t\t\t(on_board yes)",
-            ])
-            if sdef.get("is_power", False):
-                vy = sdef["val_y"]
-                lines.extend([
-                    f'\t\t\t(property "Reference" "{sdef["ref_prefix"]}" (at 0 {vy:.3f} 0) (effects (font (size 0.85 0.85)) (hide yes)))',
-                    f'\t\t\t(property "Value" "{sdef["default_val"]}" (at 0 {vy:.3f} 0) (effects (font (size 0.85 0.85) bold)))',
-                    '\t\t\t(property "Footprint" "" (at 0 0 0) (effects (font (size 0.85 0.85)) (hide yes)))',
-                    '\t\t\t(property "Datasheet" "" (at 0 0 0) (effects (font (size 0.85 0.85)) (hide yes)))',
-                    f'\t\t\t(property "Description" "{sdef["descr"]}" (at 0 0 0) (effects (font (size 0.85 0.85)) (hide yes)))',
-                ])
-            else:
-                lines.extend([
-                    f'\t\t\t(property "Reference" "{sdef["ref_prefix"]}" (at 0 {bh/2 + 2.0:.3f} 0) (effects (font (size 1.25 1.25) bold)))',
-                    f'\t\t\t(property "Value" "{sdef["default_val"]}" (at 0 {-bh/2 - 2.0:.3f} 0) (effects (font (size 1.05 1.05))))',
-                    f'\t\t\t(property "Footprint" "{sdef["default_fp"]}" (at 0 0 0) (effects (font (size 1.05 1.05)) (hide yes)))',
-                    '\t\t\t(property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.05 1.05)) (hide yes)))',
-                    f'\t\t\t(property "Description" "{sdef["descr"]}" (at 0 0 0) (effects (font (size 1.05 1.05)) (hide yes)))',
-                ])
-            lines.append(f'\t\t\t(symbol "{short_name}_0_1"')
-            if sdef.get("gfx"):
-                lines.extend(sdef["gfx"])
-            else:
-                lines.append(
-                    f'\t\t\t\t(rectangle (start {-bw/2:.3f} {bh/2:.3f}) (end {bw/2:.3f} {-bh/2:.3f}) (stroke (width 0.254) (type default)) (fill (type background)))'
-                )
-            lines.extend([
-                "\t\t\t)",
-                f'\t\t\t(symbol "{short_name}_1_1"',
-            ])
-            plen = sdef.get("pin_len", 2.54)
-            for pnum, pname, px, py, pang, ptype in sdef["pins"]:
-                lines.extend([
-                    f'\t\t\t\t(pin {ptype} line (at {px:.3f} {py:.3f} {pang}) (length {plen:.2f})',
-                    f'\t\t\t\t\t(name "{pname}" (effects (font (size 1.0 1.0))))',
-                    f'\t\t\t\t\t(number "{pnum}" (effects (font (size 0.9 0.9))))',
-                    "\t\t\t\t)",
-                ])
-            lines.extend(["\t\t\t)", "\t\t)"])
+            lines.extend(_lib_symbol_lines(sid))
         lines.append("\t)")
 
         for idx, (x1, y1, x2, y2, btitle) in enumerate(self.boxes):
@@ -847,7 +688,7 @@ class SubSheetBuilder:
                 f'\t(rectangle (start {x1:.2f} {y1:.2f}) (end {x2:.2f} {y2:.2f}) (stroke (width 0.25) (type dash) (color 40 70 160 1)) (fill (type none)) (uuid "{det_uuid(self.filename+f"_box_{idx}")}"))'
             )
             lines.append(
-                f'\t(text "{btitle}" (exclude_from_sim no) (at {x1 + 3.0:.2f} {y1 + 4.5:.2f} 0) (effects (font (size 1.55 1.55) bold) (justify left)) (uuid "{det_uuid(self.filename+f"_btxt_{idx}")}"))'
+                f'\t(text "{btitle}" (exclude_from_sim yes) (at {x1 + 3.0:.2f} {y1 + 4.5:.2f} 0) (effects (font (size 1.55 1.55) bold) (justify left)) (uuid "{det_uuid(self.filename+f"_btxt_{idx}")}"))'
             )
 
         # --- Emit symbol instances and build 2.54 mm grid map for orthogonal schematic routing ---
@@ -896,8 +737,8 @@ class SubSheetBuilder:
                 f'\t\t(lib_id "{sid}")',
                 f"\t\t(at {sx:.2f} {sy:.2f} 0)",
                 "\t\t(unit 1)",
-                "\t\t(exclude_from_sim no)",
-                "\t\t(in_bom yes)",
+                "\t\t(exclude_from_sim yes)",
+                f"\t\t(in_bom {'yes' if sdef.get('in_bom', True) else 'no'})",
                 "\t\t(on_board yes)",
                 "\t\t(dnp no)",
                 f'\t\t(uuid "{iuuid}")',
@@ -1063,7 +904,7 @@ class SubSheetBuilder:
                 f'\t\t(lib_id "{psid}")',
                 f"\t\t(at {px_mm:.2f} {py_mm:.2f} 0)",
                 "\t\t(unit 1)",
-                "\t\t(exclude_from_sim no)",
+                "\t\t(exclude_from_sim yes)",
                 "\t\t(in_bom yes)",
                 "\t\t(on_board yes)",
                 "\t\t(dnp no)",
@@ -1083,6 +924,19 @@ class SubSheetBuilder:
                 "\t\t)",
                 "\t)",
             ])
+            # The first appearance of each rail in a project carries its PWR_FLAG, on the same
+            # point as the rail symbol: every rail comes from a battery, the AD3 or an LDO output,
+            # all passive pins here, so without a flag ERC cannot see that it is driven.
+            flagged = FLAGGED_RAILS.setdefault(self.proj_name, set())
+            if net_name not in flagged:
+                flagged.add(net_name)
+                flg_ref = f"#FLG{self.page_num:02d}{pwr_idx:02d}"
+                lines.extend(_power_instance_lines(
+                    self.proj_name, self.root_uuid, "NMR:PWR_FLAG", flg_ref, "PWR_FLAG", px_mm, py_mm,
+                    f"_{self.filename}_{flg_ref}", sheet_path=f"/{self.root_uuid}/{self.sheet_sym_uuid}",
+                    rot=0 if is_gnd else 180))
+                if "NMR:PWR_FLAG" not in used_sids:
+                    flag_lib_needed.append(True)
 
         # --- Group ONLY signal pins by net into clusters ---
         pins_by_net: dict[str, list[dict]] = {}
@@ -1374,6 +1228,17 @@ class SubSheetBuilder:
         return "\n".join(lines) + "\n"
 
 
+def prune_single_ports(subsheets: list) -> None:
+    """A sheet port that no other sheet shares connects to nothing: drop it (its net stays
+    local to its sheet)."""
+    counts: dict[str, int] = {}
+    for sub in subsheets:
+        for p_ in set(sub.ports):
+            counts[p_] = counts.get(p_, 0) + 1
+    for sub in subsheets:
+        sub.ports = [p_ for p_ in sub.ports if counts[p_] > 1]
+
+
 def build_root_sheet_text(
     proj_name: str,
     root_uuid: str,
@@ -1384,9 +1249,18 @@ def build_root_sheet_text(
     sheet_positions: list[tuple[float, float, float, float]],
     notes: list[tuple[float, float, str]] | None = None,
     left_port_sheets: set[int] | None = None,
+    flag_origin: tuple[float, float] = (25.4, 170.18),
 ) -> str:
-    """Builds the parent hierarchy overview sheet and wires matching ports between left and right subsheets."""
+    """Builds the parent hierarchy overview sheet and wires matching ports between left and right subsheets.
+
+    Every supply rail and ground used anywhere in the project gets one PWR_FLAG here: the
+    rails arrive from batteries, the AD3 or LDO outputs, all of which are passive pins in
+    these symbols, so without a flag ERC cannot tell a rail is driven."""
     left_port_sheets = left_port_sheets or set()
+    used_power: list[str] = []      # rails are flagged on the sub-sheets (SubSheetBuilder.render)
+    lib_lines: list[str] = []
+    for sid in [f"NMR:{n}" for n in used_power] + ["NMR:PWR_FLAG"]:
+        lib_lines.extend(_lib_symbol_lines(sid))
     lines = [
         "(kicad_sch",
         "\t(version 20250114)",
@@ -1396,18 +1270,29 @@ def build_root_sheet_text(
         '\t(paper "A4")',
         "\t(title_block",
         f'\t\t(title "{title}")',
-        '\t\t(date "2026-10-18")',
-        '\t\t(rev "2.0")',
+        f'\t\t(date "{SCH_DATE}")',
+        f'\t\t(rev "{SCH_REV}")',
         '\t\t(company "EECS 397 / 326 / 600 Pulsed NMR System")',
         f'\t\t(comment 1 "{comment1}")',
         f'\t\t(comment 2 "{comment2}")',
         "\t)",
-        "\t(lib_symbols)",
+        "\t(lib_symbols",
+        *lib_lines,
+        "\t)",
     ]
+    # Power-flag row: rail symbol on top, a short wire, the flag below
+    fx0, fy0 = flag_origin
+    for i, net in enumerate(used_power):
+        x = fx0 + i * 15.24
+        is_gnd = net.startswith("GND")
+        y_sym = fy0
+        y_flag = fy0      # flag pin on the rail symbol pin: they connect without a wire
+        lines.extend(_power_instance_lines(proj_name, root_uuid, f"NMR:{net}", f"#PWR0{i + 1:03d}", net, x, y_sym, f"root_pwr_{net}", sheet_path=f"/{root_uuid}"))
+        lines.extend(_power_instance_lines(proj_name, root_uuid, "NMR:PWR_FLAG", f"#FLG0{i + 1:03d}", "PWR_FLAG", x, y_flag, f"root_flg_{net}", sheet_path=f"/{root_uuid}", rot=0 if is_gnd else 180))
     if notes:
         for idx, (nx, ny, ntxt) in enumerate(notes):
             lines.append(
-                f'\t(text "{ntxt}" (exclude_from_sim no) (at {nx:.2f} {ny:.2f} 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "{det_uuid(proj_name+f"_rnote_{idx}")}"))'
+                f'\t(text "{ntxt}" (exclude_from_sim yes) (at {nx:.2f} {ny:.2f} 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "{det_uuid(proj_name+f"_rnote_{idx}")}"))'
             )
 
     right_pins_by_name: dict[str, tuple[float, float]] = {}
@@ -1418,7 +1303,7 @@ def build_root_sheet_text(
             "\t(sheet",
             f"\t\t(at {sx:.2f} {sy:.2f})",
             f"\t\t(size {sw:.2f} {sh:.2f})",
-            "\t\t(exclude_from_sim no)",
+            "\t\t(exclude_from_sim yes)",
             "\t\t(in_bom yes)",
             "\t\t(on_board yes)",
             "\t\t(dnp no)",
@@ -1504,479 +1389,33 @@ def build_root_sheet_text(
         lines.append(f'\t\t(path "/{sub.sheet_sym_uuid}" (page "{sub.page_num}"))')
     lines.append("\t)")
     lines.append(")")
-    return "\n".join(lines) + "\n"
+    # A port that only one sheet uses gets a local label, not a global one: a global label
+    # that appears once connects to nothing and ERC (rightly) warns about it.
+    import re as _re
+    names = _re.findall(r'\(global_label "([^"]+)"', "\n".join(lines))
+    singles = {n for n in names if names.count(n) == 1}
+    out = []
+    for ln in lines:
+        m = _re.match(r'(\s*)\(global_label "([^"]+)" \(shape \w+\) (\(at [^)]*\)) (\(effects .*?\)) (\(uuid "[^"]+"\))', ln)
+        if m and m.group(2) in singles:
+            ln = f'{m.group(1)}(label "{m.group(2)}" {m.group(3)} {m.group(4)} {m.group(5)})'
+        out.append(ln)
+    return "\n".join(out) + "\n"
 
 
 # ===========================================================================
-# PART 3: Double-Sided PCB Placement, Copper Zones, & Complete 4-Layer Router
+# PART 3: Project files — net classes, design rules, every DRC/ERC check enabled
 # ===========================================================================
-def mm_pt(x_mm: float, y_mm: float) -> pcbnew.VECTOR2I:
-    return pcbnew.VECTOR2I(pcbnew.FromMM(x_mm), pcbnew.FromMM(y_mm))
-
-
-def add_board_outline_polygon(board: pcbnew.BOARD, pts_mm: list[tuple[float, float]]) -> None:
-    for i in range(len(pts_mm)):
-        p1 = pts_mm[i]
-        p2 = pts_mm[(i + 1) % len(pts_mm)]
-        seg = pcbnew.PCB_SHAPE(board)
-        seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
-        seg.SetLayer(pcbnew.Edge_Cuts)
-        seg.SetStart(mm_pt(p1[0], p1[1]))
-        seg.SetEnd(mm_pt(p2[0], p2[1]))
-        seg.SetWidth(pcbnew.FromMM(0.15))
-        board.Add(seg)
-
-
-def add_silk_text(board: pcbnew.BOARD, text: str, x_mm: float, y_mm: float, size_mm: float = 1.0, bottom: bool = False) -> None:
-    txt = pcbnew.PCB_TEXT(board)
-    txt.SetLayer(pcbnew.B_Fab if bottom else pcbnew.F_Fab)
-    txt.SetText(text)
-    txt.SetPosition(mm_pt(x_mm, y_mm))
-    txt.SetTextSize(mm_pt(size_mm, size_mm))
-    txt.SetTextThickness(pcbnew.FromMM(0.15))
-    board.Add(txt)
-
-
-def add_track_segment(board: pcbnew.BOARD, x1: float, y1: float, x2: float, y2: float, width_mm: float, layer_id: int, net_item: pcbnew.NETINFO_ITEM) -> None:
-    if abs(x1 - x2) < 1e-4 and abs(y1 - y2) < 1e-4:
-        return
-    trk = pcbnew.PCB_TRACK(board)
-    trk.SetStart(mm_pt(x1, y1))
-    trk.SetEnd(mm_pt(x2, y2))
-    trk.SetWidth(pcbnew.FromMM(width_mm))
-    trk.SetLayer(layer_id)
-    trk.SetNet(net_item)
-    board.Add(trk)
-
-
-def add_via(board: pcbnew.BOARD, x: float, y: float, dia_mm: float, drill_mm: float, net_item: pcbnew.NETINFO_ITEM) -> None:
-    via = pcbnew.PCB_VIA(board)
-    via.SetPosition(mm_pt(x, y))
-    via.SetWidth(pcbnew.FromMM(max(dia_mm, 0.50)))
-    via.SetDrill(pcbnew.FromMM(max(drill_mm, 0.30)))
-    via.SetNet(net_item)
-    board.Add(via)
-
-
-def add_copper_zone(board: pcbnew.BOARD, layer_id: int, net_item: pcbnew.NETINFO_ITEM, pts_mm: list[tuple[float, float]]) -> pcbnew.ZONE:
-    z = pcbnew.ZONE(board)
-    z.SetLayer(layer_id)
-    z.SetNet(net_item)
-    z.SetMinThickness(pcbnew.FromMM(0.20))
-    z.Outline().NewOutline()
-    for x, y in pts_mm:
-        z.Outline().Append(pcbnew.FromMM(x), pcbnew.FromMM(y))
-    board.Add(z)
-    return z
-
-
-def load_and_place_fp(
-    board: pcbnew.BOARD,
-    fp_name: str,
-    ref: str,
-    val: str,
-    x_mm: float,
-    y_mm: float,
-    rot_deg: float,
-    pad_nets: dict[str, pcbnew.NETINFO_ITEM],
-    bottom: bool = False,
-) -> pcbnew.FOOTPRINT:
-    fp = pcbnew.FootprintLoad(str(FP_LIB_DIR), fp_name)
-    board.Add(fp)
-    fp.SetReference(ref)
-    fp.SetValue(val)
-    fp.SetPosition(mm_pt(x_mm, y_mm))
-    if bottom:
-        fp.Flip(mm_pt(x_mm, y_mm), False)
-    fp.SetOrientationDegrees(rot_deg)
-    for pad in fp.Pads():
-        pnum = pad.GetNumber()
-        if pnum in pad_nets:
-            pad.SetNet(pad_nets[pnum])
-    return fp
-
-
-def get_or_create_nets(board: pcbnew.BOARD, net_names: list[str]) -> dict[str, pcbnew.NETINFO_ITEM]:
-    net_map: dict[str, pcbnew.NETINFO_ITEM] = {}
-    for idx, n in enumerate(sorted(set(net_names)), start=1):
-        ni = board.FindNet(n)
-        if not ni:
-            ni = pcbnew.NETINFO_ITEM(board, n, idx)
-            board.Add(ni)
-        net_map[n] = ni
-    return net_map
-
-
-def point_in_poly(x: float, y: float, poly: list[tuple[float, float]]) -> bool:
-    inside = False
-    n = len(poly)
-    j = n - 1
-    for i in range(n):
-        xi, yi = poly[i]
-        xj, yj = poly[j]
-        if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / (yj - yi + 1e-12) + xi):
-            inside = not inside
-        j = i
-    return inside
-
-
-def dist_point_to_seg(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float:
-    dx, dy = x2 - x1, y2 - y1
-    l2 = dx * dx + dy * dy
-    if l2 < 1e-12:
-        return math.hypot(px - x1, py - y1)
-    t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / l2))
-    return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
-
-
-def min_dist_to_poly_edges(x: float, y: float, poly: list[tuple[float, float]]) -> float:
-    return min(
-        dist_point_to_seg(x, y, poly[i][0], poly[i][1], poly[(i + 1) % len(poly)][0], poly[(i + 1) % len(poly)][1])
-        for i in range(len(poly))
-    )
-
-
-def route_board_complete_4layer(
-    board: pcbnew.BOARD,
-    outline_poly: list[tuple[float, float]],
-    grid_mm: float = 0.50,
-    skip_nets: set[str] | None = None,
-    keepout_rects_per_layer: dict[int, list[tuple[float, float, float, float]]] | None = None,
-) -> None:
-    """Routes all nets on the 4-layer board (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`) using a
-    collision-free 3D A* maze router on a `grid_mm` grid so `unconnected_items` is 0."""
-    skip_nets = skip_nets or set()
-    keepout_rects_per_layer = keepout_rects_per_layer or {}
-    layers = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
-
-    xs = [p[0] for p in outline_poly]
-    ys = [p[1] for p in outline_poly]
-    xmin, xmax = min(xs), max(xs)
-    ymin, ymax = min(ys), max(ys)
-
-    nx = int(round((xmax - xmin) / grid_mm)) + 1
-    ny = int(round((ymax - ymin) / grid_mm)) + 1
-
-    def to_grid(x_mm: float, y_mm: float) -> tuple[int, int]:
-        gx = max(0, min(nx - 1, int(round((x_mm - xmin) / grid_mm))))
-        gy = max(0, min(ny - 1, int(round((y_mm - ymin) / grid_mm))))
-        return gx, gy
-
-    def to_mm(gx: int, gy: int) -> tuple[float, float]:
-        return xmin + gx * grid_mm, ymin + gy * grid_mm
-
-    # owner[l][gx][gy]: 0 = free, -1 = blocked, >0 = owned by netcode `nc`
-    owner = [[[0 for _ in range(ny)] for _ in range(nx)] for _ in range(4)]
-    via_owner = [[0 for _ in range(ny)] for _ in range(nx)]
-    via_hard_blocked = [[False for _ in range(ny)] for _ in range(nx)]
-
-    # 1. Block cells outside board outline or within 0.55 mm of Edge.Cuts
-    for gx in range(nx):
-        for gy in range(ny):
-            xm, ym = to_mm(gx, gy)
-            if not point_in_poly(xm, ym, outline_poly) or min_dist_to_poly_edges(xm, ym, outline_poly) < 0.55:
-                for l_idx in range(4):
-                    owner[l_idx][gx][gy] = -1
-                via_owner[gx][gy] = -1
-                via_hard_blocked[gx][gy] = True
-
-    # 2. Block explicit per-layer keepout rectangles (e.g., inside bore coil turns)
-    for l_idx, rects in keepout_rects_per_layer.items():
-        for rx1, ry1, rx2, ry2 in rects:
-            for gx in range(nx):
-                for gy in range(ny):
-                    xm, ym = to_mm(gx, gy)
-                    if rx1 <= xm <= rx2 and ry1 <= ym <= ry2:
-                        owner[l_idx][gx][gy] = -1
-                        via_hard_blocked[gx][gy] = True
-
-    # 3. Collect all pads & register pad track halos (`owner`) and via halos (`via_owner`)
-    pads_by_net: dict[int, list[dict]] = {}
-    net_items_by_code: dict[int, pcbnew.NETINFO_ITEM] = {}
-    pad_centers: list[tuple[int, int, int, list[int], bool]] = []
-
-    for fp in board.GetFootprints():
-        for pad in fp.Pads():
-            nc = pad.GetNetCode()
-            nname = pad.GetNetname()
-            pos = pad.GetPosition()
-            px, py = pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)
-            sz = pad.GetSize()
-            rot = pad.GetOrientationDegrees()
-            if abs(rot % 180.0 - 90.0) < 10.0:
-                pw, ph = pcbnew.ToMM(sz.y), pcbnew.ToMM(sz.x)
-            else:
-                pw, ph = pcbnew.ToMM(sz.x), pcbnew.ToMM(sz.y)
-
-            is_tht = pad.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)
-            pad_layers: list[int] = []
-            if is_tht:
-                pad_layers = [0, 1, 2, 3]
-            else:
-                for l_idx, lid in enumerate(layers):
-                    if pad.IsOnLayer(lid):
-                        pad_layers.append(l_idx)
-
-            # Track halo on the pad's copper layers (margin = 0.26 mm for 0.22 mm track + 0.15 mm clearance)
-            rx_trk = pw / 2.0 + 0.265
-            ry_trk = ph / 2.0 + 0.265
-            gx0, gy0 = to_grid(px - rx_trk, py - ry_trk)
-            gx1, gy1 = to_grid(px + rx_trk, py + ry_trk)
-            for gx in range(gx0, gx1 + 1):
-                for gy in range(gy0, gy1 + 1):
-                    xm, ym = to_mm(gx, gy)
-                    if abs(xm - px) <= rx_trk and abs(ym - py) <= ry_trk:
-                        for l_idx in pad_layers:
-                            cur = owner[l_idx][gx][gy]
-                            if cur == 0 or cur == nc:
-                                owner[l_idx][gx][gy] = nc if nc > 0 else -1
-                            else:
-                                owner[l_idx][gx][gy] = -1
-
-            # Via halo (margin = 0.38 mm for 0.45 mm via radius 0.225 + 0.155 mm clearance)
-            rx_via = pw / 2.0 + 0.38
-            ry_via = ph / 2.0 + 0.38
-            vgx0, vgy0 = to_grid(px - rx_via, py - ry_via)
-            vgx1, vgy1 = to_grid(px + rx_via, py + ry_via)
-            for gx in range(vgx0, vgx1 + 1):
-                for gy in range(vgy0, vgy1 + 1):
-                    xm, ym = to_mm(gx, gy)
-                    if abs(xm - px) <= rx_via and abs(ym - py) <= ry_via:
-                        if is_tht:
-                            via_hard_blocked[gx][gy] = True
-                        vcur = via_owner[gx][gy]
-                        if vcur == 0 or vcur == nc:
-                            via_owner[gx][gy] = nc if nc > 0 else -1
-                        else:
-                            via_owner[gx][gy] = -1
-
-            if nc > 0 and nname not in skip_nets:
-                net_items_by_code[nc] = pad.GetNet()
-                cgx, cgy = to_grid(px, py)
-                pad_centers.append((nc, cgx, cgy, pad_layers, is_tht))
-                pads_by_net.setdefault(nc, []).append({
-                    "px": px,
-                    "py": py,
-                    "gx": cgx,
-                    "gy": cgy,
-                    "layers": pad_layers,
-                    "netname": nname,
-                })
-
-    # Pre-reserve every pad center `(cgx, cgy)` across its layers (and reserve vertical via access for SMD pads
-    # where the opposite layer is free) so no earlier net can wall off an unrouted pad
-    for nc, cgx, cgy, pad_layers, is_tht in pad_centers:
-        for l_idx in pad_layers:
-            owner[l_idx][cgx][cgy] = nc
-        if not is_tht and not via_hard_blocked[cgx][cgy]:
-            opp_free = all(owner[lk][cgx][cgy] in (0, nc) for lk in range(4))
-            if opp_free:
-                for lk in range(4):
-                    owner[lk][cgx][cgy] = nc
-                via_owner[cgx][cgy] = nc
-
-    # Sort nets: route bore-tip nets (COIL_P, COIL_N, then upper MATCH_P, then lower MATCH_N) first, then shorter signal nets
-    bore_prio = {"COIL_P": 0, "COIL_N": 1, "MATCH_P": 2, "MATCH_N": 3}
-    def net_sort_key(nc: int) -> tuple[int, int, float]:
-        plist = pads_by_net[nc]
-        xs_n = [p["px"] for p in plist]
-        ys_n = [p["py"] for p in plist]
-        span = (max(xs_n) - min(xs_n)) + (max(ys_n) - min(ys_n))
-        bp = bore_prio.get(plist[0]["netname"], 4)
-        return (bp, len(plist), span)
-
-    sorted_netcodes = sorted(pads_by_net.keys(), key=net_sort_key)
-
-    for nc in sorted_netcodes:
-        plist = pads_by_net[nc]
-        if len(plist) < 2:
-            continue
-        ni = net_items_by_code[nc]
-        nname = plist[0]["netname"]
-        trk_w = 0.22
-
-        # Connect exact pad center (px, py) to its grid snap (gx, gy) on its primary layer
-        for p in plist:
-            xm, ym = to_mm(p["gx"], p["gy"])
-            l0 = p["layers"][0]
-            owner[l0][p["gx"]][p["gy"]] = nc
-            add_track_segment(board, p["px"], p["py"], xm, ym, trk_w, layers[l0], ni)
-
-        # Build connected tree starting from plist[0]
-        tree_nodes: set[tuple[int, int, int]] = set()
-        for l_idx in plist[0]["layers"]:
-            tree_nodes.add((l_idx, plist[0]["gx"], plist[0]["gy"]))
-        unconnected = plist[1:]
-
-        while unconnected:
-            best_idx = 0
-            best_dist = 1e9
-            for idx, up in enumerate(unconnected):
-                d = min(abs(up["gx"] - tx) + abs(up["gy"] - ty) for (_, tx, ty) in tree_nodes)
-                if d < best_dist:
-                    best_dist = d
-                    best_idx = idx
-            target_pad = unconnected.pop(best_idx)
-            target_nodes = {(l_idx, target_pad["gx"], target_pad["gy"]) for l_idx in target_pad["layers"]}
-            for l_idx in target_pad["layers"]:
-                owner[l_idx][target_pad["gx"]][target_pad["gy"]] = nc
-
-            if tree_nodes & target_nodes:
-                tree_nodes |= target_nodes
-                continue
-
-            # Multi-source A* from tree_nodes to target_nodes
-            tx_goal, ty_goal = target_pad["gx"], target_pad["gy"]
-            pq: list[tuple[int, int, int, int, int]] = []
-            g_score: dict[tuple[int, int, int], int] = {}
-            parent: dict[tuple[int, int, int], tuple[int, int, int] | None] = {}
-
-            for start_node in tree_nodes:
-                sl, sx, sy = start_node
-                g_score[start_node] = 0
-                parent[start_node] = None
-                h = (abs(sx - tx_goal) + abs(sy - ty_goal)) * 10
-                heapq.heappush(pq, (h, 0, sl, sx, sy))
-
-            found_node: tuple[int, int, int] | None = None
-            while pq:
-                f, g, cl, cx_g, cy_g = heapq.heappop(pq)
-                cnode = (cl, cx_g, cy_g)
-                if cnode in target_nodes:
-                    found_node = cnode
-                    break
-                if g > g_score.get(cnode, 1_000_000_000):
-                    continue
-
-                # 1. Orthogonal neighbors on same layer `cl`
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    nx_g, ny_g = cx_g + dx, cy_g + dy
-                    if not (0 <= nx_g < nx and 0 <= ny_g < ny):
-                        continue
-                    cell_owner = owner[cl][nx_g][ny_g]
-                    if cell_owner not in (0, nc) and (cl, nx_g, ny_g) not in target_nodes:
-                        continue
-                    step_cost = 10
-                    if (cl in (0, 2) and dy != 0) or (cl in (1, 3) and dx != 0):
-                        step_cost = 12
-                    pnode = parent.get(cnode)
-                    if pnode is not None and (pnode[1] - cx_g != -dx or pnode[2] - cy_g != -dy):
-                        step_cost += 4
-                    ng = g + step_cost
-                    nnode = (cl, nx_g, ny_g)
-                    if ng < g_score.get(nnode, 1_000_000_000):
-                        g_score[nnode] = ng
-                        parent[nnode] = cnode
-                        nh = (abs(nx_g - tx_goal) + abs(ny_g - ty_goal)) * 10
-                        heapq.heappush(pq, (ng + nh, ng, cl, nx_g, ny_g))
-
-                # 2. Via transitions to other layers at `(cx_g, cy_g)`
-                if not via_hard_blocked[cx_g][cy_g] and via_owner[cx_g][cy_g] in (0, nc):
-                    can_via = all(owner[lk][cx_g][cy_g] in (0, nc) for lk in range(4))
-                    if can_via:
-                        for nl in range(4):
-                            if nl == cl:
-                                continue
-                            ng = g + 35
-                            nnode = (nl, cx_g, cy_g)
-                            if ng < g_score.get(nnode, 1_000_000_000):
-                                g_score[nnode] = ng
-                                parent[nnode] = cnode
-                                nh = (abs(cx_g - tx_goal) + abs(cy_g - ty_goal)) * 10
-                                heapq.heappush(pq, (ng + nh, ng, nl, cx_g, cy_g))
-
-            if found_node is None:
-                raise RuntimeError(f"A* router could not find collision-free path for net {nname}")
-
-            # Reconstruct path
-            path: list[tuple[int, int, int]] = []
-            cur_n: tuple[int, int, int] | None = found_node
-            while cur_n is not None:
-                path.append(cur_n)
-                cur_n = parent[cur_n]
-            path.reverse()
-
-            # Emit tracks and vias along path and claim grid ownership
-            for i in range(len(path)):
-                pl, px_g, py_g = path[i]
-                owner[pl][px_g][py_g] = nc
-                tree_nodes.add(path[i])
-                if i > 0:
-                    prev_l, prev_x, prev_y = path[i - 1]
-                    if prev_l != pl:
-                        vx, vy = to_mm(px_g, py_g)
-                        add_via(board, vx, vy, 0.45, 0.25, ni)
-                        for lk in range(4):
-                            owner[lk][px_g][py_g] = nc
-                            tree_nodes.add((lk, px_g, py_g))
-                        via_hard_blocked[px_g][py_g] = True
-                        for vdx in (-1, 0, 1):
-                            for vdy in (-1, 0, 1):
-                                vnx, vny = px_g + vdx, py_g + vdy
-                                if 0 <= vnx < nx and 0 <= vny < ny:
-                                    vcur = via_owner[vnx][vny]
-                                    via_owner[vnx][vny] = nc if vcur in (0, nc) else -1
-                    else:
-                        x1m, y1m = to_mm(prev_x, prev_y)
-                        x2m, y2m = to_mm(px_g, py_g)
-                        add_track_segment(board, x1m, y1m, x2m, y2m, trk_w, layers[pl], ni)
-
-            tree_nodes |= target_nodes
-
-
 def write_project_tables_and_pro(proj_dir: pathlib.Path, proj_name: str) -> None:
-    sym_table = f'(sym_lib_table\n  (version 7)\n  (lib (name "NMR")(type "KiCad")(uri "{LIB_DIR.as_posix()}/NMR_Custom.kicad_sym")(options "")(descr "EECS 397 NMR Custom Symbols"))\n)\n'
-    fp_table = f'(fp_lib_table\n  (version 7)\n  (lib (name "NMR_Custom")(type "KiCad")(uri "{FP_LIB_DIR.as_posix()}")(options "")(descr "EECS 397 NMR Custom Footprints"))\n)\n'
-    (proj_dir / "sym-lib-table").write_text(sym_table, encoding="utf-8")
-    (proj_dir / "fp-lib-table").write_text(fp_table, encoding="utf-8")
+    write_project(proj_dir, proj_name, LIB_DIR / "NMR_Custom.kicad_sym", FP_LIB_DIR,
+                  NETCLASSES, NETCLASS_PATTERNS, DESIGN_RULES)
+    write_dru(proj_dir, proj_name, FINE_PITCH_REFS.get(proj_name, []))
 
-    pro_data = {
-        "board": {
-            "design_settings": {
-                "defaults": {"board_outline_line_width": 0.15},
-                "rules": {
-                    "min_clearance": 0.12,
-                    "min_copper_edge_clearance": 0.25,
-                    "min_hole_clearance": 0.15,
-                    "min_hole_to_hole": 0.20,
-                    "min_track_width": 0.12,
-                    "min_via_diameter": 0.40,
-                    "min_via_annular_width": 0.08,
-                    "min_through_hole_diameter": 0.20,
-                },
-            }
-        },
-        "net_settings": {
-            "classes": [
-                {
-                    "bus_width": 12,
-                    "clearance": 0.12,
-                    "diff_pair_gap": 0.25,
-                    "diff_pair_via_gap": 0.25,
-                    "diff_pair_width": 0.2,
-                    "line_style": 0,
-                    "microvia_diameter": 0.3,
-                    "microvia_drill": 0.1,
-                    "name": "Default",
-                    "pcb_color": "rgba(0, 0, 0, 0.000)",
-                    "schematic_color": "rgba(0, 0, 0, 0.000)",
-                    "track_width": 0.22,
-                    "via_diameter": 0.50,
-                    "via_drill": 0.30,
-                    "wire_width": 6,
-                }
-            ],
-            "meta": {"version": 4},
-        },
-        "erc": {
-            "rule_severities": {
-                "power_pin_not_driven": "ignore",
-            }
-        },
-        "meta": {"filename": f"{proj_name}.kicad_pro", "version": 1},
-        "schematic": {"drawing": {"default_line_thickness": 6.0}},
-    }
-    (proj_dir / f"{proj_name}.kicad_pro").write_text(json.dumps(pro_data, indent=2) + "\n", encoding="utf-8")
+
+FINE_PITCH_REFS = {
+    "NMR_Probe_Main": ["U1"],
+    "NMR_AFE_Transceiver_Gradient": ["U_HBA", "U_HBB", "U_LDO", "U_LDO_5V"],
+}
 
 
 # ===========================================================================
@@ -2012,8 +1451,8 @@ def build_project_1_probe_main() -> dict:
         "2_ADGS5412_Duplexer_And_PWB2010L_Baluns",
         "Sheet 3: ADGS5412 Duplexer, RX Balun, Diff TX Coax & M3 Holes",
         3, root_uuid, det_uuid(f"{proj_name}_s3_sym"),
-        comment1="ADGS5412BRUZ (z=33 mm) with Local 100nF+4.7uF Decoupling on B.Cu",
-        comment2="PWB2010L RX Balun + Dual Coax Diff TX (J_TX_P, J_TX_N) + 4x M3 Holes",
+        comment1="ADGS5412BCPZ (LFCSP-24) 28 mm from the coil, decoupled on F.Cu at its pins",
+        comment2="PWB2010L RX balun + differential TX coax (J_TX_P, J_TX_N) + 4x M3 holes",
         ports=["MATCH_P", "MATCH_N"],
     )
     s3.add_box(12.0, 14.0, 283.0, 170.0, "PWB2010L 2:1 RX Balun -> ADGS5412 T/R Duplexer (Series SW3 + Shunt Clamp SW4 | Diff Series TX SW1, SW2), Decoupling, & M3 Holes")
@@ -2021,27 +1460,32 @@ def build_project_1_probe_main() -> dict:
         "NMR:PWB_Balun", "T_RX", "PWB2010L_2:1_RX", G(28), G(17),
         {"1": "MATCH_P", "2": "NC_TRX_2", "3": "MATCH_N", "6": "RX_BAL_SEC", "5": "NC_TRX_5", "4": "GND_AFE"},
     )
+    # Pin 8 of the probe cable carries TR_GATE_ISO from the AFE; the ADGS5412 has no gate input
+    # (it switches on SPI writes), so the probe side leaves it unconnected.
     s3.place(
-        "NMR:Conn_8Pin_R", "J_AFE_CTRL", "Header_1x08_IsoSPI_Pwr", G(14), G(34),
+        "NMR:Conn_8Pin_R", "J_AFE_CTRL", "IDC_2x04_IsoSPI_Pwr", G(14), G(34),
         {
             "1": "+12V_AFE", "2": "-12V_AFE", "3": "+5V_AFE", "4": "GND_AFE",
-            "5": "SPI_CS_ISO", "6": "SPI_SCLK_ISO", "7": "SPI_SDI_ISO", "8": "SPI_SDO_ISO",
+            "5": "SPI_CS_ISO", "6": "SPI_SCLK_ISO", "7": "SPI_SDI_ISO", "8": "NC_J_AFE_CTRL_8",
         },
     )
+    # docs/ADGS5412.pdf Table 9: SW1 = D1/S1, SW2 = D2/S2, SW3 = D3/S3, SW4 = D4/S4; EP to VSS
     s3.place(
-        "NMR:ADGS5412BRUZ", "U1", "ADGS5412BRUZ", G(56), G(26),
+        "NMR:ADGS5412", "U1", "ADGS5412BCPZ", G(56), G(26),
         {
-            "1": "TX_IN_P", "2": "MATCH_P", "3": "TX_IN_N", "4": "MATCH_N",
-            "5": "RX_BAL_SEC", "6": "RX_50_OUT", "7": "RX_50_OUT", "8": "GND_AFE",
-            "9": "+12V_AFE", "10": "-12V_AFE", "11": "+5V_AFE", "12": "GND_AFE",
-            "13": "SPI_CS_ISO", "14": "SPI_SCLK_ISO", "15": "SPI_SDI_ISO", "16": "SPI_SDO_ISO",
-            "17": "NC_U1_17", "18": "NC_U1_18", "19": "NC_U1_19", "20": "NC_U1_20",
-            "21": "NC_U1_21", "22": "NC_U1_22", "23": "NC_U1_23", "24": "-12V_AFE",
+            "1": "MATCH_P", "2": "TX_IN_P", "18": "MATCH_N", "17": "TX_IN_N",
+            "14": "RX_BAL_SEC", "13": "RX_50_OUT", "5": "RX_50_OUT", "6": "GND_AFE",
+            "21": "SPI_CS_ISO", "22": "SPI_SCLK_ISO", "23": "SPI_SDI_ISO", "20": "ADGS_SDO",
+            "15": "+12V_AFE", "3": "-12V_AFE", "25": "-12V_AFE", "9": "+5V_AFE", "4": "GND_AFE", "11": "GND_AFE",
+            "7": "NC_U1_7", "8": "NC_U1_8", "10": "NC_U1_10", "12": "NC_U1_12", "16": "NC_U1_16",
+            "19": "NC_U1_19", "24": "NC_U1_24",
         },
     )
-    s3.place("NMR:Conn_SMA", "J_RX", "SMA_RX_50Ohm_VNA", G(96), G(16), {"1": "RX_50_OUT", "2": "GND_AFE"})
-    s3.place("NMR:Conn_SMA", "J_TX_P", "SMA_TX_P_50Ohm", G(96), G(26), {"1": "TX_IN_P", "2": "GND_AFE"})
-    s3.place("NMR:Conn_SMA", "J_TX_N", "SMA_TX_N_50Ohm", G(96), G(34), {"1": "TX_IN_N", "2": "GND_AFE"})
+    # SDO is open drain (Table 9): pull it up to VL so readback works from a test pad
+    s3.place("NMR:R_V", "R_SDO", "10k", G(88), G(46), {"1": "+5V_AFE", "2": "ADGS_SDO"})
+    s3.place("NMR:Conn_SMA", "J_RX", "SMA_RX_50Ohm_VNA", G(96), G(16), {"1": "RX_50_OUT", "2": "GND_AFE"}, fp_override="Connector_Coaxial:SMA_Amphenol_132134_Vertical")
+    s3.place("NMR:Conn_SMA", "J_TX_P", "SMA_TX_P_50Ohm", G(96), G(26), {"1": "TX_IN_P", "2": "GND_AFE"}, fp_override="Connector_Coaxial:SMA_Amphenol_132134_Vertical")
+    s3.place("NMR:Conn_SMA", "J_TX_N", "SMA_TX_N_50Ohm", G(96), G(34), {"1": "TX_IN_N", "2": "GND_AFE"}, fp_override="Connector_Coaxial:SMA_Amphenol_132134_Vertical")
     # Vertical Top-to-Bottom Supply Decoupling Banks (+12V_AFE, -12V_AFE, +5V_AFE -> GND_AFE)
     s3.place("NMR:C_V", "C3", "100nF_VDD", G(22), G(54), {"1": "+12V_AFE", "2": "GND_AFE"})
     s3.place("NMR:C_V", "C6", "4.7uF_VDD", G(32), G(54), {"1": "+12V_AFE", "2": "GND_AFE"})
@@ -2049,10 +1493,10 @@ def build_project_1_probe_main() -> dict:
     s3.place("NMR:C_V", "C7", "4.7uF_VSS", G(56), G(54), {"1": "-12V_AFE", "2": "GND_AFE"})
     s3.place("NMR:C_V", "C5", "100nF_VL", G(70), G(54), {"1": "+5V_AFE", "2": "GND_AFE"})
     s3.place("NMR:C_V", "C8", "1.0uF_VL", G(80), G(54), {"1": "+5V_AFE", "2": "GND_AFE"})
-    s3.place("NMR:MountingHole_M3", "H1", "M3_Standoff_TL", G(102), G(46), {"1": "GND_AFE"})
-    s3.place("NMR:MountingHole_M3", "H2", "M3_Standoff_TR", G(102), G(50), {"1": "GND_AFE"})
-    s3.place("NMR:MountingHole_M3", "H3", "M3_Standoff_BL", G(102), G(54), {"1": "GND_AFE"})
-    s3.place("NMR:MountingHole_M3", "H4", "M3_Standoff_BR", G(102), G(58), {"1": "GND_AFE"})
+    s3.place("NMR:MountingHole_M3", "H1", "M3_Standoff_TL", G(102), G(46), {"1": "GND_AFE"}, fp_override="MountingHole:MountingHole_2.2mm_M2_Pad_Via")
+    s3.place("NMR:MountingHole_M3", "H2", "M3_Standoff_TR", G(102), G(50), {"1": "GND_AFE"}, fp_override="MountingHole:MountingHole_2.2mm_M2_Pad_Via")
+    s3.place("NMR:MountingHole_M3", "H3", "M3_Standoff_BL", G(102), G(54), {"1": "GND_AFE"}, fp_override="MountingHole:MountingHole_2.2mm_M2_Pad_Via")
+    s3.place("NMR:MountingHole_M3", "H4", "M3_Standoff_BR", G(102), G(58), {"1": "GND_AFE"}, fp_override="MountingHole:MountingHole_2.2mm_M2_Pad_Via")
 
     # Sheet 4: Bottom 6-Wire z-Gradient Coil, Series 6A RF Choke Ferrite Beads, & Screw Terminal (A4)
     s4 = SubSheetBuilder(
@@ -2067,15 +1511,18 @@ def build_project_1_probe_main() -> dict:
     s4.add_box(15.0, 20.0, 280.0, 165.0, "Bottom 6-Wire z-Gradient Coil Loop (Top: Forward via FB1..L2..L3..L4..FB3 | Bottom: Return via FB4..FB2)")
     s4.place("NMR:ScrewTerm_2Pin_R", "J_GRAD_IN", "ScrewTerm_Grad_From_AFE", G(14), G(33), {"1": "GRAD_DRV_P", "2": "GRAD_DRV_N"})
     s4.place("NMR:FerriteBead", "FB1", "74279226101_100R_6A", G(28), G(26), {"1": "GRAD_DRV_P", "2": "GBOT_L2_IN"})
-    s4.place("NMR:L_GradTurn_L2", "L_GBOT_L2", "Turn1_L2_In1Cu", G(42), G(26), {"1": "GBOT_L2_IN", "2": "GBOT_L2_OUT"})
-    s4.place("NMR:L_GradTurn_L3", "L_GBOT_L3", "Turn2_L3_In2Cu", G(56), G(26), {"1": "GBOT_L2_OUT", "2": "GBOT_L3_OUT"})
-    s4.place("NMR:L_GradTurn_L4", "L_GBOT_L4", "Turn3_L4_BCu", G(70), G(26), {"1": "GBOT_L3_OUT", "2": "GBOT_OUT_RAW"})
+    s4.place("NMR:L_GradTurn_L2", "L_GBOT_L2", "Turn1_L2_In1Cu", G(42), G(26), {"1": "GBOT_L2_IN", "2": "GBOT_L2_OUT"}, fp_override=probe_boards.loop_fp_name("L2"))
+    s4.place("NMR:L_GradTurn_L3", "L_GBOT_L3", "Turn2_L3_In2Cu", G(56), G(26), {"1": "GBOT_L2_OUT", "2": "GBOT_L3_OUT"}, fp_override=probe_boards.loop_fp_name("L3"))
+    s4.place("NMR:L_GradTurn_L4", "L_GBOT_L4", "Turn3_L4_BCu", G(70), G(26), {"1": "GBOT_L3_OUT", "2": "GBOT_OUT_RAW"}, fp_override=probe_boards.loop_fp_name("L4"))
     s4.place("NMR:FerriteBead", "FB3", "74279226101_100R_6A", G(84), G(26), {"1": "GBOT_OUT_RAW", "2": "TO_AUX_TOP_P"})
-    s4.place("NMR:Conn_2Pin", "J_AUX_BOT", "To_Top_Aux_Probe", G(98), G(33), {"1": "TO_AUX_TOP_P", "2": "FROM_AUX_TOP_N"})
+    # 2 x 2 stacking header: two pins per gradient lead (3.5 A), soldered through both boards
+    s4.place("NMR:Conn_Stack_2x2", "J_AUX_BOT", "Stack_2x2_To_Aux", G(98), G(33),
+             {"1": "TO_AUX_TOP_P", "2": "TO_AUX_TOP_P", "3": "FROM_AUX_TOP_N", "4": "FROM_AUX_TOP_N"})
     s4.place("NMR:FerriteBead_RL", "FB4", "74279226101_100R_6A", G(70), G(42), {"1": "FROM_AUX_TOP_N", "2": "GRET_MID"})
     s4.place("NMR:FerriteBead_RL", "FB2", "74279226101_100R_6A", G(42), G(42), {"1": "GRET_MID", "2": "GRAD_DRV_N"})
 
     subsheets = [s2, s3, s4]
+    prune_single_ports(subsheets)
     for sub in subsheets:
         (proj_dir / sub.filename).write_text(sub.render(), encoding="utf-8")
 
@@ -2099,108 +1546,10 @@ def build_project_1_probe_main() -> dict:
     sch_path = proj_dir / f"{proj_name}.kicad_sch"
     sch_path.write_text(root_text, encoding="utf-8")
 
-    # Build Double-Sided 4-Layer 0.80 mm PCB for NMR_Probe_Main
-    board = pcbnew.CreateEmptyBoard()
-    board.SetCopperLayerCount(4)
-    cx, cy = 100.0, 100.0
-    outline = [
-        (cx - 8.0, cy - 4.5),
-        (cx + 20.0, cy - 4.5),
-        (cx + 20.0, cy - 16.0),
-        (cx + 62.0, cy - 16.0),
-        (cx + 62.0, cy + 16.0),
-        (cx + 20.0, cy + 16.0),
-        (cx + 20.0, cy + 4.5),
-        (cx - 8.0, cy + 4.5),
-    ]
-    add_board_outline_polygon(board, outline)
-    add_silk_text(board, "NMR_Probe_Main (0.80mm 4L Double-Sided + M3 Standoffs)", cx + 22.0, cy - 14.5, 0.8)
-
     all_insts = [inst for sub in subsheets for inst in sub.instances]
-    all_nets = [v for inst in all_insts for v in inst["pin_nets"].values() if not v.startswith("NC")]
-    nets = get_or_create_nets(board, all_nets)
-
-    def pmap(inst_ref: str) -> dict[str, pcbnew.NETINFO_ITEM]:
-        for inst in all_insts:
-            if inst["ref"] == inst_ref:
-                return {k: nets[v] for k, v in inst["pin_nets"].items() if not v.startswith("NC")}
-        return {}
-
-    # Bore Tip RF Probe & Matching Network on F.Cu (so In1.Cu, In2.Cu, B.Cu inside bore are 100% free for the 3-layer gradient turns)
-    load_and_place_fp(board, "Coilcraft_2929SQ-331", "L1", "2929SQ-331", cx + 0.0, cy + 0.0, 90.0, pmap("L1"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "C1", "150pF", cx + 6.0, cy + 0.0, 90.0, pmap("C1"), bottom=False)
-    load_and_place_fp(board, "Trimmer_Cap_SMD_NonMag", "C_TRIM", "5-30pF", cx + 11.0, cy + 0.0, 90.0, pmap("C_TRIM"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "C2A", "39pF", cx + 16.0, cy - 1.5, 0.0, pmap("C2A"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "C2B", "39pF", cx + 16.0, cy + 1.5, 0.0, pmap("C2B"), bottom=False)
-
-    # Rear Baseplate: Top Side (F.Cu) has U1, T_RX, T_TX, FB1, FB3, Connectors
-    load_and_place_fp(board, "ADI_TSSOP-24_ADGS5412", "U1", "ADGS5412BRUZ", cx + 33.0, cy - 2.0, 0.0, pmap("U1"), bottom=False)
-    # Bottom Side (B.Cu) directly under U1 body center (x = cx + 33.0) and between U1 & Baluns (x = cx + 39.5)
-    load_and_place_fp(board, "SMD_0805", "C3", "100nF_VDD", cx + 33.0, cy - 6.0, 90.0, pmap("C3"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C4", "100nF_VSS", cx + 33.0, cy - 2.0, 90.0, pmap("C4"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C5", "100nF_VL", cx + 33.0, cy + 2.0, 90.0, pmap("C5"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C6", "4.7uF_VDD", cx + 39.5, cy - 6.0, 90.0, pmap("C6"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C7", "4.7uF_VSS", cx + 39.5, cy - 2.0, 90.0, pmap("C7"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C8", "1.0uF_VL", cx + 39.5, cy + 2.0, 90.0, pmap("C8"), bottom=True)
-
-    load_and_place_fp(board, "Coilcraft_PWB_6Pad", "T_RX", "PWB2010L", cx + 46.0, cy - 6.0, 0.0, pmap("T_RX"), bottom=False)
-
-    load_and_place_fp(board, "SMA_Edge_50Ohm", "J_RX", "SMA_RX", cx + 55.0, cy - 6.0, 0.0, pmap("J_RX"), bottom=False)
-    load_and_place_fp(board, "SMA_Edge_50Ohm", "J_TX_P", "SMA_TX_P", cx + 47.0, cy + 2.0, 0.0, pmap("J_TX_P"), bottom=False)
-    load_and_place_fp(board, "SMA_Edge_50Ohm", "J_TX_N", "SMA_TX_N", cx + 55.0, cy + 2.0, 0.0, pmap("J_TX_N"), bottom=False)
-    load_and_place_fp(board, "Conn_8Pin_Ctrl", "J_AFE_CTRL", "ISO_CTRL", cx + 41.0, cy - 12.5, 0.0, pmap("J_AFE_CTRL"), bottom=False)
-
-    # Bottom Gradient Ferrite Beads: FB1 & FB3 on F.Cu, FB2 & FB4 on B.Cu
-    load_and_place_fp(board, "SMD_1812_FerriteBead", "FB1", "100R_6A", cx + 35.0, cy + 9.0, 0.0, pmap("FB1"), bottom=False)
-    load_and_place_fp(board, "SMD_1812_FerriteBead", "FB3", "100R_6A", cx + 35.0, cy + 13.0, 0.0, pmap("FB3"), bottom=False)
-    load_and_place_fp(board, "SMD_1812_FerriteBead", "FB2", "100R_6A", cx + 42.0, cy + 9.0, 0.0, pmap("FB2"), bottom=True)
-    load_and_place_fp(board, "SMD_1812_FerriteBead", "FB4", "100R_6A", cx + 42.0, cy + 13.0, 0.0, pmap("FB4"), bottom=True)
-
-    load_and_place_fp(board, "ScrewTerm_2Pin_5.08mm", "J_GRAD_IN", "GRAD_IN", cx + 50.0, cy + 11.0, 0.0, pmap("J_GRAD_IN"), bottom=False)
-    load_and_place_fp(board, "Conn_2Pin_Header", "J_AUX_BOT", "TO_AUX", cx + 29.0, cy + 6.5, 0.0, pmap("J_AUX_BOT"), bottom=False)
-
-    # Planar Gradient Turn Net-Tie Footprints at Bore Entry (cx + 24.0)
-    load_and_place_fp(board, "Planar_GradTurn_L2_In1Cu", "L_GBOT_L2", "Turn1_L2", cx + 24.0, cy - 2.5, 0.0, pmap("L_GBOT_L2"), bottom=False)
-    load_and_place_fp(board, "Planar_GradTurn_L3_In2Cu", "L_GBOT_L3", "Turn2_L3", cx + 24.0, cy + 0.0, 0.0, pmap("L_GBOT_L3"), bottom=False)
-    load_and_place_fp(board, "Planar_GradTurn_L4_BCu", "L_GBOT_L4", "Turn3_L4", cx + 24.0, cy + 2.5, 0.0, pmap("L_GBOT_L4"), bottom=False)
-
-    # 4x M3 Corner Standoff Mounting Holes on Rear Baseplate
-    load_and_place_fp(board, "MountingHole_M3_Standoff", "H1", "M3", cx + 23.5, cy - 12.5, 0.0, pmap("H1"), bottom=False)
-    load_and_place_fp(board, "MountingHole_M3_Standoff", "H2", "M3", cx + 58.5, cy - 12.5, 0.0, pmap("H2"), bottom=False)
-    load_and_place_fp(board, "MountingHole_M3_Standoff", "H3", "M3", cx + 23.5, cy + 12.5, 0.0, pmap("H3"), bottom=False)
-    load_and_place_fp(board, "MountingHole_M3_Standoff", "H4", "M3", cx + 58.5, cy + 12.5, 0.0, pmap("H4"), bottom=False)
-
-    # Route all connections with our 4-Layer Complete A* Router (keeping In1.Cu, In2.Cu, B.Cu inside bore x < cx+23.2 reserved for gradient loops)
-    bore_keepout = [(cx - 8.0, cy - 4.5, cx + 23.2, cy + 4.5)]
-    route_board_complete_4layer(
-        board, outline, grid_mm=0.50,
-        keepout_rects_per_layer={1: bore_keepout, 2: bore_keepout, 3: bore_keepout},
-    )
-
-    # Explicit 3-Turn Planar Copper Loops inside Bore (z = -6.5 .. +19.5 mm) on L2 (In1.Cu), L3 (In2.Cu), L4 (B.Cu)
-    for layer_id, net_name, vx_end, vy_via in [
-        (pcbnew.In1_Cu, "GBOT_L2_IN",  cx + 23.5, cy - 2.5),
-        (pcbnew.In2_Cu, "GBOT_L2_OUT", cx + 23.5, cy + 0.0),
-        (pcbnew.B_Cu,   "GBOT_L3_OUT", cx + 23.5, cy + 2.5),
-    ]:
-        ni = nets[net_name]
-        add_via(board, vx_end, vy_via, 0.50, 0.30, ni)
-        add_track_segment(board, vx_end, vy_via, cx + 19.5, vy_via, 0.35, layer_id, ni)
-        add_track_segment(board, cx + 19.5, vy_via, cx + 19.5, cy - 2.50, 0.35, layer_id, ni)
-        add_track_segment(board, cx + 19.5, cy - 2.50, cx - 6.5, cy - 2.50, 0.45, layer_id, ni)
-        add_track_segment(board, cx - 6.5, cy - 2.50, cx - 6.5, cy + 2.50, 0.45, layer_id, ni)
-        add_track_segment(board, cx - 6.5, cy + 2.50, cx + 19.5, cy + 2.50, 0.45, layer_id, ni)
-        add_track_segment(board, cx + 19.5, cy + 2.50, cx + 19.5, vy_via, 0.35, layer_id, ni)
-
-    # Pour Isolated RF Ground Zone (`GND_AFE`) on In1.Cu in the Rear Duplexer Region
-    add_copper_zone(
-        board, pcbnew.In1_Cu, nets["GND_AFE"],
-        [(cx + 25.0, cy - 15.0), (cx + 61.0, cy - 15.0), (cx + 61.0, cy + 6.0), (cx + 25.0, cy + 6.0)],
-    )
-    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
-
-    pcb_path = proj_dir / f"{proj_name}.kicad_pcb"
-    pcbnew.SaveBoard(str(pcb_path), board)
+    net_pins = netlist.parse(netlist.export(sch_path, proj_dir / f"{proj_name}.net"))
+    short_map = netlist.apply(all_insts, net_pins)
+    pcb_path = probe_boards.build_main(proj_dir / f"{proj_name}.kicad_pcb", proj_name, all_insts, short_map)
     return {"name": proj_name, "sch": sch_path, "pcb": pcb_path, "dir": proj_dir, "sheets": 4}
 
 
@@ -2224,14 +1573,17 @@ def build_project_2_probe_aux_top() -> dict:
         ports=["AUX_IN_P", "AUX_OUT_N"],
     )
     s2.add_box(20.0, 25.0, 275.0, 155.0, "Top 6-Wire z-Gradient Coil Loop (Top: Forward via FB1..L2..L3..L4 | Bottom: Return via FB2)")
-    s2.place("NMR:Conn_2Pin_R", "J_AUX_TOP", "From_Main_Probe_Board", G(18), G(34), {"1": "AUX_IN_P", "2": "AUX_OUT_N"})
+    # The aux board is turned over onto the main board, so its header pins 1/2 land on main pins 3/4
+    s2.place("NMR:Conn_Stack_2x2_R", "J_AUX_TOP", "Stack_2x2_From_Main", G(18), G(34),
+             {"1": "AUX_OUT_N", "2": "AUX_OUT_N", "3": "AUX_IN_P", "4": "AUX_IN_P"})
     s2.place("NMR:FerriteBead", "FB1", "74279226101_100R_6A", G(36), G(26), {"1": "AUX_IN_P", "2": "GTOP_L2_IN"})
-    s2.place("NMR:L_GradTurn_L2", "L_GTOP_L2", "Top_Turn1_L2_In1Cu", G(54), G(26), {"1": "GTOP_L2_IN", "2": "GTOP_L2_OUT"})
-    s2.place("NMR:L_GradTurn_L3", "L_GTOP_L3", "Top_Turn2_L3_In2Cu", G(72), G(26), {"1": "GTOP_L2_OUT", "2": "GTOP_L3_OUT"})
-    s2.place("NMR:L_GradTurn_L4", "L_GTOP_L4", "Top_Turn3_L4_BCu", G(90), G(26), {"1": "GTOP_L3_OUT", "2": "GTOP_L4_OUT"})
+    s2.place("NMR:L_GradTurn_L2", "L_GTOP_L2", "Top_Turn1_L2_In1Cu", G(54), G(26), {"1": "GTOP_L2_IN", "2": "GTOP_L2_OUT"}, fp_override=probe_boards.loop_fp_name("L2"))
+    s2.place("NMR:L_GradTurn_L3", "L_GTOP_L3", "Top_Turn2_L3_In2Cu", G(72), G(26), {"1": "GTOP_L2_OUT", "2": "GTOP_L3_OUT"}, fp_override=probe_boards.loop_fp_name("L3"))
+    s2.place("NMR:L_GradTurn_L4", "L_GTOP_L4", "Top_Turn3_L4_BCu", G(90), G(26), {"1": "GTOP_L3_OUT", "2": "GTOP_L4_OUT"}, fp_override=probe_boards.loop_fp_name("L4"))
     s2.place("NMR:FerriteBead_RL", "FB2", "74279226101_100R_6A", G(54), G(42), {"1": "GTOP_L4_OUT", "2": "AUX_OUT_N"})
 
     subsheets = [s2]
+    prune_single_ports(subsheets)
     for sub in subsheets:
         (proj_dir / sub.filename).write_text(sub.render(), encoding="utf-8")
 
@@ -2244,69 +1596,16 @@ def build_project_2_probe_aux_top() -> dict:
         [(40.64, 45.72, 116.84, 30.48)],
         notes=[
             (40.64, 28.0, "NMR_Probe_Aux_Top Hierarchy (Top 6-Wire z-Gradient Daughterboard):"),
-            (40.64, 96.0, "Connects in series with NMR_Probe_Main via J_AUX_BOT <-> J_AUX_TOP outside the magnet bore (z = 50 mm)."),
+            (40.64, 96.0, "Connects in series with NMR_Probe_Main via J_AUX_BOT <-> J_AUX_TOP outside the magnet bore (z = 31 mm), pins soldered through both boards."),
         ],
     )
     sch_path = proj_dir / f"{proj_name}.kicad_sch"
     sch_path.write_text(root_text, encoding="utf-8")
 
-    board = pcbnew.CreateEmptyBoard()
-    board.SetCopperLayerCount(4)
-    cx, cy = 100.0, 100.0
-    outline = [
-        (cx - 8.0, cy - 3.5),
-        (cx + 24.0, cy - 3.5),
-        (cx + 24.0, cy - 7.0),
-        (cx + 52.0, cy - 7.0),
-        (cx + 52.0, cy + 7.0),
-        (cx + 24.0, cy + 7.0),
-        (cx + 24.0, cy + 3.5),
-        (cx - 8.0, cy + 3.5),
-    ]
-    add_board_outline_polygon(board, outline)
-    add_silk_text(board, "NMR_Probe_Aux_Top (0.80mm 4L Top z-Grad Paddle)", cx + 10.0, cy - 2.2, 0.8)
-
     all_insts = [inst for sub in subsheets for inst in sub.instances]
-    all_nets = [v for inst in all_insts for v in inst["pin_nets"].values() if not v.startswith("NC")]
-    nets = get_or_create_nets(board, all_nets)
-
-    def pmap(inst_ref: str) -> dict[str, pcbnew.NETINFO_ITEM]:
-        for inst in all_insts:
-            if inst["ref"] == inst_ref:
-                return {k: nets[v] for k, v in inst["pin_nets"].items() if not v.startswith("NC")}
-        return {}
-
-    # Double-sided placement on rear tab: FB1 on F.Cu, FB2 on B.Cu
-    load_and_place_fp(board, "SMD_1812_FerriteBead", "FB1", "100R_6A", cx + 38.0, cy - 2.5, 0.0, pmap("FB1"), bottom=False)
-    load_and_place_fp(board, "SMD_1812_FerriteBead", "FB2", "100R_6A", cx + 38.0, cy + 2.5, 0.0, pmap("FB2"), bottom=True)
-    load_and_place_fp(board, "Conn_2Pin_Header", "J_AUX_TOP", "J_AUX_TOP", cx + 47.0, cy + 0.0, 90.0, pmap("J_AUX_TOP"), bottom=False)
-
-    load_and_place_fp(board, "Planar_GradTurn_L2_In1Cu", "L_GTOP_L2", "Top_Turn1", cx + 28.0, cy - 2.0, 0.0, pmap("L_GTOP_L2"), bottom=False)
-    load_and_place_fp(board, "Planar_GradTurn_L3_In2Cu", "L_GTOP_L3", "Top_Turn2", cx + 28.0, cy + 0.0, 0.0, pmap("L_GTOP_L3"), bottom=False)
-    load_and_place_fp(board, "Planar_GradTurn_L4_BCu", "L_GTOP_L4", "Top_Turn3", cx + 28.0, cy + 2.0, 0.0, pmap("L_GTOP_L4"), bottom=False)
-
-    bore_keepout = [(cx - 8.0, cy - 3.5, cx + 24.5, cy + 3.5)]
-    route_board_complete_4layer(
-        board, outline, grid_mm=0.50,
-        keepout_rects_per_layer={1: bore_keepout, 2: bore_keepout, 3: bore_keepout},
-    )
-
-    for layer_id, net_name, vx_end, vy_via in [
-        (pcbnew.In1_Cu, "GTOP_L2_IN",  cx + 27.5, cy - 2.0),
-        (pcbnew.In2_Cu, "GTOP_L2_OUT", cx + 27.5, cy + 0.0),
-        (pcbnew.B_Cu,   "GTOP_L3_OUT", cx + 27.5, cy + 2.0),
-    ]:
-        ni = nets[net_name]
-        add_via(board, vx_end, vy_via, 0.50, 0.30, ni)
-        add_track_segment(board, vx_end, vy_via, cx + 23.5, vy_via, 0.35, layer_id, ni)
-        add_track_segment(board, cx + 23.5, vy_via, cx + 23.5, cy - 2.20, 0.35, layer_id, ni)
-        add_track_segment(board, cx + 23.5, cy - 2.20, cx - 6.5, cy - 2.20, 0.45, layer_id, ni)
-        add_track_segment(board, cx - 6.5, cy - 2.20, cx - 6.5, cy + 2.20, 0.45, layer_id, ni)
-        add_track_segment(board, cx - 6.5, cy + 2.20, cx + 23.5, cy + 2.20, 0.45, layer_id, ni)
-        add_track_segment(board, cx + 23.5, cy + 2.20, cx + 23.5, vy_via, 0.35, layer_id, ni)
-
-    pcb_path = proj_dir / f"{proj_name}.kicad_pcb"
-    pcbnew.SaveBoard(str(pcb_path), board)
+    net_pins = netlist.parse(netlist.export(sch_path, proj_dir / f"{proj_name}.net"))
+    short_map = netlist.apply(all_insts, net_pins)
+    pcb_path = probe_boards.build_aux(proj_dir / f"{proj_name}.kicad_pcb", proj_name, all_insts, short_map)
     return {"name": proj_name, "sch": sch_path, "pcb": pcb_path, "dir": proj_dir, "sheets": 2}
 
 
@@ -2559,6 +1858,7 @@ def build_project_3_afe_board() -> dict:
     s6.place("NMR:MountingHole_M3", "H4", "M3_Standoff_BR", G(104), G(56), {"1": "GND_AD3"})
 
     subsheets = [s2, s3, s4, s5, s6]
+    prune_single_ports(subsheets)
     for sub in subsheets:
         (proj_dir / sub.filename).write_text(sub.render(), encoding="utf-8")
 
@@ -2583,155 +1883,10 @@ def build_project_3_afe_board() -> dict:
     sch_path = proj_dir / f"{proj_name}.kicad_sch"
     sch_path.write_text(root_text, encoding="utf-8")
 
-    # Build Compact Double-Sided 4-Layer 1.60 mm PCB for NMR_AFE_Transceiver_Gradient (96 mm x 84 mm)
-    board = pcbnew.CreateEmptyBoard()
-    board.SetCopperLayerCount(4)
-    ox, oy = 80.0, 60.0
-    bw, bh = 96.0, 84.0
-    outline = [(ox, oy), (ox + bw, oy), (ox + bw, oy + bh), (ox, oy + bh)]
-    add_board_outline_polygon(board, outline)
-    add_silk_text(board, "NMR_AFE_Transceiver_Gradient (96x84mm Double-Sided 4L: Direct AD3 2x15 Plug + Coax Analog)", ox + 8.0, oy + 2.0, 0.85)
-    add_silk_text(board, "--- 4.0 mm GALVANIC ISOLATION MOAT (GND_AFE vs GND_AD3) ---", ox + 18.0, oy + 40.0, 0.90)
-
     all_insts = [inst for sub in subsheets for inst in sub.instances]
-    all_nets = [v for inst in all_insts for v in inst["pin_nets"].values() if not v.startswith("NC")]
-    nets = get_or_create_nets(board, all_nets)
-
-    def pmap(inst_ref: str) -> dict[str, pcbnew.NETINFO_ITEM]:
-        for inst in all_insts:
-            if inst["ref"] == inst_ref:
-                return {k: nets[v] for k, v in inst["pin_nets"].items() if not v.startswith("NC")}
-        return {}
-
-    # 4x M3 Corner Standoff Mounting Holes (H1..H4 at the 4 corners)
-    load_and_place_fp(board, "MountingHole_M3_Standoff", "H1", "M3", ox + 4.5, oy + 4.5, 0.0, pmap("H1"), bottom=False)
-    load_and_place_fp(board, "MountingHole_M3_Standoff", "H2", "M3", ox + 91.5, oy + 4.5, 0.0, pmap("H2"), bottom=False)
-    load_and_place_fp(board, "MountingHole_M3_Standoff", "H3", "M3", ox + 4.5, oy + 79.5, 0.0, pmap("H3"), bottom=False)
-    load_and_place_fp(board, "MountingHole_M3_Standoff", "H4", "M3", ox + 91.5, oy + 79.5, 0.0, pmap("H4"), bottom=False)
-
-    # --- DOMAIN A (Top Half: y = oy + 4 .. oy + 38, GND_AFE) ---
-    load_and_place_fp(board, "SMA_Edge_50Ohm", "J_W1_IN", "W1_COAX", ox + 7.0, oy + 46.0, 0.0, pmap("J_W1_IN"), bottom=False)
-    load_and_place_fp(board, "Coilcraft_PWB_6Pad", "T_TX_ISO", "PWB2010-1L", ox + 16.0, oy + 40.0, 90.0, pmap("T_TX_ISO"), bottom=False)
-    load_and_place_fp(board, "SOIC-8_Standard", "U_TX", "THS3092", ox + 18.0, oy + 24.0, 0.0, pmap("U_TX"), bottom=False)
-    load_and_place_fp(board, "SMA_Edge_50Ohm", "J_TX_P", "TX_P_COAX", ox + 7.0, oy + 13.0, 0.0, pmap("J_TX_P"), bottom=False)
-    load_and_place_fp(board, "SMA_Edge_50Ohm", "J_TX_N", "TX_N_COAX", ox + 18.0, oy + 13.0, 0.0, pmap("J_TX_N"), bottom=False)
-
-    # B.Cu underneath/around U_TX (clear of U_TX pads at ox+15.5 and ox+20.5)
-    load_and_place_fp(board, "SMD_0805", "R_TX_F1", "825R", ox + 11.0, oy + 21.0, 0.0, pmap("R_TX_F1"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "R_TX_G1", "182R", ox + 11.0, oy + 24.0, 0.0, pmap("R_TX_G1"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "R_TX_F2", "825R", ox + 25.0, oy + 21.0, 0.0, pmap("R_TX_F2"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "R_TX_G2", "182R", ox + 25.0, oy + 24.0, 0.0, pmap("R_TX_G2"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_TX_DP", "100nF", ox + 18.0, oy + 24.0, 90.0, pmap("C_TX_DP"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_TX_BP", "10uF", ox + 25.0, oy + 28.0, 0.0, pmap("C_TX_BP"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_TX_DN", "100nF", ox + 18.0, oy + 29.0, 0.0, pmap("C_TX_DN"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_TX_BN", "10uF", ox + 11.0, oy + 28.0, 0.0, pmap("C_TX_BN"), bottom=True)
-
-    # Sheet 3: Case 5 RF Receiver
-    load_and_place_fp(board, "SMA_Edge_50Ohm", "J_RX_IN", "RX_COAX", ox + 89.0, oy + 14.0, 0.0, pmap("J_RX_IN"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "C_RX_IN", "10nF", ox + 83.0, oy + 14.0, 0.0, pmap("C_RX_IN"), bottom=True)
-    load_and_place_fp(board, "MiniCircuits_SOT-89_GALI74", "U_LNA", "GALI-74+", ox + 78.0, oy + 14.0, 0.0, pmap("U_LNA"), bottom=False)
-    load_and_place_fp(board, "SMD_1210", "L_BIAS", "4.7uH", ox + 78.0, oy + 20.0, 0.0, pmap("L_BIAS"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "R_BIAS", "82.5R", ox + 84.0, oy + 20.0, 0.0, pmap("R_BIAS"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_LNA_DEC", "100nF", ox + 78.0, oy + 9.5, 0.0, pmap("C_LNA_DEC"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_LNA_OUT", "10nF", ox + 72.0, oy + 14.0, 0.0, pmap("C_LNA_OUT"), bottom=True)
-
-    load_and_place_fp(board, "SOIC-8_Standard", "U_BPF1", "AD8045_1", ox + 66.0, oy + 24.0, 0.0, pmap("U_BPF1"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "R_MFB1_1", "25.5R", ox + 72.0, oy + 21.0, 0.0, pmap("R_MFB1_1"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "R_MFB1_2", "1.69R", ox + 72.0, oy + 24.0, 0.0, pmap("R_MFB1_2"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_MFB1_A", "47pF", ox + 60.0, oy + 20.0, 0.0, pmap("C_MFB1_A"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_MFB1_B", "47pF", ox + 60.0, oy + 28.0, 0.0, pmap("C_MFB1_B"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "R_MFB1_3", "336R", ox + 66.0, oy + 29.0, 0.0, pmap("R_MFB1_3"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_BPF1_DEC", "100nF", ox + 66.0, oy + 24.0, 90.0, pmap("C_BPF1_DEC"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_BPF1_BLK", "1.0uF", ox + 72.0, oy + 28.0, 0.0, pmap("C_BPF1_BLK"), bottom=True)
-
-    load_and_place_fp(board, "SOIC-8_Standard", "U_BPF2", "AD8045_2", ox + 52.0, oy + 24.0, 0.0, pmap("U_BPF2"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "R_MFB2_1", "25.5R", ox + 58.0, oy + 24.0, 90.0, pmap("R_MFB2_1"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "R_MFB2_2", "1.69R", ox + 46.0, oy + 20.0, 0.0, pmap("R_MFB2_2"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_MFB2_A", "47pF", ox + 46.0, oy + 24.0, 0.0, pmap("C_MFB2_A"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_MFB2_B", "47pF", ox + 46.0, oy + 28.0, 0.0, pmap("C_MFB2_B"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "R_MFB2_3", "336R", ox + 52.0, oy + 29.0, 0.0, pmap("R_MFB2_3"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_BPF2_DEC", "100nF", ox + 52.0, oy + 24.0, 90.0, pmap("C_BPF2_DEC"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_BPF2_BLK", "1.0uF", ox + 52.0, oy + 19.0, 0.0, pmap("C_BPF2_BLK"), bottom=True)
-
-    load_and_place_fp(board, "Coilcraft_PWB_6Pad", "T_RX_ISO", "PWB1040L", ox + 52.0, oy + 40.0, 270.0, pmap("T_RX_ISO"), bottom=False)
-    load_and_place_fp(board, "SMA_Edge_50Ohm", "J_CH1_OUT", "CH1_COAX", ox + 89.0, oy + 46.0, 0.0, pmap("J_CH1_OUT"), bottom=False)
-
-    # Sheet 4: Screw-Terminal Battery, Dual LT3042 LDOs, ISO7740DW across moat, & Probe Control Header
-    load_and_place_fp(board, "ScrewTerm_3Pin_5.08mm", "J_BAT_AFE", "BAT_+-12V_AFE", ox + 32.0, oy + 6.0, 0.0, pmap("J_BAT_AFE"), bottom=False)
-    load_and_place_fp(board, "SOIC-8_Standard", "U_LDO", "LT3042_10V", ox + 48.0, oy + 11.0, 0.0, pmap("U_LDO"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "C_LDO_IN", "4.7uF", ox + 48.0, oy + 11.0, 90.0, pmap("C_LDO_IN"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "R_SET", "100k", ox + 55.0, oy + 9.0, 0.0, pmap("R_SET"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_SET", "4.7uF", ox + 55.0, oy + 12.0, 0.0, pmap("C_SET"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_LDO_OUT", "10uF", ox + 55.0, oy + 15.0, 0.0, pmap("C_LDO_OUT"), bottom=True)
-
-    load_and_place_fp(board, "SOIC-8_Standard", "U_LDO_5V", "LT3042_5V", ox + 35.0, oy + 16.0, 0.0, pmap("U_LDO_5V"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "R_SET_5V", "49.9k", ox + 35.0, oy + 16.0, 90.0, pmap("R_SET_5V"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_SET_5V", "1.0uF", ox + 35.0, oy + 21.0, 0.0, pmap("C_SET_5V"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_5V_OUT", "4.7uF", ox + 35.0, oy + 24.0, 0.0, pmap("C_5V_OUT"), bottom=True)
-
-    load_and_place_fp(board, "SOIC-16W_ISO7740", "U_ISO", "ISO7740DW", ox + 34.0, oy + 40.0, 90.0, pmap("U_ISO"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "C_ISO_D1", "100nF", ox + 34.0, oy + 48.0, 0.0, pmap("C_ISO_D1"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_ISO_D2", "100nF", ox + 34.0, oy + 32.0, 0.0, pmap("C_ISO_D2"), bottom=True)
-    load_and_place_fp(board, "Conn_8Pin_Ctrl", "J_PROBE_CTRL", "TO_PROBE", ox + 66.0, oy + 5.0, 0.0, pmap("J_PROBE_CTRL"), bottom=False)
-
-    # --- DOMAIN B (Bottom Half: y = oy + 42 .. oy + 80, GND_AD3) ---
-    load_and_place_fp(board, "ScrewTerm_2Pin_5.08mm", "J_BAT_GRAD", "BAT_+12V_GRAD", ox + 16.0, oy + 76.0, 0.0, pmap("J_BAT_GRAD"), bottom=False)
-    load_and_place_fp(board, "SMD_1210", "C_GDEC1", "10uF", ox + 25.0, oy + 73.0, 0.0, pmap("C_GDEC1"), bottom=True)
-    load_and_place_fp(board, "SMD_1210", "C_GDEC2", "10uF", ox + 25.0, oy + 77.0, 0.0, pmap("C_GDEC2"), bottom=True)
-
-    load_and_place_fp(board, "EPC_EPC2152_ePower", "U_HBA", "EPC2152_A", ox + 34.0, oy + 57.0, 0.0, pmap("U_HBA"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "C_BOOT_A", "4.7uF", ox + 28.0, oy + 55.0, 0.0, pmap("C_BOOT_A"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_VDD_A", "1.0uF", ox + 28.0, oy + 59.0, 0.0, pmap("C_VDD_A"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_VIN_A", "100nF", ox + 39.0, oy + 57.0, 90.0, pmap("C_VIN_A"), bottom=True)
-
-    load_and_place_fp(board, "EPC_EPC2152_ePower", "U_HBB", "EPC2152_B", ox + 34.0, oy + 67.0, 0.0, pmap("U_HBB"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "C_BOOT_B", "4.7uF", ox + 28.0, oy + 65.0, 0.0, pmap("C_BOOT_B"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_VDD_B", "1.0uF", ox + 28.0, oy + 69.0, 0.0, pmap("C_VDD_B"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "C_VIN_B", "100nF", ox + 39.0, oy + 67.0, 90.0, pmap("C_VIN_B"), bottom=True)
-
-    load_and_place_fp(board, "Murata_1410475C_100uH_7.5A", "L_EXT", "1410475C_100uH", ox + 60.0, oy + 58.0, 0.0, pmap("L_EXT"), bottom=False)
-    load_and_place_fp(board, "SMD_1812_FerriteBead", "FB_G1", "100R_6A", ox + 76.0, oy + 56.0, 0.0, pmap("FB_G1"), bottom=False)
-    load_and_place_fp(board, "SMD_1812_FerriteBead", "FB_G2", "100R_6A", ox + 76.0, oy + 64.0, 0.0, pmap("FB_G2"), bottom=False)
-    load_and_place_fp(board, "ScrewTerm_2Pin_5.08mm", "J_GRAD_OUT", "GRAD_OUT", ox + 88.0, oy + 60.0, 90.0, pmap("J_GRAD_OUT"), bottom=False)
-    load_and_place_fp(board, "SMD_2512_Shunt", "R_SENSE", "50mOhm_1W", ox + 60.0, oy + 70.0, 0.0, pmap("R_SENSE"), bottom=False)
-
-    # Sheet 6: Bang-Bang Controller, Coaxial W2/CH2 Ports, & Direct AD3 2x15 Plug-In Socket along Bottom Edge
-    load_and_place_fp(board, "SOIC-8_Standard", "U_CS", "INA240A1D", ox + 46.0, oy + 68.0, 0.0, pmap("U_CS"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "C_CS_DEC", "100nF", ox + 46.0, oy + 68.0, 90.0, pmap("C_CS_DEC"), bottom=True)
-
-    load_and_place_fp(board, "SOIC-8_Standard", "U_CMP", "TLV3501", ox + 18.0, oy + 66.0, 0.0, pmap("U_CMP"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "C_CMP_DEC", "100nF", ox + 18.0, oy + 66.0, 90.0, pmap("C_CMP_DEC"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "R_HYST_IN", "1.0k", ox + 12.0, oy + 63.0, 0.0, pmap("R_HYST_IN"), bottom=True)
-    load_and_place_fp(board, "SMD_0805", "R_HYST_FB", "249k", ox + 12.0, oy + 69.0, 0.0, pmap("R_HYST_FB"), bottom=True)
-
-    load_and_place_fp(board, "SOIC-14_Standard", "U_LOGIC", "74LVC08AD", ox + 20.0, oy + 53.0, 0.0, pmap("U_LOGIC"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "C_LOG_DEC", "100nF", ox + 20.0, oy + 53.0, 90.0, pmap("C_LOG_DEC"), bottom=True)
-
-    load_and_place_fp(board, "SOT-23-3_LDO", "U_REG_3V3", "MCP1700_3V3", ox + 46.0, oy + 52.0, 0.0, pmap("U_REG_3V3"), bottom=False)
-    load_and_place_fp(board, "SMD_0805", "C_3V3_OUT", "1.0uF", ox + 46.0, oy + 56.0, 0.0, pmap("C_3V3_OUT"), bottom=True)
-
-    load_and_place_fp(board, "SMA_Edge_50Ohm", "J_W2_IN", "W2_COAX", ox + 7.0, oy + 56.0, 0.0, pmap("J_W2_IN"), bottom=False)
-    load_and_place_fp(board, "SMA_Edge_50Ohm", "J_CH2_MON", "CH2_COAX", ox + 7.0, oy + 68.0, 0.0, pmap("J_CH2_MON"), bottom=False)
-
-    # Direct AD3 2x15 Plug-In Socket along Bottom Board Edge (x = ox + 58, y = oy + 78.5)
-    load_and_place_fp(board, "Conn_AD3_2x15_Socket_RA", "J_AD3_PLUG", "AD3_2x15_Direct", ox + 58.0, oy + 78.5, 0.0, pmap("J_AD3_PLUG"), bottom=False)
-
-    # Route all nets completely across the 4 layers with our A* router
-    route_board_complete_4layer(board, outline, grid_mm=0.50)
-
-    # Pour Split Ground Planes on In1.Cu (Top Domain A = GND_AFE, Bottom Domain B = GND_AD3, 4.0 mm Isolation Moat at y = oy+38..oy+42)
-    add_copper_zone(
-        board, pcbnew.In1_Cu, nets["GND_AFE"],
-        [(ox + 1.0, oy + 1.0), (ox + bw - 1.0, oy + 1.0), (ox + bw - 1.0, oy + 37.5), (ox + 1.0, oy + 37.5)],
-    )
-    add_copper_zone(
-        board, pcbnew.In1_Cu, nets["GND_AD3"],
-        [(ox + 1.0, oy + 42.5), (ox + bw - 1.0, oy + 42.5), (ox + bw - 1.0, oy + bh - 1.0), (ox + 1.0, oy + bh - 1.0)],
-    )
-    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
-
-    pcb_path = proj_dir / f"{proj_name}.kicad_pcb"
-    pcbnew.SaveBoard(str(pcb_path), board)
+    net_pins = netlist.parse(netlist.export(sch_path, proj_dir / f"{proj_name}.net"))
+    short_map = netlist.apply(all_insts, net_pins)
+    pcb_path = afe_board.build(proj_dir / f"{proj_name}.kicad_pcb", proj_name, all_insts, short_map)
     return {"name": proj_name, "sch": sch_path, "pcb": pcb_path, "dir": proj_dir, "sheets": 6}
 
 
@@ -2754,7 +1909,7 @@ def write_custom_symbol_library() -> None:
         else:
             lines.append("\t\t(pin_names (offset 1.016))")
         lines.extend([
-            "\t\t(exclude_from_sim no)",
+            "\t\t(exclude_from_sim yes)",
             "\t\t(in_bom yes)",
             "\t\t(on_board yes)",
         ])
@@ -2800,50 +1955,59 @@ def write_custom_symbol_library() -> None:
     (LIB_DIR / "NMR_Custom.kicad_sym").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def check(p: dict) -> dict:
+    """ERC, DRC with schematic parity, and the plots, for one project.  Returns the counts."""
+    name, sch, pcb, pdir = p["name"], p["sch"], p["pcb"], p["dir"]
+
+    def run(cmd: list[str]) -> None:
+        if subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
+            print(f"   [note] {cmd[2]} {cmd[3]} failed for {name} (file open in a viewer?)")
+
+    run([str(KICAD_CLI), "sch", "export", "pdf", "-o", str(pdir / f"{name}_schematic.pdf"), str(sch)])
+    run([str(KICAD_CLI), "sch", "export", "svg", "-o", str(pdir), str(sch)])
+    layers = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.SilkS,B.SilkS,F.Fab,Edge.Cuts"
+    run([str(KICAD_CLI), "pcb", "export", "svg", "-l", layers, "--page-size-mode", "2", "--mode-single", "-o", str(pdir / f"{name}_pcb.svg"), str(pcb)])
+    run([str(KICAD_CLI), "pcb", "export", "pdf", "-l", layers, "--mode-single", "-o", str(pdir / f"{name}_pcb.pdf"), str(pcb)])
+    erc_out = pdir / f"{name}_erc.json"
+    subprocess.run([str(KICAD_CLI), "sch", "erc", "--format", "json", "--severity-all", "-o", str(erc_out), str(sch)],
+                   check=False, stdout=subprocess.DEVNULL)
+    erc = json.loads(erc_out.read_text(encoding="utf-8"))
+    erc_v = [v for s in erc.get("sheets", []) for v in s.get("violations", [])]
+    drc_out = pdir / f"{name}_drc.json"
+    subprocess.run([str(KICAD_CLI), "pcb", "drc", "--format", "json", "--schematic-parity", "--severity-all",
+                    "--refill-zones", "--save-board",
+                    "-o", str(drc_out), str(pcb)], check=False, stdout=subprocess.DEVNULL)
+    drc = json.loads(drc_out.read_text(encoding="utf-8"))
+    res = {
+        "erc_errors": sum(v["severity"] == "error" for v in erc_v),
+        "erc_warnings": sum(v["severity"] == "warning" for v in erc_v),
+        "drc_errors": sum(v["severity"] == "error" for v in drc.get("violations", [])),
+        "drc_warnings": sum(v["severity"] == "warning" for v in drc.get("violations", [])),
+        "unconnected": len(drc.get("unconnected_items", [])),
+        "parity": len(drc.get("schematic_parity", [])),
+        "ignored_drc_checks": len(drc.get("ignored_checks", [])),
+        "ignored_erc_checks": len(erc.get("ignored_checks", [])),
+    }
+    print(f"   [{name}] ERC {res['erc_errors']} err / {res['erc_warnings']} warn | DRC {res['drc_errors']} err / "
+          f"{res['drc_warnings']} warn | unconnected {res['unconnected']} | parity {res['parity']} | "
+          f"ignored checks DRC {res['ignored_drc_checks']} ERC {res['ignored_erc_checks']}")
+    return res
+
+
 def main() -> None:
-    print("1. Generating custom footprints in kicad/libraries/NMR_Custom.pretty/ ...")
+    which = set(sys.argv[1:]) or {"main", "aux", "afe"}
+    print("1. Footprints and 3D models for the parts KiCad does not carry ...")
     write_custom_footprints()
-    print("2. Generating custom symbol library kicad/libraries/NMR_Custom.kicad_sym ...")
+    print("2. Symbol library ...")
     write_custom_symbol_library()
-
-    print("3. Building Multi-Sheet Project 1: NMR_Probe_Main (4 A4 sheets + Double-Sided 4L PCB) ...")
-    p1 = build_project_1_probe_main()
-    print("4. Building Multi-Sheet Project 2: NMR_Probe_Aux_Top (2 A4 sheets + 4L PCB) ...")
-    p2 = build_project_2_probe_aux_top()
-    print("5. Building Multi-Sheet Project 3: NMR_AFE_Transceiver_Gradient (6 A4 sheets + Double-Sided 4L PCB) ...")
-    p3 = build_project_3_afe_board()
-
-    def run_export(cmd: list[str]) -> None:
-        res = subprocess.run(cmd, check=False)
-        if res.returncode != 0:
-            print(f"   [Note] Could not overwrite {cmd[-2]} (file may be open in a PDF viewer); continuing...")
-
-    for p in [p1, p2, p3]:
-        name = p["name"]
-        sch = p["sch"]
-        pcb = p["pcb"]
-        pdir = p["dir"]
-        write_project_tables_and_pro(pdir, name)
-        print(f"6. Validating & exporting {name} ({p['sheets']} sheets) via kicad-cli ...")
-        run_export([str(KICAD_CLI), "sch", "export", "pdf", "-o", str(pdir / f"{name}_schematic.pdf"), str(sch)])
-        run_export([str(KICAD_CLI), "sch", "export", "svg", "-o", str(pdir), str(sch)])
-        run_export(
-            [str(KICAD_CLI), "pcb", "export", "svg", "-l", "F.Cu,In1.Cu,In2.Cu,B.Cu,F.SilkS,B.SilkS,F.Fab,B.Fab,Edge.Cuts", "--page-size-mode", "2", "--mode-single", "-o", str(pdir / f"{name}_pcb.svg"), str(pcb)],
-        )
-        run_export(
-            [str(KICAD_CLI), "pcb", "export", "pdf", "-l", "F.Cu,In1.Cu,In2.Cu,B.Cu,F.SilkS,B.SilkS,F.Fab,B.Fab,Edge.Cuts", "--mode-single", "-o", str(pdir / f"{name}_pcb.pdf"), str(pcb)],
-        )
-        erc_out = pdir / f"{name}_erc.json"
-        subprocess.run([str(KICAD_CLI), "sch", "erc", "--format", "json", "-o", str(erc_out), str(sch)], check=False)
-        erc_data = json.loads(erc_out.read_text(encoding="utf-8"))
-        erc_violations = sum(len(s.get("violations", [])) for s in erc_data.get("sheets", []))
-
-        drc_out = pdir / f"{name}_drc.json"
-        subprocess.run([str(KICAD_CLI), "pcb", "drc", "--format", "json", "-o", str(drc_out), str(pcb)], check=False)
-        drc_data = json.loads(drc_out.read_text(encoding="utf-8"))
-        unconnected = len(drc_data.get("unconnected_items", []))
-        drc_violations = len(drc_data.get("violations", []))
-        print(f"   [{name}] {len(erc_data.get('sheets', []))} sheets | ERC violations: {erc_violations} | PCB Unconnected nets: {unconnected} | DRC violations: {drc_violations}")
+    builders = [("main", build_project_1_probe_main), ("aux", build_project_2_probe_aux_top), ("afe", build_project_3_afe_board)]
+    for key, fn in builders:
+        if key not in which:
+            continue
+        print(f"3. Building {key} ...")
+        p = fn()
+        write_project_tables_and_pro(p["dir"], p["name"])
+        check(p)
 
 
 if __name__ == "__main__":
