@@ -1,0 +1,16 @@
+* Test LTC6269.sub AC and Noise at +/-2.5V
+.temp 20.0
+.lib "LTC6269.sub"
+VP vp 0 2.5
+VM vm 0 -2.5
+VIN inp 0 AC 1
+R_SRC inp in_a 1m noiseless
+* Channel A configured for G = +5 V/V (Rf = 400, Rg = 100), Channel B G = +5 V/V
+XU4 in_a inn_a out_a vp vm out_a inn_b out_b vp vp LTC6269
+RF_A out_a inn_a 400 noiseless
+RG_A inn_a 0 100 noiseless
+RF_B out_b inn_b 400 noiseless
+RG_B inn_b 0 100 noiseless
+RL out_b 0 1k noiseless
+.noise V(out_a) VIN list 20170070.0
+.end

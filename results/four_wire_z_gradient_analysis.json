@@ -1,0 +1,246 @@
+{
+  "four_layer_pcb_stackup": {
+    "substrate_thickness_mm": 0.8,
+    "L1_coil_facing_y_mm": 3.685,
+    "L2_inner1_y_mm": 3.805,
+    "L3_inner2_y_mm": 4.285,
+    "L4_bottom_outer_y_mm": 4.485,
+    "nominal_x0_mm": 2.4,
+    "trace_center_to_center_mm": 4.8
+  },
+  "per_layer_contributions_at_x0_2p40mm": {
+    "L2_inner1_y3p805mm": {
+      "g_center_x_mT_per_m_per_A": 35.454463015682464,
+      "g_center_y_mT_per_m_per_A": 35.54747675522471,
+      "g_center_G_per_cm_per_A": 3.545446301568246,
+      "g_volume_mean_mT_per_m_per_A": 35.41482845578252,
+      "g_volume_std_mT_per_m_per_A": 8.088621150123908,
+      "g_volume_uniformity_rms_pct": 22.83964515096557,
+      "delta_B_across_sample_x_mT_per_A": 0.1258804249692887,
+      "delta_B_across_sample_y_mT_per_A": 0.17357118428507534,
+      "freq_spread_across_sample_kHz_per_A": 5.35967134157874
+    },
+    "L3_inner2_y4p285mm": {
+      "g_center_x_mT_per_m_per_A": 28.054895912304033,
+      "g_center_y_mT_per_m_per_A": 28.129919339916118,
+      "g_center_G_per_cm_per_A": 2.8054895912304034,
+      "g_volume_mean_mT_per_m_per_A": 28.017000786389378,
+      "g_volume_std_mT_per_m_per_A": 6.473976456241533,
+      "g_volume_uniformity_rms_pct": 23.107314396716518,
+      "delta_B_across_sample_x_mT_per_A": 0.09865710548153503,
+      "delta_B_across_sample_y_mT_per_A": 0.14023404801627198,
+      "freq_spread_across_sample_kHz_per_A": 4.20057098648578
+    },
+    "L4_outer_y4p485mm": {
+      "g_center_x_mT_per_m_per_A": 25.495913915747007,
+      "g_center_y_mT_per_m_per_A": 25.563468802499795,
+      "g_center_G_per_cm_per_A": 2.5495913915747006,
+      "g_volume_mean_mT_per_m_per_A": 25.45754761881247,
+      "g_volume_std_mT_per_m_per_A": 5.828199737309297,
+      "g_volume_uniformity_rms_pct": 22.89379882374219,
+      "delta_B_across_sample_x_mT_per_A": 0.08945733806041364,
+      "delta_B_across_sample_y_mT_per_A": 0.1278378800612257,
+      "freq_spread_across_sample_kHz_per_A": 3.8088680683537204
+    }
+  },
+  "design_comparison": {
+    "1_wire_per_pos_L4_outer_x2p50mm": {
+      "g_center_x_mT_per_m_per_A": 25.57605802852983,
+      "g_center_y_mT_per_m_per_A": 25.63911162928037,
+      "g_center_G_per_cm_per_A": 2.557605802852983,
+      "g_volume_mean_mT_per_m_per_A": 25.53471444763673,
+      "g_volume_std_mT_per_m_per_A": 5.438393217734316,
+      "g_volume_uniformity_rms_pct": 21.29803812330334,
+      "delta_B_across_sample_x_mT_per_A": 0.08996988465290005,
+      "delta_B_across_sample_y_mT_per_A": 0.1263996424264597,
+      "freq_spread_across_sample_kHz_per_A": 3.830691010909273
+    },
+    "3_wires_per_pos_L2_L3_L4_sym_x2p40mm": {
+      "g_center_x_mT_per_m_per_A": 89.0052728437335,
+      "g_center_y_mT_per_m_per_A": 89.24086489764066,
+      "g_center_G_per_cm_per_A": 8.90052728437335,
+      "g_volume_mean_mT_per_m_per_A": 88.88937686098437,
+      "g_volume_std_mT_per_m_per_A": 20.354769160550067,
+      "g_volume_uniformity_rms_pct": 22.89898959735452,
+      "delta_B_across_sample_x_mT_per_A": 0.31399486851123737,
+      "delta_B_across_sample_y_mT_per_A": 0.4416431123625731,
+      "freq_spread_across_sample_kHz_per_A": 13.369110396418241
+    },
+    "3_wires_per_pos_L2_L3_L4_sym_x2p50mm": {
+      "g_center_x_mT_per_m_per_A": 88.84714678098044,
+      "g_center_y_mT_per_m_per_A": 89.06260345001354,
+      "g_center_G_per_cm_per_A": 8.884714678098044,
+      "g_volume_mean_mT_per_m_per_A": 88.72028180109288,
+      "g_volume_std_mT_per_m_per_A": 18.641277507903112,
+      "g_volume_uniformity_rms_pct": 21.011292039960004,
+      "delta_B_across_sample_x_mT_per_A": 0.3144004879818384,
+      "delta_B_across_sample_y_mT_per_A": 0.43353452106333185,
+      "freq_spread_across_sample_kHz_per_A": 13.386380651524997
+    },
+    "3_wires_per_pos_bot_L2L3L4_top_L1L2L3_x2p40mm": {
+      "g_center_x_mT_per_m_per_A": 95.06605056646083,
+      "g_center_y_mT_per_m_per_A": 95.3163119078559,
+      "g_center_G_per_cm_per_A": 9.506605056646084,
+      "g_volume_mean_mT_per_m_per_A": 94.94861845404928,
+      "g_volume_std_mT_per_m_per_A": 21.933643516941473,
+      "g_volume_uniformity_rms_pct": 23.100539927873026,
+      "delta_B_across_sample_x_mT_per_A": 0.34844945267394534,
+      "delta_B_across_sample_y_mT_per_A": 0.4689595085847612,
+      "freq_spread_across_sample_kHz_per_A": 14.836099782321028
+    },
+    "6_wires_per_pos_3layers_x_2turns_x2p40mm": {
+      "g_center_x_mT_per_m_per_A": 176.56922196396923,
+      "g_center_y_mT_per_m_per_A": 177.04097380773632,
+      "g_center_G_per_cm_per_A": 17.656922196396923,
+      "g_volume_mean_mT_per_m_per_A": 176.34308493612875,
+      "g_volume_std_mT_per_m_per_A": 40.733283130162526,
+      "g_volume_uniformity_rms_pct": 23.09888314867355,
+      "delta_B_across_sample_x_mT_per_A": 0.6220020219334241,
+      "delta_B_across_sample_y_mT_per_A": 0.8794642911319754,
+      "freq_spread_across_sample_kHz_per_A": 26.48327897029217
+    },
+    "gradient_gain_3wire_vs_1wire": 3.48002310381252,
+    "b_value_gain_3wire_vs_1wire": 12.110560803068925
+  },
+  "spacing_sweep_summary": {
+    "1_wire_outer_L4_only": {
+      "optimal_x0_mm": 2.6,
+      "max_gradient_mT_per_m_per_A": 25.621377181894186,
+      "infinite_wire_max_gradient_mT_per_m_per_A": 25.8316150621146,
+      "gradient_at_x0_2p40mm_mT_per_m_per_A": 25.52688288525572,
+      "gradient_at_x0_2p50mm_mT_per_m_per_A": 25.604963300654486,
+      "delta_B_across_4p2mm_sample_at_opt_mT_per_A": 0.09032781890445674,
+      "delta_B_across_4p2mm_sample_at_2p40mm_mT_per_A": 0.08790592617972792,
+      "nonlinearity_rms_pct_at_opt": 6.329304352080063
+    },
+    "1_wire_inner_L2_only": {
+      "optimal_x0_mm": 2.2,
+      "max_gradient_mT_per_m_per_A": 35.725416127857514,
+      "infinite_wire_max_gradient_mT_per_m_per_A": 35.88986932381793,
+      "gradient_at_x0_2p40mm_mT_per_m_per_A": 35.49715384504355,
+      "gradient_at_x0_2p50mm_mT_per_m_per_A": 35.24144410595616,
+      "delta_B_across_4p2mm_sample_at_opt_mT_per_A": 0.11712681459414412,
+      "delta_B_across_4p2mm_sample_at_2p40mm_mT_per_A": 0.12059925776063804,
+      "nonlinearity_rms_pct_at_opt": 8.69841177855396
+    },
+    "3_wires_per_pos_L2_L3_L4_symmetric": {
+      "optimal_x0_mm": 2.4000000000000004,
+      "max_gradient_mT_per_m_per_A": 89.11333570531345,
+      "infinite_wire_max_gradient_mT_per_m_per_A": 89.67730083127672,
+      "gradient_at_x0_2p40mm_mT_per_m_per_A": 89.11333570531345,
+      "gradient_at_x0_2p50mm_mT_per_m_per_A": 88.94597737459887,
+      "delta_B_across_4p2mm_sample_at_opt_mT_per_A": 0.30474958988318057,
+      "delta_B_across_4p2mm_sample_at_2p40mm_mT_per_A": 0.30474958988318057,
+      "nonlinearity_rms_pct_at_opt": 7.331264018403029
+    },
+    "3_wires_bot_L2L3L4_top_L1L2L3": {
+      "optimal_x0_mm": 2.3,
+      "max_gradient_mT_per_m_per_A": 95.31885551726256,
+      "infinite_wire_max_gradient_mT_per_m_per_A": 95.85166376144568,
+      "gradient_at_x0_2p40mm_mT_per_m_per_A": 95.18087125650553,
+      "gradient_at_x0_2p50mm_mT_per_m_per_A": 94.79795107392724,
+      "delta_B_across_4p2mm_sample_at_opt_mT_per_A": 0.3200610521101649,
+      "delta_B_across_4p2mm_sample_at_2p40mm_mT_per_A": 0.3247170812294603,
+      "nonlinearity_rms_pct_at_opt": 7.930076141442733
+    },
+    "6_wires_per_pos_3layers_x_2turns": {
+      "optimal_x0_mm": 2.4000000000000004,
+      "max_gradient_mT_per_m_per_A": 176.78559029150955,
+      "infinite_wire_max_gradient_mT_per_m_per_A": 177.91176234854422,
+      "gradient_at_x0_2p40mm_mT_per_m_per_A": 176.78559029150955,
+      "gradient_at_x0_2p50mm_mT_per_m_per_A": 176.57340727838118,
+      "delta_B_across_4p2mm_sample_at_opt_mT_per_A": 0.604446761420332,
+      "delta_B_across_4p2mm_sample_at_2p40mm_mT_per_A": 0.604446761420332,
+      "nonlinearity_rms_pct_at_opt": 7.347807637689339
+    }
+  },
+  "peec_electrical_comparison": {
+    "1_wire_per_pos_L4": {
+      "inductance_nH": 118.19680047462334,
+      "dc_resistance_mOhm": 159.6947728446,
+      "tau_LR_us": 0.7401419493526027
+    },
+    "3_wires_per_pos_L2_L3_L4_all_1oz": {
+      "inductance_nH": 743.1676467553635,
+      "dc_resistance_mOhm": 484.5865134917518,
+      "ac_100kHz_resistance_mOhm": 484.8970074649718,
+      "tau_LR_us": 1.533611906366051,
+      "voltage_steady_at_2A_V": 0.9691730269835036,
+      "voltage_steady_at_3A_V": 1.4537595404752555,
+      "inductive_kick_at_3A_per_1us_V": 2.229502940266091
+    },
+    "3_wires_per_pos_L2_L3_L4_std_0p5oz_inner_1oz_outer": {
+      "inductance_nH": 743.1676467553635,
+      "dc_resistance_mOhm": 807.6441891529197,
+      "tau_LR_us": 0.9201671438196305,
+      "voltage_steady_at_2A_V": 1.6152883783058394,
+      "voltage_steady_at_3A_V": 2.422932567458759,
+      "inductive_kick_at_3A_per_1us_V": 2.229502940266091
+    }
+  },
+  "pgse_water_diffusion_comparison_25C": {
+    "1_wire_L4_short_2p5ms_12ms": {
+      "I_for_20pct_attenuation_A": 5.449203558783099,
+      "I_for_50pct_attenuation_A": 9.604031853861136,
+      "I_for_90pct_attenuation_A": 17.504459516791496,
+      "attenuation_at_1A": 0.9925133509026381,
+      "attenuation_at_2A": 0.9703880277362141,
+      "attenuation_at_3A": 0.9346030993574884,
+      "attenuation_at_5A": 0.8287221291728797
+    },
+    "1_wire_L4_std_4ms_20ms": {
+      "I_for_20pct_attenuation_A": 2.634155683151853,
+      "I_for_50pct_attenuation_A": 4.642607826283761,
+      "I_for_90pct_attenuation_A": 8.46169004685795,
+      "attenuation_at_1A": 0.9683526787140077,
+      "attenuation_at_2A": 0.8792942497605161,
+      "attenuation_at_3A": 0.7486899860790858,
+      "attenuation_at_5A": 0.44754731561123423
+    },
+    "3_wire_L2L3L4_short_2p5ms_12ms": {
+      "I_for_20pct_attenuation_A": 1.5658526958666605,
+      "I_for_50pct_attenuation_A": 2.759760946224607,
+      "I_for_90pct_attenuation_A": 5.029983708330724,
+      "attenuation_at_1A": 0.9130098401793606,
+      "attenuation_at_2A": 0.6948672336601364,
+      "attenuation_at_3A": 0.440838102551281,
+      "attenuation_at_5A": 0.10277475656539185
+    },
+    "3_wire_L2L3L4_std_4ms_20ms": {
+      "I_for_20pct_attenuation_A": 0.7569362629420531,
+      "I_for_50pct_attenuation_A": 1.3340738517504607,
+      "I_for_90pct_attenuation_A": 2.4315039855878524,
+      "attenuation_at_1A": 0.677420847960488,
+      "attenuation_at_2A": 0.2105882970208222,
+      "attenuation_at_3A": 0.030041874205944823,
+      "attenuation_at_5A": 5.9083192444569764e-05
+    },
+    "3_wire_asym_topL1L2L3_std_4ms_20ms": {
+      "I_for_20pct_attenuation_A": 0.7086790521646215,
+      "I_for_50pct_attenuation_A": 1.2490221952128868,
+      "I_for_90pct_attenuation_A": 2.27648749862155,
+      "attenuation_at_1A": 0.6412672131793112,
+      "attenuation_at_2A": 0.16910488102464846,
+      "attenuation_at_3A": 0.01833797271526083,
+      "attenuation_at_5A": 1.4996015997296385e-05
+    },
+    "6_wire_3layers_x_2turns_short_2p5ms_12ms": {
+      "I_for_20pct_attenuation_A": 0.7893173276662424,
+      "I_for_50pct_attenuation_A": 1.391144352736205,
+      "I_for_90pct_attenuation_A": 2.535521578335251,
+      "attenuation_at_1A": 0.6989589349123075,
+      "attenuation_at_2A": 0.23867484196211414,
+      "attenuation_at_3A": 0.03981667114911011,
+      "attenuation_at_5A": 0.00012920863037461334
+    },
+    "6_wire_3layers_x_2turns_std_4ms_20ms": {
+      "I_for_20pct_attenuation_A": 0.3815575436030479,
+      "I_for_50pct_attenuation_A": 0.6724819073675833,
+      "I_for_90pct_attenuation_A": 1.2256761017049407,
+      "attenuation_at_1A": 0.21594640248677546,
+      "attenuation_at_2A": 0.002174622582258753,
+      "attenuation_at_3A": 1.0212069473092583e-06,
+      "attenuation_at_5A": 2.283754074401401e-17
+    }
+  }
+}

@@ -1,0 +1,11 @@
+* ADGS5412 ON C_D(ON) characterization at +/-12V
+.temp 20.0
+.lib "ADGS5412.sub"
+VDD vdd 0 12
+VSS vss 0 -12
+VIN ctrl 0 5
+VD d 0 AC 1
+RS s 0 1G
+X1 ctrl d s vss 0 vdd ADGS5412
+.ac list 20170070.0
+.end

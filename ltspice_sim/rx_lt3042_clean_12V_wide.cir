@@ -1,0 +1,93 @@
+* Case 5 Receiver with LT3042 Supply Evaluation
+.options temp=20.0
+.lib "ADGS5412.sub"
+.lib "AD8045.sub"
+.lib "LT3042.sub"
+
+.subckt GALI74P rf_in rf_out gnd
+R_IN rf_in gnd 50.0 noiseless
+C_IN rf_in gnd 0.6p
+R_VN vn 0 10.776089
+E_SUM sig_in 0 rf_in vn 1.0
+G_AMP 0 n_bw sig_in 0 0.35977
+R_BW n_bw 0 100.0 noiseless
+C_BW n_bw 0 1.730p
+E_OUT out_th gnd n_bw 0 1.0
+R_OUT out_th rf_out 50.0 noiseless
+.ends GALI74P
+
+VDD_SW vdd_sw 0 12.0
+VSS_SW vss_sw 0 -12.0
+VCTRL_TX ctrl_tx 0 0
+VCTRL_RX ctrl_rx 0 5
+VIN_RAW in_raw 0 DC 12.0
+L_FERR in_raw in_filt 1u Rser=0.05
+C_IN in_filt 0 10u Rser=5m
+XU_LDO in_filt nc2 in_filt pg 0 in_filt set_node 0 vcc_rx vcc_rx LT3042
+R_PG in_filt pg 200k
+C_SET set_node 0 4.7u Rpar=100k
+C_OUT1 vcc_rx 0 10u Rser=3m
+
+VTX_P tx_amp_p 0 AC 0
+VTX_N tx_amp_n 0 AC 0
+ROUT_P tx_amp_p sw_tx_p 0.5
+ROUT_N tx_amp_n sw_tx_n 0.5
+XSW1 ctrl_tx coag_p sw_tx_p vss_sw 0 vdd_sw ADGS5412
+XSW2 ctrl_tx coag_n sw_tx_n vss_sw 0 vdd_sw ADGS5412
+* 2:1 Impedance Step-Down Balun (PWB2010L: 100 Ohm balanced pri -> 50 Ohm single-ended sec)
+R_BAL_P coag_p bal_p 0.1
+R_BAL_N coag_n bal_n 0.1
+L_BAL_PRI bal_p bal_n 95u
+L_BAL_SEC rx_sec 0 47.5u
+K_BAL L_BAL_PRI L_BAL_SEC 0.999
+R_BAL_S rx_sec sw_rx_in 0.15
+XSW3 ctrl_rx lna_in sw_rx_in vss_sw 0 vdd_sw ADGS5412
+XSW4 ctrl_tx lna_in 0 vss_sw 0 vdd_sw ADGS5412
+* Stage 1: Mini-Circuits GALI-74+ (50-Ohm matched MMIC, 25.1 dB gain, NF = 2.7 dB, biased from vcc_rx = +10.0V)
+C_BLK_IN lna_in gali_in 1n
+XGALI gali_in gali_out 0 GALI74P
+L_RFC gali_out bias_node 4.7u Rser=0.2
+R_BIAS_GALI vcc_rx bias_node 68.1
+C_BYP_GALI bias_node 0 100n Rser=10m
+* Standard Mid-Rail Reference (vref = +5.0V bypassed directly to GND)
+R_DIV1 vcc_rx vref 10k
+R_DIV2 vref 0 10k
+C_VREF1 vref 0 1u Rser=5m
+C_VREF2 vref 0 100n Rser=5m
+
+C_CP_GALI gali_out bp_in 1n
+* Stage 2A (AD8045 #1 on +10.0V LT3042 Supply): Active MFB Band-Pass Biquad 1 (Centered at 20.17 MHz)
+R1_A bp_in bp_a 56
+R2_A bp_a vref 240
+C1_A bp_a inn_a 39p
+C2_A out_a bp_a 39p
+R3_A out_a inn_a 620
+XU4A vref inn_a vcc_rx 0 out_a fb_a AD8045
+* Stage 2B (AD8045 #2 on +10.0V LT3042 Supply): Active MFB Band-Pass Biquad 2 (Centered at 20.17 MHz)
+R1_B out_a bp_b 56
+R2_B bp_b vref 240
+C1_B bp_b inn_b 39p
+C2_B out_b bp_b 39p
+R3_B out_b inn_b 620
+XU4B vref inn_b vcc_rx 0 out_b fb_b AD8045
+* Output Transformer T2: Coilcraft PWB1040L (1:2 voltage step-up)
+C_T2 out_b t2_pri 470p
+R_T2P t2_pri t2_p 10.0
+L_T2P t2_p 0 38u
+L_T2S rx_adc 0 152u
+K_T2 L_T2P L_T2S 0.9995
+R_AD3 rx_adc 0 400
+C_AD3 rx_adc 0 33p
+* Probe Coil + Balanced Matching Network
+T_COAX_P coag_p 0 probe_port_p 0 Z0=50 Td=1.25n
+T_COAX_N coag_n 0 probe_port_n 0 Z0=50 Td=1.25n
+C2A probe_port_p coil_p 23.07p Rser=0.05
+C2B probe_port_n coil_n 23.07p Rser=0.05
+C1 coil_p coil_n 177.2p Rser=0.02
+V_EMF coil_p coil_emf AC 1.0
+R_COIL coil_emf coil_mid 0.3658937433481946
+L_COIL coil_mid coil_n 3.3e-07
+R_SYM_P coil_p 0 10Meg
+R_SYM_N coil_n 0 10Meg
+.noise V(rx_adc) V_EMF dec 80 100k 100Meg
+.end

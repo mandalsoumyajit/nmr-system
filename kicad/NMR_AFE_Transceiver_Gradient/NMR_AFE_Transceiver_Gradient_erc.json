@@ -1,0 +1,65 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-10-19T06:25:26",
+    "ignored_checks": [
+        {
+            "description": "Input Power pin not driven by any Output Power pins",
+            "key": "power_pin_not_driven"
+        },
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.6",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/70926853-dffe-5114-b8be-1c0b2278b22a",
+            "violations": []
+        },
+        {
+            "path": "/1_Isolated_THS3092_BTL_RF_Transmitter/",
+            "uuid_path": "/70926853-dffe-5114-b8be-1c0b2278b22a/3495a060-7697-50bd-9fa8-605ee2f5ccce",
+            "violations": []
+        },
+        {
+            "path": "/2_Case5_RF_Receiver_GALI74_And_AD8045_MFB/",
+            "uuid_path": "/70926853-dffe-5114-b8be-1c0b2278b22a/b2814e2e-d356-5f97-bce1-129ef9af4fba",
+            "violations": []
+        },
+        {
+            "path": "/3_LT3042_LDO_And_ISO7740_SPI_Isolator/",
+            "uuid_path": "/70926853-dffe-5114-b8be-1c0b2278b22a/a906d687-a3c3-5c64-96cb-164c091c5e8f",
+            "violations": []
+        },
+        {
+            "path": "/4_Dual_EPC2152_HBridge_And_Murata_1410475C/",
+            "uuid_path": "/70926853-dffe-5114-b8be-1c0b2278b22a/627a4f9c-d7f5-5a4e-aa44-b6d57ef42b8a",
+            "violations": []
+        },
+        {
+            "path": "/5_BangBang_Current_Controller_And_AD3_IO/",
+            "uuid_path": "/70926853-dffe-5114-b8be-1c0b2278b22a/463ead95-1a03-5d8a-84cb-a316ef9b8d54",
+            "violations": []
+        }
+    ],
+    "source": "NMR_AFE_Transceiver_Gradient.kicad_sch"
+}

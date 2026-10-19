@@ -1,0 +1,27 @@
+* Test AD8045 MFB Biquad
+.options plotwinsize=0 numdgt=7
+.inc AD8045.cir
+VCC vdd 0 12
+R_DIV1 vdd vref 10k
+R_DIV2 vref 0 10k
+C_VREF vref 0 100n
+VIN in_src 0 AC 1
+R_SRC in_src gali_out 50
+C_CP gali_out in_bp1 1n
+* Stage 1 AD8045 MFB Biquad (Single +12V supply, referenced to vref=+6V)
+R1_A in_bp1 bp_a 62
+R2_A bp_a vref 220
+C1_A bp_a inn_a 43p
+C2_A out_a bp_a 43p
+R3_A out_a inn_a 560
+XU4A vref inn_a vdd 0 out_a fb_a AD8045
+* Stage 2 AD8045 MFB Biquad (Single +12V supply, referenced to vref=+6V)
+R1_B out_a bp_b 62
+R2_B bp_b vref 220
+C1_B bp_b inn_b 43p
+C2_B out_b bp_b 43p
+R3_B out_b inn_b 560
+XU4B vref inn_b vdd 0 out_b fb_b AD8045
+RL out_b vref 400
+.ac dec 200 1Meg 100Meg
+.end

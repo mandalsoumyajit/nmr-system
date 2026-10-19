@@ -1,0 +1,13 @@
+* Standalone LT3042.sub Noise and PSRR at 10.0V / 108mA
+.options temp=20.0
+.lib "LT3042.sub"
+VIN in_raw 0 DC 12.0 AC 1.0
+L_FERR in_raw in_filt 1u Rser=0.05
+C_IN in_filt 0 10u Rser=5m
+XU_LDO in_filt nc2 in_filt pg 0 in_filt set_node 0 vcc_rx vcc_rx LT3042
+R_PG in_filt pg 200k
+C_SET set_node 0 4.7u Rpar=100k
+C_OUT1 vcc_rx 0 10u Rser=3m
+R_LOAD vcc_rx 0 92.6
+.noise V(vcc_rx) VIN dec 50 10 100Meg
+.end

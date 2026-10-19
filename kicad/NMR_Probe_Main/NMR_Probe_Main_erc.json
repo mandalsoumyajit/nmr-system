@@ -1,0 +1,55 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-10-19T06:25:18",
+    "ignored_checks": [
+        {
+            "description": "Input Power pin not driven by any Output Power pins",
+            "key": "power_pin_not_driven"
+        },
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.6",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/8ea5d62c-8e52-52f7-88f0-a36e486ee8cc",
+            "violations": []
+        },
+        {
+            "path": "/1_RF_Probe_And_Balanced_100Ohm_Match/",
+            "uuid_path": "/8ea5d62c-8e52-52f7-88f0-a36e486ee8cc/19c2b932-846b-5b22-813b-114d04f5f141",
+            "violations": []
+        },
+        {
+            "path": "/2_ADGS5412_Duplexer_And_PWB2010L_Baluns/",
+            "uuid_path": "/8ea5d62c-8e52-52f7-88f0-a36e486ee8cc/9a25792c-281d-5b9e-8d66-57a76dc5f0ea",
+            "violations": []
+        },
+        {
+            "path": "/3_Bottom_6Wire_zGradient_And_RF_Ferrites/",
+            "uuid_path": "/8ea5d62c-8e52-52f7-88f0-a36e486ee8cc/a4dfe453-86cd-584e-9eb9-ec70f1653786",
+            "violations": []
+        }
+    ],
+    "source": "NMR_Probe_Main.kicad_sch"
+}

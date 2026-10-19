@@ -1,0 +1,67 @@
+[
+  {
+    "name": "1. Single 1.6mm 4L PCB Washer (h=1.6mm)",
+    "b1_center_mt_per_a": 1.496,
+    "radial_wall_to_center_z0": 1.391,
+    "rms_spread_5mm_plug_pct": 28.9,
+    "max_over_min_5mm_plug": 3.4,
+    "axial_fwhm_mm": 5.16,
+    "axial_fw10_mm": 12.79,
+    "unconfined_tail_fraction_pct": 16.7,
+    "nutation_inversion_continuous": -0.1,
+    "nutation_inversion_5mm_plug": -0.503,
+    "cpmg_refocus_efficiency_5mm": 0.808
+  },
+  {
+    "name": "2. Two Flush 1.6mm PCB Washers (h=3.3mm)",
+    "b1_center_mt_per_a": 2.704,
+    "radial_wall_to_center_z0": 1.222,
+    "rms_spread_5mm_plug_pct": 19.3,
+    "max_over_min_5mm_plug": 2.32,
+    "axial_fwhm_mm": 5.92,
+    "axial_fw10_mm": 13.7,
+    "unconfined_tail_fraction_pct": 21.2,
+    "nutation_inversion_continuous": -0.261,
+    "nutation_inversion_5mm_plug": -0.739,
+    "cpmg_refocus_efficiency_5mm": 0.9
+  },
+  {
+    "name": "3. Helmholtz-Spaced Pair of 1.6mm Washers (dz=3.3mm)",
+    "b1_center_mt_per_a": 2.173,
+    "radial_wall_to_center_z0": 0.915,
+    "rms_spread_5mm_plug_pct": 6.7,
+    "max_over_min_5mm_plug": 1.45,
+    "axial_fwhm_mm": 7.71,
+    "axial_fw10_mm": 15.66,
+    "unconfined_tail_fraction_pct": 32.3,
+    "nutation_inversion_continuous": -0.45,
+    "nutation_inversion_5mm_plug": -0.958,
+    "cpmg_refocus_efficiency_5mm": 0.984
+  },
+  {
+    "name": "4. Four Stacked 1.6mm PCB Washers (h=6.9mm)",
+    "b1_center_mt_per_a": 4.123,
+    "radial_wall_to_center_z0": 1.069,
+    "rms_spread_5mm_plug_pct": 5.7,
+    "max_over_min_5mm_plug": 1.32,
+    "axial_fwhm_mm": 8.39,
+    "axial_fw10_mm": 16.49,
+    "unconfined_tail_fraction_pct": 38.5,
+    "nutation_inversion_continuous": -0.475,
+    "nutation_inversion_5mm_plug": -0.97,
+    "cpmg_refocus_efficiency_5mm": 0.988
+  },
+  {
+    "name": "5. Reference 6.0mm Solenoid (h=6.0mm)",
+    "b1_center_mt_per_a": 1.424,
+    "radial_wall_to_center_z0": 1.066,
+    "rms_spread_5mm_plug_pct": 6.8,
+    "max_over_min_5mm_plug": 1.37,
+    "axial_fwhm_mm": 7.67,
+    "axial_fw10_mm": 14.78,
+    "unconfined_tail_fraction_pct": 32.7,
+    "nutation_inversion_continuous": -0.496,
+    "nutation_inversion_5mm_plug": -0.958,
+    "cpmg_refocus_efficiency_5mm": 0.984
+  }
+]

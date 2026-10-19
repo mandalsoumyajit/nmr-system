@@ -1,0 +1,10 @@
+* Test AD8045 Noise
+.options plotwinsize=0 numdgt=7
+.inc AD8045.cir
+VCC vp 0 6
+VEE vm 0 -6
+VIN inp 0 AC 1
+X1 inp out vp vm out fb AD8045
+RL out 0 1k
+.noise V(out) VIN dec 10 1Meg 100Meg
+.end

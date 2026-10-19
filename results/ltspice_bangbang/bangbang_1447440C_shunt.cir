@@ -1,0 +1,51 @@
+* Closed-Loop Bang-Bang Current Regulator with Dual EPC2152 Full-Bridge (bangbang_1447440C_shunt)
+.inc "../../docs/EPC2152_LTSPICE/EPC2152_Behavioral_Model_LTSPICE/EPC2152_model.net"
+
+* Power Supplies: V_DD = 12V gate bias; V_IN steps from 12.0V (Pulse 1) to 12.0V (Pulse 2)
+VDD vdd 0 DC 12.0
+VIN vin 0 PWL(0 12.0 3.8m 12.0 3.9m 12.0 8m 12.0)
+
+* Dual EPC2152 eGaN Half-Bridges (Pin order: HSin LSin SW Vboot VDD VIN GND)
+XU1 hsin_a lsin_a swa VbootA vdd vin 0 EPC2152_model
+CbootA VbootA swa 4.7u
+XU2 hsin_b lsin_b swb VbootB vdd vin 0 EPC2152_model
+CbootB VbootB swb 4.7u
+
+* Gradient Coil + Ballast Inductor + Inline/Low-Side Sense Resistor
+Lext swa n_mid 0.00047 Rser=0.125
+Lgrad n_mid n_coil 7.432e-07 Rser=0.52
+Rsense n_coil swb 0.05
+
+* Small RC snubbers on switch nodes for Q3 zero-current ring suppression
+RsnubA swa n_snA 100
+CsnubA n_snA 0 2.2n
+RsnubB swb n_snB 100
+CsnubB n_snB 0 2.2n
+
+* Differential Current Sense Amplifier (G = 10 V/V -> 0.50 V/A)
+Esense vsense_raw 0 VALUE={ 10.0 * V(n_coil, swb) }
+Rs_flt vsense_raw vsense_flt 100
+Cs_flt vsense_flt 0 1.2500e-10
+
+* Target Current Reference Voltage from AD3 Wavegen W2 (0.50 V/A * 3.5 A = 1.7500 V)
+Vref vref 0 DC 1.750000
+
+* Pulse Enable Gate (GRAD_EN: HIGH during Pulse 1 and Pulse 2)
+Ven grad_en 0 PWL(0 0 0.0001999 0 0.0002000 5 0.0028500 5 0.0028501 0 0.0041999 0 0.0042000 5 0.0068500 5 0.0068501 0)
+
+* Idle Ground-Clamp Enable (IDLE_CLAMP: HIGH before Pulse 1, between pulses after Q3 discharge, and after Pulse 2)
+Vidle idle_clamp 0 PWL(0 5 0.0001998 5 0.0001999 0 0.0032000 0 0.0032001 5 0.0041998 5 0.0041999 0 0.0072000 0 0.0072001 5)
+
+* Bang-Bang Hysteretic Comparator (LTspice native Schmitt A-device)
+* Compares V(vref) (+) against V(vsense_flt) (-) with hysteresis Vh = 0.01000 V (+/- 20.0 mA)
+Acomp vref vsense_flt 0 0 0 cmp_inv cmp_out 0 SCHMITT Vt=0 Vh=0.01000 Td=1.250e-08 Trise=5n Tfall=5n Vhigh=5 Vlow=0
+
+* Digital Gate Logic for XU1 (Left Leg) and XU2 (Right Leg)
+Bhsin_a hsin_a 0 V=if(V(grad_en)>2.5, V(cmp_out), 0)
+Blsin_a lsin_a 0 V=if(V(grad_en)>2.5, V(cmp_inv), if(V(idle_clamp)>2.5, 5, 0))
+Bhsin_b hsin_b 0 V=0
+Blsin_b lsin_b 0 V=if((V(grad_en)>2.5) | (V(idle_clamp)>2.5), 5, 0)
+
+.save V(swa) V(swb) V(VbootA) V(vsense_flt) V(cmp_out) V(grad_en) V(vin) I(Lgrad)
+.tran 0 0.0076 0 1u
+.end

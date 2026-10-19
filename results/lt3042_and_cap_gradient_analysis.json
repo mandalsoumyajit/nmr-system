@@ -1,0 +1,159 @@
+{
+  "lt3042_receiver_analysis": {
+    "ldo_standalone_metrics": {
+      "rms_noise_10Hz_to_100kHz_uV": 0.7565896040448118,
+      "rms_noise_10Hz_to_100MHz_uV": 2.065099889077429,
+      "onoise_at_10kHz_nV_rtHz": 2.142134001996336,
+      "onoise_at_20p17MHz_nV_rtHz": 0.08032813891091503,
+      "psrr_at_100kHz_dB": 91.44178638728738,
+      "psrr_at_1MHz_dB": 133.06021229726434,
+      "psrr_at_20p17MHz_dB": 182.46792773384163
+    },
+    "receiver_supply_scenarios": {
+      "ideal_10V": {
+        "nf_at_f0_dB": 5.96989945025062,
+        "inoise_at_f0_pV_rtHz": 153.0343948108348,
+        "onoise_at_f0_nV_rtHz": 602.5573471171878,
+        "total_gain_at_f0_V_per_V": 3937.398176808596,
+        "integrated_rms_onoise_100k_100M_mV": 1.5533133393428948
+      },
+      "lt3042_clean_12V": {
+        "nf_at_f0_dB": 5.969899493455518,
+        "inoise_at_f0_pV_rtHz": 153.0343955720505,
+        "onoise_at_f0_nV_rtHz": 602.5573501608541,
+        "total_gain_at_f0_V_per_V": 3937.398177112167,
+        "integrated_rms_onoise_100k_100M_mV": 1.553313353985138
+      },
+      "lt3042_noisy_500nV_12V": {
+        "nf_at_f0_dB": 5.96989949345571,
+        "inoise_at_f0_pV_rtHz": 153.03439557205388,
+        "onoise_at_f0_nV_rtHz": 602.5573501608114,
+        "total_gain_at_f0_V_per_V": 3937.398177111803,
+        "integrated_rms_onoise_100k_100M_mV": 1.5533133539850794
+      },
+      "no_lt3042_noisy_500nV": {
+        "nf_at_f0_dB": 7.128080308469152,
+        "inoise_at_f0_pV_rtHz": 174.8630677736881,
+        "onoise_at_f0_nV_rtHz": 688.5055271708621,
+        "total_gain_at_f0_V_per_V": 3937.39819355075,
+        "integrated_rms_onoise_100k_100M_mV": 2.217418657907468
+      }
+    },
+    "system_psrr_at_20p17MHz": {
+      "in_raw_to_vcc_rx_dB": 182.42532587514827,
+      "in_raw_to_rx_adc_dB": 184.99878114808612
+    }
+  },
+  "capacitor_discharge_gradient_analysis": {
+    "coil_and_loop_params": {
+      "g_eff_mT_per_m_per_A": 89.005,
+      "l_grad_nH": 743.17,
+      "r_grad_mOhm": 484.59999999999997,
+      "r_sense_mOhm": 100.0,
+      "r_esr_sw_leads_mOhm": 115.4,
+      "r_tot_mOhm": 700.0,
+      "tau_LR_rise_us": 1.0616714285714286
+    },
+    "capacitance_sweep_delta3ms_Delta15ms": {
+      "2.2mF": {
+        "capacitance_mF": 2.2,
+        "tau_RC_ms": 1.5399999999999998,
+        "voltage_droop_in_3ms_pct": 85.74485009974,
+        "charge_efficiency_vs_rect": 0.44015689717866535,
+        "b_efficiency_dual_cap_vs_rect": 0.19576904891457034,
+        "single_cap_stretched_delta2_ms": NaN,
+        "single_cap_delta2_stretch_us": NaN,
+        "I0_for_50pct_attenuation_dual_A": 4.64212993879479,
+        "V0_for_50pct_attenuation_dual_V": 3.249490957156353,
+        "I0_for_90pct_attenuation_dual_A": 8.460819041603951,
+        "V0_for_90pct_attenuation_dual_V": 5.922573329122765,
+        "I0_for_50pct_attenuation_stretched_A": NaN,
+        "V0_for_50pct_attenuation_stretched_V": NaN,
+        "I0_for_90pct_attenuation_stretched_A": NaN,
+        "V0_for_90pct_attenuation_stretched_V": NaN
+      },
+      "4.7mF": {
+        "capacitance_mF": 4.7,
+        "tau_RC_ms": 3.29,
+        "voltage_droop_in_3ms_pct": 59.822140602477404,
+        "charge_efficiency_vs_rect": 0.6560494752738355,
+        "b_efficiency_dual_cap_vs_rect": 0.4319971100174658,
+        "single_cap_stretched_delta2_ms": NaN,
+        "single_cap_delta2_stretch_us": NaN,
+        "I0_for_50pct_attenuation_dual_A": 3.1249918385514417,
+        "V0_for_50pct_attenuation_dual_V": 2.1874942869860092,
+        "I0_for_90pct_attenuation_dual_A": 5.695659277331097,
+        "V0_for_90pct_attenuation_dual_V": 3.9869614941317675,
+        "I0_for_50pct_attenuation_stretched_A": NaN,
+        "V0_for_50pct_attenuation_stretched_V": NaN,
+        "I0_for_90pct_attenuation_stretched_A": NaN,
+        "V0_for_90pct_attenuation_stretched_V": NaN
+      },
+      "10.0mF": {
+        "capacitance_mF": 10.0,
+        "tau_RC_ms": 6.999999999999999,
+        "voltage_droop_in_3ms_pct": 34.85609424689444,
+        "charge_efficiency_vs_rect": 0.8133088657608702,
+        "b_efficiency_dual_cap_vs_rect": 0.662643418069596,
+        "single_cap_stretched_delta2_ms": 5.360973704456242,
+        "single_cap_delta2_stretch_us": 2360.973704456242,
+        "I0_for_50pct_attenuation_dual_A": 2.5231865671496503,
+        "V0_for_50pct_attenuation_dual_V": 1.7662305970047552,
+        "I0_for_90pct_attenuation_dual_A": 4.5987995239964325,
+        "V0_for_90pct_attenuation_dual_V": 3.2191596667975024,
+        "I0_for_50pct_attenuation_stretched_A": 2.4734068911872606,
+        "V0_for_50pct_attenuation_stretched_V": 1.7313848238310823,
+        "I0_for_90pct_attenuation_stretched_A": 4.508070303612565,
+        "V0_for_90pct_attenuation_stretched_V": 3.1556492125287954
+      },
+      "22.0mF": {
+        "capacitance_mF": 22.0,
+        "tau_RC_ms": 15.399999999999999,
+        "voltage_droop_in_3ms_pct": 17.70050338642102,
+        "charge_efficiency_vs_rect": 0.9086258405029455,
+        "b_efficiency_dual_cap_vs_rect": 0.8269383765754584,
+        "single_cap_stretched_delta2_ms": 3.729358944614386,
+        "single_cap_delta2_stretch_us": 729.3589446143861,
+        "I0_for_50pct_attenuation_dual_A": 2.2586697455686213,
+        "V0_for_50pct_attenuation_dual_V": 1.5810688218980349,
+        "I0_for_90pct_attenuation_dual_A": 4.116687004449345,
+        "V0_for_90pct_attenuation_dual_V": 2.881680903114541,
+        "I0_for_50pct_attenuation_stretched_A": 2.2413397411707905,
+        "V0_for_50pct_attenuation_stretched_V": 1.5689378188195533,
+        "I0_for_90pct_attenuation_stretched_A": 4.085101065853599,
+        "V0_for_90pct_attenuation_stretched_V": 2.859570746097519
+      },
+      "47.0mF": {
+        "capacitance_mF": 47.0,
+        "tau_RC_ms": 32.9,
+        "voltage_droop_in_3ms_pct": 8.715155632734483,
+        "charge_efficiency_vs_rect": 0.955762067723215,
+        "b_efficiency_dual_cap_vs_rect": 0.9143617779221526,
+        "single_cap_stretched_delta2_ms": 3.301255976580693,
+        "single_cap_delta2_stretch_us": 301.2559765806929,
+        "I0_for_50pct_attenuation_dual_A": 2.147980213534185,
+        "V0_for_50pct_attenuation_dual_V": 1.5035861494739293,
+        "I0_for_90pct_attenuation_dual_A": 3.9149425223493175,
+        "V0_for_90pct_attenuation_dual_V": 2.740459765644522,
+        "I0_for_50pct_attenuation_stretched_A": 2.1406760779201774,
+        "V0_for_50pct_attenuation_stretched_V": 1.4984732545441242,
+        "I0_for_90pct_attenuation_stretched_A": 3.9016298898939024,
+        "V0_for_90pct_attenuation_stretched_V": 2.7311409229257313
+      }
+    },
+    "ltspice_tran_10mF_V0_2p10V": {
+      "C_bank_mF": 10.0,
+      "V0_precharge_V": 2.1,
+      "I0_peak_A": 2.992972828766528,
+      "V_cap_after_pulse1_V": 1.368957576017349,
+      "V_cap_after_pulse2_uncomp_V": 0.8924022801342445,
+      "V_cap_after_pulse2_comp_V": 0.6371883360313622,
+      "delta1_ms": 3.0,
+      "delta2_comp_ms": 5.360973704456242,
+      "residual_charge_mismatch_uncomp_mAs": 2.5454129153798455,
+      "residual_charge_mismatch_comp_mAs": -0.006483132330070505,
+      "macroscopic_echo_coherence_uncomp": 0.0008211286224649253,
+      "macroscopic_echo_coherence_comp": 0.9869212815040892
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "device": {
+    "name": "Analog Discovery 3",
+    "serial": "210415C1188A",
+    "config_index": 1
+  },
+  "cpmg_program": {
+    "larmor_freq_hz": 4300000.0,
+    "pulse90_us": 7.0,
+    "pulse180_us": 11.2,
+    "echo_spacing_us": 150.0,
+    "echoes_per_scan": 5,
+    "tx_amplitude_v": 1.0,
+    "initial_pad_us": 20.0,
+    "post_scan_pad_us": 155.0,
+    "phase_cycle": true,
+    "differential_tx": false,
+    "synthetic_echo": {
+      "enabled": true,
+      "echo_amplitude_v": 0.12,
+      "t2_us": 400.0,
+      "echo_sigma_us": 8.0,
+      "ringdown_amplitude_v": 0.25,
+      "ringdown_tau_us": 5.0,
+      "ringdown_duration_us": 25.0,
+      "carrier_pedestal_bias": 0.002
+    }
+  },
+  "test_1_100msps_trigger_determinism": {
+    "sample_rate_hz": 100000000.0,
+    "num_shots": 8,
+    "pulse90_phases_deg": [
+      -108.2514,
+      -108.2536,
+      -108.2578,
+      -108.2603,
+      -108.2588,
+      -108.248,
+      -108.2381,
+      -108.2483
+    ],
+    "shot_to_shot_phase_std_deg": 0.00683,
+    "equivalent_timing_jitter_ps": 4.415,
+    "mean_180y_vs_90x_phase_shift_deg": 90.105,
+    "std_180y_vs_90x_phase_shift_deg": 0.00674
+  },
+  "test_2_25msps_oversampled_cpmg": {
+    "sample_rate_hz": 25000000.0,
+    "num_samples": 25000,
+    "num_scans": 4,
+    "actual_carrier_hz": 0.0,
+    "actual_envelope_hz": 0.0,
+    "pulse90_pos_amp_v": 0.9246,
+    "pulse90_neg_amp_v": 0.9228,
+    "pulse90_pap_phase_diff_deg": 179.988,
+    "pulse180_phase_shift_deg": 90.001,
+    "max_subsample_shift_corrected_ns": 20.096,
+    "ringdown_rms_before_pap_mv": 65.125,
+    "ringdown_rms_after_pap_mv": 0.195,
+    "ringdown_suppression_db": 50.49,
+    "fitted_t2_us": 398.31,
+    "true_t2_us": 400.0,
+    "t2_error_pct": 0.422,
+    "echoes": [
+      {
+        "echo_number": 1,
+        "echo_time_us": 150.0,
+        "center_time_us": 173.5,
+        "integral_real_mv": 1422.9674285803865,
+        "integral_imag_mv": -1.8066336527698745,
+        "integral_mag_mv": 1422.968575452681,
+        "peak_envelope_mv": 75.9976242397904
+      },
+      {
+        "echo_number": 2,
+        "echo_time_us": 300.0,
+        "center_time_us": 323.5,
+        "integral_real_mv": 977.6860487648587,
+        "integral_imag_mv": -2.190586639116137,
+        "integral_mag_mv": 977.6885028572573,
+        "peak_envelope_mv": 52.09306443072642
+      },
+      {
+        "echo_number": 3,
+        "echo_time_us": 450.0,
+        "center_time_us": 473.5,
+        "integral_real_mv": 672.9185208224443,
+        "integral_imag_mv": -1.6669810115690886,
+        "integral_mag_mv": 672.9205855757122,
+        "peak_envelope_mv": 35.884608137740905
+      },
+      {
+        "echo_number": 4,
+        "echo_time_us": 600.0,
+        "center_time_us": 623.5,
+        "integral_real_mv": 458.26509553896847,
+        "integral_imag_mv": -1.8601964598148202,
+        "integral_mag_mv": 458.26887099192004,
+        "peak_envelope_mv": 24.74335640705072
+      },
+      {
+        "echo_number": 5,
+        "echo_time_us": 750.0,
+        "center_time_us": 773.5,
+        "integral_real_mv": 314.37029215423587,
+        "integral_imag_mv": -1.4419649935477814,
+        "integral_mag_mv": 314.3735991653597,
+        "peak_envelope_mv": 16.739236516625265
+      }
+    ]
+  },
+  "test_3_3msps_bandpass_undersampled_cpmg": {
+    "sample_rate_hz": 3030303.0303030303,
+    "num_samples": 3000,
+    "num_scans": 4,
+    "pulse90_pap_phase_diff_deg": 176.475,
+    "pulse180_phase_shift_deg": 114.758,
+    "ringdown_rms_before_pap_mv": 553.438,
+    "ringdown_rms_after_pap_mv": 34.188,
+    "ringdown_suppression_db": 24.18,
+    "fitted_t2_us": 396.41,
+    "true_t2_us": 400.0,
+    "t2_error_pct": 0.898,
+    "echoes": [
+      {
+        "echo_number": 1,
+        "echo_time_us": 150.0,
+        "center_time_us": 173.5,
+        "integral_real_mv": 406.91075938950394,
+        "integral_imag_mv": 162.08332811327,
+        "integral_mag_mv": 438.0038485666726,
+        "peak_envelope_mv": 151.21233584162613
+      },
+      {
+        "echo_number": 2,
+        "echo_time_us": 300.0,
+        "center_time_us": 323.5,
+        "integral_real_mv": 277.09231630218363,
+        "integral_imag_mv": 106.09696687859585,
+        "integral_mag_mv": 296.70982143256947,
+        "peak_envelope_mv": 105.81970976063984
+      },
+      {
+        "echo_number": 3,
+        "echo_time_us": 450.0,
+        "center_time_us": 473.5,
+        "integral_real_mv": 193.64798817332326,
+        "integral_imag_mv": 78.31445625750268,
+        "integral_mag_mv": 208.88441153538446,
+        "peak_envelope_mv": 74.23412462175912
+      },
+      {
+        "echo_number": 4,
+        "echo_time_us": 600.0,
+        "center_time_us": 623.5,
+        "integral_real_mv": 129.01494494624427,
+        "integral_imag_mv": 52.2062838286981,
+        "integral_mag_mv": 139.17741228620764,
+        "peak_envelope_mv": 50.03955109806727
+      },
+      {
+        "echo_number": 5,
+        "echo_time_us": 750.0,
+        "center_time_us": 773.5,
+        "integral_real_mv": 89.38148339644802,
+        "integral_imag_mv": 30.123424686746972,
+        "integral_mag_mv": 94.32110203452687,
+        "peak_envelope_mv": 36.0460382931933
+      }
+    ]
+  },
+  "plot_path": "results/cpmg_loopback_verification.png"
+}

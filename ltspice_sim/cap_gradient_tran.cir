@@ -1,0 +1,31 @@
+* Capacitor-Discharge Pulsed Gradient Driver (C = 10 mF, V0 = 2.10 V, L_grad = 743.2 nH)
+.options temp=20.0
+* Circuit 1: Uncompensated Single-Cap (delta1 = 3.0 ms, delta2 = 3.0 ms)
+C_BANK1 cap1 0 0.01 IC=2.1
+R_ESR1 cap1 n_esr1 0.114400
+S_SW1 n_esr1 coil1 ctrl_uncomp 0 SW_MOS
+D_FW1 0 coil1 D_CLAMP
+L_GRAD1 coil1 n_rl1 7.4317e-07
+R_GRAD1 n_rl1 sense1 0.4846
+R_SENSE1 sense1 0 0.1
+
+* Circuit 2: Pulse-Width-Compensated Single-Cap (delta1 = 3.0 ms, delta2 = 5.3610 ms)
+C_BANK2 cap2 0 0.01 IC=2.1
+R_ESR2 cap2 n_esr2 0.114400
+S_SW2 n_esr2 coil2 ctrl_comp 0 SW_MOS
+D_FW2 0 coil2 D_CLAMP
+L_GRAD2 coil2 n_rl2 7.4317e-07
+R_GRAD2 n_rl2 sense2 0.4846
+R_SENSE2 sense2 0 0.1
+
+* Control pulses: Pulse 1 starts at t = 0.5 ms (width 3.0 ms); Pulse 2 starts at t = 5.5 ms
+V_P1a p1 0 PULSE(0 5 0.5m 100n 100n 0.003 50m)
+V_P2_UNCOMP p2_uncomp 0 PULSE(0 5 5.5m 100n 100n 0.003 50m)
+V_P2_COMP p2_comp 0 PULSE(0 5 5.5m 100n 100n 0.005360973704456242 50m)
+B_UNCOMP ctrl_uncomp 0 V=V(p1)+V(p2_uncomp)
+B_COMP ctrl_comp 0 V=V(p1)+V(p2_comp)
+
+.model SW_MOS SW(Ron=1m Roff=10Meg Vt=2.5 Vh=0.1)
+.model D_CLAMP D(Is=1e-8 Rs=0.05 BV=15 IBV=1m)
+.tran 0 11m 0 2u uic
+.end

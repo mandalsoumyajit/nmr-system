@@ -1,0 +1,43 @@
+* Test_Lser_0nH - TX Mode
+.lib "ADGS5412.sub"
+VDD vdd 0 12
+VSS vss 0 -12
+VCTRL_TX ctrl_tx 0 5
+VCTRL_RX ctrl_rx 0 0
+
+VTX_P tx_amp_p 0 AC 0.5
+VTX_N tx_amp_n 0 AC -0.5
+ROUT_P tx_amp_p sw_tx_p 0.5
+ROUT_N tx_amp_n sw_tx_n 0.5
+
+XSW1 ctrl_tx coag_p sw_tx_p vss 0 vdd ADGS5412
+XSW2 ctrl_tx coag_n sw_tx_n vss 0 vdd ADGS5412
+
+
+R_BAL_P coag_p bal_p 0.1
+R_BAL_N coag_n bal_n 0.1
+L_BAL_PRI bal_p bal_n 95u
+L_BAL_SEC rx_sec 0 95u
+K_BAL L_BAL_PRI L_BAL_SEC 0.999
+R_BAL_S rx_sec sw_rx_in 0.2
+XSW3 ctrl_rx sw_rx_out sw_rx_in vss 0 vdd ADGS5412
+XSW4 ctrl_tx sw_rx_out 0 vss 0 vdd ADGS5412
+L_RX_TUNE sw_rx_out lna_in 0.001n Rser=0.05
+* no shunt L
+R_LNA lna_in 0 1000000.0
+C_LNA lna_in 0 1.5p
+
+
+T_COAX_P coag_p 0 probe_port_p 0 Z0=50 Td=1.25n
+T_COAX_N coag_n 0 probe_port_n 0 Z0=50 Td=1.25n
+
+C2A probe_port_p coil_p 23.07p Rser=0.05
+C2B probe_port_n coil_n 23.07p Rser=0.05
+C1 coil_p coil_n 177.9p Rser=0.02
+R_COIL coil_p coil_mid 0.3658937433481946
+L_COIL coil_mid coil_n 3.3e-07
+R_SYM_P coil_p 0 10Meg
+R_SYM_N coil_n 0 10Meg
+
+.ac lin 2501 19.0Meg 21.5Meg
+.end
