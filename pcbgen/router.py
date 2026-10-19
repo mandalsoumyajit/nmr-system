@@ -117,6 +117,8 @@ class Shape:
 
 
 class Router:
+    OK_EXPANDED: list[int] = []      # expansions of every successful search (all routers, this run)
+
     def __init__(
         self,
         board: pcbnew.BOARD,
@@ -440,7 +442,12 @@ class Router:
                     out.add((cx + dx, cy + dy))
         return out
 
-    def _astar(self, net: int, nc: NetClass, sources: set, targets: set, max_expand: int = 4_000_000,
+    # a search that has expanded this many cells has failed: over all three boards the largest
+    # successful search took 303 k expansions (99th percentile 168 k, median 223), while a search
+    # with no path floods the board's reachable cells (~850 k on the AFE board) before giving up
+    MAX_EXPAND = 500_000
+
+    def _astar(self, net: int, nc: NetClass, sources: set, targets: set, max_expand: int = MAX_EXPAND,
                necks: set | None = None):
         necks = necks or set()
         r = round(nc.width / 2 + nc.clearance, 4)
@@ -486,6 +493,8 @@ class Router:
             l, ix, iy = st
             d = head[st]
             if st in tset and parent[st] is not None:
+                self.last_expanded = expanded
+                Router.OK_EXPANDED.append(expanded)
                 path = []
                 while st is not None:
                     path.append((st[0], st[1], st[2], 0))
@@ -494,6 +503,7 @@ class Router:
                 return path
             expanded += 1
             if expanded > max_expand:
+                self.last_expanded = expanded
                 return None
             for nd, (dx, dy) in enumerate(DIRS):
                 jx, jy = ix + dx, iy + dy

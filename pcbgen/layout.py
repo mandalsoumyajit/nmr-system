@@ -167,32 +167,42 @@ class Layout:
         """Route ``jobs`` [(net, class)], ripping everything up and putting the failures first
         when a pass leaves nets unrouted.  Copper that existed before (escapes, drawn links)
         is kept.  Returns the nets still unrouted after the last pass."""
+        import os
+        from .timing import stage
         keep = {t.m_Uuid.AsString() for t in self.board.GetTracks()}
         order = list(jobs)
         failed: list[str] = []
+        prev_failed: list[str] = []
+        reasons: dict[str, str] = {}
+        classes = dict(jobs)
         for k in range(passes):
             failed = []
             for net, cls in order:
-                res = self.router.route_net(self.n(net), cls)
+                with stage(f"route: {net}", quiet_below=2.0):
+                    res = self.router.route_net(self.n(net), cls)
                 if not res.ok:
                     failed.append(net)
-                    if k == passes - 1:
-                        self.report.append(f"   {net}: {res.reason}")
-                        import os
-                        if os.environ.get("PCBGEN_DEBUG"):
-                            self._debug_pads(net, cls)
-            if not failed:
+                    reasons[net] = res.reason
+            if not failed or k == passes - 1:
                 break
-            if k == passes - 1:
+            if k > 0 and set(failed) == set(prev_failed):
+                # the same failures as the last pass: the next order (failures first, the rest as
+                # before) would be this pass's order again, and the router is deterministic, so
+                # another pass can only repeat this one.  (A pass that fails as many nets but
+                # different ones changes the order, and has routed everything before: keep going.)
                 break
+            prev_failed = list(failed)
             for t in list(self.board.GetTracks()):
                 if t.m_Uuid.AsString() not in keep:
                     self.board.Remove(t)
             self._rebuild_router()
             order = [j for j in order if j[0] in failed] + [j for j in order if j[0] not in failed]
         for net in failed:
+            self.report.append(f"   {net}: {reasons[net]} (after {k + 1} pass{'es' if k else ''})")
+            if os.environ.get("PCBGEN_DEBUG"):
+                self._debug_pads(net, classes[net])
+        for net in failed:
             self.report.append(f"ROUTE FAIL {net}")
-        import os
         if os.environ.get("PCBGEN_DEBUG"):
             self.dump_raster(pathlib.Path(os.environ["PCBGEN_DEBUG"]) / f"{self.name}_raster.png")
             self.dump_raster(pathlib.Path(os.environ["PCBGEN_DEBUG"]) / f"{self.name}_raster_neck.png", "neck")
@@ -496,6 +506,7 @@ class Layout:
         ``pad_margin``); the routing is ripped up back to the fixed copper and the stage runs
         again.  A round scores 3 per unrouted net and 1 per orphan or missing via; if the last
         round is not the best one, the best one is rebuilt."""
+        from .timing import stage as timed
         keep = {t.m_Uuid.AsString() for t in self.board.GetTracks()}
         base = list(self._ko_calls)
         extra: list = []
@@ -504,7 +515,8 @@ class Layout:
         for rnd in range(rounds):
             self._fanout_fail = []
             unrouted = stage() or []
-            orphans = self._orphan_islands()
+            with timed("pour check"):
+                orphans = self._orphan_islands()
             fails = list(self._fanout_fail)
             last = rnd
             score = 3 * len(unrouted) + len(orphans) + len(fails)
@@ -518,6 +530,11 @@ class Layout:
                                    f"({x0 - self.ox:.1f},{y0 - self.oy:.1f})..({x1 - self.ox:.1f},{y1 - self.oy:.1f})")
             if score < best[0]:
                 best = (score, len(extra), rnd)
+            elif rnd > 0 and score > best[0]:
+                # the keepouts added since the best round made it worse: stop rather than pile
+                # more on (the best round is rebuilt below).  An equal round goes on: on the
+                # main probe board a 4, 4 was followed by a 2.
+                break
             if score == 0 or rnd == rounds - 1 or not (orphans or fails):
                 break
             boxes = [(layer, bx, margin) for layer, net, bx in orphans]
@@ -537,6 +554,11 @@ class Layout:
             stage()
 
     def _restart(self, keep: set[str], ko_calls: list) -> None:
+        from .timing import stage as timed
+        with timed("router rebuild"):
+            self._restart_now(keep, ko_calls)
+
+    def _restart_now(self, keep: set[str], ko_calls: list) -> None:
         """Back to the fixed copper (``keep``), with exactly ``ko_calls`` as the router's keepouts."""
         for z in self.board.Zones():
             z.UnFill()
@@ -776,6 +798,11 @@ class Layout:
     # ------------------------------------------------------------------ finish
     def fill_and_save(self, path: pathlib.Path) -> None:
         """Save, reload with the project (so the net classes apply), then fill the zones."""
+        from .timing import stage
+        with stage("fill and save"):
+            self._fill_and_save(path)
+
+    def _fill_and_save(self, path: pathlib.Path) -> None:
         # mounting holes are holes and net ties are copper: neither has a body to model
         custom_3d = B.CUSTOM_FP_DIR.parent / "NMR_Custom.3dshapes" if B.CUSTOM_FP_DIR else None
         self.report += B.model_report(self.board, custom_3d, no_model=("H", "L_GBOT_", "L_GTOP_"))

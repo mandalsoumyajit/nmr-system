@@ -42,6 +42,8 @@ sys.path.insert(0, str(WORKDIR))
 import pcbnew  # noqa: E402  (KiCad's own Python: run this script with KiCad's python.exe)
 
 from pcbgen import afe_board, custom_parts, netlist, probe_boards  # noqa: E402
+from pcbgen.timing import stage, summary  # noqa: E402
+from pcbgen import gate  # noqa: E402
 from pcbgen import board as pcb_board  # noqa: E402
 from pcbgen.project import DATE, DESIGN_RULES, NETCLASS_PATTERNS, NETCLASSES, REV, write_dru, write_project  # noqa: E402
 
@@ -1973,20 +1975,23 @@ def check(p: dict) -> dict:
         if subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
             print(f"   [note] {cmd[2]} {cmd[3]} failed for {name} (file open in a viewer?)")
 
-    run([str(KICAD_CLI), "sch", "export", "pdf", "-o", str(pdir / f"{name}_schematic.pdf"), str(sch)])
-    run([str(KICAD_CLI), "sch", "export", "svg", "-o", str(pdir), str(sch)])
-    layers = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.SilkS,B.SilkS,F.Fab,Edge.Cuts"
-    run([str(KICAD_CLI), "pcb", "export", "svg", "-l", layers, "--page-size-mode", "2", "--mode-single", "-o", str(pdir / f"{name}_pcb.svg"), str(pcb)])
-    run([str(KICAD_CLI), "pcb", "export", "pdf", "-l", layers, "--mode-single", "-o", str(pdir / f"{name}_pcb.pdf"), str(pcb)])
+    with stage(f"plots: {name}"):
+        run([str(KICAD_CLI), "sch", "export", "pdf", "-o", str(pdir / f"{name}_schematic.pdf"), str(sch)])
+        run([str(KICAD_CLI), "sch", "export", "svg", "-o", str(pdir), str(sch)])
+        layers = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.SilkS,B.SilkS,F.Fab,Edge.Cuts"
+        run([str(KICAD_CLI), "pcb", "export", "svg", "-l", layers, "--page-size-mode", "2", "--mode-single", "-o", str(pdir / f"{name}_pcb.svg"), str(pcb)])
+        run([str(KICAD_CLI), "pcb", "export", "pdf", "-l", layers, "--mode-single", "-o", str(pdir / f"{name}_pcb.pdf"), str(pcb)])
     erc_out = pdir / f"{name}_erc.json"
-    subprocess.run([str(KICAD_CLI), "sch", "erc", "--format", "json", "--severity-all", "-o", str(erc_out), str(sch)],
-                   check=False, stdout=subprocess.DEVNULL)
+    with stage(f"erc: {name}"):
+        subprocess.run([str(KICAD_CLI), "sch", "erc", "--format", "json", "--severity-all", "-o", str(erc_out), str(sch)],
+                       check=False, stdout=subprocess.DEVNULL)
     erc = json.loads(erc_out.read_text(encoding="utf-8"))
     erc_v = [v for s in erc.get("sheets", []) for v in s.get("violations", [])]
     drc_out = pdir / f"{name}_drc.json"
-    subprocess.run([str(KICAD_CLI), "pcb", "drc", "--format", "json", "--schematic-parity", "--severity-all",
-                    "--refill-zones", "--save-board",
-                    "-o", str(drc_out), str(pcb)], check=False, stdout=subprocess.DEVNULL)
+    with stage(f"drc: {name}"):
+        subprocess.run([str(KICAD_CLI), "pcb", "drc", "--format", "json", "--schematic-parity", "--severity-all",
+                        "--refill-zones", "--save-board",
+                        "-o", str(drc_out), str(pcb)], check=False, stdout=subprocess.DEVNULL)
     drc = json.loads(drc_out.read_text(encoding="utf-8"))
     res = {
         "erc_errors": sum(v["severity"] == "error" for v in erc_v),
@@ -2015,9 +2020,17 @@ def main() -> None:
         if key not in which:
             continue
         print(f"3. Building {key} ...")
-        p = fn()
+        with stage(f"build: {key}"):
+            p = fn()
         write_project_tables_and_pro(p["dir"], p["name"])
-        check(p)
+        res = check(p)
+        # only a build of every board is a gate record: a partial build cannot vouch for the rest
+        if which == {"main", "aux", "afe"}:
+            gate.record(p["name"], res)
+    print("   [time] totals: " + summary())
+    ok = sorted(probe_boards.Router.OK_EXPANDED)
+    if ok:
+        print(f"   [router] {len(ok)} successful searches: median {ok[len(ok) // 2]}, 99th pct {ok[int(len(ok) * 0.99)]}, max {ok[-1]} expansions")
 
 
 if __name__ == "__main__":

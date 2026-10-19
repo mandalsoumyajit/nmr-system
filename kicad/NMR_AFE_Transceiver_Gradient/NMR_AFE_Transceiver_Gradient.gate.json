@@ -1,0 +1,14 @@
+{
+ "sources": "5b0212318af75caac1a9834036bcb2cfcbe83222203d9291237306bab98aba89",
+ "outputs": "d4476e1fd17dc2c690adbc51dd7f8ff16b610af8676553de5532113a6f65acc1",
+ "checks": {
+  "erc_errors": 0,
+  "erc_warnings": 0,
+  "drc_errors": 0,
+  "drc_warnings": 0,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_drc_checks": 0,
+  "ignored_erc_checks": 0
+ }
+}
