@@ -81,6 +81,7 @@ def place(L) -> None:
     L.place("C_ISO_D1", 29.5, 22.0, 90, center=True)
     L.place("C_ISO_D2", 42.5, 22.0, 90, center=True)
     L.place("T_RX_ISO", XM, 46.0, 180, center=True)      # pins 1-3 (BPF out, GND_AFE) right, 4-6 (CH1) left
+    L.place("R_CH1_TERM", 29.5, 46.0, 90, center=True)   # 402 ohm across the secondary, beside its CH1 pins
 
     # --- AFE: transmitter along the top -----------------------------------------------------
     L.place("U_TX", 52.0, 14.0, 0, center=True)
@@ -109,7 +110,7 @@ def place(L) -> None:
     L.place("U_LNA", 107.0, 38.0, 0, center=True)
     L.place("C_LNA_OUT", 100.5, 38.0, 0, center=True)
     L.place("L_BIAS", 104.0, 31.5, 0, center=True)
-    L.place("R_BIAS", 98.5, 31.5, 0, center=True)
+    L.place("R_BIAS", 98.5, 31.0, 90, center=True)     # 2512 (1 W), stood up between the decoupler and L_BIAS
     L.place("C_LNA_DEC", 94.5, 31.5, 90, center=True)
     # stage 1 (input on the right)
     L.place("U_BPF1", 87.0, 42.0, 180, center=True)

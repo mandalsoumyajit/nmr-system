@@ -10,7 +10,7 @@ digital plug-in header + coaxial SMA analog connectors, and 100% complete 4-laye
 1. `kicad/NMR_Probe_Main/` (4 A4 Sheets + Double-Sided 4-Layer 0.80 mm PCB):
    - Sheet 1 (`NMR_Probe_Main.kicad_sch`): System Hierarchy Overview & Inter-Sheet Connections
    - Sheet 2 (`probe_rf_match.kicad_sch`): Balanced 100-Ohm RF Probe (`2929SQ-331`, C1, C_TRIM, C2A, C2B)
-   - Sheet 3 (`probe_duplexer_baluns.kicad_sch`): `ADGS5412BRUZ` Duplexer (with full VDD/VSS/VL decoupling C3..C8), `PWB2010L` Baluns, & M3 Mounting Holes (`H1..H4`)
+   - Sheet 3 (`probe_duplexer_baluns.kicad_sch`): `ADGS5412BCPZ` Duplexer (with full VDD/VSS/VL decoupling C3..C8), `PWB2010L` Baluns, & M2 Mounting Holes (`H1..H4`)
    - Sheet 4 (`probe_bottom_gradient.kicad_sch`): Bottom 6-Wire z-Gradient Coil (L2+L3+L4), 4x 6A RF Choke Ferrite Beads (`FB1..FB4`), & Screw Terminal `J_GRAD_IN`
 
 2. `kicad/NMR_Probe_Aux_Top/` (2 A4 Sheets + 4-Layer 0.80 mm PCB):
@@ -1467,10 +1467,12 @@ def build_project_1_probe_main() -> dict:
     s2.place("NMR:L_Coil_V", "L1", "2929SQ-331_330nH_Q114", G(28), G(34), {"1": "COIL_P", "2": "COIL_N"})
     # probe tank and match retuned for the rev-3 magnet (f0 18.29 MHz): C1 needs 208 pF there (the
     # 180 pF fixed + 5-30 pF trimmer spans 185-210 pF), C2a = C2b 46.1 pF -> 47 pF (RF doc section 7.4)
-    s2.place("NMR:C_V", "C1", "180pF_C0G_NonMag", G(44), G(34), {"1": "COIL_P", "2": "COIL_N"})
+    # voltage ratings: ~100 V pk across C1 and the trimmer at full TX drive (RF doc section 1), ~32 V pk
+    # across each series match capacitor
+    s2.place("NMR:C_V", "C1", "180pF_C0G_250V_NonMag", G(44), G(34), {"1": "COIL_P", "2": "COIL_N"})
     s2.place("NMR:C_Trim_V", "C_TRIM", "5-30pF_NonMag_Trim", G(60), G(34), {"1": "COIL_P", "2": "COIL_N"})
-    s2.place("NMR:C", "C2A", "47pF_C0G_MatchP", G(80), G(31), {"1": "COIL_P", "2": "MATCH_P"})
-    s2.place("NMR:C", "C2B", "47pF_C0G_MatchN", G(80), G(37), {"1": "COIL_N", "2": "MATCH_N"})
+    s2.place("NMR:C", "C2A", "47pF_C0G_100V_MatchP", G(80), G(31), {"1": "COIL_P", "2": "MATCH_P"})
+    s2.place("NMR:C", "C2B", "47pF_C0G_100V_MatchN", G(80), G(37), {"1": "COIL_N", "2": "MATCH_N"})
 
     # Sheet 3: ADGS5412 Quad SPST T/R Duplexer, Decoupling C3..C8, PWB2010L RX Balun, Diff TX Coax, & M3 Standoffs (A4)
     s3 = SubSheetBuilder(
@@ -1508,22 +1510,23 @@ def build_project_1_probe_main() -> dict:
             "19": "NC_U1_19", "24": "NC_U1_24",
         },
     )
-    # SDO is open drain (Table 9): pull it up to VL so readback works from a test pad
+    # SDO is open drain (Table 9): pulled up to VL.  Nothing carries it off the board (the IDC's
+    # pin 8 is unused here), so register readback means probing R_SDO's pad
     s3.place("NMR:R_V", "R_SDO", "10k", G(88), G(46), {"1": "+5V_AFE", "2": "ADGS_SDO"})
     s3.place("NMR:Conn_SMA", "J_RX", "SMA_RX_50Ohm_VNA", G(96), G(16), {"1": "RX_50_OUT", "2": "GND_AFE"}, fp_override="Connector_Coaxial:SMA_Amphenol_132134_Vertical")
     s3.place("NMR:Conn_SMA", "J_TX_P", "SMA_TX_P_50Ohm", G(96), G(26), {"1": "TX_IN_P", "2": "GND_AFE"}, fp_override="Connector_Coaxial:SMA_Amphenol_132134_Vertical")
     s3.place("NMR:Conn_SMA", "J_TX_N", "SMA_TX_N_50Ohm", G(96), G(34), {"1": "TX_IN_N", "2": "GND_AFE"}, fp_override="Connector_Coaxial:SMA_Amphenol_132134_Vertical")
     # Vertical Top-to-Bottom Supply Decoupling Banks (+12V_AFE, -12V_AFE, +5V_AFE -> GND_AFE)
     s3.place("NMR:C_V", "C3", "100nF_VDD", G(22), G(54), {"1": "+12V_AFE", "2": "GND_AFE"})
-    s3.place("NMR:C_V", "C6", "4.7uF_VDD", G(32), G(54), {"1": "+12V_AFE", "2": "GND_AFE"})
+    s3.place("NMR:C_V", "C6", "4.7uF_25V_X7R_VDD", G(32), G(54), {"1": "+12V_AFE", "2": "GND_AFE"})
     s3.place("NMR:C_V", "C4", "100nF_VSS", G(46), G(54), {"1": "-12V_AFE", "2": "GND_AFE"})
-    s3.place("NMR:C_V", "C7", "4.7uF_VSS", G(56), G(54), {"1": "-12V_AFE", "2": "GND_AFE"})
+    s3.place("NMR:C_V", "C7", "4.7uF_25V_X7R_VSS", G(56), G(54), {"1": "-12V_AFE", "2": "GND_AFE"})
     s3.place("NMR:C_V", "C5", "100nF_VL", G(70), G(54), {"1": "+5V_AFE", "2": "GND_AFE"})
     s3.place("NMR:C_V", "C8", "1.0uF_VL", G(80), G(54), {"1": "+5V_AFE", "2": "GND_AFE"})
-    s3.place("NMR:MountingHole_M3", "H1", "M3_Standoff_TL", G(102), G(46), {"1": "GND_AFE"}, fp_override="MountingHole:MountingHole_2.2mm_M2_Pad_Via")
-    s3.place("NMR:MountingHole_M3", "H2", "M3_Standoff_TR", G(102), G(50), {"1": "GND_AFE"}, fp_override="MountingHole:MountingHole_2.2mm_M2_Pad_Via")
-    s3.place("NMR:MountingHole_M3", "H3", "M3_Standoff_BL", G(102), G(54), {"1": "GND_AFE"}, fp_override="MountingHole:MountingHole_2.2mm_M2_Pad_Via")
-    s3.place("NMR:MountingHole_M3", "H4", "M3_Standoff_BR", G(102), G(58), {"1": "GND_AFE"}, fp_override="MountingHole:MountingHole_2.2mm_M2_Pad_Via")
+    s3.place("NMR:MountingHole_M3", "H1", "M2_Standoff_TL", G(102), G(46), {"1": "GND_AFE"}, fp_override="MountingHole:MountingHole_2.2mm_M2_Pad_Via")
+    s3.place("NMR:MountingHole_M3", "H2", "M2_Standoff_TR", G(102), G(50), {"1": "GND_AFE"}, fp_override="MountingHole:MountingHole_2.2mm_M2_Pad_Via")
+    s3.place("NMR:MountingHole_M3", "H3", "M2_Standoff_BL", G(102), G(54), {"1": "GND_AFE"}, fp_override="MountingHole:MountingHole_2.2mm_M2_Pad_Via")
+    s3.place("NMR:MountingHole_M3", "H4", "M2_Standoff_BR", G(102), G(58), {"1": "GND_AFE"}, fp_override="MountingHole:MountingHole_2.2mm_M2_Pad_Via")
 
     # Sheet 4: Bottom 6-Wire z-Gradient Coil, Series 6A RF Choke Ferrite Beads, & Screw Terminal (A4)
     s4 = SubSheetBuilder(
@@ -1678,9 +1681,9 @@ def build_project_3_afe_board() -> dict:
     s2.place("NMR:Conn_SMA", "J_TX_N", "SMA_To_Probe_TX_N_Coax", G(86), G(34), {"1": "TX_PA_N", "2": "GND_AFE"})
     # Vertical Top-to-Bottom Supply Decoupling Banks (+12V_AFE, -12V_AFE -> GND_AFE)
     s2.place("NMR:C_V", "C_TX_DP", "100nF_V+_Dec", G(26), G(55), {"1": "+12V_AFE", "2": "GND_AFE"})
-    s2.place("NMR:C_V", "C_TX_BP", "10uF_V+_Bulk", G(38), G(55), {"1": "+12V_AFE", "2": "GND_AFE"})
+    s2.place("NMR:C_V", "C_TX_BP", "10uF_25V_X7R_V+_Bulk", G(38), G(55), {"1": "+12V_AFE", "2": "GND_AFE"})
     s2.place("NMR:C_V", "C_TX_DN", "100nF_V-_Dec", G(66), G(55), {"1": "-12V_AFE", "2": "GND_AFE"})
-    s2.place("NMR:C_V", "C_TX_BN", "10uF_V-_Bulk", G(78), G(55), {"1": "-12V_AFE", "2": "GND_AFE"})
+    s2.place("NMR:C_V", "C_TX_BN", "10uF_25V_X7R_V-_Bulk", G(78), G(55), {"1": "-12V_AFE", "2": "GND_AFE"})
 
     # Sheet 3: Case 5 RF Receiver (GALI-74+ LNA + Dual AD8045 BPF + Vertical Bias/Shunt/Decoupling)
     s3 = SubSheetBuilder(
@@ -1697,7 +1700,10 @@ def build_project_3_afe_board() -> dict:
     s3.place("NMR:Conn_SMA_R", "J_RX_IN", "SMA_From_Probe_RX", G(12), G(18), {"1": "RX_SMA_50", "2": "GND_AFE"})
     s3.place("NMR:C", "C_RX_IN", "10nF_C0G", G(26), G(17), {"1": "RX_SMA_50", "2": "LNA_IN"})
     s3.place("NMR:GALI-74+", "U_LNA", "GALI-74+_MMIC", G(40), G(18), {"1": "LNA_IN", "2": "GND_AFE", "3": "LNA_OUT"})
-    s3.place("NMR:R_V", "R_BIAS", "82.5R_0.1%", G(60), G(13), {"1": "+10V_LT3042", "2": "LNA_BIAS_MID"})
+    # GALI-74+ bias from +10 V: datasheet p. 3 gives 66.5 ohm for 80 mA at Vcc = 10 V (82.5 ohm
+    # gave 63 mA); it dissipates (10 - 4.8 V) x 78 mA = 0.41 W, so a 1 W 2512, not an 0805
+    s3.place("NMR:R_V", "R_BIAS", "66.5R_1%_1W", G(60), G(13), {"1": "+10V_LT3042", "2": "LNA_BIAS_MID"},
+             fp_override="Resistor_SMD:R_2512_6332Metric")
     s3.place("NMR:L_Choke_V", "L_BIAS", "4.7uH_RF_Choke", G(72), G(13), {"1": "LNA_BIAS_MID", "2": "LNA_OUT"})
     s3.place("NMR:C_V", "C_LNA_DEC", "100nF_LNA_Dec", G(86), G(13), {"1": "+10V_LT3042", "2": "GND_AFE"})
     s3.place("NMR:C", "C_LNA_OUT", "10nF_C0G", G(52), G(17), {"1": "LNA_OUT", "2": "BPF1_S1"})
@@ -1732,6 +1738,10 @@ def build_project_3_afe_board() -> dict:
         "NMR:PWB_Balun", "T_RX_ISO", "PWB1040L_1:2_StepUp", G(94), G(38),
         {"1": "RX_T2_PRI", "2": "GND_AFE", "3": "GND_AFE", "6": "CH1_RF_OUT", "5": "GND_AD3", "4": "GND_AD3"},
     )
+    # the 400 ohm across the secondary that every receiver simulation has (simulate_gali74_ltc6269_
+    # ltspice.py, simulate_bandpass_retune.py): without it the PWB1040L drives the AD3's 1 Mohm input
+    # through an unterminated cable and the response is not the simulated one
+    s3.place("NMR:R_V", "R_CH1_TERM", "402R_1%", G(100), G(44), {"1": "CH1_RF_OUT", "2": "GND_AD3"})
     # the 5 V mid-rail reference for both stages
     s3.place("NMR:R_V", "R_VREF1", "10k", G(88), G(58), {"1": "+10V_LT3042", "2": "BPF_VREF"})
     s3.place("NMR:R_V", "R_VREF2", "10k", G(94), G(58), {"1": "BPF_VREF", "2": "GND_AFE"})
@@ -1756,7 +1766,7 @@ def build_project_3_afe_board() -> dict:
     )
     s4.add_box(12.0, 14.0, 283.0, 170.0, "5.08mm Screw-Terminal AFE Battery, Dual LT3042 LDOs (+10V & +5V_AFE), & ISO7740DW Quad Isolator")
     s4.place("NMR:ScrewTerm_3Pin_R", "J_BAT_AFE", "ScrewTerm_+-12V_AFE", G(14), G(16), {"1": "+12V_AFE", "2": "GND_AFE", "3": "-12V_AFE"})
-    s4.place("NMR:C_V", "C_LDO_IN", "4.7uF_LDO_In", G(28), G(16), {"1": "+12V_AFE", "2": "GND_AFE"})
+    s4.place("NMR:C_V", "C_LDO_IN", "4.7uF_25V_LDO_In", G(28), G(16), {"1": "+12V_AFE", "2": "GND_AFE"})
     s4.place(
         "NMR:LT3042", "U_LDO", "LT3042EDD_+10V_RX", G(46), G(16),
         {
@@ -1777,7 +1787,8 @@ def build_project_3_afe_board() -> dict:
     )
     s4.place("NMR:R_V", "R_SET_5V", "49.9k_0.1%", G(64), G(35), {"1": "LT3042_SET5", "2": "GND_AFE"})
     s4.place("NMR:C_V", "C_SET_5V", "1.0uF_X7R", G(76), G(35), {"1": "LT3042_SET5", "2": "GND_AFE"})
-    s4.place("NMR:C_V", "C_5V_OUT", "4.7uF_X7R", G(90), G(33), {"1": "+5V_AFE", "2": "GND_AFE"})
+    # the LT3042 needs >= 4.7 uF at its output; a 4.7 uF X7R 0805 keeps about 3 uF at 5 V of bias
+    s4.place("NMR:C_V", "C_5V_OUT", "10uF_16V_X7R", G(90), G(33), {"1": "+5V_AFE", "2": "GND_AFE"})
 
     s4.place("NMR:C_V", "C_ISO_D1", "100nF_VCC1_Dec", G(18), G(54), {"1": "+3V3_AD3", "2": "GND_AD3"})
     s4.place(
@@ -1811,8 +1822,8 @@ def build_project_3_afe_board() -> dict:
     s5.add_box(12.0, 14.0, 283.0, 170.0, "Dual-EPC2152 Full-Bridge, 5.08mm Screw Terminals, Murata 1410475C (100uH), & Vertical Decoupling")
     # Left: +12V_GRAD Battery Screw Terminal & Vertical Decoupling Capacitor Bank (C_GDEC1..C_VIN_B)
     s5.place("NMR:ScrewTerm_2Pin_R", "J_BAT_GRAD", "ScrewTerm_Bat_+12V_Grad", G(12), G(18), {"1": "+12V_GRAD", "2": "GND_AD3"})
-    s5.place("NMR:C_V", "C_GDEC1", "10uF_X7R_1210", G(12), G(34), {"1": "+12V_GRAD", "2": "GND_AD3"})
-    s5.place("NMR:C_V", "C_GDEC2", "10uF_X7R_1210", G(22), G(34), {"1": "+12V_GRAD", "2": "GND_AD3"})
+    s5.place("NMR:C_V", "C_GDEC1", "10uF_25V_X7R_1210", G(12), G(34), {"1": "+12V_GRAD", "2": "GND_AD3"})
+    s5.place("NMR:C_V", "C_GDEC2", "10uF_25V_X7R_1210", G(22), G(34), {"1": "+12V_GRAD", "2": "GND_AD3"})
     s5.place("NMR:C_V", "C_VIN_A", "100nF_VINA_Dec", G(12), G(52), {"1": "+12V_GRAD", "2": "GND_AD3"})
     s5.place("NMR:C_V", "C_VIN_B", "100nF_VINB_Dec", G(22), G(52), {"1": "+12V_GRAD", "2": "GND_AD3"})
 

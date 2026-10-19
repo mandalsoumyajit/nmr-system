@@ -17,11 +17,11 @@ R_OUT out_th rf_out 50.0 noiseless
 VRX vrx 0 10.0
 VSRC src 0 AC 1
 RSRC src lna_in 50
-* GALI-74+, biased from the +10 V rail (82.5 ohm, 4.7 uH choke)
+* GALI-74+, biased from the +10 V rail (66.5 ohm, GALI-74+ datasheet p. 3 for Vcc = 10 V; 4.7 uH choke)
 C_BLK_IN lna_in gali_in 1n
 XGALI gali_in gali_out 0 GALI74P
 L_RFC gali_out bias_node 4.7u Rser=0.2
-R_BIAS_GALI vrx bias_node 82.5
+R_BIAS_GALI vrx bias_node 66.5
 C_BYP_GALI bias_node 0 100n
 * mid-rail reference for the two single-supply AD8045 stages
 R_DIV1 vrx vref 10k
