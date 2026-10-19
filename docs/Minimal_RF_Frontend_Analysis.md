@@ -24,13 +24,13 @@ an earlier section disagrees, the table below says which value is in the boards.
 | RX amplifier | `OPA2855` / `ADA4897-2` dual op-amp (§1, §4, §5) | `GALI-74+` LNA + two `AD8045ARDZ` MFB band-pass stages (Case 5) | §7, §11.7 |
 | Digital isolator | `ISO7730DW` / `Si8640` (§1, §5, §11.7 diagram) | `ISO7740DW` (4 forward channels; pin 7 NC, pin 10 EN2 tied high) | §12.4 |
 | AFE rails | `ADP7118` / `ADP7182` ±5 V LDOs (§5) | `LT3042EDD` +10 V (receiver) and +5 V (isolator side 2, probe logic) from the ±12 V battery | §11.1, §12 |
-| Series match caps | 2 × 22 pF (§5) | 2 × 39 pF (`ADGS5412`-compensated 40.65 pF, §2) | §2, §12.1 |
+| Series match caps | 2 × 22 pF (§5); 2 × 39 pF for 20.17 MHz (§2) | **2 × 47 pF** and $C_1$ = **180 pF** + 5–30 pF trimmer, for the rev-3 magnet's 18.29 MHz | §2, §7.4 |
 | T/R switch package | `ADGS5412BRUZ` (TSSOP) in places | `ADGS5412BCPZ`, 24-lead 4 × 4 mm LFCSP (the only package made), exposed pad to VSS | §12.1 |
 | Probe paddle | 6.0 mm (§10.1), gradient wires at ±2.40 mm | **5.2 mm**, wires at ±2.05 mm: the 6.0 mm paddle does not clear the bore at worst-case tolerance | §12.2 |
 | Gradient efficiency | 89.01 mT/m/A | **89.42 mT/m/A** at the 5.2 mm paddle (Biot-Savart, `verify_bore_cross_section.py`) | §12.2 |
 | Ballast inductor | Murata `1410475C` (100 µH, 7.5 A, 28 mΩ) | Murata **`1410460C`** (100 µH, 6.0 A, 33 mΩ, Ø24.4 × 18.5 mm): no `1410475C` exists in the 1400-series datasheet (`docs/kmp_1400.pdf`); the 1410460C is the 100 µH part closest to the figures used in §11.5 | §12.4 |
 | EPC2152 gate supply | `VDD` = +5 V_AD3 (§12 of rev 2) | `VDD` = +12 V_GRAD (datasheet range 11–13 V, UVLO 6.5 V; 5 V would never switch the bridge) — as §11.5 already stated | §12.4 |
-| Magnet / f0 | $B_0 = 473.7$ mT, $f_0 = 20.17$ MHz (bars at 8.675 mm, zero wall at the bore) | **$B_0 = 429.6$ mT, $f_0 = 18.29$ MHz** (the printed holder's >= 1.0 mm walls put the bars at 9.099 mm; 17.7-18.9 MHz with the bar tolerance).  The band-pass is retuned (43 pF, section 7.3).  **The probe match is not**: $C_1$ needs 208 pF at 18.29 MHz (196–223 pF across the band) and $C_{2a} = C_{2b}$ 46 pF, against the fitted 150 pF + 5–30 pF trimmer (155–180 pF) and 39 pF | Halbach doc section 5, section 7.3 |
+| Magnet / f0 | $B_0 = 473.7$ mT, $f_0 = 20.17$ MHz (bars at 8.675 mm, zero wall at the bore) | **$B_0 = 429.6$ mT, $f_0 = 18.29$ MHz** (the printed holder's >= 1.0 mm walls put the bars at 9.099 mm; 17.7-18.9 MHz with the bar tolerance).  The band-pass is retuned (43 pF, section 7.3) and so are the probe tank and match ($C_1$ 180 pF + 5–30 pF trimmer, $C_{2a} = C_{2b}$ 47 pF, section 7.4) | Halbach doc section 5, sections 7.3–7.4 |
 | Number of boards | two (probe + transceiver) | three: main probe board, aux (top) probe board, AFE board | §12 |
 
 ---
@@ -323,6 +323,29 @@ Scaling both capacitors of each stage by $20.18 / 18.29$ gives 43 pF, an E24 val
 **43 pF C0G in both stages**: the whole magnet tolerance band sits within 0.16 dB of the peak, the 18.29 MHz gain is 0.01 dB below it, and the out-of-band rejection is unchanged.
 
 **The schematic now is Case 5.**  The rev-2 schematic carried other values (25.5 $\Omega$, 1.69 $\Omega$, 47 pF, 336 $\Omega$ per stage, which no design script produced: by the MFB formula they put the pole near 147 MHz), and it tied both AD8045 `+IN` pins and the $R_2$ shunts to ground on a single +10 V supply, where the outputs would sit at the negative rail.  Rev 3 adds what Case 5 has: `R_VREF1`/`R_VREF2` (10 k / 10 k from +10 V) and `C_VREF` (100 nF) make the 5 V reference `BPF_VREF` for `+IN` and both $R_2$; and `C_RX_T2` (470 pF) AC-couples the second stage into `T_RX_ISO`, so the 5 V bias drives no DC into the transformer winding.
+
+
+### 7.4 Probe Tank and Match Retuned for $f_0 = 18.29$ MHz
+
+`design_balanced_100ohm_match` (section 2, `model_balanced_isolated_frontend.py`, switch-compensated, coil $Q$ scaled as $\sqrt{f}$) at the rev-3 magnet's frequencies:
+
+| $f_0$ | $C_1$ needed | $C_{2a} = C_{2b}$ needed |
+| :---: | :---: | :---: |
+| 20.17 MHz (rev 2) | 170.0 pF | 40.6 pF |
+| 17.71 MHz (6.60 mm bars) | 223.0 pF | 48.0 pF |
+| **18.29 MHz (nominal bars)** | **208.4 pF** | **46.1 pF** |
+| 18.85 MHz (6.10 mm bars) | 195.7 pF | 44.3 pF |
+
+The rev-2 tank (150 pF fixed + 5–30 pF trimmer, 155–180 pF) cannot reach any of them.  **Rev 3: $C_1$ = 180 pF fixed + the 5–30 pF trimmer (185–210 pF), $C_{2a} = C_{2b}$ = 47 pF** (all C0G, non-magnetic).  With $C_2$ fixed at 47 pF, the $C_1$ that matches at each frequency and the match it gives:
+
+| $f_0$ | $C_1$ for the best match | Trimmer setting | $\lvert S_{11} \rvert$ at 100 $\Omega$ |
+| :---: | :---: | :---: | :---: |
+| 18.85 MHz | 194.6 pF | 14.6 pF | $-26.6$ dB |
+| **18.29 MHz** | **208.0 pF** | **28.0 pF** | **$-35.8$ dB** |
+| 17.71 MHz | 223.4 pF | 43.4 pF (beyond the trimmer) | $-35.1$ dB if reached |
+
+> [!NOTE]
+> At the nominal 18.29 MHz the trimmer sits at 28 of its 30 pF: 2 pF of margin, less than the $\pm 9$ pF a $\pm 5$ % 180 pF part can be off (board stray capacitance across the coil adds to $C_1$ and helps).  A magnet from 6.60 mm bars (17.71 MHz) needs 223 pF and is out of reach.  If the assembled magnet's $f_0$ (measure it first) needs more, add a C0G capacitor in parallel with $C_1$ (a 22 pF part moves the range to 207–232 pF); a centred alternative is a 190 pF $C_1$ (e.g. 150 + 39 pF), which puts the nominal setting at 18 pF.
 
 ---
 
@@ -975,7 +998,7 @@ Each build writes the schematic, exports its netlist with `kicad-cli`, builds th
 ### 12.1 Main probe board (`NMR_Probe_Main`, 0.80 mm 4-layer)
 
 - **In the bore** (5.2 mm paddle): the 2929SQ coil (pads trimmed to the paddle), C1, and the three bottom gradient turns on In1/In2/B.Cu.  The magnet face is marked in silk.
-- **RF half** (outside the magnet, F.Cu RF over the In1 GND plane): trimmer and the 39 pF match pair just past the aux board so they can be reached with both boards mounted; the PWB2010L balun beyond 45 mm (stray B0 < 0.4 mT, §8.3); `ADGS5412BCPZ` next to the control header.  Planes: GND_AFE on F.Cu + In1, +12 V and −12 V islands on In2 (U1's exposed-pad vias, C4/C7 and the header's −12 V pin all land in the −12 V island, where nothing routed can cut them off), +5 V on the B.Cu pour.
+- **RF half** (outside the magnet, F.Cu RF over the In1 GND plane): trimmer (with the 180 pF $C_1$) and the 47 pF match pair just past the aux board so they can be reached with both boards mounted; the PWB2010L balun beyond 45 mm (stray B0 < 0.4 mT, §8.3); `ADGS5412BCPZ` next to the control header.  Planes: GND_AFE on F.Cu + In1, +12 V and −12 V islands on In2 (U1's exposed-pad vias, C4/C7 and the header's −12 V pin all land in the −12 V island, where nothing routed can cut them off), +5 V on the B.Cu pour.
 - **Gradient half**: ferrite beads in series order on the back, the 2-pin terminal with its wire entry at the board edge, the 2×2 stack header to the aux board.
 - **Connectors**: TX+, TX− and RX vertical SMAs along the top edge, the 2×4 IDC (`+12V, −12V, +5V, GND, CS, SCK, SDI, nc`) at the rear, the gradient terminal on the bottom edge — every one pin-labelled.
 - **Checks**: ERC 0/0, DRC 0 errors / 0 warnings, 0 unconnected, schematic parity 0.

@@ -1450,10 +1450,12 @@ def build_project_1_probe_main() -> dict:
     )
     s2.add_box(20.0, 20.0, 275.0, 165.0, "Balanced 100-Ohm RF Probe Tank (Vertical L1 || C1 || C_TRIM) & Symmetric Capacitive Match (C2A, C2B)")
     s2.place("NMR:L_Coil_V", "L1", "2929SQ-331_330nH_Q114", G(28), G(34), {"1": "COIL_P", "2": "COIL_N"})
-    s2.place("NMR:C_V", "C1", "150pF_C0G_NonMag", G(44), G(34), {"1": "COIL_P", "2": "COIL_N"})
+    # probe tank and match retuned for the rev-3 magnet (f0 18.29 MHz): C1 needs 208 pF there (the
+    # 180 pF fixed + 5-30 pF trimmer spans 185-210 pF), C2a = C2b 46.1 pF -> 47 pF (RF doc section 7.4)
+    s2.place("NMR:C_V", "C1", "180pF_C0G_NonMag", G(44), G(34), {"1": "COIL_P", "2": "COIL_N"})
     s2.place("NMR:C_Trim_V", "C_TRIM", "5-30pF_NonMag_Trim", G(60), G(34), {"1": "COIL_P", "2": "COIL_N"})
-    s2.place("NMR:C", "C2A", "39pF_C0G_MatchP", G(80), G(31), {"1": "COIL_P", "2": "MATCH_P"})
-    s2.place("NMR:C", "C2B", "39pF_C0G_MatchN", G(80), G(37), {"1": "COIL_N", "2": "MATCH_N"})
+    s2.place("NMR:C", "C2A", "47pF_C0G_MatchP", G(80), G(31), {"1": "COIL_P", "2": "MATCH_P"})
+    s2.place("NMR:C", "C2B", "47pF_C0G_MatchN", G(80), G(37), {"1": "COIL_N", "2": "MATCH_N"})
 
     # Sheet 3: ADGS5412 Quad SPST T/R Duplexer, Decoupling C3..C8, PWB2010L RX Balun, Diff TX Coax, & M3 Standoffs (A4)
     s3 = SubSheetBuilder(

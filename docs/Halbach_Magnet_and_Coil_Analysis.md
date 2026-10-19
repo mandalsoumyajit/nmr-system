@@ -172,7 +172,7 @@ The user chose the four-fold symmetric layout, so the field over the sample stay
 | **9.10 mm (symmetric: chosen)** | **429.6 mT** | **18.29 MHz** | **25.7 k ppm** |
 
 > [!IMPORTANT]
-> **The RF chain was tuned for 20.17 MHz and the magnet now gives 18.29 MHz** (17.7–18.9 MHz with the bar tolerance).  The receiver band-pass is retuned for that whole band (43 pF; RF doc section 7.3).  The probe's tank and match are not yet: $C_1$ needs 208 pF (196–223 pF across the band) and $C_{2a} = C_{2b}$ 46 pF, beyond the fitted 150 pF + 5–30 pF trimmer.
+> **The RF chain was tuned for 20.17 MHz and the magnet now gives 18.29 MHz** (17.7–18.9 MHz with the bar tolerance).  The receiver band-pass is retuned for that whole band (43 pF; RF doc section 7.3).  The probe's tank and match are retuned too ($C_1$ = 180 pF + 5–30 pF trimmer, $C_{2a} = C_{2b}$ = 47 pF; RF doc section 7.4): the trimmer reaches 18.29 MHz and 18.85 MHz, while a 17.71 MHz magnet (6.60 mm bars) needs about 22 pF more in parallel with $C_1$.
 
 ### 5.4 Verifying the pocket positions give a horizontal B0
 
