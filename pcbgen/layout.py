@@ -274,6 +274,11 @@ class Layout:
             else:
                 self.keepout_class(c[1], c[2], c[3])
 
+    def via(self, net: str, x: float, y: float, dia: float = 0.6, drill: float = 0.3) -> None:
+        """Explicit via (local coordinates)."""
+        X, Y = self.g(x, y)
+        self.router.add_via(self.router.net_codes[self.n(net)], X, Y, dia, drill)
+
     def draw(self, net: str, layer: str, pts: list[tuple[float, float]], width: float) -> None:
         """Explicit track (local coordinates) for copper that should not be left to the router."""
         code = self.router.net_codes[self.n(net)]
@@ -292,10 +297,15 @@ class Layout:
         fp = self.fps[ref]
         cx, cy = self._centre(ref)
         planes = {self.n(n) for n in plane_nets}
-        # named rule area: the project's custom DRC rules relax clearance to the fab minimum
-        # inside it (the router necks down over the same reach)
-        bb = fp.GetCourtyard(pcbnew.F_CrtYd).BBox()
-        m = 3.0
+        self.fine_pitch_area(ref)
+        sides: dict[tuple[int, int], list] = {}
+        self._escape_pins(ref, fp, cx, cy, planes, sides, stub_w, via_d, via_drill, near, far, sig_len, fan_d1)
+
+    def fine_pitch_area(self, ref: str, m: float = 3.0) -> None:
+        """Named rule area round a fine-pitch part: the project's custom DRC rules relax
+        clearance to the fab minimum inside it (the router necks down over the same reach)."""
+        fp = self.fps[ref]
+        bb = fp.GetCourtyard(pcbnew.B_CrtYd if fp.IsFlipped() else pcbnew.F_CrtYd).BBox()
         x1, y1 = pcbnew.ToMM(bb.GetLeft()) - m, pcbnew.ToMM(bb.GetTop()) - m
         x2, y2 = pcbnew.ToMM(bb.GetRight()) + m, pcbnew.ToMM(bb.GetBottom()) + m
         za = pcbnew.ZONE(self.board)
@@ -312,17 +322,19 @@ class Layout:
         for X, Y in ((x1, y1), (x2, y1), (x2, y2), (x1, y2)):
             ol.Append(pcbnew.FromMM(X), pcbnew.FromMM(Y))
         self.board.Add(za)
-        sides: dict[tuple[int, int], list] = {}
+
+    def _escape_pins(self, ref, fp, cx, cy, planes, sides, stub_w, via_d, via_drill, near, far, sig_len, fan_d1) -> None:
         for pad in fp.Pads():
             netname = pad.GetNetname()
             px, py = self.pad_xy(ref, pad.GetNumber())
             sz = pad.GetSize()
             w, h = pcbnew.ToMM(sz.x), pcbnew.ToMM(sz.y)
-            if min(w, h) >= 2.0:          # exposed pad: thermal vias in the pad
+            if min(w, h) >= 1.2:          # exposed pad (a DFN's is 1.65 wide): thermal vias in the pad
                 if netname and netname in planes:
                     code = self.router.net_codes[netname]
-                    for ddx in (-0.6, 0.6):
-                        for ddy in (-0.6, 0.6):
+                    ex, ey = min(0.6, w / 2 - via_d / 2 - 0.12), min(0.6, h / 2 - via_d / 2 - 0.12)
+                    for ddx in (-ex, ex):
+                        for ddy in (-ey, ey):
                             X, Y = self.g(px + ddx, py + ddy)
                             self.router.add_via(code, X, Y, via_d, via_drill, extra_ok=False)
                 continue
@@ -332,7 +344,7 @@ class Layout:
         ep_nets = {}
         for pad in fp.Pads():
             sz = pad.GetSize()
-            if min(pcbnew.ToMM(sz.x), pcbnew.ToMM(sz.y)) >= 2.0 and pad.GetNetname():
+            if min(pcbnew.ToMM(sz.x), pcbnew.ToMM(sz.y)) >= 1.2 and pad.GetNetname():
                 ep_nets[pad.GetNetname()] = self.pad_xy(ref, pad.GetNumber())
 
         def kind(pad) -> str:
@@ -538,6 +550,11 @@ class Layout:
         self.board.BuildConnectivity()
         zones = [z for z in self.board.Zones() if not z.GetIsRuleArea()]
         pcbnew.ZONE_FILLER(self.board).Fill(zones)
+        self.board.BuildConnectivity()
+        conn = self.board.GetConnectivity()
+        conn.RecalculateRatsnest()
+        if conn.GetUnconnectedCount(False) == 0:
+            return []                    # KiCad finds every net joined: no island is cut off
         out = []
         items: dict[tuple[int, int], list] = {}
         for t in self.board.GetTracks():
@@ -733,6 +750,8 @@ class Layout:
     def tidy_silk(self, fab_refs: set[str] = frozenset()) -> None:
         from .silk import SilkPlacer
         sp = SilkPlacer(self.board, self.outline)
+        if sp.drop_offboard_silk():
+            sp = SilkPlacer(self.board, self.outline)
         for t, side, cands, sizes in self._texts:
             sp.place_text(t, side, cands, sizes)
         sp.place_refs(fab_refs)

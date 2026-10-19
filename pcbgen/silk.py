@@ -68,6 +68,19 @@ class SilkPlacer:
         self._collect()
 
     # ------------------------------------------------------------------ obstacles
+    def drop_offboard_silk(self) -> int:
+        """Remove footprint silk that cannot be printed: any line of a part's outline that runs
+        past the board edge (a right-angle socket's overhang, a connector body over the edge)."""
+        n = 0
+        for fp in self.board.GetFootprints():
+            for g in list(fp.GraphicalItems()):
+                if g.GetLayer() not in (pcbnew.F_SilkS, pcbnew.B_SilkS) or g.GetClass() == "PCB_TEXT":
+                    continue
+                if not self._inside(_box(g), edge=0.0):
+                    fp.Remove(g)
+                    n += 1
+        return n
+
     def _collect(self) -> None:
         for d in self.board.GetDrawings():
             if d.GetClass() == "PCB_SHAPE" and d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
@@ -99,7 +112,7 @@ class SilkPlacer:
                 return False
         return self._inside(b)
 
-    def _inside(self, b) -> bool:
+    def _inside(self, b, edge: float = EDGE) -> bool:
         from .router import _poly_inside
         x0, y0, x1, y1 = b
         # sample the box perimeter: every point inside the outline and EDGE from every edge piece
@@ -114,7 +127,7 @@ class SilkPlacer:
         l2 = np.maximum(dx * dx + dy * dy, 1e-12)
         tt = np.clip(((px[:, None] - e[None, :, 0]) * dx + (py[:, None] - e[None, :, 1]) * dy) / l2, 0, 1)
         d = np.hypot(px[:, None] - (e[None, :, 0] + tt * dx), py[:, None] - (e[None, :, 1] + tt * dy))
-        return bool(d.min() >= EDGE)
+        return bool(d.min() >= edge)
 
     # ------------------------------------------------------------------ placement
     def _try(self, item, side: str, cands, sizes) -> bool:

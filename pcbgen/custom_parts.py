@@ -69,8 +69,46 @@ def coilcraft_pwb() -> CustomFootprint:
                            datasheet="Coilcraft Document 591 (PWB Designer's Kit)")
 
 
+def epc2152() -> CustomFootprint:
+    """EPC2152 ePower stage, chip-scale 3.85 x 2.59 x 0.52 mm (docs/EPC2152_datasheet.pdf, Rev. 2,
+    p. 9 "Recommended solder mask", top view): pins 1-4 are 0.32 x 0.32 mm at x = -1.650, pins
+    5-8 and 9-12 are 1.250 x 0.320 mm bars centred at x = -0.445 and +1.185; rows at y = 0.960
+    and 0.320 either side of the centre line, pin 1 at the bottom left (1 VBOOT, 2 VDD,
+    3 HSIN, 4 LSIN, 5/9 VIN, 6/7/10/11 SW, 8/12 GND).  The openings are solder-mask defined;
+    the pads here are the openings (copper flush with them)."""
+    rows = (0.960, 0.320, -0.320, -0.960)       # pin 1/5/9 row first (bottom in the top view)
+    pads = []
+    for i, y in enumerate(rows):
+        pads.append(Pad(str(1 + i), -1.650, y, 0.320, 0.320, "roundrect", rratio=0.19))
+        pads.append(Pad(str(5 + i), -0.445, y, 1.250, 0.320, "roundrect", rratio=0.19))
+        pads.append(Pad(str(9 + i), 1.185, y, 1.250, 0.320, "roundrect", rratio=0.19))
+    body = Body(-3.85 / 2, -2.59 / 2, 3.85 / 2, 2.59 / 2, 0.52, BLACK)
+    return CustomFootprint("EPC2152", "EPC2152 80 V 15 A eGaN half-bridge ePower stage, chip-scale 3.85 x 2.59 mm, "
+                           "land pattern per datasheet Rev. 2 p. 9", pads, body, pin1=(-2.25, 1.55),
+                           datasheet="docs/EPC2152_datasheet.pdf", courtyard_margin=0.2)
+
+
+def murata_1410460c() -> CustomFootprint:
+    """Murata 1400-series radial bobbin inductor 1410460C, 100 uH 6.0 A 33 mOhm (docs/kmp_1400.pdf,
+    KMP_1400C_E01 selection guide): a = 26.8 (over the lead flanges), b = 24.4 body diameter,
+    c = 18.5 height, d = 1.20 lead diameter, f = 23.8 lead spacing, g = 2.4 recommended hole.
+    The centre hole (e = 5.5) takes the non-magnetic mounting screw the datasheet recommends.
+    The body is modelled as a stepped cylinder.  (The schematic's earlier 1410475C is not in
+    the series; 1410460C is the 100 uH part with the lowest DCR that is not the 32 mm can.)"""
+    f, g = 23.8, 2.4
+    pads = [Pad("1", -f / 2, 0.0, 3.6, 3.6, "circle", drill=g), Pad("2", f / 2, 0.0, 3.6, 3.6, "circle", drill=g)]
+    r = 24.4 / 2
+    body = Body(-r, -r, r, r, 18.5, BLACK)
+    # a cylinder of radius r from three boxes (a square and two crosses inscribed in the circle)
+    cyl = [Body(-r * 0.707, -r * 0.707, r * 0.707, r * 0.707, 18.5, BLACK),
+           Body(-r, -r * 0.42, r, r * 0.42, 18.5, BLACK), Body(-r * 0.42, -r, r * 0.42, r, 18.5, BLACK)]
+    return CustomFootprint("Murata_1410460C", "Murata 1410460C 100 uH 6.0 A radial bobbin inductor, 24.4 mm dia x 18.5 mm, "
+                           "leads 23.8 mm apart, 2.4 mm holes (KMP_1400C)", pads, body, pin1=None,
+                           extra_bodies=cyl, model_body=False, attr="through_hole", datasheet="docs/kmp_1400.pdf")
+
+
 def write_all(lib_dir: pathlib.Path, model_dir: pathlib.Path, model_var: str, paddle_half: float) -> None:
     lib_dir.mkdir(parents=True, exist_ok=True)
     model_dir.mkdir(parents=True, exist_ok=True)
-    for fp in [coilcraft_2929sq(paddle_half), coilcraft_pwb()]:
+    for fp in [coilcraft_2929sq(paddle_half), coilcraft_pwb(), epc2152(), murata_1410460c()]:
         write_footprint(fp, lib_dir, model_dir, model_var)

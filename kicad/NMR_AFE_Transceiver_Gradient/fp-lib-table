@@ -1,4 +1,4 @@
 (fp_lib_table
   (version 7)
-  (lib (name "NMR_Custom")(type "KiCad")(uri "${KIPRJMOD}/../libraries/NMR_Custom.pretty")(options "")(descr "EECS 397 NMR Custom Footprints"))
+  (lib (name "NMR_Custom")(type "KiCad")(uri "${KIPRJMOD}/../libraries/NMR_Custom.pretty")(options "")(descr "EECS 397 NMR footprints for parts KiCad does not carry"))
 )

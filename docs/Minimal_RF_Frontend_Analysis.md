@@ -1,6 +1,6 @@
 # Balanced $100\,\Omega$ Differential Probe & Galvanically Isolated $\pm 12\text{ V}$ ADGS5412 Front-End Design
 
-**Date:** October 17, 2026  
+**Date:** October 17, 2026 (revision 3: October 19, 2026)  
 **System Operating Point:** $B_0 = 473.73\text{ mT}$ ($^1\text{H}$ $f_0 = 20.170\text{ MHz}$), $11.0\text{ mm}$ Bore `BX044-N52` Halbach Dipole + Coilcraft `2929SQ-331` ($330\text{ nH}$, $Q = 114.3$) Probe + Digilent Analog Discovery 3 (AD3) with **Digilent BNC Adapter Board**  
 **Datasheets & Reference Files:**
 - Active T/R Switch Datasheet: ADGS5412.pdf
@@ -10,6 +10,27 @@
   - [model_balanced_isolated_frontend.py](../model_balanced_isolated_frontend.py)
   - [balanced_isolated_frontend_analysis.png](../results/balanced_isolated_frontend_analysis.png)
   - [balanced_isolated_frontend_analysis.json](../results/balanced_isolated_frontend_analysis.json)
+
+---
+
+## Revision 3 status (2026-10-19): what is built, and what in this document it supersedes
+
+Sections 1–11 record the design study in the order it was done, so their early parts name
+parts and values that were later replaced.  **The as-built design is §11.7 plus §12**; where
+an earlier section disagrees, the table below says which value is in the boards.
+
+| Topic | Earlier sections say | As built (rev 3) | Where it is decided |
+| :--- | :--- | :--- | :--- |
+| RX amplifier | `OPA2855` / `ADA4897-2` dual op-amp (§1, §4, §5) | `GALI-74+` LNA + two `AD8045ARDZ` MFB band-pass stages (Case 5) | §7, §11.7 |
+| Digital isolator | `ISO7730DW` / `Si8640` (§1, §5, §11.7 diagram) | `ISO7740DW` (4 forward channels; pin 7 NC, pin 10 EN2 tied high) | §12.4 |
+| AFE rails | `ADP7118` / `ADP7182` ±5 V LDOs (§5) | `LT3042EDD` +10 V (receiver) and +5 V (isolator side 2, probe logic) from the ±12 V battery | §11.1, §12 |
+| Series match caps | 2 × 22 pF (§5) | 2 × 39 pF (`ADGS5412`-compensated 40.65 pF, §2) | §2, §12.1 |
+| T/R switch package | `ADGS5412BRUZ` (TSSOP) in places | `ADGS5412BCPZ`, 24-lead 4 × 4 mm LFCSP (the only package made), exposed pad to VSS | §12.1 |
+| Probe paddle | 6.0 mm (§10.1), gradient wires at ±2.40 mm | **5.2 mm**, wires at ±2.05 mm: the 6.0 mm paddle does not clear the bore at worst-case tolerance | §12.2 |
+| Gradient efficiency | 89.01 mT/m/A | **89.42 mT/m/A** at the 5.2 mm paddle (Biot-Savart, `verify_bore_cross_section.py`) | §12.2 |
+| Ballast inductor | Murata `1410475C` (100 µH, 7.5 A, 28 mΩ) | Murata **`1410460C`** (100 µH, 6.0 A, 33 mΩ, Ø24.4 × 18.5 mm): no `1410475C` exists in the 1400-series datasheet (`docs/kmp_1400.pdf`); the 1410460C is the 100 µH part closest to the figures used in §11.5 | §12.4 |
+| EPC2152 gate supply | `VDD` = +5 V_AD3 (§12 of rev 2) | `VDD` = +12 V_GRAD (datasheet range 11–13 V, UVLO 6.5 V; 5 V would never switch the bridge) — as §11.5 already stated | §12.4 |
+| Number of boards | two (probe + transceiver) | three: main probe board, aux (top) probe board, AFE board | §12 |
 
 ---
 
@@ -476,6 +497,9 @@ Inside the $11.0\text{ mm}$ inner bore ($R_{\text{bore}} = 5.50\text{ mm}$), the
    - At inner layer `L2` ($|y_2| = 3.805\text{ mm}$): $W_{\max} = 2\sqrt{5.50^2 - 3.805^2} = \mathbf{7.93\text{ mm}}$ ($x_{\max} = \pm 3.96\text{ mm}$).
    - Sizing both $0.80\text{ mm}$ 4-layer boards to **$6.00\text{ mm}$ width** inside the bore guarantees clean mechanical slide-in fit.
 
+> [!WARNING]
+> **Corrected in revision 3 (§12.2).**  The chord argument above checks one board layer against the bore, not the stack: two $0.80\text{ mm}$ boards on either side of the $7.24\text{ mm}$ coil (datasheet height, not $7.37$) put the boards' outer corners at a radius of $5.37\text{ mm}$ for a $6.0\text{ mm}$ paddle, and with the datasheet tolerances the $6.0\text{ mm}$ paddle fails to clear the $11.0\text{ mm}$ bore ($-0.02\text{ mm}$ RSS, $-0.18\text{ mm}$ worst case).  The boards are built at **$5.2\text{ mm}$** ($+0.19\text{ mm}$ RSS, $+0.02\text{ mm}$ worst case) with the gradient wires at $\pm 2.05\text{ mm}$, giving $89.4\text{ mT/m/A}$.
+
 ---
 
 ### 10.2 Per-Layer and Combined 3-Wire/Position Gradient Strength (`MRSpinDynamics` Biot-Savart)
@@ -907,38 +931,88 @@ flowchart TB
 
 ---
 
-## 12. Three-Board Multi-Sheet Hierarchical KiCad 10.0 Project Implementation (`generate_kicad_projects.py`)
+## 12. Three-Board KiCad 10 Implementation, Revision 3 (`generate_kicad_projects.py` + `pcbgen/`)
 
-All three boards have been implemented as complete, **100% routed**, ERC-clean and DRC-clean **multi-sheet hierarchical KiCad 10.0 (`10.0.6`)** projects on spacious **A4 pages** (`12` schematic sheets in total across the three projects) via [generate_kicad_projects.py](../generate_kicad_projects.py), backed by the shared custom symbol library [NMR_Custom.kicad_sym](../kicad/libraries/NMR_Custom.kicad_sym) and custom footprint library [NMR_Custom.pretty](../kicad/libraries/NMR_Custom.pretty):
+All three boards are generated, schematic and layout, by [generate_kicad_projects.py](../generate_kicad_projects.py) and the layout package [`pcbgen/`](../pcbgen):
 
-1. **Per-IC Power-Pin Decoupling Capacitors:** Every active IC on all boards has dedicated local high-frequency ceramic ($100\text{ nF}$ / $1\,\mu\text{F}$) and bulk ($4.7\,\mu\text{F}$ / $10\,\mu\text{F}$) bypass capacitors placed directly behind its supply pins on `B.Cu`:
-   - `ADGS5412BRUZ` (`U1` on Main Probe): $100\text{ nF} + 4.7\,\mu\text{F}$ on `VDD` ($+12\text{ V}_{\text{AFE}}$) and `VSS` ($-12\text{ V}_{\text{AFE}}$), plus $100\text{ nF} + 1.0\,\mu\text{F}$ on `VL` ($+5\text{ V}_{\text{AFE}}$) (`C3..C8`).
-   - `THS3092DDA` (`U_TX`): $100\text{ nF} + 10\,\mu\text{F}$ on both `V+` and `V-` (`C_TX_DP`, `C_TX_BP`, `C_TX_DN`, `C_TX_BN`).
-   - `GALI-74+` (`U_LNA`) & dual `AD8045ARDZ` (`U_BPF1`, `U_BPF2`): local $100\text{ nF}$ decoupling at the `L_BIAS` feed (`C_LNA_DEC`) and $100\text{ nF} + 1.0\,\mu\text{F}$ directly at each `AD8045` `V+` pin (`C_BPF1_DEC`, `C_BPF1_BLK`, `C_BPF2_DEC`, `C_BPF2_BLK`).
-   - Dual `LT3042EDD` LDOs (`U_LDO` $+10\text{ V}_{\text{LT3042}}$ and `U_LDO_5V` $+5\text{ V}_{\text{AFE}}$): input ($4.7\,\mu\text{F}$), `SET`-pin ($4.7\,\mu\text{F}$ / $1.0\,\mu\text{F}$), and output ($10\,\mu\text{F}$ / $4.7\,\mu\text{F}$) capacitors.
-   - `ISO7740DW` (`U_ISO`): independent $100\text{ nF}$ bypass capacitors on both galvanic sides (`C_ISO_D1` on Side 1 `VCC1`/`GND_AD3`, `C_ISO_D2` on Side 2 `VCC2`/`GND_AFE`).
-   - Dual `EPC2152` eGaN Half-Bridges (`U_HBA`, `U_HBB`): local $1.0\,\mu\text{F}$ on each `VDD` ($+5\text{ V}_{\text{AD3}}$) pin (`C_VDD_A`, `C_VDD_B`), $100\text{ nF} + 10\,\mu\text{F}$ (`1210`) high-frequency + bulk decoupling on each `VIN` ($+12\text{ V}_{\text{GRAD}}$) bus (`C_VIN_A`, `C_VIN_B`, `C_GDEC1`, `C_GDEC2`), and $4.7\,\mu\text{F}$ bootstrap capacitors (`C_BOOT_A`, `C_BOOT_B`).
-   - `INA240A1D` (`U_CS`), `TLV3501AID` (`U_CMP`), `74LVC08AD` (`U_LOGIC`), and `MCP1700-3302E` (`U_REG_3V3`): dedicated $100\text{ nF}$ / $1.0\,\mu\text{F}$ local bypass capacitors (`C_CS_DEC`, `C_CMP_DEC`, `C_LOG_DEC`, `C_3V3_OUT`).
-2. **Double-Sided (`F.Cu` + `B.Cu`) Compact Placement:** All ICs, transformers, power inductors, coaxial SMA connectors, and screw terminals are placed on the top side (`F.Cu`), while all supply decoupling capacitors, MFB filter passives, feedback resistors, and return-path ferrite beads (`FB2`, `FB4`) are flipped onto the bottom side (`B.Cu`) directly underneath their corresponding IC pins. This shrinks the AFE/gradient board to a compact **$96\text{ mm} \times 84\text{ mm}$** footprint and the Main Probe rear baseplate to **$38\text{ mm} \times 31\text{ mm}$**.
-3. **Corner Mounting Standoff Holes (`H1..H4`):** Grounded M3 mounting holes ($3.2\text{ mm}$ drill, $5.4\text{ mm}$ plated pad with 8-via stitching ring) are placed at all 4 corners of the Main Probe rear baseplate (`H1..H4`) and all 4 corners of the AFE/gradient board (`H1..H4`).
-4. **Direct AD3 $2\times 15$ Female Socket (`J_AD3_PLUG`) for Digital I/O + $50\,\Omega$ Coaxial SMA Connectors for All Analog Signals:**
-   - `J_AD3_PLUG` (`2x15` $2.54\text{ mm}$ right-angle female receptacle along the bottom edge of the AFE board) plugs directly onto the Analog Discovery 3 header to pick up digital control signals (`DIO0_CS`, `DIO1_SCK`, `DIO2_SDI`, `DIO8_GEN`, `DIO9_CLMP`, `DIO10_TR`) as well as `+5V_AD3` and `GND_AD3` (with `MCP1700-3302E` generating `+3V3_AD3` for `ISO7740DW` Side 1).
-   - Every analog channel (`J_W1_IN` for RF AWG `W1`, `J_CH1_OUT` for RF Scope `CH1`, `J_W2_IN` for gradient reference `W2`, `J_CH2_MON` for $0.50\text{ V/A}$ gradient current readback `CH2`, plus `J_TX_OUT` and `J_RX_IN` to/from the probe) uses a dedicated **$50\,\Omega$ edge-mount coaxial SMA jack** for shielding and signal integrity.
-5. **High-Current $5.08\text{ mm}$ PCB Screw Terminals for Batteries & Gradient Coil:**
-   - `J_BAT_AFE` (3-pin $5.08\text{ mm}$ screw terminal on Domain A): `+12V_AFE`, `GND_AFE`, `-12V_AFE`.
-   - `J_BAT_GRAD` (2-pin $5.08\text{ mm}$ screw terminal on Domain B): `+12V_GRAD`, `GND_AD3`.
-   - `J_GRAD_OUT` (on AFE board) and `J_GRAD_IN` (on Main Probe board): 2-pin $5.08\text{ mm}$ screw terminals for the $3.5\text{ A}$ twisted-pair gradient coil interconnect.
-6. **100% Complete 4-Layer PCB Routing & Filled Copper Ground Planes (`0` Unconnected Nets, `0` DRC Violations):** All nets across all three 4-layer boards are 100% routed across `F.Cu`, `In1.Cu`, `In2.Cu`, and `B.Cu` with poured ground planes (`GND_AFE` and `GND_AD3` separated by a $4.0\text{ mm}$ galvanic isolation moat on the AFE board) and verified via `kicad-cli pcb drc`.
+```
+python generate_kicad_projects.py [main] [aux] [afe]      # run with KiCad 10's own python.exe
+```
 
-| KiCad 10 Project | Multi-Sheet Hierarchical A4 Schematics & Project Files | Stackup & Physical Outline | Key Circuits, RF Ferrite Beads, & Verification (`kicad-cli`) |
+Each build writes the schematic, exports its netlist with `kicad-cli`, builds the board **from that netlist** (so the board's nets are the schematic's by construction), and then runs the checks below.  The project is under git (`git log`); results are reproducible from the sources.
+
+### 12.0 How the boards are built and checked
+
+| Step | What it does |
+| :--- | :--- |
+| Footprints | KiCad 10 library footprints wherever a correct one exists; datasheet land patterns in [`pcbgen/custom_parts.py`](../pcbgen/custom_parts.py) for the rest (Coilcraft 2929SQ trimmed to the paddle, Coilcraft PWB, EPC2152, Murata 1410460C, the gradient-turn net ties).  Every custom footprint has a silkscreen outline clipped around its pads, a filled pin-1 dot where the part is polarised, a fab outline with a chamfered pin-1 corner, a courtyard and a 3D model.  The build reports any part whose 3D model is missing (two KiCad library footprints name model files the library does not ship; they are pointed at the shipped ones). |
+| Routing | [`pcbgen/router.py`](../pcbgen/router.py): an octilinear (0/45/90°) grid router that keeps each net's own class clearance, necks down only within 3 mm of a fine-pitch pad, and rips up and re-orders on failure. |
+| Supplies | **Never routed.**  Every supply or ground pad drops through a via beside it to its plane or pour; fine-pitch parts get a dog-bone escape.  `secure_pours` fills the pours in place after routing, finds any island of a pour that holds pads but is cut off, and re-routes with the cut kept clear until there is none. |
+| Shielding | GND via fences along the RF/gradient boundary, the board edges of the RF areas and both sides of the AFE isolation moat. |
+| Silkscreen | [`pcbgen/silk.py`](../pcbgen/silk.py) places every reference and label clear of pads, part bodies, other silk and the board edge.  Every connector carries per-pin function labels. |
+| Checks | ERC with `--severity-all`; DRC with `--schematic-parity --severity-all --refill-zones`.  **No check is waived or set to ignore** in any project (`pcbgen/project.py`, `DRC_SEVERITIES` / `ERC_SEVERITIES`); fine-pitch parts get a named rule area whose clearance is the fab minimum (0.15 mm). |
+
+### 12.1 Main probe board (`NMR_Probe_Main`, 0.80 mm 4-layer)
+
+- **In the bore** (5.2 mm paddle): the 2929SQ coil (pads trimmed to the paddle), C1, and the three bottom gradient turns on In1/In2/B.Cu.  The magnet face is marked in silk.
+- **RF half** (outside the magnet, F.Cu RF over the In1 GND plane): trimmer and the 39 pF match pair just past the aux board so they can be reached with both boards mounted; the PWB2010L balun beyond 45 mm (stray B0 < 0.4 mT, §8.3); `ADGS5412BCPZ` next to the control header.  Planes: GND_AFE on F.Cu + In1, +12 V and −12 V islands on In2 (U1's exposed-pad vias, C4/C7 and the header's −12 V pin all land in the −12 V island, where nothing routed can cut them off), +5 V on the B.Cu pour.
+- **Gradient half**: ferrite beads in series order on the back, the 2-pin terminal with its wire entry at the board edge, the 2×2 stack header to the aux board.
+- **Connectors**: TX+, TX− and RX vertical SMAs along the top edge, the 2×4 IDC (`+12V, −12V, +5V, GND, CS, SCK, SDI, nc`) at the rear, the gradient terminal on the bottom edge — every one pin-labelled.
+- **Checks**: ERC 0/0, DRC 0 errors / 0 warnings, 0 unconnected, schematic parity 0.
+
+### 12.2 Bore cross-section and the two probe boards
+
+The two probe boards sandwich the coil: the main board below with F.Cu facing up, the aux board above, turned over so its F.Cu faces down.  Each board's in-bore section is the same paddle in its own top view, so the sections line up by construction, and the 2×2 stack header sits at (36, +10.5) mm on the main board and (36, −10.5) mm on the aux board — the same point once the aux board is turned over.  The build checks this pin by pin: aux pins 1, 2 (`AUX_OUT_N`) land on main pins 3, 4 (`FROM_AUX_TOP_N`) and aux pins 3, 4 (`AUX_IN_P`) on main pins 1, 2 (`TO_AUX_TOP_P`); the mirrored aux outline lies wholly inside the main board's (its tab corner is cut where the main board's flare is narrower).
+
+[verify_bore_cross_section.py](../verify_bore_cross_section.py) checks the stack (two 0.80 mm boards + the 7.24 mm coil, 0.06 mm solder each side) against the 11.0 mm bore with the datasheet tolerances (bore ±0.1, board ±0.08, coil ±0.254 mm) and recomputes the gradient with `MRSpinDynamics` Biot-Savart for the wire spacing each width allows ([results/bore_cross_section_fit.json](../results/bore_cross_section_fit.json)):
+
+| Paddle width | Board-corner radius (nominal) | Clearance nominal | Clearance RSS 3σ | Clearance worst case | Gradient wires at | G/I |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 6.0 mm (rev 2) | 5.367 mm | +0.13 mm | **−0.02 mm** | **−0.18 mm** | ±2.40 mm | 90.6 mT/m/A |
+| 5.6 mm | 5.258 mm | +0.24 mm | +0.09 mm | −0.08 mm | ±2.25 mm | 90.5 mT/m/A |
+| **5.2 mm (rev 3)** | 5.154 mm | **+0.35 mm** | **+0.19 mm** | **+0.02 mm** | ±2.05 mm | **89.4 mT/m/A** |
+
+The 5.2 mm paddle is the widest that clears at worst case; it costs 1.3 % of gradient against the 6.0 mm board that does not fit.  (The coil itself, 7.49 × 7.24 mm with rounded corners, clears by +0.29 mm nominal.)
+
+### 12.3 Aux (top) probe board (`NMR_Probe_Aux_Top`, 0.80 mm 4-layer)
+
+The same paddle and gradient turns as the main board, the 2×2 stack header on a tab that lies over the main board's gradient half, and the two ferrite beads one each side of the header's rows; its notes are silk-screened on its outward (B) side.  **Checks**: ERC 0/0, DRC 0/0, 0 unconnected, parity 0.
+
+### 12.4 AFE board (`NMR_AFE_Transceiver_Gradient`, 1.60 mm 4-layer)
+
+124 mm x 92 mm, laid out between the two cables it serves:
+
+- **AD3 end (left edge):** the 2x15 right-angle socket for the BNC adapter's pass-through header (pin 1 at the top); W1 and W2 vertical SMAs on the top edge and CH1 and CH2 on the bottom edge, both at this end, each beside the adapter BNC it is cabled to.
+- **Probe end (right edge):** TX+, TX- and RX SMAs and the 2x4 control IDC of the isolated transceiver; below them, in the gradient band, the 2-pin gradient output terminal (wire entry at the edge).
+- **SMAs:** every coaxial jack is the through-hole vertical Amphenol 132134 (the same part as on the probe board), whose four ground legs take a cable's pull; none is edge-launch.
+- **Isolation:** a 2 mm moat with no copper on any layer splits the board into the AD3 domain (GND_AD3: the left column and the bottom gradient band) and the AFE domain (GND_AFE: the top-right block).  Only the three isolators span it, one pin row each side: `T_TX_ISO` (W1 in), `U_ISO` (SPI) and `T_RX_ISO` (CH1 out).  GND via fences run along both sides of the moat and the AFE block's edges.  Each mounting hole is on its own domain's ground (H2 on GND_AFE).
+- **Planes:** AFE: GND on F.Cu + In1, -12 V on the B.Cu pour, In2 split into +12 V, a +10 V island under the receiver and a +5 V island for the isolator's side 2, the 5 V LDO and a strip to the probe header.  AD3: GND on F.Cu, B.Cu and In1, In2 = +5 V_AD3 with a +3V3 island (isolator side 1) and the +12 V gradient battery under the bridge.  No supply is routed.
+- **Transmitter** along the top (W1 -> T_TX_ISO -> THS3092 BTL -> TX+/TX-); **receiver** right to left across the middle (RX -> GALI-74+ -> two AD8045 MFB stages -> T_RX_ISO -> CH1); **gradient band** along the bottom: the bang-bang controller column (74LVC08, INA240, TLV3501) beside the two EPC2152s, whose VIN/GND/SW copper is drawn (VIN down, GND up, SW out to the right) so it is not necked down to the 0.32 mm bumps, then the Murata 1410460C and the output beads.
+- **Artwork:** an NMR badge (M precessing about B0 on its cone, over a free-induction decay) and a boxed label - *NMR AFE BOARD / RF transceiver + gradient driver / EECS 397 low-field NMR / proton 20.17 MHz, B0 474 mT / Rev 3.0, 2026-10-19* - on the top silkscreen below the AD3 socket (`pcbgen/logo.py`; the revision and date come from `pcbgen/project.py`, shared with the schematic title blocks).
+- **Checks**: ERC 0/0, DRC 0 errors / 0 warnings, 0 unconnected, parity 0.
+
+### 12.5 Connector orientation (AD3, BNC adapter, probe cabling)
+
+- **AD3 header** (Analog Discovery 3 Reference Manual p. 5, now in `docs/`): 2×15 at 2.54 mm, odd pins on one row (1+, 2+, GND, V+, W1, GND, T1, DIO0..7), even pins on the other (1−, 2−, GND, V−, W2, GND, T2, DIO8..15).  The Digilent BNC adapter passes this header through on a right-angle **male** header; the AFE board takes it on a right-angle **female** 2×15 socket at 2.54 mm (KiCad `PinSocket_2x15_P2.54mm_Horizontal`, pin 1 at the top of the AFE's left edge).  The rev-2 custom socket footprint had a 2.50 mm pitch and would not have mated; it is gone.  Used pins: DIO0/1/2 = 15/13/11 (CS, SCK, SDI), DIO8/9/10 = 16/14/12 (GRAD_EN, IDLE_CLAMP, TR_GATE), V+ = 23, GND = 19, 20, 25, 26.
+- **BNC adapter cabling**: the adapter's W1/W2 BNCs are on one long side and CH1/CH2 on the other, so the AFE carries W1/W2 on its top edge and CH1/CH2 on its bottom edge, both at the AD3 end — each SMA beside the BNC it is cabled to.
+- **Probe cabling**: everything that goes to the probe leaves the AFE's opposite (right) edge; the main probe board's TX+/TX−/RX SMAs, control IDC and gradient terminal are pin-labelled on both boards, and the two IDCs use the same pin map.
+- **Screw terminals** (Phoenix MKDS, 5.08 mm): the wire entry faces the board edge on every terminal (checked on the 3D model).
+
+### 12.6 Datasheet checks of the parts and their pin maps
+
+Every IC's symbol now lists every pin of its package, numbered from its datasheet, and its footprint is the package's.  The check found these errors in rev 2, all fixed:
+
+| Part | Rev-2 error | Consequence | Fixed to (source) |
 | :--- | :--- | :--- | :--- |
-| **1. Main Probe Board (Bottom)**<br>*(4 A4 Sheets)* | • **Project & PCB:** [NMR_Probe_Main.kicad_pro](../kicad/NMR_Probe_Main/NMR_Probe_Main.kicad_pro), [NMR_Probe_Main.kicad_pcb](../kicad/NMR_Probe_Main/NMR_Probe_Main.kicad_pcb)<br>• **Sheet 1 (Root Overview):** [NMR_Probe_Main.kicad_sch](../kicad/NMR_Probe_Main/NMR_Probe_Main.kicad_sch)<br>• **Sheet 2 (RF Probe & $100\,\Omega$ Match):** [probe_rf_match.kicad_sch](../kicad/NMR_Probe_Main/probe_rf_match.kicad_sch)<br>• **Sheet 3 (`ADGS5412` Duplexer, Decoupling, Baluns & M3 Holes):** [probe_duplexer_baluns.kicad_sch](../kicad/NMR_Probe_Main/probe_duplexer_baluns.kicad_sch)<br>• **Sheet 4 (Bottom 6-Wire $z$-Gradient & Ferrite Beads):** [probe_bottom_gradient.kicad_sch](../kicad/NMR_Probe_Main/probe_bottom_gradient.kicad_sch)<br>• **Exported Multi-Page PDFs:** [NMR_Probe_Main_schematic.pdf](../kicad/NMR_Probe_Main/NMR_Probe_Main_schematic.pdf), [NMR_Probe_Main_pcb.pdf](../kicad/NMR_Probe_Main/NMR_Probe_Main_pcb.pdf) | **Double-Sided 4-Layer $0.80\text{ mm}$ FR-4:**<br>$8.4\text{ mm}$ wide bore paddle ($z \in [-8, +20\text{ mm}]$) widening to $38\text{ mm} \times 31\text{ mm}$ rear baseplate ($z \in [+20, +58\text{ mm}]$) with 4$\times$ M3 corner standoffs (`H1..H4`) | • **Sheet 2 (`F.Cu` + `B.Cu`, `GND_AFE`):** `2929SQ-331` ($z=0$), balanced $100\,\Omega$ match ($C_1=150\text{ pF}$ on `B.Cu` $+ C_{\text{trim}}$ on `F.Cu`, $C_{2a}=C_{2b}=39\text{ pF}$).<br>• **Sheet 3 (`GND_AFE`):** `ADGS5412BRUZ` duplexer ($z=33\text{ mm}$) with 6 bottom-side decoupling caps (`C3..C8` on `B.Cu`), `PWB2010L` $2:1$ TX & RX baluns ($z=45.5\text{ mm}$), coaxial SMA jacks `J_RX`, `J_TX`, isolated SPI header `J_AFE_CTRL`, 4$\times$ M3 standoffs `H1..H4`.<br>• **Sheet 4 (`In1, In2, B.Cu`, `GND_AD3`):** 3 stacked bottom $z$-gradient turns at $y = \pm 2.60\text{ mm}$, $5.08\text{ mm}$ screw terminal `J_GRAD_IN`, + **4 series $6\text{ A}$ RF choke ferrite beads (`FB1, FB3` on `F.Cu`, `FB2, FB4` on `B.Cu`)**.<br>• **Verification:** **$0$ ERC violations, $0$ unconnected nets, $0$ DRC violations**. |
-| **2. Auxiliary Probe Board (Top)**<br>*(2 A4 Sheets)* | • **Project & PCB:** [NMR_Probe_Aux_Top.kicad_pro](../kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.kicad_pro), [NMR_Probe_Aux_Top.kicad_pcb](../kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.kicad_pcb)<br>• **Sheet 1 (Root Overview):** [NMR_Probe_Aux_Top.kicad_sch](../kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.kicad_sch)<br>• **Sheet 2 (Top 6-Wire $z$-Gradient & Ferrite Beads):** [aux_top_gradient_coil.kicad_sch](../kicad/NMR_Probe_Aux_Top/aux_top_gradient_coil.kicad_sch)<br>• **Exported Multi-Page PDFs:** [NMR_Probe_Aux_Top_schematic.pdf](../kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top_schematic.pdf), [NMR_Probe_Aux_Top_pcb.pdf](../kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top_pcb.pdf) | **4-Layer $0.80\text{ mm}$ FR-4:**<br>$6.4\text{ mm}$ wide bore paddle ($z \in [-8, +24\text{ mm}]$) widening to $13\text{ mm}$ tab outside bore ($z \in [+24, +54\text{ mm}]$) | • **Sheet 2 (`In1, In2, B.Cu`, `GND_AD3`):** 3 vertically stacked top $z$-gradient turns at $y = \pm 2.60\text{ mm}$ inserted in the $11\text{ mm}$ bore above the `2929SQ-331` coil.<br>• **Series RF Choke Ferrite Beads (`FB1, FB2`, `74279226101` $1812$, $6\text{ A}$, $100\,\Omega$ @ $100\text{ MHz}$):** Located on the external tab at $z = 38\text{ mm}$ outside the Halbach bore ahead of `J_AUX_TOP`.<br>• **Verification:** **$0$ ERC violations, $0$ unconnected nets, $0$ DRC violations**. |
-| **3. AFE Board (Transceiver + Gradient Driver)**<br>*(6 A4 Sheets)* | • **Project & PCB:** [NMR_AFE_Transceiver_Gradient.kicad_pro](../kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.kicad_pro), [NMR_AFE_Transceiver_Gradient.kicad_pcb](../kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.kicad_pcb)<br>• **Sheet 1 (Root Overview):** [NMR_AFE_Transceiver_Gradient.kicad_sch](../kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.kicad_sch)<br>• **Sheet 2 (Isolated `THS3092` BTL RF Transmitter):** [afe_rf_transmitter.kicad_sch](../kicad/NMR_AFE_Transceiver_Gradient/afe_rf_transmitter.kicad_sch)<br>• **Sheet 3 (Case 5 RF Receiver: `GALI-74+` + Dual `AD8045` BPF):** [afe_rf_receiver_case5.kicad_sch](../kicad/NMR_AFE_Transceiver_Gradient/afe_rf_receiver_case5.kicad_sch)<br>• **Sheet 4 (Screw-Terminal Battery, Dual `LT3042` LDOs & `ISO7740DW`):** [afe_power_and_isolation.kicad_sch](../kicad/NMR_AFE_Transceiver_Gradient/afe_power_and_isolation.kicad_sch)<br>• **Sheet 5 (Dual-`EPC2152` Full-Bridge, Screw Terminals & `1410475C`):** [afe_gradient_hbridge_stage.kicad_sch](../kicad/NMR_AFE_Transceiver_Gradient/afe_gradient_hbridge_stage.kicad_sch)<br>• **Sheet 6 (Bang-Bang Controller, Direct AD3 $2\times 15$ Plug & M3 Holes):** [afe_gradient_bangbang_ctrl.kicad_sch](../kicad/NMR_AFE_Transceiver_Gradient/afe_gradient_bangbang_ctrl.kicad_sch)<br>• **Exported Multi-Page PDFs:** [NMR_AFE_Transceiver_Gradient_schematic.pdf](../kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient_schematic.pdf), [NMR_AFE_Transceiver_Gradient_pcb.pdf](../kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient_pcb.pdf) | **Double-Sided 4-Layer $1.60\text{ mm}$ FR-4:**<br>Compact **$96\text{ mm} \times 84\text{ mm}$** outline with 4$\times$ M3 corner standoffs (`H1..H4`), split by a $4.0\text{ mm}$ galvanic isolation moat between `GND_AFE` (top) and `GND_AD3` (bottom) | • **Sheets 2–4 (Domain A, `GND_AFE`):** Coaxial SMA `J_W1_IN` $\to$ `PWB2010-1L` + `THS3092DDA` BTL TX + `PWB2010L` $\to$ SMA `J_TX_OUT` (Sheet 2); SMA `J_RX_IN` $\to$ `GALI-74+` LNA + 2-stage `AD8045ARDZ` MFB BPF + `PWB1040L` $\to$ SMA `J_CH1_OUT` (Sheet 3); 3-pin $5.08\text{ mm}$ battery screw terminal `J_BAT_AFE` + dual `LT3042EDD` LDOs ($+10.0\text{ V}$ RX & $+5.0\text{ V}$ Iso) + `ISO7740DW` digital isolator (Sheet 4).<br>• **Sheets 5–6 (Domain B, `GND_AD3`, Architecture 1):** 2-pin $5.08\text{ mm}$ battery screw terminal `J_BAT_GRAD` + Dual `EPC2152` eGaN Full-Bridge (`U_HBA`, `U_HBB`) + Murata `1410475C` ($100\,\mu\text{H}, 7.5\text{ A}$) + series RF ferrite beads `FB_G1, FB_G2` + $5.08\text{ mm}$ screw terminal `J_GRAD_OUT` + $50\text{ m}\Omega$ shunt (Sheet 5); `INA240A1D` $\to$ coaxial SMA `J_CH2_MON`, coaxial SMA `J_W2_IN` $\to$ `TLV3501AID` Bang-Bang comparator + `74LVC08AD` + `MCP1700-3302E` + direct $2\times 15$ AD3 plug-in socket `J_AD3_PLUG` + 4$\times$ M3 standoffs `H1..H4` (Sheet 6).<br>• **Verification:** **$0$ ERC violations, $0$ unconnected nets, $0$ DRC violations**. |
+| `TLV3501AID` | SHDN (pin 8) tied to +5 V; −IN/+IN (pins 2/3) swapped | comparator permanently shut down; the hysteresis resistor fed the inverting input (negative feedback) | SHDN to GND (enabled > 1.7 V below V+); W2 reference + hysteresis on +IN (pin 3), current sense on −IN (pin 2) (TI SBOS321E) |
+| `EPC2152` | 7-pin symbol with invented pin numbers; VDD from +5 V_AD3 | wrong footprint pins; VDD below the 6.5 V UVLO | 12-bump pinout and land pattern (datasheet Rev. 2 p. 9); VDD = +12 V_GRAD (11–13 V) |
+| `LT3042EDD` | 8-pin symbol on a 10-pin DFN | wrong pins | DD-10 + exposed pad: IN 1, 2; EN/UV 3 and PGFB 6 to IN; PG 4 open; ILIM 5 to GND; SET 7; GND 8, 11; OUTS 9 to OUT 10 (ADI LT3042 Rev. C) |
+| `AD8045ARDZ` | pin 8 called "DIS" and tied to +10 V; no exposed pad | — (pin 8 is NC) | NC on 1, 5, 8; exposed paddle (9) to −VS = GND (ADI RD-8-1) |
+| `THS3092DDA` | plain SOIC-8, no PowerPAD | thermal pad unconnected | `TI_SO-PowerPAD-8`, pad to VS− (−12 V) |
+| `INA240A1D` | NC pin 4 tied to GND | ERC error | pin 4 open (TI SBOS662C: 1 IN−, 8 IN+) |
+| `ISO7740DW` | pin 7 called EN1 | — | pin 7 NC; EN2 (10) high = outputs enabled (TI SLLSEP4J) |
+| Murata `1410475C` | not a real part number | — | `1410460C` (see the status table) |
+| AFE mounting hole H2 | GND_AD3 in the AFE domain | standoff would bridge the isolation | GND_AFE |
 
-
-
-
-
-
+Not verified against a datasheet in `docs/` (no copy there): the THS3092 PowerPAD variant (DDA0008B assumed) and its connection to VS−, and LT3042 PGFB-to-IN for the unused power-good function.
 

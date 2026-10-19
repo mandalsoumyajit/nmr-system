@@ -183,6 +183,10 @@ _PATTERNS = [
 # also given with a leading wildcard
 NETCLASS_PATTERNS = [{"netclass": cls, "pattern": pat} for cls, pats in _PATTERNS for p in pats
                      for pat in (p, "*/" + p)]
+# revision and date shared by the schematic title blocks and the board labels
+REV = "3.0"
+DATE = "2026-10-19"
+
 DESIGN_RULES = {
     "min_clearance": 0.15, "min_copper_edge_clearance": 0.30, "min_hole_clearance": 0.20,
     "min_hole_to_hole": 0.25, "min_track_width": 0.15, "min_via_diameter": 0.45,

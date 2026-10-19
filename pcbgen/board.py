@@ -26,6 +26,26 @@ MODEL_FIX = {
 }
 
 
+# ... and those footprints, so the board's copy matches its library copy (DRC compares them),
+# are used from NMR_Custom with the model path corrected
+FIXED_LIB_FPS = ("Connector_Coaxial:SMA_Amphenol_132134_Vertical",
+                 "Package_CSP:LFCSP-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm")
+
+
+def lib_fp(libname: str) -> str:
+    """The library id to use for ``libname``: our corrected copy where one is needed."""
+    return "NMR_Custom:" + libname.split(":", 1)[1] if libname in FIXED_LIB_FPS else libname
+
+
+def write_fixed_copies(lib_dir: pathlib.Path) -> None:
+    for libname in FIXED_LIB_FPS:
+        lib, name = libname.split(":", 1)
+        fp = pcbnew.FootprintLoad(str(STD_FP_DIR / f"{lib}.pretty"), name)
+        _fix_models(fp)
+        fp.SetLibDescription(fp.GetLibDescription() + f" (KiCad {libname}, 3D model path corrected)")
+        pcbnew.FootprintSave(str(lib_dir), fp)
+
+
 def resolve_model(path: str) -> pathlib.Path | None:
     """The file a footprint's model path names, or None for a project-relative path."""
     for var in ("${KICAD10_3DMODEL_DIR}", "${KICAD9_3DMODEL_DIR}", "${KICAD8_3DMODEL_DIR}"):

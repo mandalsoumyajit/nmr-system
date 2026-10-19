@@ -43,7 +43,7 @@ import pcbnew  # noqa: E402  (KiCad's own Python: run this script with KiCad's p
 
 from pcbgen import afe_board, custom_parts, netlist, probe_boards  # noqa: E402
 from pcbgen import board as pcb_board  # noqa: E402
-from pcbgen.project import DESIGN_RULES, NETCLASS_PATTERNS, NETCLASSES, write_dru, write_project  # noqa: E402
+from pcbgen.project import DATE, DESIGN_RULES, NETCLASS_PATTERNS, NETCLASSES, REV, write_dru, write_project  # noqa: E402
 
 KICAD_ROOT = WORKDIR / "kicad"
 LIB_DIR = KICAD_ROOT / "libraries"
@@ -70,6 +70,7 @@ def write_custom_footprints() -> None:
     for old in FP_LIB_DIR.glob("*.kicad_mod"):
         old.unlink()
     custom_parts.write_all(FP_LIB_DIR, MODEL_DIR, MODEL_VAR, probe_boards.PADDLE_HALF)
+    pcb_board.write_fixed_copies(FP_LIB_DIR)
     probe_boards.write_loop_footprints(FP_LIB_DIR)
 
 
@@ -210,7 +211,7 @@ def get_master_symbol_defs() -> dict[str, dict]:
     ]
     for sid, val, fp, desc in [
         ("NMR:L_Coil", "2929SQ-331", "NMR_Custom:Coilcraft_2929SQ", "Coilcraft 2929SQ-331 330nH RF Probe Coil"),
-        ("NMR:L_Ballast", "1410475C_100uH", "NMR_Custom:Murata_1410475C", "Murata 1410475C 100uH 7.5A 28mOhm Inductor"),
+        ("NMR:L_Ballast", "1410460C_100uH", "NMR_Custom:Murata_1410460C", "Murata 1410460C 100uH 6.0A 33mOhm radial inductor (KMP_1400C)"),
         ("NMR:L_Choke", "4.7uH", "Inductor_SMD:L_1210_3225Metric", "RF Bias Choke Inductor"),
         ("NMR:L_GradTurn_L2", "Grad_Turn_L2", "NMR_Custom:Planar_GradTurn_L2_In1Cu", "PCB Copper Gradient Coil Turn on L2 (In1.Cu)"),
         ("NMR:L_GradTurn_L3", "Grad_Turn_L3", "NMR_Custom:Planar_GradTurn_L3_In2Cu", "PCB Copper Gradient Coil Turn on L3 (In2.Cu)"),
@@ -241,7 +242,7 @@ def get_master_symbol_defs() -> dict[str, dict]:
         bw=5.08, bh=3.81, descr="M3 Corner Standoff Mounting Hole (3.2 mm Drill)",
     )
     for base_sid, val, fp, p1_name, p2_name, desc in [
-        ("NMR:Conn_SMA", "SMA_50Ohm", "Connector_Coaxial:SMA_Amphenol_132289_EdgeMount", "SIG", "GND", "50-Ohm Coaxial SMA Connector"),
+        ("NMR:Conn_SMA", "SMA_50Ohm", "Connector_Coaxial:SMA_Amphenol_132134_Vertical", "SIG", "GND", "50-Ohm Coaxial SMA Jack, PCB Vertical, Through-Hole"),
         ("NMR:ScrewTerm_2Pin", "ScrewTerm_2Pin", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal", "P1", "P2", "2-Pin High-Current 5.08mm Screw Terminal Block"),
         ("NMR:Conn_2Pin", "Conn_2Pin", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", "P1", "P2", "2-Pin Inter-Board Gradient Header"),
     ]:
@@ -371,54 +372,61 @@ def get_master_symbol_defs() -> dict[str, dict]:
         adgs_pins, bw=25.40, bh=71.12, descr="ADI ADGS5412 +-15 V quad SPST switch, SPI controlled, LFCSP-24",
     )
 
-    # Functional SOIC-8 Symbols: Left = Inputs, Right = Outputs (aligned with Feedback) & Power
-    soic8_defs = [
-        (
-            "NMR:THS3092", "THS3092DDA", "TI THS3092 Dual High-Voltage Current-Feedback TX PA",
-            [("2", "IN1-"), ("3", "IN1+"), ("5", "IN2+"), ("6", "IN2-")],
-            [("1", "OUT1"), ("8", "V+"), ("4", "V-"), ("7", "OUT2")],
-        ),
-        (
-            "NMR:AD8045", "AD8045ARDZ", "ADI AD8045 1GHz Ultra-Low-Distortion Op-Amp",
-            [("2", "IN-"), ("3", "IN+"), ("4", "V-"), ("1", "NC")],
-            [("6", "OUT"), ("7", "V+"), ("8", "DIS"), ("5", "NC2")],
-        ),
-        (
-            "NMR:LT3042", "LT3042EDD", "ADI LT3042 20V 200mA Ultra-Low-Noise LDO (0.8uVrms)",
-            [("1", "IN"), ("2", "IN2"), ("3", "EN_UV"), ("4", "PG")],
-            [("8", "OUT"), ("7", "OUTS"), ("6", "SET"), ("5", "ILIM")],
-        ),
-        (
-            "NMR:INA240", "INA240A1D", "TI INA240 High-Speed Current Sense Amplifier (G=10/20)",
-            [("8", "IN+"), ("1", "IN-"), ("7", "REF1"), ("3", "REF2")],
-            [("5", "OUT"), ("6", "V+"), ("2", "GND"), ("4", "NC")],
-        ),
-        (
-            "NMR:TLV3501", "TLV3501AID", "TI TLV3501 4.5ns Rail-to-Rail High-Speed Comparator",
-            [("2", "IN+"), ("3", "IN-"), ("4", "V-"), ("1", "NC1")],
-            [("6", "OUT"), ("7", "V+"), ("8", "SHDN"), ("5", "NC5")],
-        ),
+    # Pin numbers per each part's datasheet, every pin of the package listed (exposed pads too):
+    #   THS3092DDA  TI SLOS423: 1 VOUT1, 2 VIN1-, 3 VIN1+, 4 VS-, 5 VIN2+, 6 VIN2-, 7 VOUT2, 8 VS+,
+    #               PowerPAD (footprint pad 9) to VS-
+    #   AD8045ARDZ  ADI RD-8-1 SOIC_N_EP: 1 FEEDBACK, 2 -IN, 3 +IN, 4 -VS, 5 NC, 6 OUTPUT, 7 +VS,
+    #               8 NC, 9 exposed paddle (to -VS, or floating)
+    #   LT3042EDD   ADI LT3042 Rev. C, DD 10-lead 3 x 3 DFN: 1, 2 IN, 3 EN/UV, 4 PG, 5 ILIM,
+    #               6 PGFB, 7 SET, 8 GND, 9 OUTS, 10 OUT, 11 exposed pad GND
+    #   INA240A1D   TI SBOS662C, SOIC-8: 1 IN-, 2 GND, 3 REF2, 4 NC, 5 OUT, 6 VS, 7 REF1, 8 IN+
+    #   TLV3501AID  TI SBOS321E, SOIC-8: 1 NC, 2 -IN, 3 +IN, 4 V-, 5 NC, 6 OUT, 7 V+, 8 SHDN
+    #               (enabled more than 1.7 V below V+, shut down within 0.9 V of it)
+    ic_defs = [
+        ("NMR:THS3092", "THS3092DDA", "Package_SO:TI_SO-PowerPAD-8", "TI THS3092 Dual High-Voltage Current-Feedback TX PA",
+         [("3", "IN1+"), ("2", "IN1-"), ("5", "IN2+"), ("6", "IN2-")],
+         [("1", "OUT1"), ("7", "OUT2"), ("8", "VS+"), ("4", "VS-"), ("9", "PAD(VS-)")]),
+        ("NMR:AD8045", "AD8045ARDZ", "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm", "ADI AD8045 1GHz Ultra-Low-Distortion Op-Amp",
+         [("3", "+IN"), ("2", "-IN"), ("1", "FEEDBACK"), ("5", "NC"), ("8", "NC")],
+         [("6", "OUT"), ("7", "+VS"), ("4", "-VS"), ("9", "EP")]),
+        ("NMR:LT3042", "LT3042EDD", "Package_DFN_QFN:DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm", "ADI LT3042 20V 200mA Ultra-Low-Noise LDO (0.8uVrms)",
+         [("1", "IN"), ("2", "IN"), ("3", "EN/UV"), ("6", "PGFB"), ("5", "ILIM"), ("8", "GND")],
+         [("10", "OUT"), ("9", "OUTS"), ("7", "SET"), ("4", "PG"), ("11", "EP(GND)")]),
+        ("NMR:INA240", "INA240A1D", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "TI INA240 High-Speed Current Sense Amplifier",
+         [("8", "IN+"), ("1", "IN-"), ("7", "REF1"), ("3", "REF2")],
+         [("5", "OUT"), ("6", "VS"), ("2", "GND"), ("4", "NC")]),
+        ("NMR:TLV3501", "TLV3501AID", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "TI TLV3501 4.5ns Rail-to-Rail High-Speed Comparator",
+         [("3", "+IN"), ("2", "-IN"), ("8", "~{SHDN}"), ("1", "NC"), ("5", "NC")],
+         [("6", "OUT"), ("7", "V+"), ("4", "V-")]),
     ]
-    for sid, val, desc, l_pins, r_pins in soic8_defs:
+    for sid, val, fp_, desc, l_pins, r_pins in ic_defs:
+        n = max(len(l_pins), len(r_pins))
         pins = []
-        for i in range(4):
-            y_pos = (1.5 - i) * 5.08
-            pins.append((l_pins[i][0], l_pins[i][1], -12.70, y_pos, 0, "passive"))
-            pins.append((r_pins[i][0], r_pins[i][1], 12.70, y_pos, 180, "passive"))
-        define(sid, "U", val, "NMR_Custom:SOIC-8_Standard", pins, bw=20.32, bh=20.32, descr=desc)
+        for i, (pn, nm) in enumerate(l_pins):
+            pins.append((pn, nm, -12.70, ((n - 1) / 2 - i) * 5.08, 0, "no_connect" if nm == "NC" else "passive"))
+        for i, (pn, nm) in enumerate(r_pins):
+            pins.append((pn, nm, 12.70, ((n - 1) / 2 - i) * 5.08, 180, "no_connect" if nm == "NC" else "passive"))
+        define(sid, "U", val, fp_, pins, bw=20.32, bh=n * 5.08 + 2.54, descr=desc)
 
+    # EPC2152 (docs/EPC2152_datasheet.pdf Rev. 2, pinout table and p. 9 land pattern): 1 VBOOT,
+    # 2 VDD (11-13 V), 3 HSIN, 4 LSIN, 5/9 VIN, 6/7/10/11 SW, 8/12 GND
     define(
         "NMR:EPC2152", "U", "EPC2152", "NMR_Custom:EPC2152",
         [
-            ("1", "HSin",  -12.70,  7.62, 0, "passive"),
-            ("2", "LSin",  -12.70,  2.54, 0, "passive"),
-            ("5", "VDD",   -12.70, -2.54, 0, "passive"),
-            ("7", "GND",   -12.70, -7.62, 0, "passive"),
-            ("6", "VIN",    12.70,  7.62, 180, "passive"),
-            ("4", "Vboot",  12.70,  0.00, 180, "passive"),
-            ("3", "SW",     12.70, -7.62, 180, "passive"),
+            ("3", "HSIN",  -12.70,  7.62, 0, "passive"),
+            ("4", "LSIN",  -12.70,  2.54, 0, "passive"),
+            ("2", "VDD",   -12.70, -2.54, 0, "passive"),
+            ("8", "GND",   -12.70, -7.62, 0, "passive"),
+            ("12", "GND",  -12.70, -10.16, 0, "passive"),
+            ("5", "VIN",    12.70,  10.16, 180, "passive"),
+            ("9", "VIN",    12.70,  7.62, 180, "passive"),
+            ("1", "VBOOT",  12.70,  2.54, 180, "passive"),
+            ("6", "SW",     12.70, -2.54, 180, "passive"),
+            ("7", "SW",     12.70, -5.08, 180, "passive"),
+            ("10", "SW",    12.70, -7.62, 180, "passive"),
+            ("11", "SW",    12.70, -10.16, 180, "passive"),
         ],
-        bw=20.32, bh=20.32, descr="EPC2152 80V 15A ePower Stage Monolithic eGaN Half-Bridge",
+        bw=20.32, bh=25.40, descr="EPC2152 80V 15A ePower Stage Monolithic eGaN Half-Bridge",
     )
 
     # Functional 74LVC08AD Symbol: Left = Control Inputs + Power/GND, Right = 4 Gate Outputs + Tied Inputs
@@ -442,7 +450,7 @@ def get_master_symbol_defs() -> dict[str, dict]:
 
     # Functional ISO7740DW Symbol: Left = Side 1 (AD3), Right = Side 2 (AFE, aligned A..D with J_PROBE_CTRL P5..P8)
     iso_left = [
-        ("1", "VCC1"), ("7", "EN1"), ("3", "INA"), ("4", "INB"),
+        ("1", "VCC1"), ("7", "NC"), ("3", "INA"), ("4", "INB"),
         ("5", "INC"), ("6", "IND"), ("2", "GND1_A"), ("8", "GND1_B"),
     ]
     iso_right = [
@@ -516,8 +524,8 @@ MASTER_SYMBOLS["NMR:PWR_FLAG"] = {
 
 FLAGGED_RAILS: dict[str, set[str]] = {}
 
-SCH_DATE = "2026-10-19"
-SCH_REV = "3.0"
+SCH_DATE = DATE
+SCH_REV = REV
 
 
 def _lib_symbol_lines(sid: str) -> list[str]:
@@ -638,7 +646,7 @@ class SubSheetBuilder:
 
     def place(self, sym_id: str, ref: str, val: str, x: float, y: float, pin_nets: dict[str, str], fp_override: str | None = None) -> None:
         sdef = MASTER_SYMBOLS[sym_id]
-        fp = fp_override or sdef["default_fp"]
+        fp = pcb_board.lib_fp(fp_override or sdef["default_fp"])
         # Snap placement to nearest 2.54 mm schematic grid point
         gx = round(x / 2.54) * 2.54
         gy = round(y / 2.54) * 2.54
@@ -1414,7 +1422,7 @@ def write_project_tables_and_pro(proj_dir: pathlib.Path, proj_name: str) -> None
 
 FINE_PITCH_REFS = {
     "NMR_Probe_Main": ["U1"],
-    "NMR_AFE_Transceiver_Gradient": ["U_HBA", "U_HBB", "U_LDO", "U_LDO_5V"],
+    "NMR_AFE_Transceiver_Gradient": ["U_HBA", "U_HBB", "U_LDO", "U_LDO_5V", "U_CS"],
 }
 
 
@@ -1639,7 +1647,7 @@ def build_project_3_afe_board() -> dict:
         "NMR:THS3092", "U_TX", "THS3092DDA_BTL", G(58), G(28),
         {
             "1": "TX_PA_P", "2": "TX_FB_P", "3": "TX_IN_P", "4": "-12V_AFE",
-            "5": "TX_IN_N", "6": "TX_FB_N", "7": "TX_PA_N", "8": "+12V_AFE",
+            "5": "TX_IN_N", "6": "TX_FB_N", "7": "TX_PA_N", "8": "+12V_AFE", "9": "-12V_AFE",
         },
     )
     # Mirror-Symmetric Top & Bottom BTL Feedback Networks around U_TX
@@ -1683,7 +1691,7 @@ def build_project_3_afe_board() -> dict:
     s3.place("NMR:R", "R_MFB1_3", "336R", G(36), G(31), {"1": "BPF1_INN", "2": "BPF1_OUT"})
     s3.place(
         "NMR:AD8045", "U_BPF1", "AD8045ARDZ_MFB1", G(36), G(39),
-        {"1": "NC_B1", "2": "BPF1_INN", "3": "GND_AFE", "4": "GND_AFE", "5": "NC_B1B", "6": "BPF1_OUT", "7": "+10V_LT3042", "8": "+10V_LT3042"},
+        {"1": "NC_B1", "2": "BPF1_INN", "3": "GND_AFE", "4": "GND_AFE", "5": "NC_B1B", "6": "BPF1_OUT", "7": "+10V_LT3042", "8": "NC_B1C", "9": "GND_AFE"},
     )
 
     s3.place("NMR:R", "R_MFB2_1", "25.5R", G(52), G(36), {"1": "BPF1_OUT", "2": "BPF2_MID"})
@@ -1693,7 +1701,7 @@ def build_project_3_afe_board() -> dict:
     s3.place("NMR:R", "R_MFB2_3", "336R", G(76), G(31), {"1": "BPF2_INN", "2": "BPF2_OUT"})
     s3.place(
         "NMR:AD8045", "U_BPF2", "AD8045ARDZ_MFB2", G(76), G(39),
-        {"1": "NC_B2", "2": "BPF2_INN", "3": "GND_AFE", "4": "GND_AFE", "5": "NC_B2B", "6": "BPF2_OUT", "7": "+10V_LT3042", "8": "+10V_LT3042"},
+        {"1": "NC_B2", "2": "BPF2_INN", "3": "GND_AFE", "4": "GND_AFE", "5": "NC_B2B", "6": "BPF2_OUT", "7": "+10V_LT3042", "8": "NC_B2C", "9": "GND_AFE"},
     )
     s3.place(
         "NMR:PWB_Balun", "T_RX_ISO", "PWB1040L_1:2_StepUp", G(94), G(38),
@@ -1723,8 +1731,8 @@ def build_project_3_afe_board() -> dict:
     s4.place(
         "NMR:LT3042", "U_LDO", "LT3042EDD_+10V_RX", G(46), G(16),
         {
-            "1": "+12V_AFE", "2": "+12V_AFE", "3": "+12V_AFE", "4": "GND_AFE",
-            "5": "GND_AFE", "6": "LT3042_SET", "7": "+10V_LT3042", "8": "+10V_LT3042",
+            "1": "+12V_AFE", "2": "+12V_AFE", "3": "+12V_AFE", "4": "NC_LDO_PG", "5": "GND_AFE",
+            "6": "+12V_AFE", "7": "LT3042_SET", "8": "GND_AFE", "9": "+10V_LT3042", "10": "+10V_LT3042", "11": "GND_AFE",
         },
     )
     s4.place("NMR:R_V", "R_SET", "100k_0.1%", G(64), G(18), {"1": "LT3042_SET", "2": "GND_AFE"})
@@ -1734,8 +1742,8 @@ def build_project_3_afe_board() -> dict:
     s4.place(
         "NMR:LT3042", "U_LDO_5V", "LT3042EDD_+5V_AFE", G(46), G(33),
         {
-            "1": "+12V_AFE", "2": "+12V_AFE", "3": "+12V_AFE", "4": "GND_AFE",
-            "5": "GND_AFE", "6": "LT3042_SET5", "7": "+5V_AFE", "8": "+5V_AFE",
+            "1": "+12V_AFE", "2": "+12V_AFE", "3": "+12V_AFE", "4": "NC_LDO5_PG", "5": "GND_AFE",
+            "6": "+12V_AFE", "7": "LT3042_SET5", "8": "GND_AFE", "9": "+5V_AFE", "10": "+5V_AFE", "11": "GND_AFE",
         },
     )
     s4.place("NMR:R_V", "R_SET_5V", "49.9k_0.1%", G(64), G(35), {"1": "LT3042_SET5", "2": "GND_AFE"})
@@ -1764,7 +1772,7 @@ def build_project_3_afe_board() -> dict:
     # Sheet 5: Screw-Terminal Gradient Battery, Dual-EPC2152 Full-Bridge, Decoupling, & Murata 1410475C (A4)
     s5 = SubSheetBuilder(
         proj_name, "afe_gradient_hbridge_stage.kicad_sch",
-        "4_Dual_EPC2152_HBridge_And_Murata_1410475C",
+        "4_Dual_EPC2152_HBridge_And_Murata_1410460C",
         "Sheet 5: Dual-EPC2152 Full-Bridge, Screw Terminals & 1410475C",
         5, root_uuid, det_uuid(f"{proj_name}_s5_sym"),
         comment1="5.08mm Screw Terminals J_BAT_GRAD (+12V) & J_GRAD_OUT",
@@ -1780,22 +1788,24 @@ def build_project_3_afe_board() -> dict:
     s5.place("NMR:C_V", "C_VIN_B", "100nF_VINB_Dec", G(22), G(52), {"1": "+12V_GRAD", "2": "GND_AD3"})
 
     # Center: Symmetric Top (U_HBA) & Bottom (U_HBB) EPC2152 Half-Bridge Stages
-    s5.place("NMR:C_V", "C_VDD_A", "1.0uF_VDDA_Dec", G(34), G(28), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s5.place("NMR:C_V", "C_VDD_A", "1.0uF_VDDA_Dec", G(34), G(28), {"1": "+12V_GRAD", "2": "GND_AD3"})
     s5.place(
         "NMR:EPC2152", "U_HBA", "EPC2152_Left_Leg", G(48), G(22),
-        {"1": "HSIN_A", "2": "LSIN_A", "5": "+5V_AD3", "7": "GND_AD3", "6": "+12V_GRAD", "4": "VBOOT_A", "3": "SW_A"},
+        {"1": "VBOOT_A", "2": "+12V_GRAD", "3": "HSIN_A", "4": "LSIN_A", "5": "+12V_GRAD", "9": "+12V_GRAD",
+         "6": "SW_A", "7": "SW_A", "10": "SW_A", "11": "SW_A", "8": "GND_AD3", "12": "GND_AD3"},
     )
     s5.place("NMR:C", "C_BOOT_A", "4.7uF_X7R_0805", G(64), G(18), {"1": "VBOOT_A", "2": "SW_A"})
 
-    s5.place("NMR:C_V", "C_VDD_B", "1.0uF_VDDB_Dec", G(34), G(54), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s5.place("NMR:C_V", "C_VDD_B", "1.0uF_VDDB_Dec", G(34), G(54), {"1": "+12V_GRAD", "2": "GND_AD3"})
     s5.place(
         "NMR:EPC2152", "U_HBB", "EPC2152_Right_Leg", G(48), G(48),
-        {"1": "HSIN_B", "2": "LSIN_B", "5": "+5V_AD3", "7": "GND_AD3", "6": "+12V_GRAD", "4": "VBOOT_B", "3": "SW_B"},
+        {"1": "VBOOT_B", "2": "+12V_GRAD", "3": "HSIN_B", "4": "LSIN_B", "5": "+12V_GRAD", "9": "+12V_GRAD",
+         "6": "SW_B", "7": "SW_B", "10": "SW_B", "11": "SW_B", "8": "GND_AD3", "12": "GND_AD3"},
     )
     s5.place("NMR:C", "C_BOOT_B", "4.7uF_X7R_0805", G(64), G(44), {"1": "VBOOT_B", "2": "SW_B"})
 
     # Right: Full-Bridge Load Loop (Top Forward: SW_A -> L_EXT -> FB_G1 -> J_GRAD_OUT.1 | Bottom Return: J_GRAD_OUT.2 -> FB_G2 -> R_SENSE -> SW_B)
-    s5.place("NMR:L_Ballast", "L_EXT", "Murata_1410475C_100uH_7.5A", G(72), G(28), {"1": "SW_A", "2": "L_EXT_OUT"})
+    s5.place("NMR:L_Ballast", "L_EXT", "Murata_1410460C_100uH_6.0A", G(72), G(28), {"1": "SW_A", "2": "L_EXT_OUT"})
     s5.place("NMR:FerriteBead", "FB_G1", "74279226101_100R_6A", G(86), G(28), {"1": "L_EXT_OUT", "2": "GRAD_OUT_P"})
     s5.place("NMR:ScrewTerm_2Pin", "J_GRAD_OUT", "ScrewTerm_To_Probe_Grad", G(102), G(38), {"1": "GRAD_OUT_P", "2": "GRAD_OUT_N"})
     s5.place("NMR:FerriteBead_RL", "FB_G2", "74279226101_100R_6A", G(86), G(54), {"1": "GRAD_OUT_N", "2": "SHUNT_P"})
@@ -1815,7 +1825,7 @@ def build_project_3_afe_board() -> dict:
     # Upper Signal Chain (Left-to-Right): U_CS (INA240) & J_W2_IN -> R_HYST_IN -> U_CMP (TLV3501 with Top Hysteresis R_HYST_FB)
     s6.place(
         "NMR:INA240", "U_CS", "INA240A1D_0.5V_A", G(20), G(18),
-        {"1": "SW_B", "2": "GND_AD3", "3": "GND_AD3", "4": "GND_AD3", "5": "VSENSE_OUT", "6": "+5V_AD3", "7": "GND_AD3", "8": "SHUNT_P"},
+        {"1": "SW_B", "2": "GND_AD3", "3": "GND_AD3", "4": "NC_CS4", "5": "VSENSE_OUT", "6": "+5V_AD3", "7": "GND_AD3", "8": "SHUNT_P"},
     )
     s6.place("NMR:Conn_SMA", "J_CH2_MON", "SMA_AD3_CH2_Coax", G(44), G(12), {"1": "VSENSE_OUT", "2": "GND_AD3"})
     s6.place("NMR:Conn_SMA_R", "J_W2_IN", "SMA_AD3_W2_Coax", G(38), G(24), {"1": "W2_VREF", "2": "GND_AD3"})
@@ -1823,7 +1833,7 @@ def build_project_3_afe_board() -> dict:
     s6.place("NMR:R", "R_HYST_FB", "249k_Hyst20mA", G(68), G(12), {"1": "CMP_INP", "2": "CMP_OUT"})
     s6.place(
         "NMR:TLV3501", "U_CMP", "TLV3501AID_BangBang", G(68), G(23),
-        {"1": "NC_C1", "2": "CMP_INP", "3": "VSENSE_OUT", "4": "GND_AD3", "5": "NC_C5", "6": "CMP_OUT", "7": "+5V_AD3", "8": "+5V_AD3"},
+        {"1": "NC_C1", "3": "CMP_INP", "2": "VSENSE_OUT", "4": "GND_AD3", "5": "NC_C5", "6": "CMP_OUT", "7": "+5V_AD3", "8": "GND_AD3"},
     )
     s6.place(
         "NMR:MCP1700_3V3", "U_REG_3V3", "MCP1700-3302E_3V3", G(94), G(16),
@@ -1853,7 +1863,7 @@ def build_project_3_afe_board() -> dict:
     s6.place("NMR:C_V", "C_CMP_DEC", "100nF_CMP_Dec", G(82), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
     s6.place("NMR:C_V", "C_LOG_DEC", "100nF_LOG_Dec", G(90), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
     s6.place("NMR:MountingHole_M3", "H1", "M3_Standoff_TL", G(104), G(44), {"1": "GND_AD3"})
-    s6.place("NMR:MountingHole_M3", "H2", "M3_Standoff_TR", G(104), G(48), {"1": "GND_AD3"})
+    s6.place("NMR:MountingHole_M3", "H2", "M3_Standoff_TR", G(104), G(48), {"1": "GND_AFE"})   # in the AFE domain
     s6.place("NMR:MountingHole_M3", "H3", "M3_Standoff_BL", G(104), G(52), {"1": "GND_AD3"})
     s6.place("NMR:MountingHole_M3", "H4", "M3_Standoff_BR", G(104), G(56), {"1": "GND_AD3"})
 
