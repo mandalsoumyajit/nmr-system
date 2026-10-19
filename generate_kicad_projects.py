@@ -384,6 +384,12 @@ def get_master_symbol_defs() -> dict[str, dict]:
     #   INA240A1D   TI SBOS662C, SOIC-8: 1 IN-, 2 GND, 3 REF2, 4 NC, 5 OUT, 6 VS, 7 REF1, 8 IN+
     #   TLV3501AID  TI SBOS321E, SOIC-8: 1 NC, 2 -IN, 3 +IN, 4 V-, 5 NC, 6 OUT, 7 V+, 8 SHDN
     #               (enabled more than 1.7 V below V+, shut down within 0.9 V of it)
+    #   AD8410AWBRZ ADI AD8410A Rev. D (docs/ad8410a.pdf) Table 7, 8-lead SOIC: 1 -IN, 2 GND,
+    #               3 VREF2, 4 NC, 5 OUT, 6 VS, 7 VREF1, 8 +IN (the INA240's pinout); 20 V/V,
+    #               2.2 MHz, 10 V/us, -2 V to +70 V common mode (-20 V to +85 V survival)
+    #   74LVC2G04   dual inverter, SOT-23-6 (DBV): 1 1A, 2 GND, 3 2A, 4 2Y, 5 VCC, 6 1Y
+    #   74LVC2G32   dual OR, SSOP-8 (DCT): 1 1A, 2 1B, 3 2Y, 4 GND, 5 2A, 6 2B, 7 1Y, 8 VCC
+    #               (both as in KiCad's 74xGxx library; TI datasheets not in docs/)
     ic_defs = [
         ("NMR:THS3092", "THS3092DDA", "Package_SO:TI_SO-PowerPAD-8", "TI THS3092 Dual High-Voltage Current-Feedback TX PA",
          [("3", "IN1+"), ("2", "IN1-"), ("5", "IN2+"), ("6", "IN2-")],
@@ -400,6 +406,15 @@ def get_master_symbol_defs() -> dict[str, dict]:
         ("NMR:TLV3501", "TLV3501AID", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "TI TLV3501 4.5ns Rail-to-Rail High-Speed Comparator",
          [("3", "+IN"), ("2", "-IN"), ("8", "~{SHDN}"), ("1", "NC"), ("5", "NC")],
          [("6", "OUT"), ("7", "V+"), ("4", "V-")]),
+        ("NMR:AD8410A", "AD8410AWBRZ", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "ADI AD8410A 2.2 MHz Current-Sense Amplifier, G = 20 V/V",
+         [("8", "+IN"), ("1", "-IN"), ("7", "VREF1"), ("3", "VREF2")],
+         [("5", "OUT"), ("6", "VS"), ("2", "GND"), ("4", "NC")]),
+        ("NMR:74LVC2G04", "SN74LVC2G04DBVR", "Package_TO_SOT_SMD:SOT-23-6", "Dual Inverter, Low-Voltage CMOS",
+         [("1", "1A"), ("3", "2A"), ("2", "GND")],
+         [("6", "1Y"), ("4", "2Y"), ("5", "VCC")]),
+        ("NMR:74LVC2G32", "SN74LVC2G32DCTR", "Package_SO:SSOP-8_2.95x2.8mm_P0.65mm", "Dual 2-Input OR Gate, Low-Voltage CMOS",
+         [("1", "1A"), ("2", "1B"), ("5", "2A"), ("6", "2B"), ("4", "GND")],
+         [("7", "1Y"), ("3", "2Y"), ("8", "VCC")]),
     ]
     for sid, val, fp_, desc, l_pins, r_pins in ic_defs:
         n = max(len(l_pins), len(r_pins))
@@ -1837,14 +1852,23 @@ def build_project_3_afe_board() -> dict:
     )
     s6.add_box(12.0, 14.0, 283.0, 170.0, "Closed-Loop Bang-Bang Controller (INA240 -> TLV3501 -> 74LVC08), Direct AD3 2x15 Plug, & Coax Analog")
     # Upper Signal Chain (Left-to-Right): U_CS (INA240) & J_W2_IN -> R_HYST_IN -> U_CMP (TLV3501 with Top Hysteresis R_HYST_FB)
+    # AD8410A (20 V/V, 1.0 V/A on the 50 mOhm shunt): 2.2 MHz and 10 V/us against the INA240's
+    # 400 kHz and 2 V/us, so the loop's sensing delay no longer sets the ripple (simulate_gradient_logic_fix.py);
+    # its inputs see 0 V during a pulse (LS_B on) and ~VIN + 2.5 V while the current discharges into
+    # the battery, inside its -2 V .. +70 V range; same pinout as the INA240
     s6.place(
-        "NMR:INA240", "U_CS", "INA240A1D_0.5V_A", G(20), G(18),
+        "NMR:AD8410A", "U_CS", "AD8410AWBRZ_1.0V_A", G(20), G(18),
         {"1": "SW_B", "2": "GND_AD3", "3": "GND_AD3", "4": "NC_CS4", "5": "VSENSE_OUT", "6": "+5V_AD3", "7": "GND_AD3", "8": "SHUNT_P"},
     )
     s6.place("NMR:Conn_SMA", "J_CH2_MON", "SMA_AD3_CH2_Coax", G(44), G(12), {"1": "VSENSE_OUT", "2": "GND_AD3"})
     s6.place("NMR:Conn_SMA_R", "J_W2_IN", "SMA_AD3_W2_Coax", G(38), G(24), {"1": "W2_VREF", "2": "GND_AD3"})
+    # comparator +IN: W2 through 1k, a 9.09k leg to ground and 249k of hysteresis from the output.
+    # The divider caps the set-point at 0.90 A/V x 5 V = 4.49 A, below the sense output's 4.98 V
+    # ceiling (above it the loop cannot see the current and HS_A would stay on) and the 6 A parts;
+    # the band is 18 mV = 18 mA
     s6.place("NMR:R", "R_HYST_IN", "1.0k", G(52), G(20), {"1": "W2_VREF", "2": "CMP_INP"})
-    s6.place("NMR:R", "R_HYST_FB", "249k_Hyst20mA", G(68), G(12), {"1": "CMP_INP", "2": "CMP_OUT"})
+    s6.place("NMR:R", "R_HYST_FB", "249k_Hyst18mA", G(68), G(12), {"1": "CMP_INP", "2": "CMP_OUT"})
+    s6.place("NMR:R_V", "R_REF_DIV", "9.09k_Imax4.5A", G(56), G(28), {"1": "CMP_INP", "2": "GND_AD3"})
     s6.place(
         "NMR:TLV3501", "U_CMP", "TLV3501AID_BangBang", G(68), G(23),
         {"1": "NC_C1", "3": "CMP_INP", "2": "VSENSE_OUT", "4": "GND_AD3", "5": "NC_C5", "6": "CMP_OUT", "7": "+5V_AD3", "8": "GND_AD3"},
@@ -1864,15 +1888,36 @@ def build_project_3_afe_board() -> dict:
             "11": "AD3_SPI_SDI", "12": "AD3_TR_GATE",
         },
     )
+    # Bridge logic (E = GRAD_EN, C = IDLE_CLAMP, K = CMP_OUT):
+    #   HSIN_A = E.K   LSIN_A = E./K + /E.C   LSIN_B = E + C   HSIN_B = 0
+    # GRAD_EN high: A follows the comparator (drive / synchronous freewheel, which also recharges
+    # the bootstrap) and B's low side holds SW_B at 0 V.  GRAD_EN low and IDLE_CLAMP low: all four
+    # FETs off, the current discharges into the battery (~350 us).  IDLE_CLAMP high with GRAD_EN low:
+    # both low sides on (the idle clamp; it also precharges C_BOOT_A before a pulse).  No input state
+    # commands both FETs of one half-bridge on.  The pull-downs make the unpowered or undriven AD3
+    # state "all off".  (Rev 3 until 2026-10-19 had LSIN_A = LSIN_B = E.C, which cannot make a pulse.)
     s6.place(
         "NMR:74LVC08AD", "U_LOGIC", "74LVC08AD_GateCtrl", G(52), G(48),
         {
             "1": "AD3_GRAD_EN", "2": "CMP_OUT", "3": "HSIN_A",
-            "4": "AD3_GRAD_EN", "5": "AD3_IDLE_CLAMP", "6": "LSIN_A",
-            "7": "GND_AD3", "8": "LSIN_B", "9": "AD3_GRAD_EN", "10": "AD3_IDLE_CLAMP",
+            "4": "AD3_GRAD_EN", "5": "CMP_OUT_N", "6": "LSA_PWM",
+            "7": "GND_AD3", "8": "LSA_CLAMP", "9": "AD3_GRAD_EN_N", "10": "AD3_IDLE_CLAMP",
             "11": "HSIN_B", "12": "GND_AD3", "13": "GND_AD3", "14": "+5V_AD3",
         },
     )
+    s6.place(
+        "NMR:74LVC2G04", "U_INV", "74LVC2G04_Inv", G(52), G(62),
+        {"1": "CMP_OUT", "6": "CMP_OUT_N", "3": "AD3_GRAD_EN", "4": "AD3_GRAD_EN_N", "2": "GND_AD3", "5": "+5V_AD3"},
+    )
+    s6.place(
+        "NMR:74LVC2G32", "U_OR", "74LVC2G32_Or", G(72), G(62),
+        {"1": "LSA_PWM", "2": "LSA_CLAMP", "7": "LSIN_A", "5": "AD3_GRAD_EN", "6": "AD3_IDLE_CLAMP", "3": "LSIN_B",
+         "4": "GND_AD3", "8": "+5V_AD3"},
+    )
+    s6.place("NMR:C_V", "C_INV_DEC", "100nF_INV_Dec", G(62), G(70), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s6.place("NMR:C_V", "C_OR_DEC", "100nF_OR_Dec", G(82), G(70), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s6.place("NMR:R_V", "R_PD_GEN", "10k_PullDown", G(30), G(64), {"1": "AD3_GRAD_EN", "2": "GND_AD3"})
+    s6.place("NMR:R_V", "R_PD_CLAMP", "10k_PullDown", G(36), G(66), {"1": "AD3_IDLE_CLAMP", "2": "GND_AD3"})
     s6.place("NMR:C_V", "C_CS_DEC", "100nF_CS_Dec", G(74), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
     s6.place("NMR:C_V", "C_CMP_DEC", "100nF_CMP_Dec", G(82), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
     s6.place("NMR:C_V", "C_LOG_DEC", "100nF_LOG_Dec", G(90), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})

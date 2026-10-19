@@ -1,0 +1,51 @@
+* gradient loop, fixed_ad8410a_w2max: fixed logic, AD8410A
+.inc "../../docs/EPC2152_LTSPICE/EPC2152_Behavioral_Model_LTSPICE/EPC2152_model.net"
+VDD vdd 0 DC 12.0
+VIN vin 0 DC 12.0
+XU1 hsin_a lsin_a swa VbootA vdd vin 0 EPC2152_model
+CbootA VbootA swa 4.7u
+XU2 hsin_b lsin_b swb VbootB vdd vin 0 EPC2152_model
+CbootB VbootB swb 4.7u
+Lext swa n_mid 0.0001 Rser=0.028
+Lgrad n_mid n_coil 7.432e-07 Rser=0.52
+Rsense n_coil swb 0.05
+RsnA swa nsa 100
+CsnA nsa 0 2.2n
+RsnB swb nsb 100
+CsnB nsb 0 2.2n
+* current-sense amplifier: 20 V/V, one pole at f_-3dB, slew-limited, output 5 mV .. 4.984 V
+Bdiff vd 0 V=20.0*V(n_coil,swb)
+Rp vd vp 1k
+Cp vp 0 7.2343e-11
+Bslew vs_raw 0 V=V(vp)
+Bsense vsense 0 V=min(max(V(vs_raw),0.005),4.984)
+* AD3 W2 set-point and the comparator +IN network (1k in, 9.09k to ground, 249k from the output)
+Vw2 w2 0 DC 5.0
+Rin w2 inp 1000.0
+Rdiv inp 0 9090.0
+Rfb inp k 249000.0
+Acmp inp vsense 0 0 0 0 k_raw 0 SCHMITT Vt=0 Vh=0.2m Td=4.5e-09 Trise=2n Tfall=2n Vhigh=5 Vlow=0
+Bk k 0 V=V(k_raw)
+* AD3 DIO: IDLE_CLAMP high (bootstrap precharge) until just before GRAD_EN, released for the pulse
+* and the 350 us discharge, then re-asserted
+Ve e 0 PWL(0 0 6.200000e-04 0 6.200050e-04 5 2.120000e-03 5 2.120005e-03 0)
+Vc c 0 PWL(0 5 6.000000e-04 5 6.000050e-04 0 2.470000e-03 0 2.470005e-03 5)
+Bk_d k_d 0 V=delay(V(k),3e-09)
+Be_d e_d 0 V=delay(V(e),3e-09)
+Bc_d c_d 0 V=delay(V(c),3e-09)
+Bkn kn 0 V=5*(V(k)<2.5)
+Ben en 0 V=5*(V(e)<2.5)
+Bkn_d kn_d 0 V=delay(V(kn),3e-09)
+Ben_d en_d 0 V=delay(V(en),3e-09)
+Bha hsin_a 0 V=5*(V(e_d)>2.5)*(V(k_d)>2.5)
+Bp1 p1 0 V=5*(V(e_d)>2.5)*(V(kn_d)>2.5)
+Bp2 p2 0 V=5*(V(en_d)>2.5)*(V(c_d)>2.5)
+Bp1d p1d 0 V=delay(V(p1),3e-09)
+Bp2d p2d 0 V=delay(V(p2),3e-09)
+Bla_raw la_raw 0 V=5*((V(p1d)>2.5)|(V(p2d)>2.5))
+Bla lsin_a 0 V=delay(V(la_raw),3e-09)
+Blb lsin_b 0 V=5*((V(e_d)>2.5)|(V(c_d)>2.5))
+Vhb hsin_b 0 0
+.save V(swa) V(swb) V(VbootA) V(vsense) V(k) V(hsin_a) V(lsin_a) V(lsin_b) I(Lgrad)
+.tran 0 2.670000e-03 0 20n
+.end

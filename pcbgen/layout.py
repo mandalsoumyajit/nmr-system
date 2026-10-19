@@ -781,8 +781,13 @@ class Layout:
 
     def prune_dangling(self) -> int:
         """Remove track segments with a free end (fan-out tails past where a route joined),
-        repeating until none is left.  Uses KiCad's own connectivity, the test DRC runs."""
+        repeating until none is left.  Uses KiCad's own connectivity, the test DRC runs, with the
+        pours filled as DRC fills them: a stub that ends in a pour (an escape stub stopping short of
+        an exposed pad) is joined, not dangling.  After secure_pours rebuilds a round the pours are
+        unfilled, and without this the AFE's LT3042 ground stubs were pruned off their pads."""
         removed = 0
+        zones = [z for z in self.board.Zones() if not z.GetIsRuleArea()]
+        pcbnew.ZONE_FILLER(self.board).Fill(zones)
         for _ in range(50):
             self.board.BuildConnectivity()
             conn = self.board.GetConnectivity()

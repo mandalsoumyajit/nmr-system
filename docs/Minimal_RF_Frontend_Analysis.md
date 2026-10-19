@@ -862,6 +862,26 @@ We simulated four representative Murata 1400 configurations in LTspice using the
 
 ### 11.6 Closed-Loop Bang-Bang (Hysteretic) Current-Feedback PWM Controller & Galvanic Isolation Trade-Offs (`simulate_bangbang_gradient_controller.py`)
 
+> [!IMPORTANT]
+> **Rev-3 correction (2026-10-19): what was built, and what is built now.**  The simulations below drive the bridge with ideal logic equations and an idealised 10 V/V, 25 ns current sensor.  The AFE as drawn did something else, and could not make a pulse:
+>
+> - **Gate logic.**  The `74LVC08` gave `HSIN_A = E·K`, `LSIN_A = LSIN_B = E·C`, `HSIN_B = 0` ($E$ = `GRAD_EN`, $C$ = `IDLE_CLAMP`, $K$ = `CMP_OUT`).  A +G pulse needs `LSIN_B = 1`, which also set `LSIN_A`, and $K = 1$ then put both inputs of half-bridge A high: the `EPC2152`'s cross-conduction lockout (datasheet Table 1) turns both FETs off, so the current never ramped, and the bootstrap capacitor never charged because its precharge path is A's low side.  The idle clamp could not happen either (every low side was ANDed with `GRAD_EN`).  **Now:** `HSIN_A = E·K`, `LSIN_A = E·K̄ + Ē·C`, `LSIN_B = E + C`, `HSIN_B = 0`, from the `74LVC08` plus a `74LVC2G04` (K̄, Ē) and a `74LVC2G32`.  [tools/check_gradient_logic.py](../tools/check_gradient_logic.py) reads the built board's nets and evaluates all eight input states: the old board fails eight checks, the new one none, and no state commands both FETs of a half-bridge on.
+> - **Pull-downs.**  `AD3_GRAD_EN` and `AD3_IDLE_CLAMP` had none; they float into the logic whenever the AD3 is not driving them.  **Now** 10 kΩ to `GND_AD3` on each: the undriven state is all four FETs off.
+> - **Current sensor.**  The `INA240A1` is 20 V/V (1.0 V/A on the 50 mΩ shunt, not 0.50), and its bandwidth is 400 kHz with 2 V/µs, not 25 MHz.  **Now** an `AD8410A` (ADI Rev. D, ad8410a.pdf; same pinout, 20 V/V, 2.2 MHz, 10 V/µs).  Its inputs sit at 0 V during a pulse (B's low side is on, so the shunt's common mode does not switch) and at about $V_{IN} + 2.5$ V while the current discharges into the battery, inside its −2 V to +70 V range; the EPC2152's < 2 ns switch-node spikes (−10 V to $V_{IN}$ + 10 V) are inside its −20 V to +85 V survival range.  It draws 7.8 mA (10.8 mA max) from the AD3's V+.
+> - **Set-point ceiling.**  The sense output saturates near 4.98 V; a set-point above that leaves the comparator blind and `HSIN_A` on, so the current would run towards $12\ \text{V} / 0.6\ \Omega \approx 20$ A.  **Now** a 9.09 kΩ leg from the comparator's +IN to ground: $I = 0.90\ \text{A/V} \times V_{W2}$, capped at **4.49 A** for $V_{W2} = 5$ V (below the 6 A ballast, beads and terminal); the hysteresis band is 18 mV = 18 mA.
+>
+> [simulate_gradient_logic_fix.py](../simulate_gradient_logic_fix.py) runs the loop with the gates the board carries (each with its delay), the sensor at its datasheet bandwidth, the real comparator network and the `EPC2152` model ([gradient_logic_fix.png](../results/gradient_logic_fix.png)):
+>
+> | Case | Flat top | Ripple | Switching | Min. $V_{BOOT} - V_{SW}$ |
+> | :--- | :---: | :---: | :---: | :---: |
+> | as built (INA240) | **0 A: never ramps** | — | — | 0 V |
+> | fixed, INA240A1 | 3.16 A | 58 mA p-p | 281 kHz | 11.88 V |
+> | **fixed, AD8410A** | **3.15 A** | **31 mA p-p** | **527 kHz** | 11.88 V |
+> | fixed, AD8410A, battery at 11 V | 3.15 A | 30 mA | 534 kHz | 10.89 V |
+> | fixed, AD8410A, $V_{W2}$ = 5 V | 4.50 A (the cap) | 31 mA | 687 kHz | 11.86 V |
+>
+> (all at $V_{W2}$ = 3.5 V unless noted; the current is back to 0.3 mA 350 µs after `GRAD_EN` falls.)  Rules the software must keep: assert `IDLE_CLAMP` for ≈ 0.5 ms before the first pulse (it precharges `C_BOOT_A` through A's low side), release it for the pulse and the 350 µs discharge, then re-assert it.  The `EPC2152`'s gate supply is the raw gradient battery (recommended 11–13 V): a 3-cell Li-ion pack below about 11 V runs the drivers under their recommended minimum (the bootstrap falls to 10.9 V at 11 V in), which still works (UVLO 6.5 V) but should be the discharge limit.
+
 In practice, operating the `EPC2152` PWM plateau in open-loop ($D = I_{\text{target}} R_{\text{tot}} / V_{\text{IN}}$) is vulnerable to battery voltage sag ($V_{\text{IN}}$ dropping between Pulse 1 and Pulse 2) and copper self-heating ($R_{\text{tot}}(T)$ increasing by $+0.393\%/^\circ\text{C}$), either of which shifts $I_{\text{flat}}$ and violates the PGSE spin-echo refocusing condition $|\Delta Q| = |Q_1 - Q_2| \ll 78\,\mu\text{A}\cdot\text{s}$.
 
 To close the current feedback loop with minimal hardware complexity, we analyzed and simulated a **Closed-Loop Bang-Bang (Hysteretic) Current Controller** around the Dual-`EPC2152` Full-Bridge in [simulate_bangbang_gradient_controller.py](../simulate_bangbang_gradient_controller.py), saving full `EPC2152_model.net` LTspice waveforms and comparison tables to [bangbang_gradient_controller_analysis.json](../results/bangbang_gradient_controller_analysis.json) and [bangbang_gradient_controller_analysis.png](../results/bangbang_gradient_controller_analysis.png).
@@ -1058,6 +1078,8 @@ Every IC's symbol now lists every pin of its package, numbered from its datashee
 | `ISO7740DW` | pin 7 called EN1 | — | pin 7 NC; EN2 (10) high = outputs enabled (TI SLLSEP4J) |
 | Murata `1410475C` | not a real part number | — | `1410460C` (see the status table) |
 | Receiver band-pass (`U_BPF1/2` network) | values not from any design (25.5 / 1.69 Ω, 47 pF, 336 Ω); `+IN` and $R_2$ to ground on a single +10 V supply; no output coupling | outputs at the negative rail; DC into `T_RX_ISO` | Case 5 of section 7 retuned to 43 pF, 5 V mid-rail reference, 470 pF output coupling (section 7.3) |
+| Gradient bridge logic (`U_LOGIC`) | `LSIN_A = LSIN_B = GRAD_EN·IDLE_CLAMP` | no gradient pulse can be made (EPC2152 lockout); no idle clamp; bootstrap never charged | `LSIN_A = E·K̄ + Ē·C`, `LSIN_B = E + C` with a `74LVC2G04` and a `74LVC2G32`; 10 k pull-downs on both AD3 lines (§11.6) |
+| Current sense `U_CS` (`INA240A1D`) | treated as 10 V/V, 25 ns | wrong set-point scale; loop ripple set by its 400 kHz bandwidth; set-point above 4.98 V runs away | `AD8410A` (ADI Rev. D, same pinout, 2.2 MHz); 9.09 k divider caps the set-point at 4.49 A (§11.6) |
 | AFE mounting hole H2 | GND_AD3 in the AFE domain | standoff would bridge the isolation | GND_AFE |
 
 Not verified against a datasheet in `docs/` (no copy there): the THS3092 PowerPAD variant (DDA0008B assumed) and its connection to VS−, and LT3042 PGFB-to-IN for the unused power-good function.

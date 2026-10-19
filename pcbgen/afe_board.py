@@ -145,12 +145,24 @@ def place(L) -> None:
     # --- AD3 domain: gradient band along the bottom -------------------------------------------
     L.place("U_LOGIC", 42.0, 70.0, 0, center=True)
     L.place("C_LOG_DEC", 46.5, 63.8, 0, center=True)
+    # the bridge logic's inverters west of U_LOGIC (inputs from the header side and the comparator),
+    # its OR gates between U_LOGIC and the bridge (their outputs drive LSIN_A / LSIN_B), each with its
+    # decoupling capacitor on the back underneath; the OR gates are turned so their VCC pin faces
+    # west, because east of x = 50.4 In2 is the +12V_GRAD island and a +5V_AD3 via there would dangle
+    L.place("U_INV", 32.0, 73.1, 0, center=True)
+    L.place("C_INV_DEC", 32.0, 73.1, 90, bottom=True, center=True)
+    L.place("U_OR", 49.2, 69.0, 180, center=True)
+    L.place("C_OR_DEC", 49.2, 69.0, 90, bottom=True, center=True)
+    # (below the board's silk label block)
+    L.place("R_PD_GEN", 31.0, 77.0, 90, center=True)
+    L.place("R_PD_CLAMP", 33.6, 77.0, 90, center=True)
     L.place("U_CMP", 42.0, 84.5, 0, center=True)
     L.place("C_CMP_DEC", 47.5, 84.5, 90, center=True)
     # current-sense amplifier beside the comparator, on +5 V_AD3; Kelvin lines run to the shunt
     L.place("U_CS", 42.0, 77.8, 0, center=True)
     L.place("C_CS_DEC", 47.0, 77.8, 90, center=True)
     L.place("R_HYST_IN", 36.5, 82.0, 90, center=True)
+    L.place("R_REF_DIV", 33.6, 82.0, 90, center=True)
     L.place("R_HYST_FB", 42.0, 89.6, 0, center=True)
     L.place("U_HBA", 60.0, 64.0, 0, center=True)
     L.place("U_HBB", 60.0, 76.0, 0, center=True)
@@ -239,6 +251,10 @@ def finish(L, pcb_path):
     # isolator side 1) and the +12 V gradient battery under the bridge
     p3v3 = [(15.6, 17.0), (XM - MOAT / 2 - 0.4, 17.0), (XM - MOAT / 2 - 0.4, 40.0), (15.6, 40.0)]
     pg = [(50.4, YM + MOAT / 2 + 0.4), (W - 0.6, YM + MOAT / 2 + 0.4), (W - 0.6, H - 0.6), (50.4, H - 0.6)]
+    # where In2 really is +5 V_AD3 for a via: the AD3 domain less the +12V_GRAD island (pg), which
+    # has the higher priority (a +5 V via east of x = 50.4 below the moat would land in +12V_GRAD)
+    p5ad3 = [(0.6, 0.6), (XM - MOAT / 2 - 0.4, 0.6), (XM - MOAT / 2 - 0.4, YM + MOAT / 2 + 0.4),
+             (50.0, YM + MOAT / 2 + 0.4), (50.0, H - 0.6), (0.6, H - 0.6)]
     L.zone("F.Cu", "GND_AFE", AFE, priority=1, thermal=False)
     L.zone("In1.Cu", "GND_AFE", AFE, priority=1)
     L.zone("B.Cu", "-12V_AFE", AFE, priority=1, thermal=False)
@@ -254,6 +270,10 @@ def finish(L, pcb_path):
 
     L.fanout("+10V_LT3042", only={"U_BPF1", "U_BPF2"}, region=p10)
     L.fanout("GND_AFE", only={"C_LDO_IN"})
+    # the bridge logic sits among its own signals: its supply vias go in before the routing does
+    logic = {"U_LOGIC", "U_INV", "U_OR", "C_INV_DEC", "C_OR_DEC", "U_CS", "C_CS_DEC", "U_CMP", "C_CMP_DEC"}
+    L.fanout("+5V_AD3", only=logic, region=p5ad3)
+    L.fanout("GND_AD3", only=logic)
     rf = [("W1_RF_P", "rf"), ("TX_IN_P", "rf"), ("TX_IN_N", "rf"), ("TX_FB_P", "rf"), ("TX_FB_N", "rf"),
           ("TX_PA_P", "rf"), ("TX_PA_N", "rf"), ("RX_SMA_50", "rf"), ("LNA_IN", "rf"), ("LNA_OUT", "rf"),
           ("LNA_BIAS_MID", "rf"), ("BPF1_S1", "rf"), ("BPF1_MID", "rf"), ("BPF1_INN", "rf"), ("BPF1_OUT", "rf"),
@@ -263,7 +283,8 @@ def finish(L, pcb_path):
     sig = [(n, "sig") for n in ("LT3042_SET", "LT3042_SET5", "AD3_SPI_CS", "AD3_SPI_SCLK", "AD3_SPI_SDI",
                                 "AD3_TR_GATE", "SPI_CS_ISO", "SPI_SCLK_ISO", "SPI_SDI_ISO", "TR_GATE_ISO",
                                 "AD3_GRAD_EN", "AD3_IDLE_CLAMP", "CMP_OUT", "CMP_INP", "W2_VREF", "VSENSE_OUT",
-                                "HSIN_A", "LSIN_A", "HSIN_B", "LSIN_B", "VBOOT_A", "VBOOT_B")]
+                                "HSIN_A", "LSIN_A", "HSIN_B", "LSIN_B", "VBOOT_A", "VBOOT_B",
+                                "CMP_OUT_N", "AD3_GRAD_EN_N", "LSA_PWM", "LSA_CLAMP")]
     epc = {"U_HBA", "U_HBB"}
 
     def stage():
@@ -274,7 +295,7 @@ def finish(L, pcb_path):
         L.fanout("+10V_LT3042", skip={"U_LDO"}, region=p10)
         L.fanout("+5V_AFE", skip={"U_LDO_5V"}, region=p5)
         L.fanout("-12V_AFE", region=AFE)
-        L.fanout("+5V_AD3", region=AD3)
+        L.fanout("+5V_AD3", region=p5ad3)
         L.fanout("+3V3_AD3", region=p3v3)
         L.fanout("+12V_GRAD", skip=epc, region=pg)
         return unrouted
