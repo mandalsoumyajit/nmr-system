@@ -34,18 +34,13 @@ from magnet_holder import geometry as g  # noqa: E402
 
 OUT = HERE / "out"
 
-# --- holder body
-S = g.FLOOR_R + 2 * g.POCKET_H + g.WALL_OUT       # half-size of the square body: 16.33
+# --- holder body and feet (geometry.py, which the base plate reads too)
+S = g.HOLDER_S                                    # half-size of the square body: 16.33
 OUT_RADIUS = 7.0                                  # body corner radius (the pockets sit on the axes)
-Z_FLOOR = -g.BAR_L / 2                            # blind end of the pockets: the bars' axial stop
-Z_OPEN = g.BAR_L / 2 + g.OPEN_LIP                 # insertion face
-Z_FAR = Z_FLOOR - g.END_WALL                      # far face (paddle tips, tube entry)
+Z_FLOOR, Z_OPEN, Z_FAR = g.Z_FLOOR, g.Z_OPEN, g.Z_FAR
 LEAD_IN = 0.6                                     # pocket and tube entry chamfers
 ENGRAVE = 0.5
-# --- feet
-FOOT_T = 5.0                                      # thickness along z
-FOOT_HALF_W = S + 6.0                             # flanges past the body for the base screws
-FOOT_HOLE_D = 3.4                                 # M3 clearance
+FOOT_T, FOOT_HALF_W, FOOT_HOLE_D = g.FOOT_T, g.FOOT_HALF_W, g.FOOT_HOLE_D
 Y_BASE = -g.AXIS_HEIGHT
 
 
@@ -95,10 +90,11 @@ def build():
 
     # feet: flanges under both ends, M3 clearance holes outside the body
     y_top = -S + 1.5                                # 1.5 mm into the body for a solid union
-    for z0 in (Z_FAR, Z_OPEN - FOOT_T):
+    for z0 in g.FOOT_Z:
         foot = Pos(0, (Y_BASE + y_top) / 2, z0 + FOOT_T / 2) * Box(2 * FOOT_HALF_W, y_top - Y_BASE, FOOT_T)
-        for sx in (+1, -1):
-            foot -= Pos(sx * (S + 3.0), (Y_BASE + y_top) / 2, z0 + FOOT_T / 2) * Rot(90, 0, 0) * Cylinder(FOOT_HOLE_D / 2, 20)
+        for hx, hz in g.foot_holes():
+            if z0 < hz < z0 + FOOT_T:
+                foot -= Pos(hx, (Y_BASE + y_top) / 2, hz) * Rot(90, 0, 0) * Cylinder(FOOT_HOLE_D / 2, 20)
         body += foot
 
     # bore: the 11 mm circle with flats, from the insertion face to the end wall

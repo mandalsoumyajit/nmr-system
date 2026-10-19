@@ -31,6 +31,7 @@ an earlier section disagrees, the table below says which value is in the boards.
 | Ballast inductor | Murata `1410475C` (100 µH, 7.5 A, 28 mΩ) | Murata **`1410460C`** (100 µH, 6.0 A, 33 mΩ, Ø24.4 × 18.5 mm): no `1410475C` exists in the 1400-series datasheet (`docs/kmp_1400.pdf`); the 1410460C is the 100 µH part closest to the figures used in §11.5 | §12.4 |
 | EPC2152 gate supply | `VDD` = +5 V_AD3 (§12 of rev 2) | `VDD` = +12 V_GRAD (datasheet range 11–13 V, UVLO 6.5 V; 5 V would never switch the bridge) — as §11.5 already stated | §12.4 |
 | Magnet / f0 | $B_0 = 473.7$ mT, $f_0 = 20.17$ MHz (bars at 8.675 mm, zero wall at the bore) | **$B_0 = 429.6$ mT, $f_0 = 18.29$ MHz** (the printed holder's >= 1.0 mm walls put the bars at 9.099 mm; 17.7-18.9 MHz with the bar tolerance).  The band-pass is retuned (43 pF, section 7.3) and so are the probe tank and match ($C_1$ 180 pF + 5–30 pF trimmer, $C_{2a} = C_{2b}$ 47 pF, section 7.4) | Halbach doc section 5, sections 7.3–7.4 |
+| System base | none: the AD3 would hang on the AFE's socket through the adapter | **3D-printed base** in two half-lapped tiles: AD3 cradle with a push screw, the adapter on its own 8 mm feet, the AFE on 8 mm standoffs level with it, the probe on 15 mm standoffs and the holder on its feet, all on the plate's top face; holes read from the board files; 55/55 fit checks | section 13 |
 | Number of boards | two (probe + transceiver) | three: main probe board, aux (top) probe board, AFE board | §12 |
 
 ---
@@ -1060,3 +1061,60 @@ Every IC's symbol now lists every pin of its package, numbered from its datashee
 
 Not verified against a datasheet in `docs/` (no copy there): the THS3092 PowerPAD variant (DDA0008B assumed) and its connection to VS−, and LT3042 PGFB-to-IN for the unused power-good function.
 
+---
+
+## 13. System Base (`base/`): One Printed Plate for the AD3, the AFE, the Probe and the Magnet
+
+The AD3 plugs into the AFE through the Digilent BNC adapter with no cable, so without a base the two 2×15 headers are the only mounts between a 100 mm aluminium case and the AFE board.  The base is a 3D-printed plate that everything stands on, in one line: AD3 → BNC adapter → AFE → short coax loops → main probe board → magnet holder.
+
+![System base: plan view and side elevation](../results/base_layout.png)
+
+### 13.1 One datum: the plate's top face
+
+The adapter's BOM (`docs/discovery_bnc_sch.pdf`) fits two **8 mm feet** (F3/F4, for #6 screws) at its pass-through end and none at the end that plugs into the AD3: Digilent stands the AD3 and the adapter on one flat surface, the AD3's header carrying the adapter's near end.  The AFE takes the adapter's pass-through header on its right-angle socket; both headers are right-angle parts on their boards' top faces, so the AFE is level with the adapter when it stands on **M3 × 8 mm standoffs** (8 mm + 1.6 mm adapter − 1.6 mm AFE).  The probe board stands on its **M2 × 15 mm standoffs** and the magnet holder on its feet, which put the bore axis 19.48 mm up, at the probe coil's centre (section 5 of the Halbach doc).  So every part stands on the plate's top face and no height is set by a printed dimension except the AD3 cradle's floor.
+
+### 13.2 Layout
+
+| Part | Position (base frame: X along the line, origin at the AFE's AD3 edge; Y = 0 at the AFE's top edge) | How it is held |
+| :--- | :--- | :--- |
+| AD3 (100 × 100 × 20 mm, Digilent) | header face at X = −61 nominal (−65 … −56 over its travel), centre Y = −35.8 | cradle: two side walls on its flat sides (1.0 mm each side) and a push post at its back |
+| BNC adapter (60 × 60 mm) | X −61 … −1, on the header line Y = −37.8 | its own 8 mm feet on the plate; the two headers |
+| AFE (124 × 92 mm) | X 0 … 124, Y −92 … 0 | 4 × M3 × 8 mm standoffs into M3 inserts |
+| Main probe board | rear edge at X = 139 (15 mm gap), coil (bore axis) at X = 221, Y = −11.3 | 4 × M2 × 15 mm standoffs into M2 inserts |
+| Magnet holder | X 205.5 … 236.9 | 4 × M3 screws through its feet into M3 inserts |
+
+Every hole is **read from the committed board files** (`base/geometry.py` parses the `H1..H4` footprints of the AFE and the main probe board and the AD3 socket's pads) and from `magnet_holder/geometry.py` (whose holder feet `build_holder.py` now also takes from there), so a board change moves the holes with it.
+
+**The AD3 cradle.**  The walls touch only the flat 76 mm of each side and stand 10 mm high; the front is open for the adapter and the back is open for the USB-C socket and the 5 V jack, except for a 14 mm-wide post between them.  The post carries an M3 insert and a **nylon thumb screw (M3 × 20)** that pushes the AD3, and with it the adapter, home into the AFE's socket: the distance from the AD3's front face to the AFE's edge depends on how far the adapter's two right-angle headers stand off its edges, which no drawing gives, so the AD3 slides over 9 mm and the screw takes up the difference.  The header, not the cradle, sets the AD3's Y.
+
+**The probe across from the AFE.**  The probe faces the AFE with its rear edge.  Its three RF SMAs are one row along its edge and the AFE's are one column along its right edge, so the base puts the probe's row at the AFE column's middle height (Y_bore = −11.3): the short coax loops run straight across the gap.
+
+| Run | AFE end | Probe end | Plan-view span | Coax loop (2 × 12 mm up + arch) |
+| :--- | :---: | :---: | :---: | :---: |
+| RX | `J_RX_IN` (119.4, −37.0) | `J_RX` (151.5, −25.2) | 34 mm | ~85 mm |
+| TX− | `J_TX_N` (119.4, −25.0) | `J_TX_N` (171.0, −25.2) | 52 mm | ~110 mm |
+| TX+ | `J_TX_P` (119.4, −13.5) | `J_TX_P` (179.5, −25.2) | 61 mm | ~125 mm |
+| control (IDC) | `J_PROBE_CTRL` (113.0, −49.5) | `J_AFE_CTRL` (149.0, −13.5) | 51 mm | ribbon |
+| gradient | `J_GRAD_OUT` (118.5, −74.5) | `J_GRAD_IN` (165.5, 0.9) | 89 mm | twisted pair |
+
+150 mm SMA–SMA jumpers (RG-316 or 0.086" hand-formable) cover all three RF loops; the RX loop is the shortest.  **The gradient pair crosses the RF loops**: the AFE puts its gradient terminal at the bottom of its probe edge and its RF at the top, while the probe board, turned to face the AFE, has its RF SMAs below the bore axis and its gradient terminal above it.  A twisted pair crossing a coax at an angle couples little, but the clean fix is to mirror the probe boards across the bore axis so the two boards' sides agree (then the gradient run is ~25 mm).
+
+**Two tiles.**  At 419 mm the plate is longer than any common print bed, so it is two tiles of 219 × 116 mm (they fit a 250 × 210 mm bed, Prusa MK4 / Core One class, and any 256 mm printer) joined by a 20 mm **half-lap under the AFE**, between its two pairs of holes, so the AFE board bridges the joint as well as the three M3 countersunk screws (into hex nuts trapped in tile A's underside) do.  Tile A carries the cradle and the adapter; tile B the AFE's probe end, the probe and the magnet.  The top face carries engraved outlines of the AD3, the adapter, the AFE, the probe board's edge and the holder's feet, and labels.
+
+### 13.3 Fit checks on the built solids
+
+`base/check_fit.py` places each part as a solid and intersects it with the two tiles (`results/base_fit.json`): **55 of 55 pass.**  Clear: the AD3 at both ends of its travel and at the nominal position; the adapter and its BNCs at both ends; the AFE board with 12 mm of parts above it; the probe board with its underside parts and the aux board; the holder's body and feet.  Must overlap (so the clear checks can fail): the AD3 1.5 mm past its travel hits the post, the AD3 1.2 mm off in Y hits a wall, and the holder's feet 0.05 mm low touch the plate (they stand on it).  Every insert hole is open with a full 2.5 mm wall round it and clear through the plate; the push screw's axis is open; the tiles do not overlap and each fits the bed; the windows keep 6 mm from every hole and off the lap.
+
+### 13.4 What no file records (ASSUMED in `base/geometry.py`)
+
+| Assumption | Value | Why it is safe, and the measurement that settles it |
+| :--- | :--- | :--- |
+| AD3 header offset from the case centre | 2.0 mm toward −Y (photo) | the walls leave 1.0 mm each side; measure the header slot's centre from one side of the case |
+| AD3 front face to the AFE's edge | 61 mm (56–65) | the push screw covers 9 mm; it is whatever the parts give |
+| The adapter's feet touch with the AD3 on the plate | the 8 mm feet were set for the AD2's case | stand the AD3 and the adapter on a table: if a foot hangs, set `AD3_LIFT` to the gap and reprint tile A |
+| The AFE level with the adapter | 8 mm standoffs | mated, the adapter's feet should rest on the plate; shim the standoffs with washers if not |
+| AD3 back-face USB-C and 5 V jack | 22 mm either side of the centre (photo) | the post is 14 mm wide at the centre |
+
+### 13.5 Printing and hardware
+
+Print both tiles flat, top face up (PLA or PETG, 4 perimeters, 25–30 % infill; about 180 g and 115 g solid).  Hardware: **9 brass M3 heat-set inserts** (5.7 mm long, 4.0 mm hole: 4 for the AFE, 4 for the holder, 1 in the push post), **4 brass M2 inserts** (4 mm, 3.2 mm hole); 4 × M3 × 8 mm male–female standoffs and 4 × M3 × 6 screws (AFE); 4 × M2 × 15 mm male–female **brass or nylon** standoffs and 4 × M2 screws (probe); 4 × M3 × 10 **brass or nylon** screws (holder feet); 3 × M3 × 6 countersunk screws and 3 × M3 nuts (joint); 1 × M3 × 20 nylon thumb screw (push); 4 rubber bumpers per tile.  Nothing within 50 mm of the magnet may be steel: the N52 bars pull on it and it distorts B0.  Build and check: `python base\build_base.py`, then `base\check_fit.py`; the drawing above is `python base/render_base.py`.

@@ -126,6 +126,23 @@ TUBE_HOLE_D = 5.3               # tube 4.95 + clearance
 STANDOFF_H = 15.0               # standard M2 standoff under the main probe board
 AXIS_HEIGHT = STANDOFF_H + BOARD_T + SOLDER + COIL_H / 2   # base plate to bore axis: 19.48
 
+# --- holder body and feet (build_holder.py builds them; the base plate, base/, takes the feet's screws)
+HOLDER_S = FLOOR_R + 2 * POCKET_H + WALL_OUT     # half-size of the square body: 16.33
+Z_FLOOR = -BAR_L / 2                            # blind end of the pockets: the bars' axial stop
+Z_OPEN = BAR_L / 2 + OPEN_LIP                   # insertion face (+z, toward the probe base)
+Z_FAR = Z_FLOOR - END_WALL                      # far face (paddle tips, tube entry)
+FOOT_T = 5.0                                    # thickness along z
+FOOT_HALF_W = HOLDER_S + 6.0                    # flanges past the body for the base screws
+FOOT_HOLE_D = 3.4                               # M3 clearance
+FOOT_HOLE_X = HOLDER_S + 3.0                    # base screws at x = +-19.33
+FOOT_Z = (Z_FAR, Z_OPEN - FOOT_T)               # each foot spans z0 .. z0 + FOOT_T
+
+
+def foot_holes() -> list[tuple[float, float]]:
+    """(x, z) of the four base-screw holes, holder frame (z = the probe frame's x)."""
+    return [(sx * FOOT_HOLE_X, z0 + FOOT_T / 2) for z0 in FOOT_Z for sx in (+1, -1)]
+
+
 # --- set screws
 SET_SCREW_TAP_D = 2.5           # M3 tap drill (tap after printing, or use self-tapping nylon screws)
 SET_SCREW_Z = (-6.5, 6.5)       # two per bar, along its length
