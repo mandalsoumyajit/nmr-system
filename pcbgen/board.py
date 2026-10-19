@@ -29,7 +29,14 @@ MODEL_FIX = {
 # ... and those footprints, so the board's copy matches its library copy (DRC compares them),
 # are used from NMR_Custom with the model path corrected
 FIXED_LIB_FPS = ("Connector_Coaxial:SMA_Amphenol_132134_Vertical",
-                 "Package_CSP:LFCSP-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm")
+                 "Package_CSP:LFCSP-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm",
+                 "Fuse:Fuse_Littelfuse-NANO2-451_453")
+# library footprints KiCad ships without any 3D model: a body box over the footprint's F.Fab outline,
+# of this height (mm), with metal end caps over the pads
+MODEL_ADD = {
+    "Fuse:Fuse_Littelfuse-NANO2-451_453": 2.7,     # NANO2 2410 body (2.69 mm square section, nominal)
+}
+MODEL_VAR = "${KIPRJMOD}/../libraries/NMR_Custom.3dshapes"
 
 
 def lib_fp(libname: str) -> str:
@@ -42,8 +49,35 @@ def write_fixed_copies(lib_dir: pathlib.Path) -> None:
         lib, name = libname.split(":", 1)
         fp = pcbnew.FootprintLoad(str(STD_FP_DIR / f"{lib}.pretty"), name)
         _fix_models(fp)
-        fp.SetLibDescription(fp.GetLibDescription() + f" (KiCad {libname}, 3D model path corrected)")
+        if libname in MODEL_ADD:
+            _add_box_model(fp, name, MODEL_ADD[libname], lib_dir.parent / "NMR_Custom.3dshapes")
+            fp.SetLibDescription(fp.GetLibDescription() + f" (KiCad {libname}, with a body model)")
+        else:
+            fp.SetLibDescription(fp.GetLibDescription() + f" (KiCad {libname}, 3D model path corrected)")
         pcbnew.FootprintSave(str(lib_dir), fp)
+
+
+def _add_box_model(fp: pcbnew.FOOTPRINT, name: str, height: float, model_dir: pathlib.Path) -> None:
+    from .fpgen import METAL, _box
+    xs, ys = [], []
+    for g in fp.GraphicalItems():
+        if g.GetLayer() == pcbnew.F_Fab and g.GetClass() == "PCB_SHAPE":
+            bb = g.GetBoundingBox()
+            xs += [pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetRight())]
+            ys += [pcbnew.ToMM(bb.GetTop()), pcbnew.ToMM(bb.GetBottom())]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    parts = ["#VRML V2.0 utf8\n", _box(x0 + 0.6, y0, 0.0, x1 - 0.6, y1, height, (0.92, 0.92, 0.88))]
+    for pad in fp.Pads():
+        pb = pad.GetBoundingBox()
+        px0, px1 = pcbnew.ToMM(pb.GetLeft()) - fp.GetPosition().x * 0, pcbnew.ToMM(pb.GetRight())
+        cap0, cap1 = (x0, x0 + 0.6) if (px0 + px1) / 2 < (x0 + x1) / 2 else (x1 - 0.6, x1)
+        parts.append(_box(cap0, y0, 0.0, cap1, y1, height, METAL, 0.6))
+    model_dir.mkdir(parents=True, exist_ok=True)
+    (model_dir / f"{name}.wrl").write_text("".join(parts), encoding="utf-8")
+    m = pcbnew.FP_3DMODEL()
+    m.m_Filename = f"{MODEL_VAR}/{name}.wrl"
+    fp.Models().clear()
+    fp.Add3DModel(m)
 
 
 def resolve_model(path: str) -> pathlib.Path | None:

@@ -88,6 +88,9 @@ def place(L) -> None:
     L.place("R_TX_F1", 46.5, 9.5, 0, center=True)
     L.place("R_TX_G1", 46.5, 18.5, 0, center=True)
     L.place("R_TX_F2", 57.5, 9.5, 0, center=True)
+    # output isolation resistors in the strip right of the amplifier, after the feedback take-off
+    L.place("R_ISO_P", 60.4, 13.4, 90, center=True)
+    L.place("R_ISO_N", 62.8, 13.4, 90, center=True)
     L.place("R_TX_G2", 57.5, 18.5, 0, center=True)
     L.place("C_TX_DP", 61.5, 9.5, 90, center=True)
     L.place("C_TX_BP", 64.5, 9.5, 90, center=True)
@@ -97,6 +100,15 @@ def place(L) -> None:
     _edge_sma(L, "J_TX_N", "right", 25.0)
     # battery terminal on the top edge, wire entry outward
     L.place("J_BAT_AFE", 88.0, 4.72 + 0.8, 180)
+    # battery protection beside its terminal: +12 V (pin 1, right) to the right, -12 V (pin 3) to the left
+    L.place("F_AFE_P", 95.0, 14.0, 0, center=True)
+    L.place("Q_REV_P", 99.5, 14.4, 0, center=True)
+    L.place("R_QP1", 103.6, 13.0, 0, center=True)
+    L.place("R_QP2", 103.6, 16.0, 0, center=True)
+    L.place("F_AFE_N", 72.0, 13.8, 0, center=True)
+    L.place("Q_REV_N", 67.2, 13.6, 0, center=True)
+    L.place("R_QN1", 66.0, 17.4, 0, center=True)
+    L.place("R_QN2", 70.0, 17.4, 0, center=True)
     L.place("C_LDO_IN", 84.0, 13.0, 0, center=True)
     # +10 V LT3042: IN on the +12 V side above, OUT down into the receiver
     L.place("U_LDO", 84.0, 22.0, 270, center=True)
@@ -178,6 +190,12 @@ def place(L) -> None:
     L.place("C_GDEC2", 69.0, 70.0, 90, center=True)
     # battery terminal on the bottom edge, wire entry outward (+y)
     L.place("J_BAT_GRAD", 53.0, H - 4.72 - 0.8, 0)
+    # gradient battery protection in the open block between the bridge and the ballast inductor
+    L.place("F_GRAD", 71.4, 80.4, 0, center=True)
+    L.place("Q_REV_G", 71.4, 75.2, 0, center=True)
+    # (its gate divider on the back underneath: on top it had no room for its +12V_GRAD via)
+    L.place("R_QG1", 70.0, 75.2, 90, bottom=True, center=True)
+    L.place("R_QG2", 73.0, 75.2, 90, bottom=True, center=True)
     L.place("R_SENSE", 70.0, 86.0, 0, center=True)
     L.place("L_EXT", 91.5, 74.5, 0, center=True)
     # output terminal on the right edge, wire entry outward (+x): pin 1 below pin 2
@@ -276,16 +294,17 @@ def finish(L, pcb_path):
     L.fanout("+5V_AD3", only=logic, region=p5ad3)
     L.fanout("GND_AD3", only=logic)
     rf = [("W1_RF_P", "rf"), ("TX_IN_P", "rf"), ("TX_IN_N", "rf"), ("TX_FB_P", "rf"), ("TX_FB_N", "rf"),
-          ("TX_PA_P", "rf"), ("TX_PA_N", "rf"), ("RX_SMA_50", "rf"), ("LNA_IN", "rf"), ("LNA_OUT", "rf"),
+          ("TX_PA_P", "rf"), ("TX_PA_N", "rf"), ("TX_OUT_P", "rf"), ("TX_OUT_N", "rf"), ("RX_SMA_50", "rf"),
+          ("BAT_P12", "rf"), ("BAT_P12_F", "rf"), ("BAT_N12", "rf"), ("BAT_N12_F", "rf"), ("LNA_IN", "rf"), ("LNA_OUT", "rf"),
           ("LNA_BIAS_MID", "rf"), ("BPF1_S1", "rf"), ("BPF1_MID", "rf"), ("BPF1_INN", "rf"), ("BPF1_OUT", "rf"),
           ("BPF2_MID", "rf"), ("BPF2_INN", "rf"), ("BPF2_OUT", "rf"), ("RX_T2_PRI", "rf"), ("CH1_RF_OUT", "rf"),
           ("BPF_VREF", "rf")]
-    grad = [(n, "grad") for n in ("SW_A", "SW_B", "L_EXT_OUT", "GRAD_OUT_P", "GRAD_OUT_N", "SHUNT_P")]
+    grad = [(n, "grad") for n in ("SW_A", "SW_B", "L_EXT_OUT", "GRAD_OUT_P", "GRAD_OUT_N", "SHUNT_P", "BAT_GRAD", "BAT_GRAD_F")]
     sig = [(n, "sig") for n in ("LT3042_SET", "LT3042_SET5", "AD3_SPI_CS", "AD3_SPI_SCLK", "AD3_SPI_SDI",
                                 "AD3_TR_GATE", "SPI_CS_ISO", "SPI_SCLK_ISO", "SPI_SDI_ISO", "TR_GATE_ISO",
                                 "AD3_GRAD_EN", "AD3_IDLE_CLAMP", "CMP_OUT", "CMP_INP", "W2_VREF", "VSENSE_OUT",
                                 "HSIN_A", "LSIN_A", "HSIN_B", "LSIN_B", "VBOOT_A", "VBOOT_B",
-                                "CMP_OUT_N", "AD3_GRAD_EN_N", "LSA_PWM", "LSA_CLAMP")]
+                                "CMP_OUT_N", "AD3_GRAD_EN_N", "LSA_PWM", "LSA_CLAMP", "QP_GATE", "QN_GATE", "QG_GATE")]
     epc = {"U_HBA", "U_HBB"}
 
     def stage():

@@ -415,6 +415,17 @@ def get_master_symbol_defs() -> dict[str, dict]:
         ("NMR:74LVC2G32", "SN74LVC2G32DCTR", "Package_SO:SSOP-8_2.95x2.8mm_P0.65mm", "Dual 2-Input OR Gate, Low-Voltage CMOS",
          [("1", "1A"), ("2", "1B"), ("5", "2A"), ("6", "2B"), ("4", "GND")],
          [("7", "1Y"), ("3", "2Y"), ("8", "VCC")]),
+        # TI TS5A3166 (docs/ts5a3166.pdf, SCDS186E) DBV SOT-23-5: 1 NO, 2 COM, 3 GND, 4 IN (high = ON), 5 V+
+        ("NMR:TS5A3166", "TS5A3166DBVR", "Package_TO_SOT_SMD:SOT-23-5", "TI TS5A3166 0.9 ohm SPST Analog Switch",
+         [("2", "COM"), ("4", "IN"), ("3", "GND")],
+         [("1", "NO"), ("5", "V+")]),
+        # Alpha & Omega (docs/ao3407a.pdf, ao3400a.pdf) SOT-23: 1 G, 2 S, 3 D; docs/ao4407a.pdf SOIC-8: 1-3 S, 4 G, 5-8 D
+        ("NMR:AO3407A", "AO3407A", "Package_TO_SOT_SMD:SOT-23", "AOS AO3407A -30 V -4.3 A P-MOSFET (VGS +-20 V)",
+         [("3", "D"), ("1", "G")], [("2", "S")]),
+        ("NMR:AO3400A", "AO3400A", "Package_TO_SOT_SMD:SOT-23", "AOS AO3400A 30 V 5.7 A N-MOSFET (VGS +-12 V)",
+         [("3", "D"), ("1", "G")], [("2", "S")]),
+        ("NMR:Fuse", "Fuse", "Fuse:Fuse_1206_3216Metric", "Fuse",
+         [("1", "1")], [("2", "2")]),
     ]
     for sid, val, fp_, desc, l_pins, r_pins in ic_defs:
         n = max(len(l_pins), len(r_pins))
@@ -424,6 +435,18 @@ def get_master_symbol_defs() -> dict[str, dict]:
         for i, (pn, nm) in enumerate(r_pins):
             pins.append((pn, nm, 12.70, ((n - 1) / 2 - i) * 5.08, 180, "no_connect" if nm == "NC" else "passive"))
         define(sid, "U", val, fp_, pins, bw=20.32, bh=n * 5.08 + 2.54, descr=desc)
+    # AO4407A with its four drain pins stacked at one point and its three source pins at another (one
+    # electrical pin each, as for any power MOSFET): drawn as a column, the sheet router joined them with
+    # a wire that a label stub then met in a four-way junction
+    define(
+        "NMR:AO4407A", "U", "AO4407A", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+        [("5", "D", -12.70, 2.54, 0, "passive"), ("6", "D", -12.70, 2.54, 0, "passive"),
+         ("7", "D", -12.70, 2.54, 0, "passive"), ("8", "D", -12.70, 2.54, 0, "passive"),
+         ("4", "G", -12.70, -2.54, 0, "passive"),
+         ("1", "S", 12.70, 2.54, 180, "passive"), ("2", "S", 12.70, 2.54, 180, "passive"),
+         ("3", "S", 12.70, 2.54, 180, "passive")],
+        bw=20.32, bh=10.16, descr="AOS AO4407A -30 V -12 A P-MOSFET",
+    )
 
     # EPC2152 (docs/EPC2152_datasheet.pdf Rev. 2, pinout table and p. 9 land pattern): 1 VBOOT,
     # 2 VDD (11-13 V), 3 HSIN, 4 LSIN, 5/9 VIN, 6/7/10/11 SW, 8/12 GND
@@ -1485,25 +1508,35 @@ def build_project_1_probe_main() -> dict:
         ports=["MATCH_P", "MATCH_N"],
     )
     s3.add_box(12.0, 14.0, 283.0, 170.0, "PWB2010L 2:1 RX Balun -> ADGS5412 T/R Duplexer (Series SW3 + Shunt Clamp SW4 | Diff Series TX SW1, SW2), Decoupling, & M3 Holes")
+    # RX: SW3 and SW4 are series switches in MATCH_P and MATCH_N ahead of the balun (each OFF switch
+    # sees only its own leg, about +-8.5 V pk in TX, inside the +-12 V rails; with the switch after the
+    # 1:1 balun it saw the full ~17 V pk differential to ground), and a TS5A3166 shunts the 50 ohm RX
+    # line to ground during TX, driven straight from AD3 DIO10 through the isolator (TR_GATE_ISO, high
+    # = TX = clamp on; the ISO7740's outputs default high, so an undriven AD3 leaves it clamped).
+    # The PWB2010L is 1:1 (Coilcraft Doc 591-2, type B).
     s3.place(
-        "NMR:PWB_Balun", "T_RX", "PWB2010L_2:1_RX", G(28), G(17),
-        {"1": "MATCH_P", "2": "NC_TRX_2", "3": "MATCH_N", "6": "RX_BAL_SEC", "5": "NC_TRX_5", "4": "GND_AFE"},
+        "NMR:PWB_Balun", "T_RX", "PWB2010L_1:1_RX", G(28), G(17),
+        {"1": "RX_BAL_P", "2": "NC_TRX_2", "3": "RX_BAL_N", "6": "RX_50_OUT", "5": "NC_TRX_5", "4": "GND_AFE"},
     )
-    # Pin 8 of the probe cable carries TR_GATE_ISO from the AFE; the ADGS5412 has no gate input
-    # (it switches on SPI writes), so the probe side leaves it unconnected.
     s3.place(
         "NMR:Conn_8Pin_R", "J_AFE_CTRL", "IDC_2x04_IsoSPI_Pwr", G(14), G(34),
         {
             "1": "+12V_AFE", "2": "-12V_AFE", "3": "+5V_AFE", "4": "GND_AFE",
-            "5": "SPI_CS_ISO", "6": "SPI_SCLK_ISO", "7": "SPI_SDI_ISO", "8": "NC_J_AFE_CTRL_8",
+            "5": "SPI_CS_ISO", "6": "SPI_SCLK_ISO", "7": "SPI_SDI_ISO", "8": "TR_GATE_ISO",
         },
     )
+    s3.place("NMR:TS5A3166", "U_CLAMP", "TS5A3166DBVR_RX_Clamp", G(78), G(14),
+             {"2": "RX_50_OUT", "1": "GND_AFE", "3": "GND_AFE", "4": "TR_GATE_ISO", "5": "+5V_AFE"})
+    s3.place("NMR:C_V", "C_CLAMP_DEC", "100nF_Clamp_Dec", G(88), G(16), {"1": "+5V_AFE", "2": "GND_AFE"})
+    # DC path for the tank in RX (C2A/C2B block DC and the balun has no primary centre tap)
+    s3.place("NMR:R_V", "R_BLEED_P", "100k_Bleed", G(40), G(10), {"1": "MATCH_P", "2": "GND_AFE"})
+    s3.place("NMR:R_V", "R_BLEED_N", "100k_Bleed", G(46), G(10), {"1": "MATCH_N", "2": "GND_AFE"})
     # docs/ADGS5412.pdf Table 9: SW1 = D1/S1, SW2 = D2/S2, SW3 = D3/S3, SW4 = D4/S4; EP to VSS
     s3.place(
         "NMR:ADGS5412", "U1", "ADGS5412BCPZ", G(56), G(26),
         {
             "1": "MATCH_P", "2": "TX_IN_P", "18": "MATCH_N", "17": "TX_IN_N",
-            "14": "RX_BAL_SEC", "13": "RX_50_OUT", "5": "RX_50_OUT", "6": "GND_AFE",
+            "14": "MATCH_P", "13": "RX_BAL_P", "5": "MATCH_N", "6": "RX_BAL_N",
             "21": "SPI_CS_ISO", "22": "SPI_SCLK_ISO", "23": "SPI_SDI_ISO", "20": "ADGS_SDO",
             "15": "+12V_AFE", "3": "-12V_AFE", "25": "-12V_AFE", "9": "+5V_AFE", "4": "GND_AFE", "11": "GND_AFE",
             "7": "NC_U1_7", "8": "NC_U1_8", "10": "NC_U1_10", "12": "NC_U1_12", "16": "NC_U1_16",
@@ -1599,18 +1632,19 @@ def build_project_2_probe_aux_top() -> dict:
         "Sheet 2: Top 6-Wire z-Gradient & 6A RF Ferrite Beads",
         2, root_uuid, det_uuid(f"{proj_name}_s2_sym"),
         comment1="4-Layer 0.80 mm FR-4 (6.4 mm wide paddle): L2 + L3 + L4",
-        comment2="Series 6A RF Ferrite Beads (FB1, FB2) on F.Cu & B.Cu",
-        ports=["AUX_IN_P", "AUX_OUT_N"],
+        comment2="No ferrite beads here: the main board's FB3/FB4 (>= 45 mm out) bound this turn group",
+        ports=["GTOP_L2_IN", "GTOP_L4_OUT"],
     )
-    s2.add_box(20.0, 25.0, 275.0, 155.0, "Top 6-Wire z-Gradient Coil Loop (Top: Forward via FB1..L2..L3..L4 | Bottom: Return via FB2)")
-    # The aux board is turned over onto the main board, so its header pins 1/2 land on main pins 3/4
+    s2.add_box(20.0, 25.0, 275.0, 155.0, "Top 6-Wire z-Gradient Coil Loop (Forward: header..L2..L3..L4..header)")
+    # The aux board is turned over onto the main board, so its header pins 1/2 land on main pins 3/4.
+    # Its beads sat 35 mm from the coil, inside the 45 mm the magnet's field allows ferrite (section
+    # 8.3), and the tab cannot reach further out; the main board's FB3 (to the aux) and FB4 (from it),
+    # now past 45 mm, bound the aux turn group at RF.
     s2.place("NMR:Conn_Stack_2x2_R", "J_AUX_TOP", "Stack_2x2_From_Main", G(18), G(34),
-             {"1": "AUX_OUT_N", "2": "AUX_OUT_N", "3": "AUX_IN_P", "4": "AUX_IN_P"})
-    s2.place("NMR:FerriteBead", "FB1", "74279226101_100R_6A", G(36), G(26), {"1": "AUX_IN_P", "2": "GTOP_L2_IN"})
+             {"1": "GTOP_L4_OUT", "2": "GTOP_L4_OUT", "3": "GTOP_L2_IN", "4": "GTOP_L2_IN"})
     s2.place("NMR:L_GradTurn_L2", "L_GTOP_L2", "Top_Turn1_L2_In1Cu", G(54), G(26), {"1": "GTOP_L2_IN", "2": "GTOP_L2_OUT"}, fp_override=probe_boards.loop_fp_name("L2"))
     s2.place("NMR:L_GradTurn_L3", "L_GTOP_L3", "Top_Turn2_L3_In2Cu", G(72), G(26), {"1": "GTOP_L2_OUT", "2": "GTOP_L3_OUT"}, fp_override=probe_boards.loop_fp_name("L3"))
     s2.place("NMR:L_GradTurn_L4", "L_GTOP_L4", "Top_Turn3_L4_BCu", G(90), G(26), {"1": "GTOP_L3_OUT", "2": "GTOP_L4_OUT"}, fp_override=probe_boards.loop_fp_name("L4"))
-    s2.place("NMR:FerriteBead_RL", "FB2", "74279226101_100R_6A", G(54), G(42), {"1": "GTOP_L4_OUT", "2": "AUX_OUT_N"})
 
     subsheets = [s2]
     prune_single_ports(subsheets)
@@ -1677,8 +1711,15 @@ def build_project_3_afe_board() -> dict:
     s2.place("NMR:R_RL", "R_TX_F1", "825R", G(58), G(18), {"1": "TX_PA_P", "2": "TX_FB_P"})
     s2.place("NMR:R", "R_TX_G2", "182R", G(42), G(38), {"1": "GND_AFE", "2": "TX_FB_N"})
     s2.place("NMR:R_RL", "R_TX_F2", "825R", G(58), G(38), {"1": "TX_PA_N", "2": "TX_FB_N"})
-    s2.place("NMR:Conn_SMA", "J_TX_P", "SMA_To_Probe_TX_P_Coax", G(86), G(22), {"1": "TX_PA_P", "2": "GND_AFE"})
-    s2.place("NMR:Conn_SMA", "J_TX_N", "SMA_To_Probe_TX_N_Coax", G(86), G(34), {"1": "TX_PA_N", "2": "GND_AFE"})
+    # R_ISO after the feedback take-off (THS3092 SLOS428B Figures 58-60): in RX the switches are open and
+    # each output sees only the coax and the switch's OFF capacitance, ~30 pF.  4.99 ohm (TI's Figure 59
+    # value) costs 0.7 dB of drive; Figure 58 wants ~27 ohm at 30 pF (3.3 dB), and a 20-50 ohm-at-100 MHz
+    # ferrite (Figure 60) isolates at the oscillation frequency for almost nothing at 18 MHz: the 0805
+    # pads take either if a bench test of the open-coax case shows ringing
+    s2.place("NMR:R", "R_ISO_P", "4.99R_1%", G(72), G(22), {"1": "TX_PA_P", "2": "TX_OUT_P"})
+    s2.place("NMR:R", "R_ISO_N", "4.99R_1%", G(72), G(34), {"1": "TX_PA_N", "2": "TX_OUT_N"})
+    s2.place("NMR:Conn_SMA", "J_TX_P", "SMA_To_Probe_TX_P_Coax", G(86), G(22), {"1": "TX_OUT_P", "2": "GND_AFE"})
+    s2.place("NMR:Conn_SMA", "J_TX_N", "SMA_To_Probe_TX_N_Coax", G(86), G(34), {"1": "TX_OUT_N", "2": "GND_AFE"})
     # Vertical Top-to-Bottom Supply Decoupling Banks (+12V_AFE, -12V_AFE -> GND_AFE)
     s2.place("NMR:C_V", "C_TX_DP", "100nF_V+_Dec", G(26), G(55), {"1": "+12V_AFE", "2": "GND_AFE"})
     s2.place("NMR:C_V", "C_TX_BP", "10uF_25V_X7R_V+_Bulk", G(38), G(55), {"1": "+12V_AFE", "2": "GND_AFE"})
@@ -1765,7 +1806,18 @@ def build_project_3_afe_board() -> dict:
         ports=["AD3_SPI_CS", "AD3_SPI_SCLK", "AD3_SPI_SDI", "AD3_TR_GATE"],
     )
     s4.add_box(12.0, 14.0, 283.0, 170.0, "5.08mm Screw-Terminal AFE Battery, Dual LT3042 LDOs (+10V & +5V_AFE), & ISO7740DW Quad Isolator")
-    s4.place("NMR:ScrewTerm_3Pin_R", "J_BAT_AFE", "ScrewTerm_+-12V_AFE", G(14), G(16), {"1": "+12V_AFE", "2": "GND_AFE", "3": "-12V_AFE"})
+    # battery protection: a fuse, then a MOSFET whose body diode conducts only for the right polarity and
+    # whose channel then turns on (gate held at half the rail by 470k/470k, 6 V on a full 12.6 V pack:
+    # within the AO3400A's +-12 V, and both are specified on at 4.5 V, a 9 V pack)
+    s4.place("NMR:ScrewTerm_3Pin_R", "J_BAT_AFE", "ScrewTerm_+-12V_AFE", G(14), G(16), {"1": "BAT_P12", "2": "GND_AFE", "3": "BAT_N12"})
+    s4.place("NMR:Fuse", "F_AFE_P", "2A_Fast_Littelfuse_0466002.NR", G(14), G(44), {"1": "BAT_P12", "2": "BAT_P12_F"})
+    s4.place("NMR:AO3407A", "Q_REV_P", "AO3407A_RevPol", G(26), G(44), {"3": "BAT_P12_F", "2": "+12V_AFE", "1": "QP_GATE"})
+    s4.place("NMR:R_V", "R_QP1", "470k", G(36), G(44), {"1": "+12V_AFE", "2": "QP_GATE"})
+    s4.place("NMR:R_V", "R_QP2", "470k", G(42), G(44), {"1": "QP_GATE", "2": "GND_AFE"})
+    s4.place("NMR:Fuse", "F_AFE_N", "2A_Fast_Littelfuse_0466002.NR", G(14), G(54), {"1": "BAT_N12", "2": "BAT_N12_F"})
+    s4.place("NMR:AO3400A", "Q_REV_N", "AO3400A_RevPol", G(26), G(54), {"3": "BAT_N12_F", "2": "-12V_AFE", "1": "QN_GATE"})
+    s4.place("NMR:R_V", "R_QN1", "470k", G(36), G(54), {"1": "-12V_AFE", "2": "QN_GATE"})
+    s4.place("NMR:R_V", "R_QN2", "470k", G(42), G(54), {"1": "QN_GATE", "2": "GND_AFE"})
     s4.place("NMR:C_V", "C_LDO_IN", "4.7uF_25V_LDO_In", G(28), G(16), {"1": "+12V_AFE", "2": "GND_AFE"})
     s4.place(
         "NMR:LT3042", "U_LDO", "LT3042EDD_+10V_RX", G(46), G(16),
@@ -1821,7 +1873,17 @@ def build_project_3_afe_board() -> dict:
     )
     s5.add_box(12.0, 14.0, 283.0, 170.0, "Dual-EPC2152 Full-Bridge, 5.08mm Screw Terminals, Murata 1410475C (100uH), & Vertical Decoupling")
     # Left: +12V_GRAD Battery Screw Terminal & Vertical Decoupling Capacitor Bank (C_GDEC1..C_VIN_B)
-    s5.place("NMR:ScrewTerm_2Pin_R", "J_BAT_GRAD", "ScrewTerm_Bat_+12V_Grad", G(12), G(18), {"1": "+12V_GRAD", "2": "GND_AD3"})
+    # gradient battery: 7 A slow-blow fuse and a P-MOSFET; the channel conducts both ways once on, so
+    # the current the bridge returns to the battery at the end of a pulse (third-quadrant discharge,
+    # section 11.6) still flows, which a series diode would block
+    s5.place("NMR:ScrewTerm_2Pin_R", "J_BAT_GRAD", "ScrewTerm_Bat_+12V_Grad", G(12), G(18), {"1": "BAT_GRAD", "2": "GND_AD3"})
+    s5.place("NMR:Fuse", "F_GRAD", "7A_SlowBlow_Littelfuse_0454007.MR", G(12), G(61), {"1": "BAT_GRAD", "2": "BAT_GRAD_F"},
+             fp_override="Fuse:Fuse_Littelfuse-NANO2-451_453")
+    s5.place("NMR:AO4407A", "Q_REV_G", "AO4407A_RevPol", G(32), G(61),
+             {"5": "BAT_GRAD_F", "6": "BAT_GRAD_F", "7": "BAT_GRAD_F", "8": "BAT_GRAD_F",
+              "1": "+12V_GRAD", "2": "+12V_GRAD", "3": "+12V_GRAD", "4": "QG_GATE"})
+    s5.place("NMR:R_V", "R_QG1", "470k", G(50), G(60), {"1": "+12V_GRAD", "2": "QG_GATE"})
+    s5.place("NMR:R_V", "R_QG2", "470k", G(58), G(60), {"1": "QG_GATE", "2": "GND_AD3"})
     s5.place("NMR:C_V", "C_GDEC1", "10uF_25V_X7R_1210", G(12), G(34), {"1": "+12V_GRAD", "2": "GND_AD3"})
     s5.place("NMR:C_V", "C_GDEC2", "10uF_25V_X7R_1210", G(22), G(34), {"1": "+12V_GRAD", "2": "GND_AD3"})
     s5.place("NMR:C_V", "C_VIN_A", "100nF_VINA_Dec", G(12), G(52), {"1": "+12V_GRAD", "2": "GND_AD3"})

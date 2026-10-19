@@ -92,6 +92,9 @@ PROBE_CLASSES = {
     # the coil pair (drawn whole by coil_pair; F.Cu only should anything of it ever be routed)
     "rf_hv": NetClass("rf_hv", 0.50, 0.60, via_dia=0.8, via_drill=0.4, layers=(0,)),
     "rf": NetClass("rf", 0.40, 0.30, via_dia=0.5, via_drill=0.25, layers=(0, 3)),
+    # the RX lines between the match, the balun, the switch and the RX SMA: F.Cu only, so they do not
+    # cut the +5V pour that B.Cu carries under the RF half
+    "rf_top": NetClass("rf_top", 0.40, 0.30, via_dia=0.5, via_drill=0.25, layers=(0,)),
     "grad": NetClass("grad", 1.20, 0.35, via_dia=1.0, via_drill=0.5, layers=(1, 2, 3), via_cost=3.0),
     "stub": NetClass("stub", 0.40, 0.20),
     "stitch": NetClass("stitch", 0.30, 0.20, via_dia=0.6, via_drill=0.3),
@@ -135,6 +138,12 @@ def build_main(pcb_path, proj_name: str, insts: list[dict], short_map: dict[str,
     # SDO pull-up stood up in the gap above the IDC's shroud, between U1 and the RX SMA (0.8 mm to
     # each courtyard); its SDO pad (2) at the U1 end
     L.place("R_SDO", ux + 4.5, uy + 4.0, 90, center=True)
+    # the RX shunt clamp on the 50 ohm line between the TX- and RX SMAs, and the tank's DC bleeders on
+    # the back under the match capacitors
+    L.place("U_CLAMP", 59.5, 15.5, 0, center=True)
+    L.place("C_CLAMP_DEC", 59.5, 12.3, 0, center=True)
+    L.place("R_BLEED_P", 36.0, 10.4, 0, bottom=True, center=True)
+    L.place("R_BLEED_N", 38.0, 1.6, 0, bottom=True, center=True)
 
     # --- connectors on the edges: TX pair and RX on the RF (+y) edge, the control IDC at the rear.
     # The IDC is turned 270 deg so its odd row (+12V, +5V, CS, SDI) stays next to the gradient
@@ -147,10 +156,13 @@ def build_main(pcb_path, proj_name: str, insts: list[dict], short_map: dict[str,
     # --- gradient half (y < 0): beads on the back in series order, terminal on the -y edge -----
     # (the 2x2 header at the mirrored centre keeps its pin-for-pin match with the aux board's)
     L.place("J_AUX_BOT", X_STACK - 1.27, -Y_STACK - 1.27, 0)
-    L.place("FB1", 36.0, -5.9, 180, bottom=True, center=True)   # terminal -> first turn
-    L.place("FB3", 31.8, -11.4, 270, bottom=True, center=True)  # last turn -> header (to aux)
-    L.place("FB4", 42.5, -11.0, 0, bottom=True, center=True)    # header (from aux) -> return
-    L.place("FB2", 47.8, -14.9, 0, bottom=True, center=True)    # return -> terminal
+    # the beads in one row on the back, all beyond 45 mm from the coil (section 8.3's distance for
+    # ferrite in the magnet's stray field); FB1 first, so the drawn lead into the first turn reaches it
+    # along the row without passing under another bead
+    L.place("FB1", 47.5, -5.6, 180, bottom=True, center=True)   # terminal -> first turn
+    L.place("FB3", 54.1, -5.6, 0, bottom=True, center=True)     # last turn -> header (to aux)
+    L.place("FB4", 60.7, -5.6, 0, bottom=True, center=True)     # header (from aux) -> return
+    L.place("FB2", 67.3, -5.6, 0, bottom=True, center=True)     # return -> terminal
     L.place("J_GRAD_IN", 55.5, -11.9, 180, center=True)  # wire entry (-y) faces the board edge
     for h, (x, y) in zip(("H1", "H2", "H3", "H4"), ((34.6, 15.3), (79.3, 15.3), (64.0, -15.4), (79.3, -15.3))):
         L.place(h, x, y, 0)
@@ -164,9 +176,8 @@ def build_aux(pcb_path, proj_name: str, insts: list[dict], short_map: dict[str, 
     for tag in ("L2", "L3", "L4"):
         L.place(f"L_GTOP_{tag}", 0.0, 0.0, 0)
     L.place("J_AUX_TOP", X_STACK - 1.27, Y_STACK - 1.27, 0)
-    # header rows: pins 1,2 (AUX_OUT_N) toward the lanes, pins 3,4 (AUX_IN_P) toward the tab's edge
-    L.place("FB1", 35.0, 5.9, 180, bottom=True, center=True)     # header (in) -> first turn: pad 2 faces the lanes
-    L.place("FB2", 35.4, 14.8, 0, bottom=True, center=True)      # last turn -> header (out)
+    # header rows: pins 1,2 (the last turn's lead out) toward the lanes, pins 3,4 (the first turn's
+    # lead in) toward the tab's edge; no beads on this board (main FB3/FB4 bound this turn group)
     L.check_all_placed()
     return finish_probe(L, pcb_path, main=False)
 
@@ -181,10 +192,11 @@ def gradient_crossovers(L, prefix: str, main: bool) -> None:
     L.draw(f"{prefix}_L2_OUT", "In2.Cu", [(X_LANE_PAD, -l2), (x, -l2), (x, l3), (X_LANE_PAD, l3)], 1.2)
     L.draw(f"{prefix}_L3_OUT", "In1.Cu", [(X_LANE_PAD, -l3), (x, -l3), (x, l4), (X_LANE_PAD, l4)], 1.2)
     if main:
-        # into the first turn (L2, +y side) from FB1 in the gradient half (-y), on B.Cu
+        # into the first turn (L2, +y side) from FB1 in the gradient half (-y), on B.Cu: down the
+        # corridor at the lane block's end, then along the bead row to FB1's pad
         fx, fy = L.pad_xy("FB1", "2")
         xb = X_AUX_END
-        L.draw(f"{prefix}_L2_IN", "B.Cu", [(X_LANE_PAD, l2), (xb, l2), (xb, fy + (fx - xb)), (fx, fy)], 1.2)
+        L.draw(f"{prefix}_L2_IN", "B.Cu", [(X_LANE_PAD, l2), (xb, l2), (xb, fy), (fx, fy)], 1.2)
     else:
         # out of the last turn (L4, -y side) to FB2 on the tab (+y side), on B.Cu
         L.draw(f"{prefix}_L4_OUT", "B.Cu", [(X_LANE_PAD, -l4), (x, -l4), (x, 4.6)], 1.2)
@@ -286,7 +298,7 @@ def finish_probe(L, pcb_path, main: bool):
             # RF, control and the gradient route first (the series links between the gradient
             # turns are already drawn), then every supply pad takes a via beside it
             # (the coil pair is drawn whole by coil_pair: nothing of it is left to route)
-            unrouted = L.route_all([("RX_BAL_SEC", "rf"), ("RX_50_OUT", "rf"),
+            unrouted = L.route_all([("RX_BAL_P", "rf_top"), ("RX_BAL_N", "rf_top"), ("RX_50_OUT", "rf_top"), ("TR_GATE_ISO", "sig"),
                          ("MATCH_P", "rf"), ("MATCH_N", "rf"), ("TX_IN_P", "rf"), ("TX_IN_N", "rf"),
                          ("SPI_CS_ISO", "sig"), ("SPI_SCLK_ISO", "sig"), ("SPI_SDI_ISO", "sig"), ("ADGS_SDO", "sig"),
                          ("GBOT_OUT_RAW", "grad"), ("TO_AUX_TOP_P", "grad"), ("FROM_AUX_TOP_N", "grad"),
@@ -307,7 +319,7 @@ def finish_probe(L, pcb_path, main: bool):
         _main_labels(L)
     else:
         gradient_crossovers(L, "GTOP", main=False)
-        L.route_all([(n, "grad") for n in ("GTOP_L2_IN", "GTOP_L4_OUT", "AUX_IN_P", "AUX_OUT_N")])
+        L.route_all([(n, "grad") for n in ("GTOP_L2_IN", "GTOP_L4_OUT")])
         _aux_labels(L)
     _common_labels(L, main)
     L.tidy_silk(fab_refs={r for r in L.fps if r.startswith(("L_GBOT_", "L_GTOP_"))})
