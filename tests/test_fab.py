@@ -57,7 +57,7 @@ def test_export_writes_consistent_jlcpcb_files(name, tmp_path):
         assert not (tmp_path / f"{name}_CPL-JLCPCB.csv").exists() and (tmp_path / f"{name}_BOM-full.csv").exists()
         return
     bom, cpl = rows(tmp_path / f"{name}_BOM-JLCPCB.csv"), rows(tmp_path / f"{name}_CPL-JLCPCB.csv")
-    assert bom[0] == ["Comment", "Designator", "Footprint", "JLCPCB Part #（optional）"]
+    assert bom[0] == ["Comment", "Designator", "Footprint", "JLCPCB Part #\uff08optional\uff09"]
     assert cpl[0] == ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]
     bom_refs = [r for row in bom[1:] for r in row[1].split(",")]
     assert sorted(bom_refs) == sorted(r[0] for r in cpl[1:]) == sorted(smd)
