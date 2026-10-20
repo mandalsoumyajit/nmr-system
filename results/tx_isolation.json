@@ -1,0 +1,220 @@
+{
+ "f0_MHz": 18.292,
+ "datasheet_iso_dB": -32.8,
+ "vendor_model_iso_dB": -46.83045100224053,
+ "extra_coupling_pF": 1.676497487523494,
+ "w1_noise_diff_nV": 525.3500000000001,
+ "ths_noise_diff_nV": 25.0,
+ "rx_noise_nV": 1.59,
+ "leak": [
+  {
+   "switch": "vendor model",
+   "diodes": "none",
+   "pairs": 0,
+   "place": "-",
+   "leak_dB": -52.707325302362605,
+   "rx_snr_loss_dB": 2.0047151941928867,
+   "rx_snr_loss_if_W1_muted_dB": 0.005752410859473022
+  },
+  {
+   "switch": "vendor model",
+   "diodes": "1N4148",
+   "pairs": 1,
+   "place": "afe",
+   "leak_dB": -66.7016766760195,
+   "rx_snr_loss_dB": 0.10038602775733396,
+   "rx_snr_loss_if_W1_muted_dB": 0.00022945152039895677
+  },
+  {
+   "switch": "vendor model",
+   "diodes": "1N4148",
+   "pairs": 1,
+   "place": "probe",
+   "leak_dB": -62.57425621893039,
+   "rx_snr_loss_dB": 0.2550523093205268,
+   "rx_snr_loss_if_W1_muted_dB": 0.0005934918823918432
+  },
+  {
+   "switch": "vendor model",
+   "diodes": "1N4148",
+   "pairs": 2,
+   "place": "afe",
+   "leak_dB": -71.98792929529,
+   "rx_snr_loss_dB": 0.029962496154158677,
+   "rx_snr_loss_if_W1_muted_dB": 6.793189878773094e-05
+  },
+  {
+   "switch": "vendor model",
+   "diodes": "1N4148",
+   "pairs": 2,
+   "place": "probe",
+   "leak_dB": -67.26634641700365,
+   "rx_snr_loss_dB": 0.08827023406319745,
+   "rx_snr_loss_if_W1_muted_dB": 0.0002014769484330672
+  },
+  {
+   "switch": "vendor model",
+   "diodes": "BAS16HY",
+   "pairs": 1,
+   "place": "afe",
+   "leak_dB": -81.0119591813198,
+   "rx_snr_loss_dB": 0.0037625808968160695,
+   "rx_snr_loss_if_W1_muted_dB": 8.504988615741324e-06
+  },
+  {
+   "switch": "vendor model",
+   "diodes": "BAS16HY",
+   "pairs": 1,
+   "place": "probe",
+   "leak_dB": -75.74900725471451,
+   "rx_snr_loss_dB": 0.012628088709229806,
+   "rx_snr_loss_if_W1_muted_dB": 2.8573795081817505e-05
+  },
+  {
+   "switch": "vendor model",
+   "diodes": "BAS16HY",
+   "pairs": 2,
+   "place": "afe",
+   "leak_dB": -87.84277797816594,
+   "rx_snr_loss_dB": 0.0007808238448097727,
+   "rx_snr_loss_if_W1_muted_dB": 1.764380275050578e-06
+  },
+  {
+   "switch": "vendor model",
+   "diodes": "BAS16HY",
+   "pairs": 2,
+   "place": "probe",
+   "leak_dB": -82.45217617542286,
+   "rx_snr_loss_dB": 0.002700954291787114,
+   "rx_snr_loss_if_W1_muted_dB": 6.10452894390837e-06
+  },
+  {
+   "switch": "datasheet Figure 18",
+   "diodes": "none",
+   "pairs": 0,
+   "place": "-",
+   "leak_dB": -38.403281174543736,
+   "rx_snr_loss_dB": 12.254036979431893,
+   "rx_snr_loss_if_W1_muted_dB": 0.1523705933236882
+  },
+  {
+   "switch": "datasheet Figure 18",
+   "diodes": "1N4148",
+   "pairs": 1,
+   "place": "afe",
+   "leak_dB": -52.761519355212485,
+   "rx_snr_loss_dB": 1.9847568813824912,
+   "rx_snr_loss_if_W1_muted_dB": 0.00568112123820238
+  },
+  {
+   "switch": "datasheet Figure 18",
+   "diodes": "1N4148",
+   "pairs": 1,
+   "place": "probe",
+   "leak_dB": -48.84428353292853,
+   "rx_snr_loss_dB": 3.8520694651566565,
+   "rx_snr_loss_if_W1_muted_dB": 0.013987566384287203
+  },
+  {
+   "switch": "datasheet Figure 18",
+   "diodes": "1N4148",
+   "pairs": 2,
+   "place": "afe",
+   "leak_dB": -58.08641843528518,
+   "rx_snr_loss_dB": 0.6818511066072891,
+   "rx_snr_loss_if_W1_muted_dB": 0.0016678033569128795
+  },
+  {
+   "switch": "datasheet Figure 18",
+   "diodes": "1N4148",
+   "pairs": 2,
+   "place": "probe",
+   "leak_dB": -53.63972302096492,
+   "rx_snr_loss_dB": 1.6828373244135795,
+   "rx_snr_loss_if_W1_muted_dB": 0.00464157827055991
+  },
+  {
+   "switch": "datasheet Figure 18",
+   "diodes": "BAS16HY",
+   "pairs": 1,
+   "place": "afe",
+   "leak_dB": -67.14332577526466,
+   "rx_snr_loss_dB": 0.09078005058367257,
+   "rx_snr_loss_if_W1_muted_dB": 0.0002072655576236913
+  },
+  {
+   "switch": "datasheet Figure 18",
+   "diodes": "BAS16HY",
+   "pairs": 1,
+   "place": "probe",
+   "leak_dB": -62.221794809538046,
+   "rx_snr_loss_dB": 0.27594351898575986,
+   "rx_snr_loss_if_W1_muted_dB": 0.0006436628079672231
+  },
+  {
+   "switch": "datasheet Figure 18",
+   "diodes": "BAS16HY",
+   "pairs": 2,
+   "place": "afe",
+   "leak_dB": -73.98157978774323,
+   "rx_snr_loss_dB": 0.018956744042484906,
+   "rx_snr_loss_if_W1_muted_dB": 4.292496551987302e-05
+  },
+  {
+   "switch": "datasheet Figure 18",
+   "diodes": "BAS16HY",
+   "pairs": 2,
+   "place": "probe",
+   "leak_dB": -68.94913802204152,
+   "rx_snr_loss_dB": 0.06011005638752405,
+   "rx_snr_loss_if_W1_muted_dB": 0.00013675696054372505
+  }
+ ],
+ "tx": [
+  {
+   "fundamental_V": 7.899477147540069,
+   "h2_dBc": -84.34491811793514,
+   "h3_dBc": -45.117624468882774,
+   "h5_dBc": -73.00545711647078,
+   "diodes": "none",
+   "pairs": 0,
+   "place": "-"
+  },
+  {
+   "fundamental_V": 7.390887243836155,
+   "h2_dBc": -89.1635084094198,
+   "h3_dBc": -28.621203719266912,
+   "h5_dBc": -32.98172697611377,
+   "diodes": "1N4148",
+   "pairs": 1,
+   "place": "afe"
+  },
+  {
+   "fundamental_V": 7.022696253419812,
+   "h2_dBc": -80.97572312319409,
+   "h3_dBc": -29.157569162876932,
+   "h5_dBc": -31.50333570148216,
+   "diodes": "BAS16HY",
+   "pairs": 1,
+   "place": "afe"
+  },
+  {
+   "fundamental_V": 6.15816564934826,
+   "h2_dBc": -75.6933066252962,
+   "h3_dBc": -21.819942142026036,
+   "h5_dBc": -24.911939578040712,
+   "diodes": "BAS16HY",
+   "pairs": 2,
+   "place": "afe"
+  },
+  {
+   "fundamental_V": 7.046703032563196,
+   "h2_dBc": -76.90645216936859,
+   "h3_dBc": -29.311162462735595,
+   "h5_dBc": -32.34090880858402,
+   "diodes": "BAS16HY",
+   "pairs": 1,
+   "place": "probe"
+  }
+ ]
+}
