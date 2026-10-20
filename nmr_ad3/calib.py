@@ -9,7 +9,13 @@ pulse amplitude, and tune the probe.
                       first echoes against it, and the drive that makes a 90
     s11_sweep         the probe's reflection through an external fixture, measured with W1 and two
                       AnalogIn channels as a stepped-sine lock-in, corrected by an open / short /
-                      load calibration (``OSLCal``)
+                      load calibration (``OSLCal``); ``tuning_sweep`` through the students' T
+    receiver_tf       the receiver's S21 (matched 50 ohm in and out), W1 into the AFE's RX input
+                      against a through; with ``receiver_compression`` and ``noise_figure``, the
+                      receiver gain and noise check, which also catches CH1's missing feed-through
+    track_f0          f0 followed over time by a three-point frequency step (the magnet drifts
+                      ~22 kHz/K at 18.3 MHz)
+    hahn_decay        a Hahn echo at each delay, and T2 (Hahn) from its decay
 
 **The frequency grid.**  W1's carrier is one echo period of pattern, so f_TX is a whole number of
 cycles per period: a grid of 1 / tE (7.7 kHz at tE = 130 us).  ``frequency_sweep`` lands on each
@@ -55,6 +61,7 @@ from . import dwf_api as api
 from . import hardware as hw
 from . import record as rec
 from . import tr_switch as trs
+from .fit import fit_exponential
 
 
 # ------------------------------------------------------------------ helpers
@@ -127,9 +134,13 @@ class SyntheticLine:
     scale at each f_TX (W1's replayed echoes do not depend on frequency by themselves)."""
     f0_hz: float
     fwhm_hz: float
+    drift_hz_per_s: float = 0.0         # the line moves this fast (``track_f0``'s bench test)
 
-    def scale(self, f_hz: float) -> float:
-        return 1.0 / (1.0 + ((f_hz - self.f0_hz) / (self.fwhm_hz / 2)) ** 2)
+    def centre(self, t_s: float = 0.0) -> float:
+        return self.f0_hz + self.drift_hz_per_s * t_s
+
+    def scale(self, f_hz: float, t_s: float = 0.0) -> float:
+        return 1.0 / (1.0 + ((f_hz - self.centre(t_s)) / (self.fwhm_hz / 2)) ** 2)
 
 
 @dataclass
@@ -480,14 +491,21 @@ def w1_sine(ad3: Any, f_hz: float, amplitude_v: float) -> None:
     chk(dwf.FDwfAnalogOutConfigure(h, ch, c_int(1)), "FDwfAnalogOutConfigure(W1)")
 
 
-def lockin_divider(f_hz: float, dividers: range = range(22, 64), margin: float = 0.08) -> int:
-    """A divider (two channels in record mode: >= 22) whose rate puts f's alias at least ``margin``
-    of the rate from DC and from Nyquist, the nearest to 22 among them."""
+def lockin_dividers(f_hz: float, dividers: range = range(22, 64), margin: float = 0.08) -> list[int]:
+    """The dividers (two channels in record mode: >= 22) whose rate puts f's alias at least
+    ``margin`` of the rate from DC and from Nyquist, nearest to 22 first."""
+    out = []
     for d in dividers:
         fa = (f_hz * d / 125e6) % 1.0
         if min(fa, 1 - fa) > margin and abs(fa - 0.5) > margin:
-            return d
-    raise rec.RecordError(f"no divider in {dividers.start}..{dividers.stop - 1} keeps {f_hz / 1e6:.3f} MHz off DC and Nyquist")
+            out.append(d)
+    if not out:
+        raise rec.RecordError(f"no divider in {dividers.start}..{dividers.stop - 1} keeps {f_hz / 1e6:.3f} MHz off DC and Nyquist")
+    return out
+
+
+def lockin_divider(f_hz: float, dividers: range = range(22, 64), margin: float = 0.08) -> int:
+    return lockin_dividers(f_hz, dividers, margin)[0]
 
 
 def _phasor(v: np.ndarray, f_hz: float, fs: float) -> complex:
@@ -512,9 +530,18 @@ class LockinSweep:
 
 def lockin_sweep(ad3: Any, freqs_hz: list[float], amplitude_v: float = 0.2, meas_channel: int = 0,
                  ref_channel: int | None = None, dwell_s: float = 0.5e-3, range_v: float = 2.0,
-                 settle_s: float = 1e-3) -> LockinSweep:
+                 settle_s: float = 1e-3, n_avg: int = 1, retries: int = 3) -> LockinSweep:
     """W1 a sine at each frequency; the complex ratio of ``meas_channel`` to ``ref_channel`` (default:
-    W1's on-device loopback), sampled together, so W1's phase and the record's start cancel."""
+    W1's on-device loopback), sampled together, so W1's phase and the record's start cancel.
+
+    Each record stays short (``dwell_s``): two channels at 125/22 fill buffer configuration 0's
+    AnalogIn buffer in 2.9 ms, and a 5 ms record came back with 4,090 corrupted samples (bench).
+    For more averaging, ``n_avg`` records per frequency, combined as sum(b a*) / sum(|a|^2); a record
+    whose stream is not whole is taken again, up to ``retries`` times."""
+    fmax = 125e6 / 4
+    if max(freqs_hz) >= fmax:
+        raise rec.RecordError(f"{max(freqs_hz) / 1e6:.2f} MHz is at or above W1's f_sys / 4 = {fmax / 1e6:.2f} MHz "
+                              "(its loopback read 0 at 31.5-40 MHz on the bench, as the CPMG validator expects)")
     if ref_channel is None:
         ref_channel = rec.w1_loopback_channel(ad3.dwf, ad3.hdwf)
     chans = tuple(sorted({meas_channel, ref_channel}))
@@ -526,15 +553,35 @@ def lockin_sweep(ad3: Any, freqs_hz: list[float], amplitude_v: float = 0.2, meas
         for k, f in enumerate([freqs_hz[0]] + list(freqs_hz)):
             w1_sine(ad3, f, amplitude_v)
             sleep(settle_s)
-            r = rec.Recorder(ad3)
-            st = r.configure(seconds=dwell_s, divider=lockin_divider(f), channels=chans, range_v=range_v)
-            r.start(st)
-            r.wait()
-            a = _phasor(r.raw(ref_channel), f, st.fs_hz)
-            b = _phasor(r.raw(meas_channel), f, st.fs_hz)
+            num, den, amp = 0j, 0.0, 0.0
+            divs = lockin_dividers(f)
+            for _ in range(n_avg if k else 1):
+                for attempt in range(retries + 1):
+                    r = rec.Recorder(ad3)
+                    st = r.configure(seconds=dwell_s, divider=divs[min(attempt, len(divs) - 1)], channels=chans,
+                                     range_v=range_v)
+                    r.start(st)
+                    try:
+                        r.wait()
+                    except rec.StreamError:
+                        if attempt == retries:
+                            raise
+                        continue
+                    a = _phasor(r.raw(ref_channel), f, st.fs_hz)
+                    # a reference far from W1's set amplitude is not trusted: taken again at the next divider
+                    # (above f_sys / 4 the loopback read 0 at some dividers and not others, bench AD3)
+                    if ref_channel != rec.w1_loopback_channel(ad3.dwf, ad3.hdwf) or abs(a) > 0.5 * amplitude_v:
+                        break
+                    if attempt == retries:
+                        raise rec.RecordError(f"W1's loopback reads {abs(a) * 1e3:.2f} mV at {f / 1e6:.3f} MHz for "
+                                              f"{amplitude_v * 1e3:.1f} mV set, at every divider tried")
+                b = _phasor(r.raw(meas_channel), f, st.fs_hz)
+                num += b * a.conjugate()
+                den += abs(a) ** 2
+                amp += abs(a)
             if k:
-                ratios.append(b / a)
-                refs.append(abs(a))
+                ratios.append(num / den)
+                refs.append(amp / n_avg)
     finally:
         ad3.safe_state()
     return LockinSweep(np.asarray(freqs_hz, float), np.array(ratios), np.array(refs), meas_channel, ref_channel)
@@ -686,12 +733,256 @@ def probe_s11(freqs_hz: np.ndarray, l_h: float = 330e-9, q: float = 50.0, c1_f: 
     return (z - z0_ohm) / (z + z0_ohm)
 
 
+# ------------------------------------------------------------------ 5. the receiver
+@dataclass
+class ReceiverTF:
+    """The receiver's S21: CH1 (behind its 50 ohm feed-through) per volt at the RX input when a
+    matched 50 ohm source drives it, from W1 into the AFE's RX input against a through (the AFE
+    replaced by a barrel: the same attenuator and cables straight into CH1's feed-through).  The
+    LTspice design figure is per volt of the source's EMF: S21 + 6.02 dB."""
+    freqs_hz: np.ndarray
+    s21: np.ndarray
+    f0_hz: float
+    calibrated: bool
+
+    @property
+    def gain_db(self) -> np.ndarray:
+        return 20 * np.log10(np.maximum(np.abs(self.s21), 1e-15))
+
+    def gain_at_db(self, f_hz: float) -> float:
+        return float(np.interp(f_hz, self.freqs_hz, self.gain_db))
+
+    @property
+    def peak(self) -> tuple[float, float]:
+        i = int(np.argmax(self.gain_db))
+        return float(self.freqs_hz[i]), float(self.gain_db[i])
+
+    @property
+    def band_3db_hz(self) -> tuple[float, float]:
+        """The -3 dB edges around the peak, interpolated (nan where the sweep does not reach one)."""
+        g, f = self.gain_db, self.freqs_hz
+        i = int(np.argmax(g))
+        lvl = g[i] - 3.0
+        lo = hi = float("nan")
+        for k in range(i, 0, -1):
+            if g[k - 1] < lvl <= g[k]:
+                lo = float(np.interp(lvl, [g[k - 1], g[k]], [f[k - 1], f[k]]))
+                break
+        for k in range(i, len(g) - 1):
+            if g[k + 1] < lvl <= g[k]:
+                hi = float(np.interp(lvl, [g[k + 1], g[k]], [f[k + 1], f[k]]))
+                break
+        return lo, hi
+
+    def group_delay_s(self, f_hz: float) -> float:
+        ph = np.unwrap(np.angle(self.s21))
+        gd = -np.gradient(ph, 2 * np.pi * self.freqs_hz)
+        return float(np.interp(f_hz, self.freqs_hz, gd))
+
+    def check(self, expected_s21_db: float, tol_db: float = 1.5) -> str:
+        """The gain at f0 against what this receiver should have: about +6 dB means CH1 has no 50 ohm
+        feed-through (the back-terminated output then sees an open: the scope reads double)."""
+        d = self.gain_at_db(self.f0_hz) - expected_s21_db
+        if abs(d) <= tol_db:
+            return f"ok: S21 at f0 is {d:+.2f} dB from the expected {expected_s21_db:.2f} dB"
+        if abs(d - 6.02) <= tol_db:
+            return (f"CH1 reads {d:+.2f} dB high: its 50 ohm feed-through is missing (the AFE's output is "
+                    "back-terminated, so an unterminated scope input reads double)")
+        return f"S21 at f0 is {d:+.2f} dB from the expected {expected_s21_db:.2f} dB: look at the receiver and its cables"
+
+    def describe(self) -> str:
+        fp, gp = self.peak
+        lo, hi = self.band_3db_hz
+        g0 = self.gain_at_db(self.f0_hz)
+        return (f"receiver S21{'' if self.calibrated else ' (no through: includes the attenuator and cables)'}: "
+                f"{g0:.2f} dB at f0 = {self.f0_hz / 1e6:.4f} MHz ({g0 + 6.02:.2f} dB from the source's EMF, the "
+                f"LTspice convention); peak {gp:.2f} dB at {fp / 1e6:.3f} MHz; -3 dB band {lo / 1e6:.2f}-{hi / 1e6:.2f} MHz; "
+                f"group delay at f0 {self.group_delay_s(self.f0_hz) * 1e9:.1f} ns")
+
+
+def receiver_tf(ad3: Any, freqs_hz: list[float], through: np.ndarray | None, f0_hz: float = 18.292e6,
+                amplitude_v: float = 0.3, **lockin: Any) -> ReceiverTF:
+    """The receiver's S21 (``ReceiverTF``).  ``through``: ``measure_load``'s ratio at the same
+    frequencies and amplitude with the AFE replaced by a barrel.  Drive it through an attenuator
+    (40 dB for ~50 dB of receiver gain) so CH1 stays well inside its range."""
+    m = lockin_sweep(ad3, freqs_hz, amplitude_v=amplitude_v, **lockin).ratio
+    return ReceiverTF(np.asarray(freqs_hz, float), m / through if through is not None else m, f0_hz, through is not None)
+
+
+def _compression_point(level_v: np.ndarray, gain_db: np.ndarray, drop_db: float = 1.0) -> float:
+    """The input level at which the gain has fallen ``drop_db`` below its small-signal value (the
+    mean of the lowest three levels), interpolated; nan if it never does."""
+    o = np.argsort(level_v)
+    x, g = np.asarray(level_v, float)[o], np.asarray(gain_db, float)[o]
+    ref = float(np.mean(g[:3]))
+    for k in range(1, len(g)):
+        if g[k] <= ref - drop_db < g[k - 1]:
+            return float(np.interp(ref - drop_db, [g[k], g[k - 1]], [x[k], x[k - 1]]))
+    return float("nan")
+
+
+@dataclass
+class Compression:
+    f_hz: float
+    input_v: np.ndarray             # peak at the RX input
+    output_v: np.ndarray            # peak at CH1
+    gain_db: np.ndarray
+    p1db_input_v: float
+
+    def describe(self) -> str:
+        return (f"compression at {self.f_hz / 1e6:.3f} MHz: small-signal {np.mean(np.sort(self.gain_db)[::-1][:3]):.2f} dB; "
+                f"1 dB down at {self.p1db_input_v * 1e3:.3f} mV pk in" if self.p1db_input_v == self.p1db_input_v
+                else f"compression at {self.f_hz / 1e6:.3f} MHz: within 1 dB up to {self.input_v.max() * 1e3:.3f} mV pk in "
+                     f"({self.output_v.max():.3f} V pk at CH1)")
+
+
+def receiver_compression(ad3: Any, f_hz: float, amplitudes_v: list[float], through_ratio: complex,
+                         **lockin: Any) -> Compression:
+    """The gain at one frequency against the drive: W1's amplitude stepped, each step against the
+    through's ratio there (the attenuator is linear), up to where the receiver or CH1 clips."""
+    ins, outs, gains = [], [], []
+    for a in amplitudes_v:
+        sw = lockin_sweep(ad3, [f_hz], amplitude_v=a, **lockin)
+        g = sw.ratio[0] / through_ratio
+        ins.append(a * abs(through_ratio))
+        outs.append(a * abs(sw.ratio[0]))
+        gains.append(20 * math.log10(max(abs(g), 1e-15)))
+    x, gd = np.array(ins), np.array(gains)
+    return Compression(f_hz, x, np.array(outs), gd, _compression_point(x, gd))
+
+
+def noise_figure(noise: "NoiseSpectrum", tf: ReceiverTF, temperature_k: float = 295.0) -> dict:
+    """The receiver's noise figure at f0 with a matched 50 ohm source on its input (a terminator, or
+    a tuned probe): CH1's noise density referred to the input by S21, against a matched 50 ohm
+    source's sqrt(k T 50) at the input node."""
+    g = 10 ** (tf.gain_at_db(noise.f0_hz) / 20)
+    vin = noise.density_v_rthz / g
+    kt = math.sqrt(1.380649e-23 * temperature_k * 50.0)
+    return {"input_referred_v_rthz": vin, "matched_source_v_rthz": kt, "nf_db": 20 * math.log10(vin / kt),
+            "s21_db": tf.gain_at_db(noise.f0_hz)}
+
+
+# ------------------------------------------------------------------ 6. f0 drift
+@dataclass
+class F0Track:
+    t_s: np.ndarray
+    f0_hz: np.ndarray               # the estimate after each step
+    amplitude_v: np.ndarray         # at the centre point
+    drift_hz_per_s: float           # fitted over the second half of the updates (the first may still be converging)
+    drift_k_per_s: float            # the magnet's NdFeB temperature coefficient, about -0.12 %/K
+
+    def describe(self) -> str:
+        return (f"f0 tracked {len(self.t_s)} times over {self.t_s[-1] - self.t_s[0]:.1f} s: {self.f0_hz[0] / 1e6:.5f} -> "
+                f"{self.f0_hz[-1] / 1e6:.5f} MHz, drift {self.drift_hz_per_s:+.1f} Hz/s "
+                f"({self.drift_k_per_s * 1e3:+.2f} mK/s of magnet temperature at -0.12 %/K)")
+
+
+def track_f0(ad3: Any, params: cpmg.CPMGParams, f_start_hz: float, step_hz: float, n_updates: int = 10,
+             interval_s: float = 0.0, n_sum: int = 10, synthetic_line: SyntheticLine | None = None,
+             progress: Callable[[int, float], Any] | None = None, clock: Callable[[], float] | None = None) -> F0Track:
+    """Follow f0: at each update the first echoes at f - step, f and f + step (each f_TX landed by
+    ``period_for``), the vertex of a parabola through their logarithms (a Gaussian line's), the move
+    limited to one step.  ``step_hz`` about half the line's FWHM.  ``synthetic_line`` (bench only)
+    may drift (``drift_hz_per_s``), timed on ``clock`` (default: the host's, or the mock's virtual
+    one, which runs at a rate set by its reader thread's polls: the tests pass their own)."""
+    limits = cpmg.read_limits(ad3)
+    nominal = cpmg.compile_cpmg(params, limits)
+    clock = clock or getattr(ad3.dwf, "host_time", time.perf_counter)
+    sleep = getattr(ad3, "_sleep", time.sleep)
+    t0 = clock()
+    f = f_start_hz
+    ts, fs_, amps = [], [], []
+    for k in range(n_updates):
+        a = []
+        for df in (-step_hz, 0.0, step_hz):
+            te, ftx = period_for(f + df, nominal, limits)
+            p = replace(params, f0_hz=f + df, echo_spacing_s=te, do_divider=nominal.tr.divider)
+            if synthetic_line is not None:
+                p = replace(p, synthetic_scale=synthetic_line.scale(ftx, clock() - t0))
+            a.append(max(_first_echoes(cpmg.run_cpmg(ad3, p), n_sum)[0], 1e-12))
+        lm, l0, lp = (math.log(x) for x in a)
+        den = 2 * (2 * l0 - lm - lp)
+        shift = step_hz * (lp - lm) / den if den > 0 else (step_hz if lp > lm else -step_hz)
+        f += float(np.clip(shift, -step_hz, step_hz))
+        ts.append(clock() - t0)
+        fs_.append(f)
+        amps.append(a[1])
+        if progress is not None:
+            progress(k, f)
+        if interval_s:
+            sleep(interval_s)
+    t, fa = np.array(ts), np.array(fs_)
+    h = len(t) // 2                                     # the drift from the second half, once it has caught up
+    rate = float(np.polyfit(t[h:], fa[h:], 1)[0]) if len(t) - h > 1 else 0.0
+    return F0Track(t, fa, np.array(amps), rate, rate / (-0.0012 * f_start_hz))
+
+
+# ------------------------------------------------------------------ 7. Hahn echo
+@dataclass
+class HahnDecay:
+    echo_time_s: np.ndarray         # 2 tau1, the 90 to the echo
+    amplitude_v: np.ndarray
+    amplitude_err_v: np.ndarray
+    t2_s: float
+    t2_err_s: float
+    a_v: float
+    points: list[cpmg.CPMGResult] = field(repr=False)
+
+    def describe(self) -> str:
+        return (f"Hahn echo: {len(self.echo_time_s)} delays, echo at {self.echo_time_s.min() * 1e3:.2f}-"
+                f"{self.echo_time_s.max() * 1e3:.1f} ms; T2 (Hahn) {self.t2_s * 1e3:.3f} +- {self.t2_err_s * 1e3:.3f} ms, "
+                f"A {self.a_v * 1e3:.3f} mV")
+
+
+def hahn_decay(ad3: Any, params: cpmg.CPMGParams, hahn_periods: list[int], n_echoes: int = 4,
+               progress: Callable[[int, cpmg.CPMGResult], Any] | None = None) -> HahnDecay:
+    """A Hahn echo (90, tau1, 180, tau1) at each delay m (tau1 = (m + 1/2) tE: the 180 in period m),
+    its amplitude against the echo time 2 tau1, and an exponential T2.  Each run carries a few more
+    CPMG echoes (the validator's fit wants them); only the first, the Hahn echo, is used.  The
+    shortest delay is measured first and its template used for the rest.  Unlike the CPMG T2 this
+    decay includes diffusion through the magnet's background gradient."""
+    ms = list(hahn_periods)
+    first = int(np.argmin(ms))
+    order = [first] + [k for k in range(len(ms)) if k != first]
+    results: dict[int, cpmg.CPMGResult] = {}
+    template = None
+    for k in order:
+        results[k] = cpmg.run_cpmg(ad3, replace(params, hahn_periods=ms[k], n_echoes=n_echoes), template=template)
+        if template is None:
+            template = results[k].template
+        if progress is not None:
+            progress(k, results[k])
+    pts = [results[k] for k in range(len(ms))]
+    phi = pts[first].phase_deg
+    t = np.array([r.echo_times_s[0] for r in pts])
+    a = np.array([_first_echoes(r, 1, phi)[0] for r in pts])
+    e = np.array([_first_echoes(r, 1, phi)[1] for r in pts])
+    fit = fit_exponential(t, a, sigma=e if np.all(e > 0) else None)
+    return HahnDecay(t, a, e, fit.t_s, fit.t_err_s, fit.amplitude, pts)
+
+
 # ------------------------------------------------------------------ pictures
 def plot(result: Any, path: str, title: str = "") -> None:
     """A quick figure of any of the four results (needs matplotlib)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    if isinstance(result, ReceiverTF):
+        fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4.2), dpi=120)
+        a1.plot(result.freqs_hz / 1e6, result.gain_db)
+        a1.axvline(result.f0_hz / 1e6, color="r", ls=":", lw=1)
+        a1.set_xlabel("f (MHz)")
+        a1.set_ylabel("S21 (dB)")
+        a1.grid(alpha=0.3)
+        a2.plot(result.freqs_hz / 1e6, np.degrees(np.unwrap(np.angle(result.s21))))
+        a2.set_xlabel("f (MHz)")
+        a2.set_ylabel("phase (deg)")
+        a2.grid(alpha=0.3)
+        fig.suptitle(title, fontsize=10)
+        fig.tight_layout()
+        fig.savefig(path)
+        plt.close(fig)
+        return
     if isinstance(result, S11Sweep):
         fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4.2), dpi=120)
         a1.plot(result.freqs_hz / 1e6, result.s11_db)
@@ -725,6 +1016,16 @@ def plot(result: Any, path: str, title: str = "") -> None:
             a1.axhline(0, color="k", lw=0.5)
             a1.set_xlabel({"amplitude": "W1 drive (V)", "excite": "90 gate value", "length": "t90 (us)"}[result.mode])
             a1.set_ylabel("first echoes (mV)")
+        elif isinstance(result, F0Track):
+            a1.plot(result.t_s, result.f0_hz / 1e6, "o-", ms=3)
+            a1.set_xlabel("t (s)")
+            a1.set_ylabel("f0 (MHz)")
+        elif isinstance(result, HahnDecay):
+            a1.errorbar(result.echo_time_s * 1e3, result.amplitude_v * 1e3, result.amplitude_err_v * 1e3, fmt="o", ms=3)
+            tt = np.linspace(0, result.echo_time_s.max(), 200)
+            a1.plot(tt * 1e3, result.a_v * np.exp(-tt / result.t2_s) * 1e3, "-", lw=1)
+            a1.set_xlabel("echo time 2 tau1 (ms)")
+            a1.set_ylabel("Hahn echo (mV)")
         elif isinstance(result, NoiseSpectrum):
             a1.semilogy(result.f_rf_hz / 1e6, np.sqrt(result.psd_v2_hz) * 1e9, lw=0.6, label="RX")
             if result.psd_clamped_v2_hz is not None:
