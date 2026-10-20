@@ -31,8 +31,9 @@ What is modelled:
   record (the bench AD3's record start phase is random in whole 8 ns ticks, WP4); CH1 sees W1
   times ``ai_loop_gain`` (an attenuator in the loopback), channel 4 sees W1 itself; DigitalOut
   custom channels (bits LSB first, one bit per divider count of the 125 MHz clock, the data
-  looping over the run, or played ``FDwfDigitalOutRepetitionSet`` times and then held at its last
-  bit until the run ends, as the bench AD3 does; the idle level outside the run), with every run kept in ``do_runs`` and
+  looping over the run, or played ``FDwfDigitalOutRepetitionSet`` times and then held at its FIRST
+  bit until the run ends, as the bench AD3 does; ``FDwfDigitalOutDividerInitSet`` stretching the first
+  bit to that many ticks, once; the idle level outside the run), with every run kept in ``do_runs`` and
   rendered by ``digital_out_levels``; W2 as a timer for a second segment: an AnalogOut channel
   starts its run ``FDwfAnalogOutWaitSet`` after its trigger, and W2's start is the
   ``trigsrcAnalogOut2`` event that W1, DigitalOut and AnalogIn can be armed on (one armed after
@@ -97,6 +98,8 @@ class _Handle:
     analog_in: _Instr = field(default_factory=_Instr)
     ai_run: dict = field(default_factory=dict)          # the running record, if any
     ao2_fire_at: float | None = None                    # when W2 starts: the trigsrcAnalogOut2 event
+    di_rise: int | None = None                          # DigitalIn's detector: rising-edge mask, once configured
+    di_pending: dict = field(default_factory=dict)
     io_status: dict = field(default_factory=dict)       # last FDwf...Status snapshot
 
 
@@ -130,6 +133,8 @@ class MockDWF:
         self.ai_start_jitter_ticks = 0
         self.ai_loop_gain = 1.0
         self.ai_ao2_lead_s = 140e-9     # a record started by W2's start starts this early against W1 (bench AD3)
+        self.detector_lag_s = 0.13e-6   # W1 starts this long after the DigitalOut edge its detector fires on (bench S9)
+        self.ai_detector_lead_s = 140e-9    # a record started by the detector, against a W1 started by it
         self.w1_am_floor = 0.0          # what AM at -100 % leaves of the carrier (bench AD3: 3.5e-4, -69 dBc)
         self.status_poll_s = 0.002      # what one FDwfAnalogOutStatus / FDwfDigitalOutStatus costs
         self._ao_started_at: dict[int, float] = {}
@@ -375,6 +380,14 @@ class MockDWF:
                             a.applied["armed_ao2"] = True
                         elif self.clock_s <= h.ao2_fire_at:
                             self._ao_started_at[c] = h.ao2_fire_at
+                    elif trig == api.TRIGSRC_DETECTOR_DIGITAL_IN:
+                        fire = self.detector_fire(h)
+                        if h.di_rise is None:                   # an unconfigured detector fires at once (bench S9)
+                            self._ao_started_at[c] = self.clock_s
+                        elif fire is None:
+                            a.applied["armed_det"] = True
+                        elif self.clock_s <= fire:
+                            self._ao_started_at[c] = fire + self.detector_lag_s
                     else:
                         self._ao_started_at[c] = self.clock_s + float(a.applied.get("wait_s", 0.0))
                         if c == 1:
@@ -475,6 +488,11 @@ class MockDWF:
             else:
                 d["armed"] = False
                 self._do_start(h, now)
+        fire = self.detector_fire(h)
+        if fire is not None:
+            for c, a in h.analog_out.items():
+                if a.applied.pop("armed_det", False):
+                    self._ao_started_at[c] = fire + self.detector_lag_s
         self.timeline.append(("trigger_pc", now))
         return True
 
@@ -674,9 +692,10 @@ class MockDWF:
         # has not yet re-armed for it: on the device the host's reload takes its own wall-clock time,
         # which this virtual clock does not model, so the reader's polls must not race past the gap.
         w1 = h.analog_out[0].applied
-        held = (h.analog_in.applied.get("trigger") == api.TRIGSRC_ANALOG_OUT_2
+        timed = (api.TRIGSRC_ANALOG_OUT_2, api.TRIGSRC_DETECTOR_DIGITAL_IN)
+        held = (h.analog_in.applied.get("trigger") in timed
                 and (r["t_trig"] is None or self.clock_s < r["t_trig"])
-                and not (w1.get("running") and w1.get("trigger") == api.TRIGSRC_ANALOG_OUT_2))
+                and not (w1.get("running") and w1.get("trigger") == h.analog_in.applied.get("trigger")))
         if not held:
             self.clock_s += self.ai_poll_s
         if r["t_trig"] is None:
@@ -688,6 +707,11 @@ class MockDWF:
             elif trig == api.TRIGSRC_ANALOG_OUT_2 and h.ao2_fire_at is not None and h.ao2_fire_at >= r["t_start"]:
                 jitter = int(self._ai_rng.integers(0, self.ai_start_jitter_ticks + 1)) if self.ai_start_jitter_ticks else 0
                 r["t_trig"] = h.ao2_fire_at - self.ai_ao2_lead_s + jitter / self._sysclk()
+            elif trig == api.TRIGSRC_DETECTOR_DIGITAL_IN and self.detector_fire(h) is not None \
+                    and self.detector_fire(h) >= r["t_start"]:
+                jitter = int(self._ai_rng.integers(0, self.ai_start_jitter_ticks + 1)) if self.ai_start_jitter_ticks else 0
+                r["t_trig"] = (self.detector_fire(h) + self.detector_lag_s - self.ai_detector_lead_s
+                               + jitter / self._sysclk())
             else:
                 _out(psts, api.DWF_STATE_ARMED)
                 return True
@@ -973,6 +997,63 @@ class MockDWF:
         c["repetition"] = int(_val(v))
         return True
 
+    def _FDwfDigitalOutDividerInitSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
+        c = self._do_chan(hdwf, ch)
+        if c is None:
+            return self._error(0x11, "invalid channel")
+        c["init"] = int(_val(v))
+        return True
+
+    # --- DigitalIn: only its trigger detector -----------------------------------------------
+    def _FDwfDigitalInReset(self, hdwf: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        h.di_rise, h.di_pending = None, {}
+        return True
+
+    def _FDwfDigitalInTriggerSet(self, hdwf: Any, low: Any, high: Any, rise: Any, fall: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        if _val(low) or _val(high) or _val(fall):
+            return self._error(0x11, "the mock's detector models rising edges only")
+        h.di_pending["rise"] = int(_val(rise))
+        return True
+
+    def _FDwfDigitalInConfigure(self, hdwf: Any, reconfigure: Any, start: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        if _val(reconfigure) and "rise" in h.di_pending:
+            h.di_rise = h.di_pending["rise"]
+        return True
+
+    def detector_fire(self, h: _Handle) -> float | None:
+        """When DigitalIn's detector fires: the first rising edge, on a line in its mask, of the
+        DigitalOut run that is playing (None before that run starts, or with no such edge)."""
+        d = h.digital_out.applied
+        if not h.di_rise or d.get("started_at") is None or not d.get("running"):
+            return None
+        clk = self._sysclk()
+        best = None
+        for line, c in d["channels"].items():
+            if not (h.di_rise >> line) & 1 or not c.get("enable") or "data" not in c:
+                continue
+            bits, div = c["data"], c.get("divider", 1)
+            first = c.get("init") or div
+            idle = 1 if d["idle"].get(line) == api.DIGITAL_OUT_IDLE_HIGH else 0
+            prev = idle
+            for i in range(2 * len(bits)):
+                b = bits[i % len(bits)]
+                if prev == 0 and b == 1:
+                    t = d["started_at"] + (0 if i == 0 else first + (i - 1) * div) / clk
+                    if not d["run_s"] or t < d["started_at"] + d["run_s"]:
+                        best = t if best is None else min(best, t)
+                    break
+                prev = b
+        return best
+
     def _FDwfDigitalOutRunSet(self, hdwf: Any, v: Any) -> bool:
         h = self._h(hdwf)
         if h is None:
@@ -1034,7 +1115,7 @@ class MockDWF:
     def digital_out_levels(self, t: np.ndarray, lines: tuple[int, ...]) -> dict[int, np.ndarray]:
         """The level each DigitalOut line drives at absolute mock times ``t`` (s), from the runs in
         ``do_runs``: inside a run a custom channel plays its bits, looping (or its repetition count of
-        times, then holding its last bit: bench AD3, 2026-10-20); outside every run, and on a channel the
+        times, then holding its first bit: bench AD3, 2026-10-20, spikes/s9_do_timer_bench.py); outside every run, and on a channel the
         run does not enable, the run's idle level (high = 1, else 0)."""
         t = np.asarray(t, dtype=np.float64)
         clk = self._sysclk()
@@ -1049,12 +1130,17 @@ class MockDWF:
                 if c.get("enable") and c.get("type") == api.DIGITAL_OUT_TYPE_CUSTOM and "data" in c:
                     dt = t - run["start"]
                     inside = (dt >= 0) & ((dt < run["run_s"]) if run["run_s"] else True)
-                    raw = _index(dt[inside] * clk / c.get("divider", 1))
+                    div, init = c.get("divider", 1), c.get("init", 0)
+                    ticks = dt[inside] * clk
+                    if init:                            # the first bit lasts init ticks (bench S9)
+                        raw = np.where(ticks < init, 0, 1 + _index((ticks - init) / div))
+                    else:
+                        raw = _index(ticks / div)
                     rep = c.get("repetition", 0)
                     playing = raw < rep * len(c["data"]) if rep else np.ones(len(raw), bool)
                     idx = np.flatnonzero(inside)
                     v[idx[playing]] = c["data"][raw[playing] % len(c["data"])]
-                    v[idx[~playing]] = c["data"][-1]
+                    v[idx[~playing]] = c["data"][0]
             out[line] = v
         return out
 

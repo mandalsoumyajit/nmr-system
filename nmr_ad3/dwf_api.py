@@ -69,6 +69,7 @@ FILTER_DECIMATE = 0
 FILTER_AVERAGE = 1
 TRIGSRC_NONE = 0
 TRIGSRC_PC = 1
+TRIGSRC_DETECTOR_DIGITAL_IN = 3
 TRIGSRC_DIGITAL_OUT = 6
 TRIGSRC_ANALOG_OUT_1 = 7
 TRIGSRC_ANALOG_OUT_2 = 8
@@ -185,6 +186,10 @@ PROTOTYPES: dict[str, tuple[Any, ...]] = {
     "FDwfDigitalOutDataInfo": (c_int, c_int, P_UINT),
     "FDwfDigitalOutDataSet": (c_int, c_int, c_void_p, c_uint),
     "FDwfDigitalOutRepetitionSet": (c_int, c_int, c_uint),
+    "FDwfDigitalOutDividerInitSet": (c_int, c_int, c_uint),
+    "FDwfDigitalInReset": (c_int,),
+    "FDwfDigitalInTriggerSet": (c_int, c_uint, c_uint, c_uint, c_uint),
+    "FDwfDigitalInConfigure": (c_int, c_int, c_int),
 }
 
 

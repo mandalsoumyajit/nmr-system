@@ -406,8 +406,8 @@ def test_the_mock_plays_the_lobes_once_each_and_w2_holds_the_set_point():
     assert falls - rises == pytest.approx([seq.grad.delta_s] * 2, abs=4e-6)
     assert not en[t - t0 > 2 * seq.grad.big_delta_s].any()                # nothing after the two periods
     assert clamp[(t - t0 > 0.01e-3) & (t - t0 < 0.5e-3)].all()            # precharging before lobe 1
-    # after its two repetitions a channel holds its last bit until the run ends (the bench AD3 does):
-    # IDLE_CLAMP stays asserted through the train, GRAD_EN low
+    # after its two repetitions a channel holds its FIRST bit until the run ends (the bench AD3 does,
+    # spikes/s9_do_timer_bench.py): IDLE_CLAMP's first bit is 1, so it stays asserted, GRAD_EN low
     late = (t - t0 > 2 * seq.grad.big_delta_s + 1e-4) & (t - t0 < seq.run_s - 1e-4)
     assert clamp[late].all() and not en[late].any()
     ad3.safe_state()

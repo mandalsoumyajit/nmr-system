@@ -13,6 +13,7 @@ import numpy as np
 import pytest
 
 from nmr_ad3 import AD3, cpmg, prep
+from nmr_ad3 import dwf_api as api
 from nmr_ad3 import record as rec
 from nmr_ad3.mock import MockDeviceSpec, MockDWF
 
@@ -127,3 +128,167 @@ def test_a_fixed_template_measures_weak_echoes_without_bias():
     truth = clean.echoes.real[:10].mean()
     assert np.mean(fixed) == pytest.approx(truth, abs=3 * np.std(fixed) / math.sqrt(20))
     assert np.mean(own) > truth * 1.04                                      # the self-template's bias, as found
+
+
+def test_the_t2_store_preparation_cycles_its_storing_pulse_against_the_receiver():
+    seq = cpmg.compile_cpmg(P)
+    seg = prep.compile_prep(prep.Preparation("t2_store", 0.05, n1=4), seq)
+    assert seg.n_steps == 2 and seg.receivers_deg == (0.0, 180.0)
+    for g, sign in zip(seg.gates, (1.0, -1.0)):
+        assert np.flatnonzero(g).tolist() == [0, 1, 3, 5, 7, 8]          # 90, four 180s, the storing 90
+        assert g[8] == sign and g[0] == 1.0
+    assert seg.pulse_centres_s == pytest.approx((seq.c90_s + 4 * seq.period_s,))
+    assert seg.wait_s == pytest.approx(seg.pulse_centres_s[-1] + 0.05 - seq.c90_s - prep.AO2_LATENCY_S)
+    with pytest.raises(prep.PrepError, match="n1 >= 1"):
+        prep.compile_prep(prep.Preparation("t2_store", 0.05, n1=0), seq)
+    ad3, _ = mock()
+    with pytest.raises(cpmg.SequenceError, match="preparation's 2 steps"):
+        cpmg.run_cpmg(ad3, P, prep=prep.Preparation("t2_store", 0.05, n1=4))    # 2 scans: one storing sign only
+    ad3.close()
+
+
+def test_t2t2_end_to_end_cancels_the_t1_recovery_and_is_separable():
+    """Synthetic: no exchange, so the matrix is a product, and both trains read the programmed T2.
+    The magnetization that recovers by T1 during t_mix (here 18 % of it) would put an offset on the
+    first train's decay; the storing pulse's sign cycled with the receiver removes it."""
+    ad3, _ = mock(ai_noise_v=2e-3, ai_start_jitter_ticks=7)
+    p = replace(P, n_scans=4)
+    res = prep.run_t2t2(ad3, p, [1, 10, 30, 60, 100], 0.05, synthetic_t2_s=50e-3, synthetic_t1_s=0.25)
+    assert res.t2_first_s == pytest.approx(0.05, abs=max(4 * res.t2_first_err_s, 1e-3)), res.describe()
+    assert res.t2_second_s == pytest.approx(0.05, abs=max(4 * res.t2_second_err_s, 1e-3)), res.describe()
+    assert res.separable > 0.999
+    assert res.signal_v.shape == (5, p.n_echoes)
+    assert all(c.ok for pt in res.points for c in pt.pulse_checks)
+    ad3.close()
+
+
+PS = replace(P, n_echoes=60, n_scans=8, ste_periods=20, repetition_s=1.0)
+LOBES = cpmg.GradientLobes(current_a=2.0, delta_s=1e-3, start_s=0.6e-3)
+
+
+def test_pgste_compiles_one_digitalout_run_that_times_the_gap():
+    seq = cpmg.compile_cpmg(PS)
+    seg = prep.compile_pgste(prep.Preparation("pgste", 0.05, gradient=LOBES), seq)
+    j, fs = PS.ste_periods, seq.fs
+    assert seg.n_steps == 4 and seg.receivers_deg == (0.0, 180.0, 180.0, 0.0)
+    for g, (s1, s2) in zip(seg.gates, prep.PGSTE_SIGNS):
+        assert np.flatnonzero(g).tolist() == [0, 2 * j] and (g[0], g[2 * j]) == (s1, s2)
+    assert seg.big_delta_s == pytest.approx(j * seq.period_s + 0.05, abs=seg.lobes.divider / fs)
+    assert round(seg.big_delta_s * fs) % seg.lobes.divider == 0          # lobe 2 exactly Delta after lobe 1
+    assert seg.lobes.b_s_per_m2 == pytest.approx(cpmg.stejskal_tanner_b(seg.lobes.g_t_per_m, seg.lobes.delta_eff_s,
+                                                                         seg.big_delta_s))
+    edge = seg.do_init[prep.MARKER_DIO] / fs
+    assert edge + prep.DETECTOR_LAG_S == pytest.approx(seg.big_delta_s, abs=1 / fs)
+    # each T/R pattern starts on a bit where every line holds TX, and resumes the frame on time
+    first = {n: seg.do_lines[n][0] for n in cpmg.TR_LINES}
+    assert first == {"AD3_SPI_CS": 1, "AD3_SPI_SCLK": 0, "AD3_SPI_SDI": 0, "AD3_TR_GATE": 1}
+    k = int(round(seq.tr.tx_edge_s * fs / seq.tr.divider))
+    assert np.array_equal(seg.do_lines["AD3_TR_GATE"], np.roll(seq.tr.lines["AD3_TR_GATE"], -k))
+    assert seg.do_init["AD3_TR_GATE"] == round(seg.big_delta_s * fs) + (k + 1) * seq.tr.divider
+
+
+def test_pgste_refuses_what_cannot_be_played():
+    seq = cpmg.compile_cpmg(PS)
+    with pytest.raises(prep.PrepError, match="before 90_2"):
+        prep.compile_pgste(prep.Preparation("pgste", 0.05, gradient=replace(LOBES, delta_s=2.5e-3)), seq)
+    with pytest.raises(prep.PrepError, match="needs its gradient lobes"):
+        prep.compile_pgste(prep.Preparation("pgste", 0.05), seq)
+    with pytest.raises(prep.PrepError, match="ste_periods >= 1"):
+        prep.compile_pgste(prep.Preparation("pgste", 0.05, gradient=LOBES), cpmg.compile_cpmg(replace(PS, ste_periods=0)))
+    with pytest.raises(prep.PrepError, match="follows only a pgste"):
+        prep.compile_prep(prep.Preparation("inversion", 0.05), seq)
+    with pytest.raises(cpmg.SequenceError, match="no Hahn delay"):
+        cpmg.compile_cpmg(replace(PS, hahn_periods=3))
+
+
+def test_the_pgste_cycle_keeps_the_stimulated_echo_and_cancels_the_rest(monkeypatch):
+    seq = cpmg.compile_cpmg(PS)
+    seg = prep.compile_pgste(prep.Preparation("pgste", 0.05, gradient=LOBES), seq)
+    checks = seg.cycle_check(seq)
+    assert all(c.ok for c in checks) and all(c.wanted == pytest.approx(1.0) for c in checks), checks
+    # made to fail: 90_1 and 90_2 inverted together only, so their product never changes
+    monkeypatch.setattr(prep, "PGSTE_SIGNS", ((1.0, 1.0), (-1.0, -1.0)))
+    bad = prep.compile_pgste(prep.Preparation("pgste", 0.05, gradient=LOBES), seq).cycle_check(seq)
+    assert any("recovered in the storage" in pr for c in bad for pr in c.problems)
+
+
+def test_pgste_holds_tx_through_the_preparation_and_fires_on_the_marker():
+    ad3, dwf = mock()
+    seq = cpmg.compile_cpmg(PS, cpmg.read_limits(ad3))
+    seg = prep.compile_pgste(prep.Preparation("pgste", 0.05, gradient=LOBES), seq)
+    starts = []
+    real_cfg = dwf._FDwfAnalogOutConfigure
+
+    def spy(h, ch, start):
+        ok = real_cfg(h, ch, start)
+        if ch.value == 0 and start.value and 0 in dwf._ao_started_at:
+            starts.append(dwf._ao_started_at[0])
+        return ok
+
+    dwf._FDwfAnalogOutConfigure = spy
+    t0 = dwf.clock_s
+    s = cpmg.acquire_scan(ad3, seq, seq.steps[0], rec.Recorder(ad3), seg, 0)
+    run = dwf.do_runs[-1]
+    w1 = starts[-1]
+    assert w1 - run["start"] == pytest.approx(seg.big_delta_s, abs=20e-9)     # the acquisition's W1 on the marker
+    tr = {n: hw_dio(n) for n in cpmg.TR_LINES}
+    t = run["start"] + np.linspace(0, seg.big_delta_s - 1e-6, 2000)
+    lv = dwf.digital_out_levels(t, tuple(tr.values()))
+    assert lv[tr["AD3_TR_GATE"]].all() and lv[tr["AD3_SPI_CS"]].all()        # clamped and deselected throughout
+    assert not lv[tr["AD3_SPI_SCLK"]].any()
+    # from the gap's end the frames are the acquisition's own, against W1 as in a plain scan
+    fdo = seq.fs / seq.tr.divider
+    tt = run["start"] + seg.big_delta_s + (np.arange(seq.tr.bits_per_period, 3 * seq.tr.bits_per_period) + 0.5) / fdo
+    got = dwf.digital_out_levels(tt, (tr["AD3_TR_GATE"],))[tr["AD3_TR_GATE"]]
+    assert np.array_equal(got, np.tile(seq.tr.lines["AD3_TR_GATE"], 2))
+    assert s.reload_s is not None and t0 < w1
+    ad3.close()
+
+
+def hw_dio(name):
+    from nmr_ad3 import hardware as hw
+    return hw.DIO_BY_NAME[name].dio
+
+
+def test_pgste_end_to_end_measures_d():
+    ad3, _ = mock(ai_noise_v=2e-3, ai_start_jitter_ticks=7)
+    res = prep.run_pgste(ad3, PS, LOBES, [0.0, 1.0, 2.0, 3.0, 4.0], 0.05, synthetic_d_m2_s=2.3e-9, synthetic_t1_s=0.25)
+    assert res.d_m2_s == pytest.approx(2.3e-9, abs=max(4 * res.d_err_m2_s, 0.02e-9)), res.describe()
+    assert res.signal_v[0] > res.signal_v[-1] > 0
+    assert all(c.ok for pt in res.points for c in pt.pulse_checks)
+    assert all(r is not None for pt in res.points for r in pt.reload_s)
+    ad3.close()
+
+
+def test_the_mock_digitalout_and_detector_follow_the_bench():
+    """Bench S9: after its repetitions a channel holds its FIRST bit (a pattern 1 at both ends could
+    not tell that from its last); a start delay stretches the first bit, once; and a W1 armed on an
+    unconfigured detector starts at once."""
+    from ctypes import c_double, c_int, c_ubyte, c_uint
+    ad3, dwf = mock()
+    h = ad3.hdwf
+    dwf.FDwfDigitalOutReset(h)
+    for dio, bits, init in ((4, [0, 1, 1], 0), (6, [1, 0, 0], 2500)):
+        c = c_int(dio)
+        dwf.FDwfDigitalOutEnableSet(h, c, c_int(1))
+        dwf.FDwfDigitalOutTypeSet(h, c, c_int(1))
+        dwf.FDwfDigitalOutDividerSet(h, c, c_uint(1250))
+        if init:
+            dwf.FDwfDigitalOutDividerInitSet(h, c, c_uint(init))
+        buf = (c_ubyte * 1)(sum(b << i for i, b in enumerate(bits)))
+        dwf.FDwfDigitalOutDataSet(h, c, buf, c_uint(3))
+        dwf.FDwfDigitalOutRepetitionSet(h, c, c_uint(1))
+    dwf.FDwfDigitalOutRunSet(h, c_double(200e-6))
+    dwf.FDwfDigitalOutTriggerSourceSet(h, c_ubyte(1))
+    dwf.FDwfDigitalOutConfigure(h, c_int(1))
+    dwf.FDwfDeviceTriggerPC(h)
+    t0 = dwf.do_runs[-1]["start"]
+    lv = dwf.digital_out_levels(t0 + np.array([5, 15, 25, 35, 45, 60, 150]) * 1e-6, (4, 6))
+    assert lv[4].tolist() == [0, 1, 1, 0, 0, 0, 0]                          # as the bench AD3's DIO7
+    assert lv[6].tolist() == [1, 1, 0, 0, 1, 1, 1]                          # as its DIO6
+    dwf.FDwfDigitalInReset(h)
+    seq = cpmg.compile_cpmg(P, cpmg.read_limits(ad3))
+    now = dwf.clock_s
+    cpmg.load_w1(ad3, seq.carrier(seq.steps[0]), seq.gate, seq.run_s, 0.4, seq.fs, api.TRIGSRC_DETECTOR_DIGITAL_IN)
+    assert dwf._ao_started_at[0] == pytest.approx(now, abs=0.1)
+    ad3.close()

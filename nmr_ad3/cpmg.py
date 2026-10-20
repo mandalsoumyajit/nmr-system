@@ -65,7 +65,9 @@ are and their times.  A pulse can sit in any period's 180 slot, but in a 90 slot
 (the T/R frames are periodic, so later 90 slots are in RX: ``program_problems``).  The first
 preparation on that grid is a Hahn delay (``hahn_periods`` = m): the first 180 in period m, so
 tau1 = (m + 1/2) tE, its echo at P/4 of period 2m + 1 and the train from there (PGSE's timing;
-docs/Preparation_Acquisition_Sequences.md).  Each cycle step's receiver phase is the first echo's
+docs/Preparation_Acquisition_Sequences.md).  The other is a stimulated-echo read (``ste_periods`` =
+j, after a preparation that stored magnetization j periods after exciting it): the 90 in period 0,
+whose stimulated echo is at P/4 of period j, and the train refocusing it from period j.  Each cycle step's receiver phase is the first echo's
 coherence pathway's (``pathways``), and ``CPMGSequence.cycle_check`` checks the cycle against
 every pathway that refocuses at the first echoes.
 
@@ -206,6 +208,8 @@ class CPMGParams:
     n_echoes: int = 200
     hahn_periods: int = 0                   # m > 0: the first 180 comes m periods late, a Hahn-echo delay
                                             # tau1 = (m + 1/2) tE before the train (PGSE's timing)
+    ste_periods: int = 0                    # j > 0: the 90 reads a stimulated echo j periods later (PGSTE, with
+                                            # nmr_ad3.prep's "pgste" preparation): the train's 180s from period j
     gradient: GradientLobes | None = None   # PGSE lobes in the Hahn delay (W2 and DIO8/9)
     max_gradient_duty: float = 0.01         # lobe time / repetition_s (provisional: no thermal measurement)
     # scans
@@ -332,6 +336,10 @@ def gate_program(p: CPMGParams) -> tuple[tuple[SlotPulse, ...], tuple[int, ...],
     2m + 1, and the train continues from there: 180s in periods 2m + 1 .. 2m + N - 1, echo k in
     period 2m + k."""
     m, n = p.hahn_periods, p.n_echoes
+    if p.ste_periods > 0:                           # a stimulated-echo read: echo k at P/4 of period j + k
+        j = p.ste_periods
+        program = [SlotPulse(0, "90", "excite")] + [SlotPulse(j + i, "180", "refocus") for i in range(n)]
+        return tuple(program), tuple(j + k for k in range(1, n + 1)), j + n + 1
     program = [SlotPulse(0, "90", "excite"), SlotPulse(m, "180", "refocus")]
     program += [SlotPulse(2 * m + j, "180", "refocus") for j in range(1, n)]
     echoes = tuple(2 * m + k for k in range(1, n + 1))
@@ -435,10 +443,12 @@ class CPMGSequence:
             out[sl] = a * self.envelope(first, n) * np.cos(ph[sl] + math.radians(phi))
         return out
 
-    def gate_for(self, step: CycleStep) -> np.ndarray:
+    def gate_for(self, step: CycleStep, echo_factor: float = 1.0) -> np.ndarray:
         """The AM gate for this cycle step: the excitation's cell, and the synthetic echoes in the 90
-        slot's cells, carry its sign."""
+        slot's cells, carry its sign; ``echo_factor`` scales the synthetic echoes (a preparation's
+        cycle step: a stored magnetization's sign, say).  Real runs have no echo cells."""
         g = self.gate.copy()
+        g[2::2] *= echo_factor
         if step.invert_90:
             g[0::2] = -g[0::2]
         return g
@@ -470,6 +480,8 @@ class CPMGSequence:
             before = self.echo_centres_s[k - 1]
             idx = [i for i, q in enumerate(steps_pulses[0]) if q.centre_s < before]
             times = tuple(steps_pulses[0][i].centre_s for i in idx)
+            if self.params.ste_periods:             # the read pulse's stimulated echo is an excitation at its own
+                times = (times[0] + self.params.ste_periods * self.period_s,) + times[1:]  # time (the rest: prep)
             phases = [tuple(sp[i].phase_deg for i in idx) for sp in steps_pulses]
             out.append(pw.check_cycle(phases, times, pw.cpmg_orders(len(idx) - 1), rx=rx, pseudo=pseudo,
                                       also_wanted=pw.cpmg_wanted, time_tol_s=self.params.window / 2))
@@ -481,6 +493,7 @@ class CPMGSequence:
             "f0_hz": p.f0_hz, "f_tx_hz": self.f_tx_hz, "f_tx_offset_hz": self.f_tx_hz - p.f0_hz,
             "echo_spacing_s": self.period_s, "samples_per_period": self.samples_per_period,
             "cycles_per_period": self.cycles_per_period, "n_echoes": p.n_echoes, "hahn_periods": p.hahn_periods,
+            "ste_periods": p.ste_periods,
             "first_echo_s": float(self.echo_times_s[0]), "run_s": self.run_s,
             "t90_s": self.p90[1] / self.fs, "t180_s": self.p180[1] / self.fs, "gate_points": len(self.gate),
             "do_divider": self.tr.divider, "do_bits_per_period": self.tr.bits_per_period,
@@ -603,9 +616,12 @@ def check(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> tuple[lis
         probs.append(f"integration {p.integration!r} is not box or matched")
     if p.n_echoes < 1:
         probs.append("n_echoes must be at least 1")
-    if p.hahn_periods < 0:
-        probs.append("hahn_periods must be 0 or more")
+    if p.hahn_periods < 0 or p.ste_periods < 0:
+        probs.append("hahn_periods and ste_periods must be 0 or more")
         return probs, warns, d
+    if p.ste_periods and (p.hahn_periods or p.gradient is not None):
+        probs.append("a stimulated-echo read (ste_periods) takes no Hahn delay and no acquisition gradient: PGSTE's "
+                     "lobes belong to its preparation (nmr_ad3.prep)")
     ncyc = len(PHASE_CYCLES[p.phase_cycle])
     # (the phase cycle itself is checked against the coherence pathways once the program is built:
     # compile_cpmg, CPMGSequence.cycle_check)
@@ -820,9 +836,19 @@ def program_w1(ad3: Any, seq: CPMGSequence, step: CycleStep, trigger: int = api.
     load_w1(ad3, seq.carrier(step), seq.gate_for(step), seq.run_s, seq.params.tx_amplitude_v, seq.fs, trigger)
 
 
-def load_w1(ad3: Any, data: np.ndarray, gate: np.ndarray, run_s: float, amplitude_v: float, rate_hz: float,
+def w1_arrays(data: Any, gate: Any) -> tuple[Any, Any]:
+    """The carrier pattern and the gate as the ctypes arrays the SDK takes (built from numpy in one
+    copy: element by element, 16 Ki points cost about a millisecond, which matters inside a gap)."""
+    conv = lambda a: a if isinstance(a, ctypes.Array) else (c_double * len(a)).from_buffer_copy(
+        np.ascontiguousarray(a, dtype=np.float64).tobytes())
+    return conv(data), conv(gate)
+
+
+def load_w1(ad3: Any, data: Any, gate: Any, run_s: float, amplitude_v: float, rate_hz: float,
             trigger: int) -> None:
-    """W1 as one period of carrier pattern (``data`` at ``rate_hz``) times a whole-run AM gate."""
+    """W1 as one period of carrier pattern (``data`` at ``rate_hz``) times a whole-run AM gate;
+    ``data`` and ``gate`` as numpy arrays or as ``w1_arrays``' ctypes arrays."""
+    data, gate = w1_arrays(data, gate)
     dwf, h, ch = ad3.dwf, ad3.hdwf, c_int(hw.W1)
     car, am = c_int(api.ANALOG_OUT_NODE_CARRIER), c_int(api.ANALOG_OUT_NODE_AM)
     chk = lambda rc, what: api.check(dwf, rc, what)
@@ -832,13 +858,13 @@ def load_w1(ad3: Any, data: np.ndarray, gate: np.ndarray, run_s: float, amplitud
     chk(dwf.FDwfAnalogOutNodeFrequencySet(h, ch, car, c_double(rate_hz)), "carrier rate")
     chk(dwf.FDwfAnalogOutNodeAmplitudeSet(h, ch, car, c_double(amplitude_v)), "carrier amplitude")
     chk(dwf.FDwfAnalogOutNodeOffsetSet(h, ch, car, c_double(0.0)), "carrier offset")
-    chk(dwf.FDwfAnalogOutNodeDataSet(h, ch, car, (c_double * len(data))(*data), c_int(len(data))), "carrier data")
+    chk(dwf.FDwfAnalogOutNodeDataSet(h, ch, car, data, c_int(len(data))), "carrier data")
     chk(dwf.FDwfAnalogOutNodeEnableSet(h, ch, am, c_int(1)), "AM enable")
     chk(dwf.FDwfAnalogOutNodeFunctionSet(h, ch, am, c_ubyte(api.FUNC_CUSTOM)), "AM function")
     chk(dwf.FDwfAnalogOutNodeFrequencySet(h, ch, am, c_double(1.0 / run_s)), "AM frequency")
     chk(dwf.FDwfAnalogOutNodeAmplitudeSet(h, ch, am, c_double(100.0)), "AM amplitude")
     chk(dwf.FDwfAnalogOutNodeOffsetSet(h, ch, am, c_double(-100.0)), "AM offset")
-    chk(dwf.FDwfAnalogOutNodeDataSet(h, ch, am, (c_double * len(gate))(*gate), c_int(len(gate))), "AM data")
+    chk(dwf.FDwfAnalogOutNodeDataSet(h, ch, am, gate, c_int(len(gate))), "AM data")
     chk(dwf.FDwfAnalogOutRunSet(h, ch, c_double(run_s)), "FDwfAnalogOutRunSet")
     chk(dwf.FDwfAnalogOutRepeatSet(h, ch, c_int(1)), "FDwfAnalogOutRepeatSet")
     chk(dwf.FDwfAnalogOutIdleSet(h, ch, c_int(api.ANALOG_OUT_IDLE_OFFSET)), "FDwfAnalogOutIdleSet")
@@ -863,11 +889,14 @@ def program_w2(ad3: Any, seq: CPMGSequence) -> None:
     chk(dwf.FDwfAnalogOutConfigure(h, ch, c_int(1)), "FDwfAnalogOutConfigure(W2)")
 
 
-def _digital_out(ad3: Any, lines: dict[str, np.ndarray], divider: int, run_s: float, trigger: int,
-                 start: bool = True, own: dict[str, tuple[int, int]] | None = None) -> None:
-    """One DigitalOut run: each line a custom channel at ``divider`` and looping, or, for the lines
-    in ``own``, at its own (divider, repetitions) and then its idle level."""
-    own = own or {}
+def _digital_out(ad3: Any, lines: dict[Any, np.ndarray], divider: int, run_s: float, trigger: int,
+                 start: bool = True, own: dict[Any, tuple[int, int]] | None = None,
+                 init: dict[Any, int] | None = None) -> None:
+    """One DigitalOut run: each line (a name, or a spare line's DIO number, idle low) a custom channel
+    at ``divider`` and looping, or, for the lines in ``own``, at its own (divider, repetitions) and then
+    its FIRST bit (bench S9: not the last); a line in ``init`` holds its first bit for that many clock ticks before the rest
+    (``FDwfDigitalOutDividerInitSet``: bench S9, a start delay that drives the first bit, not idle)."""
+    own, init = own or {}, init or {}
     dwf, h = ad3.dwf, ad3.hdwf
     chk = lambda rc, what: api.check(dwf, rc, what)
     chk(dwf.FDwfDigitalOutReset(h), "FDwfDigitalOutReset")
@@ -875,7 +904,9 @@ def _digital_out(ad3: Any, lines: dict[str, np.ndarray], divider: int, run_s: fl
         idle = api.DIGITAL_OUT_IDLE_HIGH if line.safe_level else api.DIGITAL_OUT_IDLE_LOW
         chk(dwf.FDwfDigitalOutIdleSet(h, c_int(line.dio), c_int(idle)), f"FDwfDigitalOutIdleSet({line.name})")
     for name, bits in lines.items():
-        c = c_int(hw.DIO_BY_NAME[name].dio)
+        c = c_int(name if isinstance(name, int) else hw.DIO_BY_NAME[name].dio)
+        if isinstance(name, int):
+            chk(dwf.FDwfDigitalOutIdleSet(h, c, c_int(api.DIGITAL_OUT_IDLE_LOW)), f"FDwfDigitalOutIdleSet(DIO{name})")
         chk(dwf.FDwfDigitalOutEnableSet(h, c, c_int(1)), f"FDwfDigitalOutEnableSet({name})")
         chk(dwf.FDwfDigitalOutTypeSet(h, c, c_int(api.DIGITAL_OUT_TYPE_CUSTOM)), f"FDwfDigitalOutTypeSet({name})")
         dv, reps = own.get(name, (divider, 0))
@@ -883,10 +914,22 @@ def _digital_out(ad3: Any, lines: dict[str, np.ndarray], divider: int, run_s: fl
         chk(dwf.FDwfDigitalOutDataSet(h, c, _pack(bits), c_uint(len(bits))), f"FDwfDigitalOutDataSet({name})")
         if reps:
             chk(dwf.FDwfDigitalOutRepetitionSet(h, c, c_uint(reps)), f"FDwfDigitalOutRepetitionSet({name})")
+        if init.get(name):
+            chk(dwf.FDwfDigitalOutDividerInitSet(h, c, c_uint(init[name])), f"FDwfDigitalOutDividerInitSet({name})")
     chk(dwf.FDwfDigitalOutRunSet(h, c_double(run_s)), "FDwfDigitalOutRunSet")
     chk(dwf.FDwfDigitalOutRepeatSet(h, c_uint(1)), "FDwfDigitalOutRepeatSet")
     chk(dwf.FDwfDigitalOutTriggerSourceSet(h, c_ubyte(trigger)), "FDwfDigitalOutTriggerSourceSet")
     chk(dwf.FDwfDigitalOutConfigure(h, c_int(int(start))), "FDwfDigitalOutConfigure")
+
+
+def _poll_until(ad3: Any, status: Callable[[], int], want: int, what: str, timeout_s: float) -> None:
+    """Poll without sleeping (each AD3 status call takes ~0.12 ms over USB): for the gap's critical
+    path, where a 1 ms sleep between polls costs the gap a millisecond or more."""
+    clock = getattr(ad3.dwf, "host_time", time.perf_counter)
+    end = clock() + timeout_s
+    while status() != want:
+        if clock() > end:
+            raise rec.RecordError(f"{what} did not reach state {want} in {timeout_s} s")
 
 
 def _wait_state(ad3: Any, status: Callable[[], int], want: int, what: str, timeout_s: float = 1.0) -> None:
@@ -902,14 +945,26 @@ def _wait_state(ad3: Any, status: Callable[[], int], want: int, what: str, timeo
 def program_tr(ad3: Any, seq: CPMGSequence, trigger: int = api.TRIGSRC_PC) -> None:
     """Hand the four T/R lines to DigitalOut, put the switch in TX with a one-shot frame, then arm the
     periodic frames on the PC trigger."""
+    tx_preframe(ad3, seq, seq.grad is not None)
+    tr = seq.tr
+    lines, own = dict(tr.lines), {}
+    if seq.grad is not None:                        # one tau1 pattern each, twice, on their own divider
+        lines.update(seq.grad.lines)
+        own = {name: (seq.grad.divider, seq.grad.repetition) for name in GRAD_LINES}
+    _digital_out(ad3, lines, tr.divider, seq.run_s, trigger, own=own)
+
+
+def tx_preframe(ad3: Any, seq: CPMGSequence, grad: bool) -> None:
+    """The T/R lines (and with ``grad`` the gradient lines, held low) handed to DigitalOut, and the
+    switch put in TX with a one-shot frame; DigitalOut is left stopped."""
     dwf, h = ad3.dwf, ad3.hdwf
     chk = lambda rc, what: api.check(dwf, rc, what)
     tr = seq.tr
     fdo = seq.fs / tr.divider
     npre = len(tr.preframe["AD3_SPI_CS"])
-    release = TR_MASK | (GRAD_MASK if seq.grad is not None else 0)
+    release = TR_MASK | (GRAD_MASK if grad else 0)
     pre = dict(tr.preframe)
-    if seq.grad is not None:                        # the gradient lines too, held low through the pre-frame
+    if grad:                                        # the gradient lines too, held low through the pre-frame
         pre.update({name: np.zeros(npre, np.uint8) for name in GRAD_LINES})
     # 1. DigitalOut takes the lines, stopped: an AD3 DigitalOut idle level drives only a channel that
     #    is enabled, so the pre-frame's channels are set up first and hold their safe idle levels
@@ -929,11 +984,6 @@ def program_tr(ad3: Any, seq: CPMGSequence, trigger: int = api.TRIGSRC_PC) -> No
         return sts.value
 
     _wait_state(ad3, do_state, api.DWF_STATE_DONE, "the TX pre-frame")
-    lines, own = dict(tr.lines), {}
-    if seq.grad is not None:                        # one tau1 pattern each, twice, on their own divider
-        lines.update(seq.grad.lines)
-        own = {name: (seq.grad.divider, seq.grad.repetition) for name in GRAD_LINES}
-    _digital_out(ad3, lines, tr.divider, seq.run_s, trigger, own=own)
 
 
 # ------------------------------------------------------------------ one scan
@@ -948,6 +998,8 @@ class ScanData:
     report: rec.StreamReport
     attempts: int
     reload_s: float | None = None         # after a preparation: the PC trigger to W1 re-armed (host time)
+    extra_receiver_deg: float = 0.0       # a preparation's cycle step adds this to the receiver phase
+    record_lead_s: float = 0.0            # how much earlier than W1 the record started (its trigger's)
 
 
 def _windows(t: np.ndarray, centres: np.ndarray, width: float) -> np.ndarray:
@@ -983,21 +1035,21 @@ class SegmentError(rec.RecordError):
 
 
 def acquire_scan(ad3: Any, seq: CPMGSequence, step: CycleStep, recorder: rec.Recorder | None = None,
-                 prep: Any = None) -> ScanData:
+                 prep: Any = None, prep_step: int = 0) -> ScanData:
     """One scan: arm W1, the T/R frames and the record on the PC trigger, trigger, wait, read; the
     device is put back in its safe state whatever happens.  Repeated up to ``max_retries`` times
     if the stream is not whole.
 
     With ``prep`` (a compiled preparation segment, ``nmr_ad3.prep``): the record and the T/R frames
-    are armed on W2's start (``trigsrcAnalogOut2``) before the PC trigger, after the TX pre-frame, so
-    the switch stays in TX through the preparation; the preparation arms W1 with its own pulses and
-    W2 with the gap as its wait, both on the PC trigger; once W1 has played the preparation the host
-    reloads it with the acquisition, armed on W2's start.  If that reload ends less than
+    are armed on the gap's end (``prep.trigger``: W2's start, or DigitalIn's detector on a DigitalOut
+    edge) before the PC trigger, after the TX pre-frame, so the switch stays in TX through the
+    preparation; the preparation arms W1 with its own pulses (and its timer) on the PC trigger; once
+    W1 has played the preparation the host reloads it with the acquisition, armed on the gap's end.  If that reload ends less than
     ``prep.margin_s`` before the gap does, the scan is refused (``SegmentError``) and repeated."""
     p = seq.params
     r = recorder or rec.Recorder(ad3)
     last: Exception | None = None
-    trig = api.TRIGSRC_PC if prep is None else api.TRIGSRC_ANALOG_OUT_2
+    trig = api.TRIGSRC_PC if prep is None else prep.trigger
     reload_s = None
     for attempt in range(1, p.max_retries + 2):
         try:
@@ -1011,15 +1063,16 @@ def acquire_scan(ad3: Any, seq: CPMGSequence, step: CycleStep, recorder: rec.Rec
                 r.start(st, dm)
                 api.check(ad3.dwf, ad3.dwf.FDwfDeviceTriggerPC(ad3.hdwf), "FDwfDeviceTriggerPC")
             else:
-                program_tr(ad3, seq, trigger=trig)
-                prep.arm(ad3)
+                prep.arm_lines(ad3, seq)                # the T/R frames on the gap's end (and what else it times)
+                prep.arm(ad3, prep_step)
+                payload = w1_arrays(seq.carrier(step), seq.gate_for(step, prep.echo_factor(prep_step)))   # before the gap
                 r.start(st, dm)
                 clock = getattr(ad3.dwf, "host_time", time.perf_counter)    # the mock gives its virtual clock
                 t0 = clock()
                 api.check(ad3.dwf, ad3.dwf.FDwfDeviceTriggerPC(ad3.hdwf), "FDwfDeviceTriggerPC")
-                _wait_state(ad3, lambda: _ao_state(ad3), api.DWF_STATE_DONE, "the preparation",
+                _poll_until(ad3, lambda: _ao_state(ad3), api.DWF_STATE_DONE, "the preparation",
                             timeout_s=max(1.0, 2 * prep.run_s))
-                program_w1(ad3, seq, step, trigger=trig)
+                load_w1(ad3, *payload, seq.run_s, p.tx_amplitude_v, seq.fs, trig)
                 armed = clock() - t0
                 reload_s = armed
                 if armed > prep.wait_s - prep.margin_s:
@@ -1038,7 +1091,9 @@ def acquire_scan(ad3: Any, seq: CPMGSequence, step: CycleStep, recorder: rec.Rec
             else:
                 ref = reference_phase(seq, step, iq, t)
             _wait_state(ad3, lambda: _ao_state(ad3), api.DWF_STATE_DONE, "W1's run", timeout_s=max(1.0, seq.run_s))
-            return ScanData(step, iq, t, ref, ref_iq, ref_t, report, attempt, reload_s)
+            return ScanData(step, iq, t, ref, ref_iq, ref_t, report, attempt, reload_s,
+                            prep.receiver_deg(prep_step) if prep is not None else 0.0,
+                            prep.record_lead_s if prep is not None else 0.0)
         except (rec.StreamError, SegmentError) as exc:
             last = exc
         finally:
@@ -1115,7 +1170,7 @@ def pulse_check(seq: CPMGSequence, scan: ScanData, phase_tol_deg: float = 3.0, a
         pw = np.abs(z) ** 2
         centroid = float((t[idx] * pw).sum() / pw.sum()) if pw.sum() > 0 else float("nan")
         perr = math.degrees(np.angle(s * np.exp(-1j * (math.radians(q.phase_deg) + scan.reference_rad))))
-        expect = q.centre_s + (SPLIT_RECORD_LEAD_S if scan.reload_s is not None else 0.0)
+        expect = q.centre_s + scan.record_lead_s
         key = q.kind
         if key not in first_amp:
             first_amp[key] = amp / q.amplitude
@@ -1224,7 +1279,7 @@ def process(seq: CPMGSequence, scans: list[ScanData], template: tuple[np.ndarray
     idx = _windows(t, centres, p.window)
     rotated = []
     for s in scans:
-        rot = np.exp(-1j * (s.reference_rad + math.radians(s.step.receiver_deg)))
+        rot = np.exp(-1j * (s.reference_rad + math.radians(s.step.receiver_deg + s.extra_receiver_deg)))
         rotated.append(s.iq[:n] * rot)
     rotated = np.array(rotated)
     win = rotated[:, idx]                                  # (scans, echoes, L)
@@ -1330,6 +1385,10 @@ def run_cpmg(ad3: Any, params: CPMGParams, progress: Callable[[int, ScanData], A
     acquisition; it compiles against the acquisition (``prep.compile(seq)``)."""
     seq = compile_cpmg(params, read_limits(ad3))
     segment = prep.compile(seq) if prep is not None else None
+    n_prep = segment.n_steps if segment is not None else 1
+    if params.n_scans % (len(seq.steps) * n_prep):
+        raise SequenceError([f"n_scans = {params.n_scans} is not a whole number of the {len(seq.steps)}-step acquisition "
+                             f"cycle times the preparation's {n_prep} steps"])
     sleep = getattr(ad3, "_sleep", time.sleep)
     r = rec.Recorder(ad3)
     scans: list[ScanData] = []
@@ -1340,7 +1399,7 @@ def run_cpmg(ad3: Any, params: CPMGParams, progress: Callable[[int, ScanData], A
             if wait > 0:
                 sleep(wait)
         last_start = time.monotonic()
-        s = acquire_scan(ad3, seq, seq.steps[i % len(seq.steps)], r, segment)
+        s = acquire_scan(ad3, seq, seq.steps[i % len(seq.steps)], r, segment, (i // len(seq.steps)) % n_prep)
         scans.append(s)
         if progress is not None:
             progress(i, s)
