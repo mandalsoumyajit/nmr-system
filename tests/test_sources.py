@@ -65,7 +65,10 @@ def test_constants_match_dwf_h():
                           ("filterDecimate", api.FILTER_DECIMATE), ("filterAverage", api.FILTER_AVERAGE),
                           ("trigsrcNone", api.TRIGSRC_NONE), ("trigsrcAnalogOut1", api.TRIGSRC_ANALOG_OUT_1),
                           ("funcSine", api.FUNC_SINE), ("funcCustom", api.FUNC_CUSTOM),
-                          ("DwfStateArmed", api.DWF_STATE_ARMED), ("DwfStateDone", api.DWF_STATE_DONE)):
+                          ("DwfStateArmed", api.DWF_STATE_ARMED), ("DwfStateDone", api.DWF_STATE_DONE),
+                          ("DwfStateReady", api.DWF_STATE_READY), ("DwfStateRunning", api.DWF_STATE_RUNNING),
+                          ("DwfStateConfig", api.DWF_STATE_CONFIG), ("DwfStatePrefill", api.DWF_STATE_PREFILL),
+                          ("trigsrcPC", api.TRIGSRC_PC), ("trigsrcDigitalOut", api.TRIGSRC_DIGITAL_OUT)):
         m = re.search(r"\b" + c_name + r"\s*=\s*(\d+)", h)
         assert m, f"{c_name} is not in dwf.h"
         assert int(m.group(1)) == value, c_name

@@ -210,7 +210,7 @@ def test_the_mock_rejects_what_the_real_library_would():
     with pytest.raises(TypeError):                             # wrong argument count
         dwf.FDwfDeviceClose()
     with pytest.raises(AttributeError):                        # not declared in PROTOTYPES
-        dwf.FDwfAnalogInStatusRecord
+        dwf.FDwfAnalogImpedanceStatus
     n = c_int()
     assert dwf.FDwfEnum(c_int(0), byref(n)) == 1 and n.value == 1
     assert dwf.FDwfAnalogIOChannelNodeStatus(h, c_int(0), c_int(1), byref(c_double())) == 0   # no such handle

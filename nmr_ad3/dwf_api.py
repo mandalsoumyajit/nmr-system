@@ -65,11 +65,17 @@ ACQMODE_RECORD = 3
 FILTER_DECIMATE = 0
 FILTER_AVERAGE = 1
 TRIGSRC_NONE = 0
+TRIGSRC_PC = 1
+TRIGSRC_DIGITAL_OUT = 6
 TRIGSRC_ANALOG_OUT_1 = 7
 FUNC_SINE = 1
 FUNC_CUSTOM = 30
+DWF_STATE_READY = 0
 DWF_STATE_ARMED = 1
 DWF_STATE_DONE = 2
+DWF_STATE_RUNNING = 3
+DWF_STATE_CONFIG = 4
+DWF_STATE_PREFILL = 5
 
 # DWFERC (FDwfGetLastError)
 DWFERC_NO_ERC = 0
@@ -131,6 +137,7 @@ PROTOTYPES: dict[str, tuple[Any, ...]] = {
     "FDwfAnalogInStatusData16": (c_int, c_int, P_SHORT, c_int, c_int),
     "FDwfAnalogInStatusRecord": (c_int, P_INT, P_INT, P_INT),
     "FDwfAnalogInStatusSamplesValid": (c_int, P_INT),
+    "FDwfAnalogInFrequencyInfo": (c_int, P_DOUBLE, P_DOUBLE),
     "FDwfAnalogInFrequencySet": (c_int, c_double),
     "FDwfAnalogInFrequencyGet": (c_int, P_DOUBLE),
     "FDwfAnalogInBufferSizeSet": (c_int, c_int),
@@ -139,9 +146,11 @@ PROTOTYPES: dict[str, tuple[Any, ...]] = {
     "FDwfAnalogInChannelRangeSet": (c_int, c_int, c_double),
     "FDwfAnalogInChannelRangeGet": (c_int, c_int, P_DOUBLE),
     "FDwfAnalogInChannelOffsetSet": (c_int, c_int, c_double),
+    "FDwfAnalogInChannelOffsetGet": (c_int, c_int, P_DOUBLE),
     "FDwfAnalogInChannelFilterSet": (c_int, c_int, c_int),
     "FDwfAnalogInAcquisitionModeSet": (c_int, c_int),
     "FDwfAnalogInRecordLengthSet": (c_int, c_double),
+    "FDwfAnalogInRecordLengthGet": (c_int, P_DOUBLE),
     "FDwfAnalogInTriggerSourceSet": (c_int, c_ubyte),
     "FDwfAnalogInTriggerPositionSet": (c_int, c_double),
     # AnalogOut playback (the S3 spikes)
@@ -153,6 +162,7 @@ PROTOTYPES: dict[str, tuple[Any, ...]] = {
     "FDwfAnalogOutRepeatSet": (c_int, c_int, c_int),
     "FDwfAnalogOutWaitSet": (c_int, c_int, c_double),
     "FDwfAnalogOutTriggerSourceSet": (c_int, c_int, c_ubyte),
+    "FDwfDeviceTriggerPC": (c_int,),
     "FDwfAnalogOutStatus": (c_int, c_int, P_UBYTE),
 }
 

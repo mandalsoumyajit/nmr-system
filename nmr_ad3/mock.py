@@ -15,7 +15,13 @@ What is modelled:
   DigitalIO output enable / value / input readback, DigitalOut idle levels;
 * ``DwfParamOnClose`` on close (shutdown: supplies off, outputs released);
 * fault injection: ``fail[name] = (erc, message)`` makes that call fail; ``vplus_error_v`` offsets
-  the V+ readback (a sagging or shorted supply).
+  the V+ readback (a sagging or shorted supply);
+* AnalogIn record mode (WP4): rate quantised to f_sys / N, the 5 V / 50 V ranges, record length,
+  no trigger or a trigger on W1's start; a virtual clock that advances ``ai_poll_s`` per status
+  poll; W1 looped back into CH1 when it plays a sine (``ai_signal`` replaces it), with
+  ``ai_noise_v`` of noise; and the stream's faults as the bench showed them: ``ai_lost`` and
+  ``ai_corrupt`` ({sample index: count}, reported by FDwfAnalogInStatusRecord) and
+  ``ai_drop_pages`` (sample indices where a 64 Ki-sample FIFO page vanishes with no report).
 
 Assumptions, to check on the bench (S1): when a pin is enabled in DigitalIO, DigitalIO sets it;
 otherwise a configured DigitalOut idle level does; otherwise it reads 0 (the AFE pulls the gradient
@@ -29,6 +35,8 @@ from __future__ import annotations
 import ctypes
 from dataclasses import dataclass, field
 from typing import Any, Callable
+
+import numpy as np
 
 from . import dwf_api as api
 
@@ -70,6 +78,8 @@ class _Handle:
     analog_io: _Instr = field(default_factory=_Instr)
     digital_io: _Instr = field(default_factory=_Instr)
     digital_out: _Instr = field(default_factory=_Instr)
+    analog_in: _Instr = field(default_factory=_Instr)
+    ai_run: dict = field(default_factory=dict)          # the running record, if any
     io_status: dict = field(default_factory=dict)       # last FDwf...Status snapshot
 
 
@@ -93,6 +103,14 @@ class MockDWF:
         self.vplus_load_a = 0.0         # nothing on the header
         self._vplus_on_at: float | None = None
         self.clock_s = 0.0
+        self.ai_poll_s = 0.002
+        self.ai_signal: Callable[[int, np.ndarray, float], np.ndarray] | None = None
+        self.ai_noise_v = 0.0
+        self.ai_lost: dict[int, int] = {}
+        self.ai_corrupt: dict[int, int] = {}
+        self.ai_drop_pages: list[int] = []
+        self._ai_rng = np.random.default_rng(1)
+        self._ao_started_at: dict[int, float] = {}
         self._next_handle = 1
         self._enum_config_device = 0
         self._last_error: tuple[int, str] = (api.DWFERC_NO_ERC, "")
@@ -317,8 +335,26 @@ class MockDWF:
         for c, a in h.analog_out.items():
             if a in aos:
                 a.applied = dict(a.pending, running=bool(_val(start)))
+                if _val(start):
+                    self._ao_started_at[c] = self.clock_s
                 self.timeline.append(("analog_out", c, self.analog_out_v(_val(hdwf), c), bool(_val(start))))
         return True
+
+    def _FDwfAnalogOutNodeFrequencySet(self, hdwf: Any, ch: Any, node: Any, v: Any) -> bool:
+        return self._ao_set(hdwf, ch, f"node{_val(node)}_frequency", _val(v))
+
+    def _FDwfAnalogOutNodeFrequencyGet(self, hdwf: Any, ch: Any, node: Any, pv: Any) -> bool:
+        aos = self._ao(hdwf, ch)
+        if aos is None:
+            return self._error(0x11, "invalid channel")
+        _out(pv, float(aos[0].pending.get(f"node{_val(node)}_frequency", 1000.0)))
+        return True
+
+    def _FDwfAnalogOutRunSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
+        return self._ao_set(hdwf, ch, "run_s", _val(v))
+
+    def _FDwfAnalogOutRepeatSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
+        return self._ao_set(hdwf, ch, "repeat", _val(v))
 
     def analog_out_v(self, hdwf: int, ch: int) -> float:
         """The idle output voltage of an AnalogOut channel as applied (0 V when never configured)."""
@@ -326,6 +362,187 @@ class MockDWF:
         if not a or a.get("idle", api.ANALOG_OUT_IDLE_OFFSET) == api.ANALOG_OUT_IDLE_DISABLE:
             return 0.0
         return float(a.get(f"node{api.ANALOG_OUT_NODE_CARRIER}_offset", 0.0))
+
+    # --- AnalogIn (record mode) ----------------------------------------------------------
+    def _ai_set(self, hdwf: Any, key: str, value: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        h.analog_in.pending[key] = value
+        return True
+
+    def _ai_get(self, h: _Handle, key: str, default: Any) -> Any:
+        return h.analog_in.pending.get(key, h.analog_in.applied.get(key, default))
+
+    def _FDwfAnalogInReset(self, hdwf: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        h.analog_in.pending = {}
+        h.ai_run = {}
+        return True
+
+    def _FDwfAnalogInChannelEnableSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
+        return self._ai_set(hdwf, f"ch{_val(ch)}_enable", _val(v))
+
+    def _FDwfAnalogInChannelRangeSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
+        return self._ai_set(hdwf, f"ch{_val(ch)}_range", 5.0 if _val(v) <= 5.0 else 50.0)
+
+    def _FDwfAnalogInChannelOffsetSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
+        return self._ai_set(hdwf, f"ch{_val(ch)}_offset", float(_val(v)))
+
+    def _FDwfAnalogInChannelFilterSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
+        return self._ai_set(hdwf, f"ch{_val(ch)}_filter", _val(v))
+
+    def _sysclk(self) -> float:
+        return float(self.params.get(api.DWF_PARAM_FREQUENCY, 100_000_000))
+
+    def _FDwfAnalogInFrequencyInfo(self, hdwf: Any, pmin: Any, pmax: Any) -> bool:
+        if self._h(hdwf) is None:
+            return self._error(0x10, "invalid handle")
+        _out(pmin, self._sysclk() / 2 ** 31)
+        _out(pmax, self._sysclk())
+        return True
+
+    def _FDwfAnalogInFrequencySet(self, hdwf: Any, v: Any) -> bool:
+        n = max(1, round(self._sysclk() / float(_val(v))))
+        return self._ai_set(hdwf, "fs", self._sysclk() / n)
+
+    def _FDwfAnalogInFrequencyGet(self, hdwf: Any, pv: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        _out(pv, float(self._ai_get(h, "fs", self._sysclk())))
+        return True
+
+    def _FDwfAnalogInChannelRangeGet(self, hdwf: Any, ch: Any, pv: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        _out(pv, float(self._ai_get(h, f"ch{_val(ch)}_range", 5.0)))
+        return True
+
+    def _FDwfAnalogInChannelOffsetGet(self, hdwf: Any, ch: Any, pv: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        _out(pv, float(self._ai_get(h, f"ch{_val(ch)}_offset", 0.0)))
+        return True
+
+    def _FDwfAnalogInAcquisitionModeSet(self, hdwf: Any, v: Any) -> bool:
+        return self._ai_set(hdwf, "mode", _val(v))
+
+    def _FDwfAnalogInRecordLengthSet(self, hdwf: Any, v: Any) -> bool:
+        return self._ai_set(hdwf, "length_s", float(_val(v)))
+
+    def _FDwfAnalogInRecordLengthGet(self, hdwf: Any, pv: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        _out(pv, float(self._ai_get(h, "length_s", 0.0)))
+        return True
+
+    def _FDwfAnalogInTriggerSourceSet(self, hdwf: Any, v: Any) -> bool:
+        return self._ai_set(hdwf, "trigger", _val(v))
+
+    def _FDwfAnalogInTriggerPositionSet(self, hdwf: Any, v: Any) -> bool:
+        return self._ai_set(hdwf, "trigger_position_s", float(_val(v)))
+
+    def _FDwfAnalogInConfigure(self, hdwf: Any, reconfigure: Any, start: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        if _val(reconfigure) or not h.analog_in.applied:
+            h.analog_in.applied = dict(h.analog_in.applied, **h.analog_in.pending)
+        if _val(start):
+            a = h.analog_in.applied
+            if a.get("mode") != api.ACQMODE_RECORD:
+                return self._error(0x11, "the mock models record mode only")
+            fs = float(a.get("fs", self._sysclk()))
+            h.ai_run = {"fs": fs, "expected": int(round(float(a.get("length_s", 0.0)) * fs)), "next": 0,
+                        "t_start": self.clock_s, "t_trig": None if a.get("trigger", 0) else self.clock_s,
+                        "idx": np.zeros(0, np.int64), "lost": 0, "corrupt": 0, "done": False}
+            self.timeline.append(("analog_in", "start", fs))
+        return True
+
+    def _ai_volts(self, h: _Handle, ch: int, n: np.ndarray, fs: float) -> np.ndarray:
+        if self.ai_signal is not None:
+            v = np.asarray(self.ai_signal(ch, n, fs), dtype=np.float64)
+        else:
+            v = np.zeros(len(n))
+            w1 = h.analog_out[0].applied
+            node = api.ANALOG_OUT_NODE_CARRIER
+            if ch == 0 and w1.get("running") and w1.get(f"node{node}_func") == api.FUNC_SINE:
+                t0 = self._ao_started_at.get(0, 0.0) - h.ai_run["t_trig"]
+                f = float(w1.get(f"node{node}_frequency", 1000.0))
+                v = float(w1.get(f"node{node}_amplitude", 0.0)) * np.sin(2 * np.pi * f * (n / fs - t0)) \
+                    + float(w1.get(f"node{node}_offset", 0.0))
+        if self.ai_noise_v:
+            v = v + self._ai_rng.normal(0.0, self.ai_noise_v, len(n))
+        return v
+
+    def _FDwfAnalogInStatus(self, hdwf: Any, read: Any, psts: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        r = h.ai_run
+        if not r:
+            _out(psts, api.DWF_STATE_READY)
+            return True
+        self.clock_s += self.ai_poll_s
+        if r["t_trig"] is None:
+            started = self._ao_started_at.get(0)
+            if (h.analog_in.applied.get("trigger") == api.TRIGSRC_ANALOG_OUT_1 and started is not None
+                    and started >= r["t_start"] and h.analog_out[0].applied.get("running")):
+                r["t_trig"] = started
+            else:
+                _out(psts, api.DWF_STATE_ARMED)
+                return True
+        total = min(r["expected"], int((self.clock_s - r["t_trig"]) * r["fs"]))
+        keep = np.arange(r["next"], total, dtype=np.int64)
+        lost = corrupt = 0
+        for at in self.ai_drop_pages:                   # vanish, unreported
+            keep = keep[(keep < at) | (keep >= at + 65536)]
+        for at, n in self.ai_lost.items():              # vanish, reported
+            if r["next"] <= at < total:
+                lost += n
+            keep = keep[(keep < at) | (keep >= at + n)]
+        for at, n in self.ai_corrupt.items():
+            if r["next"] <= at < total:
+                corrupt += n
+        r.update(next=total, idx=keep, lost=lost, corrupt=corrupt)
+        if total >= r["expected"] and len(keep) == 0:
+            r["done"] = True
+        _out(psts, api.DWF_STATE_DONE if r["done"] else api.DWF_STATE_RUNNING)
+        return True
+
+    def _FDwfAnalogInStatusRecord(self, hdwf: Any, pavail: Any, plost: Any, pcorrupt: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        r = h.ai_run
+        _out(pavail, int(len(r.get("idx", ()))))
+        _out(plost, int(r.get("lost", 0)))
+        _out(pcorrupt, int(r.get("corrupt", 0)))
+        if r and r["next"] >= r["expected"] and len(r["idx"]) == 0:
+            r["done"] = True
+        return True
+
+    def _FDwfAnalogInStatusData16(self, hdwf: Any, ch: Any, buf: Any, first: Any, n: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        r, c, i0, k = h.ai_run, _val(ch), _val(first), _val(n)
+        idx = r["idx"][i0:i0 + k]
+        if len(idx) != k:
+            return self._error(0x11, "more samples asked for than are available")
+        a = h.analog_in.applied
+        rng, off = float(a.get(f"ch{c}_range", 5.0)), float(a.get(f"ch{c}_offset", 0.0))
+        codes = np.clip(np.round((self._ai_volts(h, c, idx, r["fs"]) - off) / rng * 65536), -32768, 32767)
+        np.ctypeslib.as_array(buf, shape=(k,))[:] = codes.astype(np.int16)
+        if c == 0 and i0 + k >= len(r["idx"]) and r["next"] >= r["expected"]:
+            pass
+        return True
 
     # --- AnalogIO ------------------------------------------------------------------------
     def _FDwfAnalogIOReset(self, hdwf: Any) -> bool:
