@@ -1,0 +1,109 @@
+{
+ "board": "NMR_Probe_Aux_Top",
+ "board_sha256": "b39e2f560d86257efbc2b7a88977cca7bd7fed3a732867e2e97b31681d32f21a",
+ "vendor": "JLCPCB",
+ "smt_sides": "none",
+ "counts": {
+  "smt_top": 0,
+  "smt_bottom": 0,
+  "smt_total": 0,
+  "bom_groups": 0,
+  "hand_solder": 1,
+  "not_listed": 3,
+  "catalog_parts": 1
+ },
+ "headers": {
+  "BOM": [
+   "Comment",
+   "Designator",
+   "Footprint",
+   "JLCPCB Part #（optional）"
+  ],
+  "CPL": [
+   "Designator",
+   "Mid X",
+   "Mid Y",
+   "Layer",
+   "Rotation"
+  ]
+ },
+ "files": [],
+ "coordinate_system": "KiCad absolute origin, mm, +X right, +Y up (Y negative); the Gerbers' frame when plotted without the drill/place file origin. Bottom placements are not mirrored.",
+ "rotation": "KiCad's position-file rotation normalised to [0, 360); no vendor-library offsets applied.",
+ "native_cross_check": {
+  "native": true,
+  "compared": 0,
+  "max_position_error_mm": 0.0
+ },
+ "build_checks": {
+  "erc_errors": 0,
+  "erc_warnings": 0,
+  "drc_errors": 0,
+  "drc_warnings": 0,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_drc_checks": 0,
+  "ignored_erc_checks": 0,
+  "sch_layout": 0
+ },
+ "problems": [],
+ "open_items": [
+  {
+   "refs": "J_AUX_TOP",
+   "comment": "Pin header 2x2 2.54mm vertical",
+   "item": "generic part; one board takes a header and its stacking partner a matching socket or a long-pin header: confirm which"
+  }
+ ],
+ "smt_without_lcsc_part": [],
+ "assumed_ratings": [],
+ "notes": [
+  {
+   "refs": "J_AUX_TOP",
+   "note": "non-magnetic (brass, no steel) if it sits near the magnet"
+  }
+ ],
+ "origin_offsets": [],
+ "hand_solder": [
+  {
+   "ref": "J_AUX_TOP",
+   "value": "Stack_2x2_From_Main",
+   "footprint": "PinHeader_2x02_P2.54mm_Vertical"
+  }
+ ],
+ "not_listed": [
+  {
+   "ref": "L_GTOP_L2",
+   "value": "Top_Turn1_L2_In1Cu",
+   "footprint": "Gradient_Turn_L2_In1Cu",
+   "attrs": [
+    "through_hole",
+    "board_only",
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "L_GTOP_L3",
+   "value": "Top_Turn2_L3_In2Cu",
+   "footprint": "Gradient_Turn_L3_In2Cu",
+   "attrs": [
+    "through_hole",
+    "board_only",
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "L_GTOP_L4",
+   "value": "Top_Turn3_L4_BCu",
+   "footprint": "Gradient_Turn_L4_BCu",
+   "attrs": [
+    "through_hole",
+    "board_only",
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  }
+ ],
+ "ready_files": true
+}

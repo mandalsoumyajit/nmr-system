@@ -1,0 +1,79 @@
+[
+ {
+  "ref": "J_AUX_TOP",
+  "value": "Stack_2x2_From_Main",
+  "lib_id": "Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical",
+  "side": "Top",
+  "x": 134.73,
+  "y": 109.23,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 1.8031222920256964,
+  "name": "PinHeader_2x02_P2.54mm_Vertical",
+  "smd": false,
+  "listed": true,
+  "catalog": "Pin header 2x2 2.54mm vertical"
+ },
+ {
+  "ref": "L_GTOP_L2",
+  "value": "Top_Turn1_L2_In1Cu",
+  "lib_id": "NMR_Custom:Gradient_Turn_L2_In1Cu",
+  "side": "Top",
+  "x": 100.0,
+  "y": 100.0,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole",
+   "board_only",
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 28.0,
+  "name": "Gradient_Turn_L2_In1Cu",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "L_GTOP_L3",
+  "value": "Top_Turn2_L3_In2Cu",
+  "lib_id": "NMR_Custom:Gradient_Turn_L3_In2Cu",
+  "side": "Top",
+  "x": 100.0,
+  "y": 100.0,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole",
+   "board_only",
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 28.0,
+  "name": "Gradient_Turn_L3_In2Cu",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "L_GTOP_L4",
+  "value": "Top_Turn3_L4_BCu",
+  "lib_id": "NMR_Custom:Gradient_Turn_L4_BCu",
+  "side": "Top",
+  "x": 100.0,
+  "y": 100.0,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole",
+   "board_only",
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 28.0,
+  "name": "Gradient_Turn_L4_BCu",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ }
+]

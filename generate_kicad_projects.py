@@ -45,6 +45,7 @@ import pcbnew  # noqa: E402  (KiCad's own Python: run this script with KiCad's p
 from pcbgen import afe_board, custom_parts, netlist, probe_boards  # noqa: E402
 from pcbgen.timing import stage, summary  # noqa: E402
 from pcbgen import gate  # noqa: E402
+from pcbgen import fab  # noqa: E402
 from pcbgen import board as pcb_board  # noqa: E402
 from pcbgen.project import DATE, DESIGN_RULES, NETCLASS_PATTERNS, NETCLASSES, REV, write_dru, write_project  # noqa: E402
 
@@ -2459,6 +2460,14 @@ def main() -> None:
         # only a build of every board is a gate record: a partial build cannot vouch for the rest
         if which == {"main", "aux", "afe"}:
             gate.record(p["name"], res)
+        # the assembly files (BOM, CPL) for the board as checked: kicad/<project>/assembly/
+        with stage(f"assembly: {p['name']}"):
+            rec = fab.export_assembly(p["dir"], p["name"], {k: res.get(k) for k in gate.CHECK_KEYS})
+        c = rec["counts"]
+        print(f"   [{p['name']}] assembly: {c['smt_total']} SMT ({c['smt_top']} top / {c['smt_bottom']} bottom), "
+              f"{c['bom_groups']} BOM rows, {c['hand_solder']} hand-solder, {len(rec['open_items'])} open items")
+        for m in rec["problems"]:
+            print(f"   [assembly] PROBLEM {m}")
     print("   [time] totals: " + summary())
     ok = sorted(probe_boards.Router.OK_EXPANDED)
     if ok:
