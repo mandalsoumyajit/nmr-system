@@ -342,5 +342,39 @@
   ],
   "w1_idle_at_f0_nV": 95.05584108167707,
   "w1_idle_10_30MHz_nV": 98.24015747792002
+ },
+ "idle_noise_by_range": {
+  "low range: carrier 1.0 V, AM -100 %, running": {
+   "carrier_V": 1.0,
+   "running": true,
+   "at_f0_median_nV": 175.2883140575958,
+   "w1_share_nV": 119.71275619995171,
+   "line_at_f0_uV": 507.17128041623477,
+   "10_30MHz_nV": 213.759431333401
+  },
+  "high range: carrier 2.4 V, AM -100 %, running": {
+   "carrier_V": 2.4,
+   "running": true,
+   "at_f0_median_nV": 173.0894666809685,
+   "w1_share_nV": 116.46937120005778,
+   "line_at_f0_uV": 861.0940590730802,
+   "10_30MHz_nV": 276.2361755743542
+  },
+  "high range: carrier 5.0 V, AM -100 %, running": {
+   "carrier_V": 5.0,
+   "running": true,
+   "at_f0_median_nV": 170.24580645559175,
+   "w1_share_nV": 112.19975743088548,
+   "line_at_f0_uV": 1684.6428827985653,
+   "10_30MHz_nV": 457.1971181945679
+  },
+  "high range: carrier 2.4 V configured, stopped (idle)": {
+   "carrier_V": 2.4,
+   "running": false,
+   "at_f0_median_nV": 175.08163197967846,
+   "w1_share_nV": 119.40991922157181,
+   "line_at_f0_uV": 20.075024288007018,
+   "10_30MHz_nV": 168.95039440789023
+  }
  }
 }

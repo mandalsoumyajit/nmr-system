@@ -148,9 +148,67 @@ def floor_only() -> None:
     print(f"wrote {path}")
 
 
+def w1_am_zero(d, h, carrier_v: float, run: bool = True) -> None:
+    """W1 as a pulse sequence leaves it between pulses: the carrier at f0 with `carrier_v` of
+    amplitude (which picks the output range: the AD3's AWG has a +-1.25 V and a +-5 V range), the AM
+    node holding the envelope at -100 %, so the output is nominally zero."""
+    ch = c_int(0)
+    car, am = c_int(api.ANALOG_OUT_NODE_CARRIER), c_int(api.ANALOG_OUT_NODE_AM)
+    for rc, what in (
+        (d.FDwfAnalogOutReset(h, ch), "AO reset"),
+        (d.FDwfAnalogOutIdleSet(h, ch, c_int(api.ANALOG_OUT_IDLE_OFFSET)), "AO idle offset"),
+        (d.FDwfAnalogOutNodeEnableSet(h, ch, car, c_int(1)), "carrier enable"),
+        (d.FDwfAnalogOutNodeFunctionSet(h, ch, car, c_ubyte(api.FUNC_SINE)), "carrier sine"),
+        (d.FDwfAnalogOutNodeFrequencySet(h, ch, car, c_double(F0)), "carrier f0"),
+        (d.FDwfAnalogOutNodeAmplitudeSet(h, ch, car, c_double(carrier_v)), "carrier amplitude"),
+        (d.FDwfAnalogOutNodeOffsetSet(h, ch, car, c_double(0.0)), "carrier offset"),
+        (d.FDwfAnalogOutNodeEnableSet(h, ch, am, c_int(1)), "AM enable"),
+        (d.FDwfAnalogOutNodeFunctionSet(h, ch, am, c_ubyte(api.FUNC_DC)), "AM DC"),
+        (d.FDwfAnalogOutNodeAmplitudeSet(h, ch, am, c_double(0.0)), "AM amplitude"),
+        (d.FDwfAnalogOutNodeOffsetSet(h, ch, am, c_double(-100.0)), "AM -100 %"),
+        (d.FDwfAnalogOutRunSet(h, ch, c_double(0.0)), "AO continuous"),
+        (d.FDwfAnalogOutConfigure(h, ch, c_int(1 if run else 0)), "AO configure"),
+    ):
+        api.check(d, rc, what)
+
+
+def ranges() -> None:
+    """``python spikes/w1_characterise.py range``, loopback connected: W1's idle noise at f0 in
+    each output range, in the states a sequence leaves it in."""
+    path = ROOT / "results" / "w1_characterise.json"
+    out = json.loads(path.read_text(encoding="utf-8"))
+    ch1 = out["ch1_floor_unplugged"]["at_f0_nV"]
+    rows = {}
+    with AD3(config=0) as ad3:
+        d, h = ad3.dwf, ad3.hdwf
+        ai_setup(d, h, 5.0)
+        for label, v, run in (("low range: carrier 1.0 V, AM -100 %, running", 1.0, True),
+                              ("high range: carrier 2.4 V, AM -100 %, running", 2.4, True),
+                              ("high range: carrier 5.0 V, AM -100 %, running", 5.0, True),
+                              ("high range: carrier 2.4 V configured, stopped (idle)", 2.4, False)):
+            w1_am_zero(d, h, v, run)
+            f, s = psd(d, h, n_avg=64)
+            m = (f >= F0 - 0.5e6) & (f <= F0 + 0.5e6)
+            med = float(np.sqrt(np.median(s[m]) / 0.993) * 1e9)       # median of a 64-average PSD, bias-corrected
+            k = int(np.argmin(np.abs(f - F0)))
+            line_v = float(np.sqrt(np.max(s[max(k - 3, 0):k + 4]) * FS / N * 1.5) )   # Hann ENBW 1.5 bins
+            w1_nv = float(np.sqrt(max(med ** 2 - ch1 ** 2, 0.0)))
+            rows[label] = {"carrier_V": v, "running": run, "at_f0_median_nV": med, "w1_share_nV": w1_nv,
+                           "line_at_f0_uV": line_v * 1e6, "10_30MHz_nV": band(f, s, 10e6, 30e6)}
+            print(f"{label:52s} CH1 at f0 {med:6.1f} nV/rtHz -> W1 {w1_nv:6.1f} nV/rtHz; carrier left at f0 "
+                  f"{line_v * 1e6:8.1f} uV", flush=True)
+        w1(d, h, None)
+    out["idle_noise_by_range"] = rows
+    path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(f"wrote {path}")
+
+
 def main() -> None:
     if sys.argv[1:] == ["floor"]:
         floor_only()
+        return
+    if sys.argv[1:] == ["range"]:
+        ranges()
         return
     out: dict = {}
     with AD3(config=0) as ad3:
