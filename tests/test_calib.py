@@ -108,3 +108,55 @@ def test_the_direct_noise_spectrum_is_unfolded():
     assert res.fs_hz == 125e6 and res.f_rf_hz.max() == pytest.approx(62.5e6)
     assert res.density_v_rthz == pytest.approx(1e-3 / math.sqrt(62.5e6), rel=0.15), res.describe()
     ad3.close()
+
+
+def t_fixture(z_load, rs=52.0, ls=3e-9, tau=2.5e-9, z0=50.0, c_in=22e-12):
+    """CH1 / W1 for the students' T: W1's EMF behind Rs + Ls, a lossless cable of delay tau, and at
+    the T CH1 (1 Mohm // c_in) across the load."""
+    def h(f):
+        w = 2 * np.pi * f
+        zl = complex(z_load(f)) if callable(z_load) else complex(z_load)
+        zc = 1 / (1e-6 + 1j * w * c_in)
+        zt = zc if zl == complex("inf") else zl * zc / (zl + zc)
+        if zt == 0:
+            return 0j                                                       # a short: nothing at the T
+        a = d = np.cos(w * tau)
+        b, c = 1j * z0 * np.sin(w * tau), 1j * np.sin(w * tau) / z0
+        zs = rs + 1j * w * ls
+        return 1 / (a + b / zt + zs * (c + d / zt))
+    return h
+
+
+def _probe_z(f):
+    g = calib.probe_s11(np.atleast_1d(f))[0]
+    return 50 * (1 + g) / (1 - g)
+
+
+@pytest.mark.parametrize("loads", [["open", "short", 50.0, 100.0], ["open", 22.0, 150.0]])
+def test_probe_tuning_through_the_t_recovers_the_probe(loads):
+    ad3, dwf = mock(ai_noise_v=2e-4)
+    f = list(np.linspace(17.0e6, 19.5e6, 41))
+    ms = []
+    for ld in loads:
+        dwf.ai_ch1_transfer = t_fixture(float("inf") if ld == "open" else (0.0 if ld == "short" else ld))
+        ms.append(calib.measure_load(ad3, f))
+    cal = calib.OSLCal.from_loads(np.array(f), ms, loads)
+    dwf.ai_ch1_transfer = t_fixture(_probe_z)
+    n_runs = len(dwf.do_runs)
+    s = calib.tuning_sweep(ad3, f, cal)
+    truth = calib.probe_s11(np.array(f))
+    assert np.max(np.abs(s.s11 - truth)) < 0.01, s.describe()
+    assert abs(s.f_min_hz - f[int(np.argmin(np.abs(truth)))]) <= f[1] - f[0]
+    # the switch held in RX and the clamp off for the whole sweep
+    hold = dwf.do_runs[n_runs]
+    tg = hw.DIO_BY_NAME["AD3_TR_GATE"].dio
+    assert not hold["channels"][tg]["data"].any()
+    assert dwf.clock_s < hold["start"] + hold["run_s"], "the sweep outlasted the RX hold"
+    ad3.close()
+
+
+def test_the_divider_estimate_is_exact_for_an_ideal_source():
+    f = np.linspace(17e6, 19.5e6, 11)
+    z = np.array([_probe_z(x) for x in f])
+    m = np.array([z[i] / (z[i] + 50.0) for i in range(len(f))])
+    assert np.allclose(calib.divider_impedance(m, np.ones(len(f))), z)

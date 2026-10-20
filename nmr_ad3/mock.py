@@ -132,6 +132,7 @@ class MockDWF:
         self._ai_rng = np.random.default_rng(1)
         self.ai_start_jitter_ticks = 0
         self.ai_loop_gain = 1.0
+        self.ai_ch1_transfer: Callable[[float], complex] | None = None   # CH1 / W1 for a W1 sine, by frequency (a fixture)
         self.ai_ao2_lead_s = 140e-9     # a record started by W2's start starts this early against W1 (bench AD3)
         self.detector_lag_s = 0.13e-6   # W1 starts this long after the DigitalOut edge its detector fires on (bench S9)
         self.ai_detector_lead_s = 140e-9    # a record started by the detector, against a W1 started by it
@@ -694,7 +695,14 @@ class MockDWF:
             if ch in (0, 4) and w1.get("running") and 0 in self._ao_started_at:
                 t0 = self._ao_started_at[0] - h.ai_run["t_trig"]
                 hdwf = next(k for k, v_ in self.handles.items() if v_ is h)
-                v = self.w1_volts(hdwf, n / fs - t0) * (self.ai_loop_gain if ch == 0 else 1.0)
+                car = api.ANALOG_OUT_NODE_CARRIER
+                if ch == 0 and self.ai_ch1_transfer is not None and w1.get(f"node{car}_func") == api.FUNC_SINE:
+                    f = float(w1.get(f"node{car}_frequency", 0.0))
+                    hh = complex(self.ai_ch1_transfer(f))
+                    t = n / fs - t0
+                    v = float(w1.get(f"node{car}_amplitude", 0.0)) * abs(hh) * np.sin(2 * np.pi * f * t + np.angle(hh))
+                else:
+                    v = self.w1_volts(hdwf, n / fs - t0) * (self.ai_loop_gain if ch == 0 else 1.0)
         if self.ai_noise_v:
             v = v + self._ai_rng.normal(0.0, self.ai_noise_v, len(n))
         return v

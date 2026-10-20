@@ -252,6 +252,13 @@ class AD3:
         dwf, h = self.dwf, self.hdwf
         if not all(self._analog_outputs_safe()):
             api.check(dwf, 0, "analog outputs to 0 V")
+        # With the supplies already up (any safe state after the first), DigitalIO takes the lines at
+        # their safe levels BEFORE DigitalOut lets go of them: reset first, a line DigitalOut stops
+        # driving reads low until DigitalIO drives it, 20.8 ms here, which unclamped the RX input and
+        # selected the switch's SPI (bench AD3, DigitalIn capture, 2026-10-20).  On the first open the
+        # supplies are off, and the lines stay undriven until they are up (step 6).
+        if self._supplies_up():
+            self._drive_dio_safe()
         api.check(dwf, dwf.FDwfDigitalOutReset(h), "FDwfDigitalOutReset")
         for line in hw.DIO_LINES:
             idle = api.DIGITAL_OUT_IDLE_HIGH if line.safe_level else api.DIGITAL_OUT_IDLE_LOW
@@ -281,10 +288,7 @@ class AD3:
                                      "shorted; the DIO lines were not driven")
         self.vplus_rise_s = waited
 
-        # value first, then enable, so no line passes through the wrong level
-        api.check(dwf, dwf.FDwfDigitalIOOutputSet(h, c_uint(hw.DIO_SAFE_VALUE)), "FDwfDigitalIOOutputSet")
-        api.check(dwf, dwf.FDwfDigitalIOOutputEnableSet(h, c_uint(hw.DIO_MASK)), "FDwfDigitalIOOutputEnableSet")
-        api.check(dwf, dwf.FDwfDigitalIOConfigure(h), "FDwfDigitalIOConfigure")
+        self._drive_dio_safe()
         st = self.status()
         wrong = {n: v for n, v in st.dio_levels.items() if v != hw.DIO_BY_NAME[n].safe_level}
         if wrong:
@@ -292,6 +296,23 @@ class AD3:
         return st
 
     # --- readback ------------------------------------------------------------------------
+    def _drive_dio_safe(self) -> None:
+        """DigitalIO drives the AFE lines at their safe levels: value first, then enable, so no line
+        passes through the wrong level."""
+        dwf, h = self.dwf, self.hdwf
+        api.check(dwf, dwf.FDwfDigitalIOOutputSet(h, c_uint(hw.DIO_SAFE_VALUE)), "FDwfDigitalIOOutputSet")
+        api.check(dwf, dwf.FDwfDigitalIOOutputEnableSet(h, c_uint(hw.DIO_MASK)), "FDwfDigitalIOOutputEnableSet")
+        api.check(dwf, dwf.FDwfDigitalIOConfigure(h), "FDwfDigitalIOConfigure")
+
+    def _supplies_up(self) -> bool:
+        """V+ and V- both already in tolerance (so the AFE's isolator inputs may be driven)."""
+        try:
+            vp = self._read_aio(hw.AIO_VPLUS, hw.AIO_NODE_VOLTAGE)
+            vm = self._read_aio(hw.AIO_VMINUS, hw.AIO_NODE_VOLTAGE)
+        except Exception:
+            return False
+        return abs(vp - hw.V_PLUS) <= hw.V_PLUS_TOLERANCE and abs(vm - hw.V_MINUS) <= hw.V_PLUS_TOLERANCE
+
     def _read_aio(self, ch: int, node: int) -> float:
         dwf, h = self.dwf, self.hdwf
         api.check(dwf, dwf.FDwfAnalogIOStatus(h), "FDwfAnalogIOStatus")

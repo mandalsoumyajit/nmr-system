@@ -61,6 +61,24 @@ def test_safe_state_order_outputs_then_vplus_then_dio():
     assert vplus_on < sleep < dio_on                                      # V+ settles before any line is driven
 
 
+def test_a_later_safe_state_takes_the_lines_before_digitalout_lets_go():
+    """Bench AD3: a line DigitalOut stops driving reads low until DigitalIO drives it (20.8 ms after
+    a scan, unclamping the RX input).  Once the supplies are up, DigitalIO goes first."""
+    ad3, dwf = make()
+    with ad3:
+        dwf.calls.clear()
+        ad3.safe_state()
+        names = [c[0] for c in dwf.calls]
+        first_dio = names.index("FDwfDigitalIOOutputEnableSet")
+        assert first_dio < names.index("FDwfDigitalOutReset")
+        assert dwf.calls[first_dio][1][1] == hw.DIO_MASK
+    ad3, dwf = make()                                                    # the first open: the supplies come first
+    with ad3:
+        pass
+    names = [c[0] for c in dwf.calls]
+    assert names.index("FDwfDigitalOutReset") < names.index("FDwfDigitalIOOutputEnableSet")
+
+
 def test_close_releases_lines_before_vplus_off():
     ad3, dwf = make()
     ad3.open()

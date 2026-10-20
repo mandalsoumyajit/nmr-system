@@ -20,15 +20,24 @@ achieved f_TX is reported: within about 1 kHz of the target (930 Hz at worst in 
 near tE = 130 us, where W1's 16,384-sample buffer leaves only 8 longer periods), against lines
 tens of kHz wide.
 
-**S11.**  The AD3's network analyzer cannot be used, and the probe's tuning port (the probe board's
-``J_RX`` SMA, "SMA_RX_50Ohm_VNA", in RX mode: Minimal_RF_Frontend_Analysis section 8) has no
-coupler behind it.  So the measurement needs a reflection fixture between W1 and the port: a
-resistive return-loss bridge, a directional coupler (an ``ADC-10-1R+`` on a small test board), or
-just a series resistor with both its ends on the scope (the "V-I" method).  Any linear fixture
-gives a measured ratio m = b / a that is a bilinear function of the port's reflection, so one
-open / short / load calibration at the port's reference plane removes the fixture, the cables and
-the AD3's input capacitance together.  W1 and the two scope channels are re-cabled from the AFE to
-the fixture for this; the probe board stays powered so its switch can be put in RX.
+**S11: tuning the probe.**  The AD3's network analyzer cannot be used, and the probe's tuning port
+(the probe board's ``J_RX`` SMA, in RX mode: Minimal_RF_Frontend_Analysis section 8) has no coupler
+behind it.  The students' fixture is a T: W1, in its 50 ohm output setting (the BNC adapter's
+jumper), drives the port through the T, and CH1 reads the T.  CH1 against W1's on-device loopback
+is then Z / (Z + Z_source) behind the cable and CH1's own input capacitance: a bilinear function of
+the port's reflection.  So three or more known loads put on the T where the probe will go (the
+"direct feedthrough": nothing, a short, 50 ohm, or any resistors whose values are known) fix the
+three error terms (``OSLCal.from_loads``), and the probe's impedance follows exactly
+(``tuning_sweep``).  ``divider_impedance`` gives a first estimate from the feedthrough alone,
+taking the source as an ideal 50 ohm.  The source must be the 50 ohm output: behind a low output
+impedance the T's voltage barely depends on the load.
+
+Two things on the probe board shape the sweep: the RX clamp (``TS5A3166``) shorts ``J_RX`` whenever
+TR_GATE is high, and the isolator's outputs default high, so ``tuning_sweep`` holds the switch in
+RX with TR_GATE low (``hold_rx``) for the whole sweep; and the clamp's signal range is 0 V to its
+5 V supply, so W1's sine, which swings negative, stays small (0.1 V by default) to keep its body
+diode off.  Any other linear fixture (a return-loss bridge, a directional coupler) is calibrated
+the same way.
 """
 
 from __future__ import annotations
@@ -512,7 +521,9 @@ def lockin_sweep(ad3: Any, freqs_hz: list[float], amplitude_v: float = 0.2, meas
     sleep = getattr(ad3, "_sleep", time.sleep)
     ratios, refs = [], []
     try:
-        for f in freqs_hz:
+        # a warm-up point, thrown away: the first record after opening the device read 0.05 where every
+        # later one read 0.60 (bench AD3, 2026-10-20), as AnalogIn's first buffer after a set-up is stale
+        for k, f in enumerate([freqs_hz[0]] + list(freqs_hz)):
             w1_sine(ad3, f, amplitude_v)
             sleep(settle_s)
             r = rec.Recorder(ad3)
@@ -521,8 +532,9 @@ def lockin_sweep(ad3: Any, freqs_hz: list[float], amplitude_v: float = 0.2, meas
             r.wait()
             a = _phasor(r.raw(ref_channel), f, st.fs_hz)
             b = _phasor(r.raw(meas_channel), f, st.fs_hz)
-            ratios.append(b / a)
-            refs.append(abs(a))
+            if k:
+                ratios.append(b / a)
+                refs.append(abs(a))
     finally:
         ad3.safe_state()
     return LockinSweep(np.asarray(freqs_hz, float), np.array(ratios), np.array(refs), meas_channel, ref_channel)
@@ -544,6 +556,24 @@ class OSLCal:
         e11 = (mo + ms) / (mo - ms)
         t = mo * (1 - e11)
         return OSLCal(np.asarray(freqs_hz, float), e00, e11, t)
+
+    @staticmethod
+    def from_loads(freqs_hz: np.ndarray, measured: list[np.ndarray], loads: list[Any], z0_ohm: float = 50.0) -> "OSLCal":
+        """The three error terms from three or more known loads (``load_gamma``: "open", "short", an
+        impedance in ohm, or a function of frequency giving one), least squares at each frequency on
+        m = e00 + (G m) e11 - G (e00 e11 - e10e01), which is linear in the three unknowns."""
+        f = np.asarray(freqs_hz, float)
+        if len(measured) != len(loads) or len(loads) < 3:
+            raise ValueError("at least three known loads, each with its measurement")
+        g = np.array([load_gamma(ld, f, z0_ohm) for ld in loads])               # (k, nf)
+        m = np.array([np.asarray(x, complex) for x in measured])
+        e00, e11, ee = (np.empty(len(f), complex) for _ in range(3))
+        for i in range(len(f)):
+            a = np.stack([np.ones(len(loads)), g[:, i] * m[:, i], -g[:, i]], axis=1)
+            x, *_ = np.linalg.lstsq(a, m[:, i], rcond=None)
+            e00[i], e11[i] = x[0], x[1]
+            ee[i] = x[0] * x[1] - x[2]
+        return OSLCal(f, e00, e11, ee)
 
     def correct(self, m: np.ndarray) -> np.ndarray:
         d = np.asarray(m, complex) - self.e00
@@ -603,6 +633,45 @@ def s11_sweep(ad3: Any, freqs_hz: list[float], cal: OSLCal | None, f0_hz: float 
         raise ValueError("the calibration was measured at other frequencies")
     s = cal.correct(sw.ratio) if cal is not None else sw.ratio
     return S11Sweep(sw.freqs_hz, s, z0_ohm, f0_hz, cal is not None)
+
+
+def load_gamma(load: Any, freqs_hz: np.ndarray, z0_ohm: float = 50.0) -> np.ndarray:
+    """A known load's reflection: "open" (+1), "short" (-1), an impedance in ohm (a number), or a
+    function of frequency (Hz) giving the impedance."""
+    f = np.asarray(freqs_hz, float)
+    if isinstance(load, str):
+        if load == "open":
+            return np.ones(len(f), complex)
+        if load == "short":
+            return -np.ones(len(f), complex)
+        raise ValueError(f"load {load!r}: 'open', 'short', ohms or a function of frequency")
+    z = np.asarray(load(f) if callable(load) else np.full(len(f), complex(load)), complex)
+    return (z - z0_ohm) / (z + z0_ohm)
+
+
+def divider_impedance(m: np.ndarray, m_open: np.ndarray, rs_ohm: float = 50.0) -> np.ndarray:
+    """A first estimate with no calibration but the feedthrough: the T read against its reading with
+    nothing on it, the source taken as an ideal ``rs_ohm`` (W1's 50 ohm output), so
+    m / m_open = Z / (Z + Rs).  The cable and CH1's capacitance are not removed: use the known loads."""
+    r = np.asarray(m, complex) / np.asarray(m_open, complex)
+    return rs_ohm * r / (1 - r)
+
+
+def tuning_sweep(ad3: Any, freqs_hz: list[float], cal: OSLCal | None = None, f0_hz: float = 18.292e6,
+                 z0_ohm: float = 50.0, amplitude_v: float = 0.1, hold: bool = True, **lockin: Any) -> S11Sweep:
+    """The probe's reflection at ``J_RX`` through the students' T (see the module docstring): the
+    switch held in RX and TR_GATE low (``hold``) for the whole sweep, W1 small, each point CH1
+    against W1's loopback, corrected by ``cal`` (from ``OSLCal.from_loads`` at the same
+    frequencies).  Without ``cal`` the raw ratio comes back, labelled uncalibrated."""
+    if hold:
+        hold_rx(ad3, 2.0 + 0.02 * len(freqs_hz))         # released by the sweep's closing safe state
+        getattr(ad3, "_sleep", time.sleep)(2e-3)
+    return s11_sweep(ad3, freqs_hz, cal, f0_hz, z0_ohm, amplitude_v=amplitude_v, **lockin)
+
+
+def measure_load(ad3: Any, freqs_hz: list[float], amplitude_v: float = 0.1, **lockin: Any) -> np.ndarray:
+    """One known load's raw ratio, for ``OSLCal.from_loads`` (put the load where the probe goes)."""
+    return lockin_sweep(ad3, freqs_hz, amplitude_v=amplitude_v, **lockin).ratio
 
 
 def probe_s11(freqs_hz: np.ndarray, l_h: float = 330e-9, q: float = 50.0, c1_f: float = 208e-12, c2_f: float = 47e-12,
