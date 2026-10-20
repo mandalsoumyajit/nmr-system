@@ -22,9 +22,21 @@ What is modelled:
   ``ai_noise_v`` of noise; and the stream's faults as the bench showed them: ``ai_lost`` and
   ``ai_corrupt`` ({sample index: count}, reported by FDwfAnalogInStatusRecord) and
   ``ai_drop_pages`` (sample indices where a 64 Ki-sample FIFO page vanishes with no report).
+* the CPMG sequence's instruments: W1 as a carrier pattern (``funcCustomPattern``, one sample per
+  1 / frequency) or a custom period (``funcCustom``) times an AM node playing custom data (the
+  multiplier is 1 + AM / 100 %, plus ``w1_am_floor``: AM at -100 % does not null the
+  carrier), over its run, then idle; ``FDwfDeviceTriggerPC`` starting every
+  instrument armed on the PC trigger (AnalogOut, AnalogIn, DigitalOut) at one instant, with
+  AnalogIn's start offset by 0 .. ``ai_start_jitter_ticks`` whole system-clock ticks drawn per
+  record (the bench AD3's record start phase is random in whole 8 ns ticks, WP4); CH1 sees W1
+  times ``ai_loop_gain`` (an attenuator in the loopback), channel 4 sees W1 itself; DigitalOut
+  custom channels (bits LSB first, one bit per divider count of the 125 MHz clock, the data
+  looping over the run, the idle level outside it), with every run kept in ``do_runs`` and
+  rendered by ``digital_out_levels``.
 
-Assumptions, to check on the bench (S1): when a pin is enabled in DigitalIO, DigitalIO sets it;
-otherwise a configured DigitalOut idle level does; otherwise it reads 0 (the AFE pulls the gradient
+The DIO pins follow the bench AD3's rules (S1, measured 2026-10-20; ``pin_levels``): a pin DigitalIO
+enables is DigitalIO's; one it does not is DigitalOut's only if DigitalIO's value for it is 0 and
+DigitalOut enables that channel; otherwise it reads 0 (the AFE pulls the gradient
 lines down; the others read whatever the far side drives, taken as 0).  The AnalogIO channel and
 node layout is the bench AD3's (see ``hardware.py``).  V+ ramps linearly to its set voltage over
 ``vplus_rise_s`` after it is applied (the bench AD3 reached 4.995 V within 0.2 s).
@@ -110,7 +122,12 @@ class MockDWF:
         self.ai_corrupt: dict[int, int] = {}
         self.ai_drop_pages: list[int] = []
         self._ai_rng = np.random.default_rng(1)
+        self.ai_start_jitter_ticks = 0
+        self.ai_loop_gain = 1.0
+        self.w1_am_floor = 0.0          # what AM at -100 % leaves of the carrier (bench AD3: 3.5e-4, -69 dBc)
+        self.status_poll_s = 0.002      # what one FDwfAnalogOutStatus / FDwfDigitalOutStatus costs
         self._ao_started_at: dict[int, float] = {}
+        self.do_runs: list[dict] = []   # every DigitalOut run started, with its start time
         self._next_handle = 1
         self._enum_config_device = 0
         self._last_error: tuple[int, str] = (api.DWFERC_NO_ERC, "")
@@ -335,10 +352,135 @@ class MockDWF:
         for c, a in h.analog_out.items():
             if a in aos:
                 a.applied = dict(a.pending, running=bool(_val(start)))
+                self._ao_started_at.pop(c, None)
                 if _val(start):
-                    self._ao_started_at[c] = self.clock_s
+                    if a.applied.get("trigger", api.TRIGSRC_NONE) == api.TRIGSRC_PC:
+                        a.applied["armed"] = True
+                    else:
+                        self._ao_started_at[c] = self.clock_s
                 self.timeline.append(("analog_out", c, self.analog_out_v(_val(hdwf), c), bool(_val(start))))
         return True
+
+    def _FDwfAnalogOutNodeDataSet(self, hdwf: Any, ch: Any, node: Any, buf: Any, n: Any) -> bool:
+        k = _val(n)
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        lo, hi = self._ao_data_limits(h, _val(node))
+        if not lo <= k <= hi:
+            return self._error(0x11, f"{k} samples: node {_val(node)} takes {lo}..{hi}")
+        data = np.ctypeslib.as_array(buf, shape=(k,)).astype(np.float64).copy()
+        return self._ao_set(hdwf, ch, f"node{_val(node)}_data", np.clip(data, -1.0, 1.0))
+
+    def _ao_data_limits(self, h: _Handle, node: int) -> tuple[int, int]:
+        ao = self.devices[h.device_index].configs[h.config_index][1]
+        if node == api.ANALOG_OUT_NODE_CARRIER:
+            return 1, ao
+        return 1, {4: 1024, 5: 8192}.get(h.config_index, 2048)     # FM/AM, as the bench AD3 lists them
+
+    def _FDwfAnalogOutNodeDataInfo(self, hdwf: Any, ch: Any, node: Any, pmin: Any, pmax: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        lo, hi = self._ao_data_limits(h, _val(node))
+        _out(pmin, lo)
+        _out(pmax, hi)
+        return True
+
+    def _FDwfAnalogOutNodeFrequencyInfo(self, hdwf: Any, ch: Any, node: Any, pmin: Any, pmax: Any) -> bool:
+        if self._h(hdwf) is None:
+            return self._error(0x10, "invalid handle")
+        _out(pmin, 1e-6)
+        _out(pmax, self._sysclk())
+        return True
+
+    def _FDwfAnalogOutRunInfo(self, hdwf: Any, ch: Any, pmin: Any, pmax: Any) -> bool:
+        if self._h(hdwf) is None:
+            return self._error(0x10, "invalid handle")
+        _out(pmin, 0.0)
+        _out(pmax, 86400.0)
+        return True
+
+    def _FDwfAnalogOutWaitSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
+        return self._ao_set(hdwf, ch, "wait_s", float(_val(v)))
+
+    def _FDwfAnalogOutTriggerSourceSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
+        return self._ao_set(hdwf, ch, "trigger", _val(v))
+
+    def _FDwfAnalogOutStatus(self, hdwf: Any, ch: Any, psts: Any) -> bool:
+        h = self._h(hdwf)
+        c = _val(ch)
+        if h is None or c not in h.analog_out:
+            return self._error(0x11, "invalid channel")
+        self.clock_s += self.status_poll_s
+        a = h.analog_out[c].applied
+        started = self._ao_started_at.get(c)
+        if not a.get("running"):
+            st = api.DWF_STATE_READY
+        elif started is None:
+            st = api.DWF_STATE_ARMED
+        elif a.get("run_s", 0.0) and self.clock_s >= started + float(a.get("run_s", 0.0)):
+            st = api.DWF_STATE_DONE
+        else:
+            st = api.DWF_STATE_RUNNING
+        _out(psts, st)
+        return True
+
+    def _FDwfDeviceTriggerPC(self, hdwf: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        now = self.clock_s
+        for c, a in h.analog_out.items():
+            if a.applied.pop("armed", False):
+                self._ao_started_at[c] = now
+        r = h.ai_run
+        if r and r["t_trig"] is None and h.analog_in.applied.get("trigger") == api.TRIGSRC_PC:
+            jitter = int(self._ai_rng.integers(0, self.ai_start_jitter_ticks + 1)) if self.ai_start_jitter_ticks else 0
+            r["t_trig"] = now + jitter / self._sysclk()
+            r["jitter_ticks"] = jitter
+        d = h.digital_out.applied
+        if d.get("armed"):
+            d["armed"] = False
+            self._do_start(h, now)
+        self.timeline.append(("trigger_pc", now))
+        return True
+
+    def w1_volts(self, hdwf: int, t: np.ndarray) -> np.ndarray:
+        """W1's output at times ``t`` (s) after it started: the carrier node (sine, custom period or
+        custom pattern) times the AM node's multiplier, over the run; the idle level outside it."""
+        a = self.handles[hdwf].analog_out[0].applied
+        t = np.asarray(t, dtype=np.float64)
+        car, am = api.ANALOG_OUT_NODE_CARRIER, api.ANALOG_OUT_NODE_AM
+        idle = self.analog_out_v(hdwf, 0)
+        func = a.get(f"node{car}_func", api.FUNC_DC)
+        f = float(a.get(f"node{car}_frequency", 1000.0))
+        amp = float(a.get(f"node{car}_amplitude", 0.0))
+        off = float(a.get(f"node{car}_offset", 0.0))
+        data = a.get(f"node{car}_data")
+        if func == api.FUNC_SINE:
+            shape = np.sin(2 * np.pi * f * t)
+        elif func == api.FUNC_CUSTOM_PATTERN and data is not None:
+            shape = data[_index(t * f) % len(data)]
+        elif func == api.FUNC_CUSTOM and data is not None:
+            shape = data[_index(t * f * len(data)) % len(data)]
+        else:
+            shape = np.zeros(len(t))
+        if a.get(f"node{am}_enable"):
+            g = a.get(f"node{am}_data")
+            fa = float(a.get(f"node{am}_frequency", 1000.0))
+            if a.get(f"node{am}_func") == api.FUNC_CUSTOM and g is not None:
+                gv = g[_index(t * fa * len(g)) % len(g)]
+            elif a.get(f"node{am}_func") == api.FUNC_CUSTOM_PATTERN and g is not None:
+                gv = g[_index(t * fa) % len(g)]
+            else:
+                gv = np.zeros(len(t))
+            pct = float(a.get(f"node{am}_offset", 0.0)) + float(a.get(f"node{am}_amplitude", 0.0)) * gv
+            shape = shape * (1.0 + pct / 100.0 + self.w1_am_floor)
+        v = amp * shape + off
+        run = float(a.get("run_s", 0.0))
+        inside = (t >= 0) & ((t < run) if run > 0 else True)
+        return np.where(inside, v, idle)
 
     def _FDwfAnalogOutNodeFrequencySet(self, hdwf: Any, ch: Any, node: Any, v: Any) -> bool:
         return self._ao_set(hdwf, ch, f"node{_val(node)}_frequency", _val(v))
@@ -479,13 +621,11 @@ class MockDWF:
         else:
             v = np.zeros(len(n))
             w1 = h.analog_out[0].applied
-            node = api.ANALOG_OUT_NODE_CARRIER
             # CH1 through the bench's loopback cable, and channel 4, W1's on-device loopback
-            if ch in (0, 4) and w1.get("running") and w1.get(f"node{node}_func") == api.FUNC_SINE:
-                t0 = self._ao_started_at.get(0, 0.0) - h.ai_run["t_trig"]
-                f = float(w1.get(f"node{node}_frequency", 1000.0))
-                v = float(w1.get(f"node{node}_amplitude", 0.0)) * np.sin(2 * np.pi * f * (n / fs - t0)) \
-                    + float(w1.get(f"node{node}_offset", 0.0))
+            if ch in (0, 4) and w1.get("running") and 0 in self._ao_started_at:
+                t0 = self._ao_started_at[0] - h.ai_run["t_trig"]
+                hdwf = next(k for k, v_ in self.handles.items() if v_ is h)
+                v = self.w1_volts(hdwf, n / fs - t0) * (self.ai_loop_gain if ch == 0 else 1.0)
         if self.ai_noise_v:
             v = v + self._ai_rng.normal(0.0, self.ai_noise_v, len(n))
         return v
@@ -507,7 +647,7 @@ class MockDWF:
             else:
                 _out(psts, api.DWF_STATE_ARMED)
                 return True
-        total = min(r["expected"], int((self.clock_s - r["t_trig"]) * r["fs"]))
+        total = max(r["next"], min(r["expected"], int((self.clock_s - r["t_trig"]) * r["fs"])))
         keep = np.arange(r["next"], total, dtype=np.int64)
         lost = corrupt = 0
         for at in self.ai_drop_pages:                   # vanish, unreported
@@ -658,15 +798,29 @@ class MockDWF:
         return True
 
     def pin_levels(self, hdwf: int) -> int:
-        """What each DIO pin carries now (see the module docstring for the assumptions)."""
+        """What each DIO pin carries now, by the bench AD3's rules (2026-10-20): a pin DigitalIO enables
+        carries DigitalIO's value; one it does not enable carries DigitalOut's channel if DigitalIO's
+        value for it is 0 and DigitalOut enables that channel (its pattern while running, else its idle
+        level, "init" being the pattern's first bit); otherwise it reads 0 (undriven, or held off by a
+        DigitalIO value of 1)."""
         h = self.handles[hdwf]
         en = h.digital_io.applied.get("enable", 0)
         out = h.digital_io.applied.get("output", 0)
         level = out & en
-        idle = h.digital_out.applied.get("idle", {})
-        for ch, v in idle.items():
-            if not en >> ch & 1 and v == api.DIGITAL_OUT_IDLE_HIGH:
-                level |= 1 << ch
+        d = h.digital_out.applied
+        chans = d.get("channels", {})
+        running = d.get("started_at") is not None and d.get("running") and self.do_runs
+        drive = self.digital_out_levels(np.array([self.clock_s]), tuple(range(16))) if running else {}
+        for ch in range(16):
+            if en >> ch & 1 or out >> ch & 1 or not chans.get(ch, {}).get("enable"):
+                continue
+            if running and (not d["run_s"] or self.clock_s < d["started_at"] + d["run_s"]):
+                v = int(drive[ch][0])
+            else:
+                idle = d.get("idle", {}).get(ch, api.DIGITAL_OUT_IDLE_INIT)
+                data = chans[ch].get("data")
+                v = 1 if idle == api.DIGITAL_OUT_IDLE_HIGH else (int(data[0]) if idle == api.DIGITAL_OUT_IDLE_INIT and data is not None else 0)
+            level |= v << ch
         return level
 
     def _FDwfDigitalIOStatus(self, hdwf: Any) -> bool:
@@ -704,12 +858,152 @@ class MockDWF:
         h = self._h(hdwf)
         if h is None:
             return self._error(0x10, "invalid handle")
-        h.digital_out.applied = {"idle": dict(h.digital_out.pending.get("idle", {})), "running": bool(_val(start))}
+        pend = h.digital_out.pending
+        h.digital_out.applied = {"idle": dict(pend.get("idle", {})), "running": bool(_val(start)),
+                                 "channels": {c: dict(v) for c, v in pend.get("channels", {}).items()},
+                                 "run_s": float(pend.get("run_s", 0.0)), "repeat": int(pend.get("repeat", 0)),
+                                 "trigger": pend.get("trigger", api.TRIGSRC_NONE), "armed": False, "started_at": None}
+        if _val(start):
+            if h.digital_out.applied["trigger"] == api.TRIGSRC_PC:
+                h.digital_out.applied["armed"] = True
+            else:
+                self._do_start(h, self.clock_s)
         self.timeline.append(("digital_out", dict(h.digital_out.applied["idle"]), bool(_val(start))))
         return True
 
+    def _do_start(self, h: _Handle, at: float) -> None:
+        d = h.digital_out.applied
+        d["started_at"] = at
+        self.do_runs.append({"start": at, "run_s": d["run_s"], "idle": dict(d["idle"]),
+                             "channels": {c: dict(v) for c, v in d["channels"].items()}})
+
+    def _do_chan(self, hdwf: Any, ch: Any) -> dict | None:
+        h = self._h(hdwf)
+        if h is None or not 0 <= _val(ch) < 16:
+            return None
+        return h.digital_out.pending.setdefault("channels", {}).setdefault(_val(ch), {})
+
+    def _FDwfDigitalOutEnableSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
+        c = self._do_chan(hdwf, ch)
+        if c is None:
+            return self._error(0x11, "invalid channel")
+        c["enable"] = bool(_val(v))
+        return True
+
+    def _FDwfDigitalOutTypeSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
+        c = self._do_chan(hdwf, ch)
+        if c is None:
+            return self._error(0x11, "invalid channel")
+        c["type"] = _val(v)
+        return True
+
+    def _FDwfDigitalOutDividerSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
+        c = self._do_chan(hdwf, ch)
+        if c is None or _val(v) < 1:
+            return self._error(0x11, "invalid channel or divider")
+        c["divider"] = int(_val(v))
+        return True
+
+    def _FDwfDigitalOutDataSet(self, hdwf: Any, ch: Any, buf: Any, nbits: Any) -> bool:
+        c = self._do_chan(hdwf, ch)
+        k = int(_val(nbits))
+        h = self._h(hdwf)
+        if c is None:
+            return self._error(0x11, "invalid channel")
+        if not 1 <= k <= self.devices[h.device_index].configs[h.config_index][3]:
+            return self._error(0x11, f"{k} bits: the DigitalOut buffer is smaller")
+        raw = np.frombuffer(bytes(buf)[: (k + 7) // 8], dtype=np.uint8)
+        c["data"] = np.unpackbits(raw, bitorder="little")[:k].copy()
+        return True
+
+    def _FDwfDigitalOutRunSet(self, hdwf: Any, v: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        h.digital_out.pending["run_s"] = float(_val(v))
+        return True
+
+    def _FDwfDigitalOutRepeatSet(self, hdwf: Any, v: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        h.digital_out.pending["repeat"] = int(_val(v))
+        return True
+
+    def _FDwfDigitalOutTriggerSourceSet(self, hdwf: Any, v: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        h.digital_out.pending["trigger"] = _val(v)
+        return True
+
+    def _FDwfDigitalOutInternalClockInfo(self, hdwf: Any, pv: Any) -> bool:
+        if self._h(hdwf) is None:
+            return self._error(0x10, "invalid handle")
+        _out(pv, self._sysclk())
+        return True
+
+    def _FDwfDigitalOutDividerInfo(self, hdwf: Any, ch: Any, pmin: Any, pmax: Any) -> bool:
+        if self._h(hdwf) is None:
+            return self._error(0x10, "invalid handle")
+        _out(pmin, 1)
+        _out(pmax, 2 ** 31)
+        return True
+
+    def _FDwfDigitalOutDataInfo(self, hdwf: Any, ch: Any, pv: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        _out(pv, self.devices[h.device_index].configs[h.config_index][3])
+        return True
+
+    def _FDwfDigitalOutStatus(self, hdwf: Any, psts: Any) -> bool:
+        h = self._h(hdwf)
+        if h is None:
+            return self._error(0x10, "invalid handle")
+        self.clock_s += self.status_poll_s
+        d = h.digital_out.applied
+        if not d.get("running"):
+            st = api.DWF_STATE_READY
+        elif d.get("armed"):
+            st = api.DWF_STATE_ARMED
+        elif d.get("started_at") is not None and d["run_s"] and self.clock_s >= d["started_at"] + d["run_s"]:
+            st = api.DWF_STATE_DONE
+        else:
+            st = api.DWF_STATE_RUNNING
+        _out(psts, st)
+        return True
+
+    def digital_out_levels(self, t: np.ndarray, lines: tuple[int, ...]) -> dict[int, np.ndarray]:
+        """The level each DigitalOut line drives at absolute mock times ``t`` (s), from the runs in
+        ``do_runs``: inside a run a custom channel plays its bits, looping; outside every run, and on a
+        channel the run does not enable, the run's idle level (high = 1, else 0)."""
+        t = np.asarray(t, dtype=np.float64)
+        clk = self._sysclk()
+        out = {}
+        for line in lines:
+            v = np.zeros(len(t), np.uint8)
+            for run in self.do_runs:                    # later runs override earlier ones from their start
+                after = t >= run["start"]
+                idle = 1 if run["idle"].get(line) == api.DIGITAL_OUT_IDLE_HIGH else 0
+                v[after] = idle
+                c = run["channels"].get(line, {})
+                if c.get("enable") and c.get("type") == api.DIGITAL_OUT_TYPE_CUSTOM and "data" in c:
+                    dt = t - run["start"]
+                    inside = (dt >= 0) & ((dt < run["run_s"]) if run["run_s"] else True)
+                    k = _index(dt[inside] * clk / c.get("divider", 1)) % len(c["data"])
+                    v[inside] = c["data"][k]
+            out[line] = v
+        return out
+
 
 # --- ctypes helpers ----------------------------------------------------------------------
+def _index(x: np.ndarray) -> np.ndarray:
+    """floor() of a sample position that is meant to be exact: n / fs * f_sys lands a hair under a
+    whole tick for some n, which would read the previous sample of a pattern."""
+    return np.floor(x + 1e-6).astype(np.int64)
+
+
 def _val(a: Any) -> Any:
     """The Python value of an argument (a ctypes scalar's .value; byref targets as-is)."""
     if isinstance(a, ctypes._SimpleCData):

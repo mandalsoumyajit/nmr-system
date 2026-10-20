@@ -14,7 +14,7 @@ from nmr_ad3 import hardware as hw
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DWF_H = pathlib.Path(__import__("os").environ.get("ProgramFiles(x86)", "/")) / "Digilent/WaveFormsSDK/inc/dwf.h"
 INT_TYPES = {"HDWF", "ENUMFILTER", "DEVID", "DEVVER", "DwfParam", "DwfEnumConfigInfo", "AnalogOutNode",
-             "DwfAnalogOutIdle", "DwfDigitalOutIdle", "DWFERC", "ACQMODE", "FILTER", "int"}
+             "DwfAnalogOutIdle", "DwfDigitalOutIdle", "DwfDigitalOutType", "DWFERC", "ACQMODE", "FILTER", "int"}
 UBYTE_TYPES = {"FUNC", "TRIGSRC", "DwfState"}
 
 
@@ -23,6 +23,8 @@ def _ctype(decl: str):
     if "[" in decl or re.match(r"char\s*\*", decl):
         return ctypes.c_char_p
     base = decl.replace("*", " ").split()[0]
+    if base == "void" and "*" in decl:
+        return ctypes.c_void_p
     if base == "unsigned":
         t = ctypes.c_uint if "int" in decl.split("*")[0] else ctypes.c_ubyte
     elif base in UBYTE_TYPES:
@@ -65,6 +67,9 @@ def test_constants_match_dwf_h():
                           ("filterDecimate", api.FILTER_DECIMATE), ("filterAverage", api.FILTER_AVERAGE),
                           ("trigsrcNone", api.TRIGSRC_NONE), ("trigsrcAnalogOut1", api.TRIGSRC_ANALOG_OUT_1),
                           ("funcSine", api.FUNC_SINE), ("funcCustom", api.FUNC_CUSTOM),
+                          ("funcCustomPattern", api.FUNC_CUSTOM_PATTERN),
+                          ("DwfDigitalOutTypePulse", api.DIGITAL_OUT_TYPE_PULSE),
+                          ("DwfDigitalOutTypeCustom", api.DIGITAL_OUT_TYPE_CUSTOM),
                           ("DwfStateArmed", api.DWF_STATE_ARMED), ("DwfStateDone", api.DWF_STATE_DONE),
                           ("DwfStateReady", api.DWF_STATE_READY), ("DwfStateRunning", api.DWF_STATE_RUNNING),
                           ("DwfStateConfig", api.DWF_STATE_CONFIG), ("DwfStatePrefill", api.DWF_STATE_PREFILL),

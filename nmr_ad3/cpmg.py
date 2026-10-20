@@ -1,0 +1,956 @@
+"""A complete CPMG experiment on the rev-3 hardware: the sequence compiler and validator (WP3), the
+T/R frames on DigitalOut (WP2), one streamed record per scan (WP4), and the processing to a T2
+(WP5).
+
+    from nmr_ad3 import AD3
+    from nmr_ad3.cpmg import CPMGParams, run_cpmg
+    with AD3(config=5) as ad3:
+        res = run_cpmg(ad3, CPMGParams(f0_hz=18.292e6, t90_s=3.7e-6, echo_spacing_s=130e-6,
+                                       n_echoes=1000, n_scans=8, phase_cycle="pap_cyclops"))
+    print(res.describe())
+
+**The sequence.**  90_x - [tau - 180_y - tau - echo]_N with tE = 2 tau, built from one echo period
+P = tE.  Inside a period, at offsets from its start: the 90's centre at P/4, the 180's at 3P/4, so
+echo k (k = 1 .. N) falls at P/4 of period k.  W1 makes it all from two AnalogOut nodes, as measured
+on the bench AD3 (Software scope, S2):
+
+* the carrier node plays ONE period as a custom pattern at 125 MS/s (``funcCustomPattern``, one
+  sample per system-clock tick), holding both pulses with their phases and amplitudes baked in.
+  The transmit frequency is rounded so a period holds a whole number of cycles,
+  f_TX = round(f0 P) / P, so the pattern repeats phase-coherently for the whole train;
+* the AM node plays a gate over the whole run (``funcCustom``, one period of its data = the run,
+  amplitude 100 %, offset -100 %, so its data d is the multiplier), two cells per period:
+  the 90's half (first half) is +-1 in period 0 and 0 after (each later period's echo sits there),
+  the 180's half is 1 in periods 0 .. N-1 and 0 in period N, after the last echo.
+
+The gate has 2 (N + 1) points, so configuration 5's 8,192 AM points allow N = 4,095 echoes; the
+carrier's 16,384 points allow tE up to 131 us.  CYCLOPS rotates every pulse in the carrier pattern;
+PAP inverts the 90 by the SIGN of its gate cell, not in the pattern.  That matters: the AM node at
+-100 % does not quite null the carrier (-69 dBc, Software scope F5), so the 90's window, gated off,
+still leaks into every later period exactly where the echoes are, with the 90's phase.  With the
+inversion in the gate that leak keeps its phase while the echoes flip, and PAP cancels it; with the
+inversion in the pattern it would flip with them and sit under every echo as a constant (on the
+bench it lengthened a 20 ms T2 to 23 ms).  A cycle without PAP is accepted with a warning.  In
+``synthetic_echo`` mode (the W1 -> CH1 loopback bench only) the 90's half of periods 1 .. N carries
+s A exp(-k tE / T2) instead of 0, s the 90's sign: the 90's window replayed as a rectangular "echo"
+that a phase cycle treats as it treats real echoes, so the whole chain down to the T2 fit can be
+checked with no spins.
+
+**T/R.**  DigitalOut plays one period of the ADGS5412's frames (``tr_switch``), looping for the
+run: a TX frame whose CS rises ``tr_lead_s`` before each 180 starts (the switch changes on that edge,
+t_ON 580 ns max), an RX frame whose CS rises ``rx_delay_s`` after it ends, and TR_GATE (the
+receiver clamp) high from the TX edge to ``clamp_release_s`` after the RX edge.  The 90 needs the
+switch in TX before the run starts, so a one-shot TX frame is played first.  During the 90 the
+clamp is open (the periodic TR_GATE is low at P/4, where the echoes are); the receiver is then off
+the match through SW3/SW4.  DigitalIO holds the AFE lines between scans (the safe state); for a
+scan it releases CS, SCLK, SDI and TR_GATE to DigitalOut, and ``AD3.safe_state()`` takes them back
+after it.  The hand-over, measured on the bench AD3 (Software scope S1): a line DigitalIO enables
+is DigitalIO's whatever DigitalOut plays; a line it does not enable is DigitalOut's only if
+DigitalIO's output VALUE for it is 0 as well (value 1 holds it off); and a DigitalOut idle level
+drives only a channel DigitalOut enables.  So DigitalOut first enables the four channels, stopped,
+at their safe idle levels, and DigitalIO then clears both enable and value for them at once.
+
+**Acquisition and phase.**  AnalogOut, DigitalOut and AnalogIn are armed on the PC trigger and
+started together by ``FDwfDeviceTriggerPC``.  AnalogIn records CH1 for the whole run in one stream
+(``record``), demodulated at f_TX.  The record's start phase is random from scan to scan (whole
+8 ns ticks, WP4), so each scan is rotated by its own reference: the phase of the first few 180s
+(``pulse180``: their breakthrough on CH1, invariant under PAP), of the 90 (``pulse90``), or of W1's
+on-device loopback recorded as a second channel (``loopback``), less the phase each was programmed
+with; then by the receiver phase of the cycle step.  Artefacts the cycle does not flip (ring-down,
+the carrier the AM gate leaves, about -69 dBc) cancel in the sum.
+
+**Processing.**  Each echo is integrated over a window centred on it (``box``: the mean; or
+``matched``: projected on the averaged echo's own shape); the average is phased so its echoes lie
+on +real (``phase_deg`` says by how much), and its real part is fitted with A exp(-t / T2) (+ C) by
+``fit.fit_exponential``, the noise taken from the imaginary part.  ``pulse_check`` compares each
+realised pulse on CH1 (or the loopback) with what was programmed: phase, relative amplitude, centre.
+
+Assumed and not yet measured (to check on the bench): that a DigitalOut reset between the
+pre-frame and the run does not glitch the lines (the DigitalIn capture starts at the trigger); the start
+latency between AnalogOut and DigitalOut (``check`` keeps 2 us from every gate-cell edge and the
+T/R edges ``tr_lead_s`` clear of each pulse).  There is no measured TX duty limit for the THS3092
+bridge yet: ``max_tx_duty`` is provisional.
+"""
+
+from __future__ import annotations
+
+import ctypes
+import math
+import time
+from ctypes import byref, c_double, c_int, c_ubyte, c_uint
+from dataclasses import dataclass, field, replace
+from typing import Any, Callable
+
+import numpy as np
+
+from . import dwf_api as api
+from . import hardware as hw
+from . import record as rec
+from . import tr_switch as trs
+from .fit import ExpFit, FitError, fit_exponential
+
+TR_LINES = ("AD3_SPI_CS", "AD3_SPI_SCLK", "AD3_SPI_SDI", "AD3_TR_GATE")
+TR_MASK = sum(1 << hw.DIO_BY_NAME[n].dio for n in TR_LINES)
+CELL_MARGIN_S = 2e-6            # every pulse this far from a gate-cell edge
+T_ON_MARGIN_S = 100e-9
+# DigitalOut's frames reach the pins this long after the PC trigger point DigitalIn records, every
+# edge alike (bench AD3, 2026-10-20, spikes/cpmg_bench.py); W1's pulses reach CH1 within ~50 ns of
+# where AnalogIn expects them (the pulse check), so the T/R edges run this much late against them.
+DO_LATENCY_S = 112e-9
+PHASE_CYCLES: dict[str, tuple[tuple[float, bool], ...]] = {
+    "none": ((0.0, False),),
+    "pap": ((0.0, False), (0.0, True)),
+    "cyclops": tuple((r, False) for r in (0.0, 90.0, 180.0, 270.0)),
+    "pap_cyclops": tuple((r, inv) for r in (0.0, 90.0, 180.0, 270.0) for inv in (False, True)),
+}
+REFERENCES = ("pulse180", "pulse90", "loopback", "none")
+
+
+class SequenceError(ValueError):
+    """The sequence cannot be played as asked; ``problems`` lists every reason."""
+
+    def __init__(self, problems: list[str]) -> None:
+        super().__init__("the CPMG sequence is not playable:\n  - " + "\n  - ".join(problems))
+        self.problems = problems
+
+
+# ------------------------------------------------------------------ parameters
+@dataclass(frozen=True)
+class HardwareLimits:
+    """What the open device allows (``read_limits``); the defaults are buffer configuration 0 of the
+    bench AD3, the one to run CPMG in (see ``check``'s note on the AnalogIn buffer)."""
+    system_clock_hz: float = 125e6
+    carrier_samples: int = 16_384
+    am_samples: int = 2_048
+    do_bits: int = 2_048
+    do_clock_hz: float = 125e6
+    w1_max_v: float = 5.0
+    ai_buffer: int = 16_384
+
+
+# The longest the native reader went between polls in these scans on the bench laptop (2026-10-20):
+# 2.4-3.2 ms with W1 and DigitalOut playing.  Record mode holds only the AnalogIn buffer between
+# polls (16 Ki samples in configuration 0, 8 Ki in 5, 32 Ki in 1), so at 8.33 MS/s configuration 5
+# lost or corrupted 2-5 of 10 66 ms scans and configuration 0 2 of 20 133 ms scans; WP4's clean
+# 180 s streams were in configuration 1.
+HOST_POLL_GAP_S = 3.0e-3
+
+
+def read_limits(ad3: Any) -> HardwareLimits:
+    dwf, h = ad3.dwf, ad3.hdwf
+    lo, car, am = c_int(), c_int(), c_int()
+    api.check(dwf, dwf.FDwfAnalogOutNodeDataInfo(h, c_int(hw.W1), c_int(api.ANALOG_OUT_NODE_CARRIER), byref(lo), byref(car)),
+              "FDwfAnalogOutNodeDataInfo(carrier)")
+    api.check(dwf, dwf.FDwfAnalogOutNodeDataInfo(h, c_int(hw.W1), c_int(api.ANALOG_OUT_NODE_AM), byref(lo), byref(am)),
+              "FDwfAnalogOutNodeDataInfo(AM)")
+    ai = c_int()
+    api.check(dwf, dwf.FDwfAnalogInBufferSizeInfo(h, byref(lo), byref(ai)), "FDwfAnalogInBufferSizeInfo")
+    bits, clk = c_uint(), c_double()
+    api.check(dwf, dwf.FDwfDigitalOutDataInfo(h, c_int(hw.DIO_BY_NAME["AD3_SPI_CS"].dio), byref(bits)), "FDwfDigitalOutDataInfo")
+    api.check(dwf, dwf.FDwfDigitalOutInternalClockInfo(h, byref(clk)), "FDwfDigitalOutInternalClockInfo")
+    return HardwareLimits(system_clock_hz=float(ad3.info.system_clock_hz), carrier_samples=car.value, am_samples=am.value,
+                          do_bits=bits.value, do_clock_hz=clk.value, ai_buffer=ai.value)
+
+
+@dataclass(frozen=True)
+class CPMGParams:
+    # the pulses
+    f0_hz: float = 18.292e6
+    t90_s: float = 3.7e-6
+    t180_s: float | None = None             # None: 2 x t90 (length-calibrated)
+    tx_amplitude_v: float = 1.0             # W1's peak at full pulse amplitude (50 ohm output range)
+    a90: float = 1.0                        # each pulse's amplitude as a fraction of tx_amplitude_v
+    a180: float = 1.0
+    ramp_s: float = 0.0                     # raised-cosine edges inside each pulse
+    refocus_phase_deg: float = 90.0         # 180s against the 90: 90 = CPMG (y), 0 = CP (x)
+    # the train
+    echo_spacing_s: float = 130e-6          # tE = 2 tau
+    n_echoes: int = 200
+    # scans
+    n_scans: int = 2
+    phase_cycle: str = "pap"                # none | pap | cyclops | pap_cyclops
+    repetition_s: float = 1.0               # scan start to scan start (>= 5 T1)
+    max_retries: int = 2                    # a scan whose stream is not whole is repeated
+    # T/R
+    tr_lead_s: float = 1.0e-6               # TX edge (CS rise) before each 180 starts
+    rx_delay_s: float = 0.5e-6              # RX edge after each 180 ends
+    clamp_release_s: float = 1.5e-6         # TR_GATE low this long after the RX edge
+    do_divider: int | None = None           # DigitalOut bit = divider / 125 MHz; None: the smallest that fits
+    sclk_half_bits: int = 1                 # SCLK half-period in DigitalOut bits
+    sclk_max_hz: float = 10e6               # kept well under the ADGS5412's 50 MHz for the ISO7740's pulse-width distortion
+    # acquisition
+    divider: int = 15                       # AnalogIn at 125 MHz / divider
+    bandwidth_hz: float = 0.5e6             # demodulated band, +-
+    range_v: float = 5.0
+    signal_channel: int = 0                 # CH1; 4 = W1's loopback (bench, no cable)
+    reference: str = "pulse180"             # pulse180 | pulse90 | loopback | none
+    n_reference_pulses: int = 4
+    tail_s: float = 50e-6                   # recorded past the run
+    # echoes and fit
+    echo_window_s: float | None = None      # None: t180 + 4 / bandwidth (the demodulator's tails)
+    integration: str = "matched"            # box | matched
+    fit_from_echo: int = 1                  # the first echo the fit uses (1-based)
+    fit_offset: bool = False
+    # loopback bench only
+    synthetic_echo: float = 0.0             # > 0: W1 plays echoes of this fraction of the 90 (use >= 0.3:
+                                            # W1's AM is not linear near 0, bench: 1.4e-3 of full scale at 0.05)
+    synthetic_t2_s: float = 20e-3
+    # provisional limits
+    max_tx_duty: float = 0.10               # pulse time / train time (no thermal measurement yet)
+    keep_trace: bool = True                 # keep the scan-averaged IQ trace in the result
+
+    @property
+    def t180(self) -> float:
+        return 2.0 * self.t90_s if self.t180_s is None else self.t180_s
+
+    @property
+    def window(self) -> float:
+        return self.t180 + 4.0 / self.bandwidth_hz if self.echo_window_s is None else self.echo_window_s
+
+    @property
+    def record_channels(self) -> tuple[int, ...]:
+        chans = [self.signal_channel]
+        if self.reference == "loopback" and 4 not in chans:
+            chans.append(4)
+        return tuple(sorted(chans))
+
+
+# ------------------------------------------------------------------ the compiled sequence
+@dataclass(frozen=True)
+class CycleStep:
+    rotation_deg: float
+    invert_90: bool
+    phase90_deg: float              # the 90's phase as played: its pattern phase, + 180 when inverted
+    phase180_deg: float
+    receiver_deg: float
+
+    @property
+    def pattern90_deg(self) -> float:
+        """The 90's phase in the carrier pattern (PAP inverts it by its gate cell's sign instead)."""
+        return self.rotation_deg
+
+
+@dataclass(frozen=True)
+class TRFrames:
+    """One period of the T/R lines as DigitalOut bits, and where its edges fall (s from the
+    period's start)."""
+    divider: int
+    bits_per_period: int
+    lines: dict[str, np.ndarray] = field(repr=False)
+    preframe: dict[str, np.ndarray] = field(repr=False)
+    tx_edge_s: float
+    rx_edge_s: float
+    clamp_off_s: float
+    tx_frame_start_s: float
+    rx_frame_start_s: float
+
+
+@dataclass(frozen=True)
+class Pulse:
+    kind: str                       # "90" or "180"
+    period: int
+    start_s: float                  # from the run's start
+    end_s: float
+    amplitude: float                # fraction of tx_amplitude_v, after the gate
+    phase_deg: float                # programmed (this cycle step)
+
+    @property
+    def centre_s(self) -> float:
+        return 0.5 * (self.start_s + self.end_s)
+
+
+@dataclass(frozen=True)
+class CPMGSequence:
+    params: CPMGParams
+    limits: HardwareLimits
+    samples_per_period: int
+    period_s: float
+    f_tx_hz: float
+    cycles_per_period: int
+    n_periods: int
+    run_s: float
+    record_s: float
+    p90: tuple[int, int]            # (first sample, samples) inside a period
+    p180: tuple[int, int]
+    gate: np.ndarray = field(repr=False)
+    tr: TRFrames = field(repr=False)
+    steps: tuple[CycleStep, ...] = ()
+    warnings: tuple[str, ...] = ()
+
+    @property
+    def fs(self) -> float:
+        return self.limits.system_clock_hz
+
+    @property
+    def c90_s(self) -> float:
+        return (self.p90[0] + self.p90[1] / 2) / self.fs
+
+    @property
+    def c180_s(self) -> float:
+        return (self.p180[0] + self.p180[1] / 2) / self.fs
+
+    @property
+    def echo_centres_s(self) -> np.ndarray:
+        """Echo k = 1 .. N, s from the run's start."""
+        return self.c90_s + self.period_s * np.arange(1, self.params.n_echoes + 1)
+
+    @property
+    def echo_times_s(self) -> np.ndarray:
+        """Echo k's time after the 90 (k tE): the fit's axis."""
+        return self.period_s * np.arange(1, self.params.n_echoes + 1)
+
+    def envelope(self, first: int, n: int) -> np.ndarray:
+        """A pulse's envelope over its n samples: 1, with raised-cosine edges of ``ramp_s``."""
+        e = np.ones(n)
+        r = int(round(self.params.ramp_s * self.fs))
+        if r > 0:
+            edge = 0.5 - 0.5 * np.cos(np.pi * (np.arange(r) + 0.5) / r)
+            e[:r] *= edge
+            e[-r:] *= edge[::-1]
+        return e
+
+    def carrier(self, step: CycleStep) -> np.ndarray:
+        """One period of the carrier pattern for this cycle step, in [-1, 1]."""
+        m = self.samples_per_period
+        k = np.arange(m)
+        ph = 2 * np.pi * self.cycles_per_period * k / m
+        out = np.zeros(m)
+        for (first, n), a, phi in ((self.p90, self.params.a90, step.pattern90_deg),
+                                   (self.p180, self.params.a180, step.phase180_deg)):
+            sl = slice(first, first + n)
+            out[sl] = a * self.envelope(first, n) * np.cos(ph[sl] + math.radians(phi))
+        return out
+
+    def gate_for(self, step: CycleStep) -> np.ndarray:
+        """The AM gate for this cycle step: the 90's cell (and the synthetic echoes) carry its sign."""
+        g = self.gate.copy()
+        if step.invert_90:
+            g[0::2] = -g[0::2]
+        return g
+
+    def pulses(self, step: CycleStep) -> list[Pulse]:
+        """Every pulse the run plays, after the gate."""
+        out = []
+        gate = self.gate_for(step)
+        for per in range(self.n_periods):
+            for (first, n), half, a, phi, kind in ((self.p90, 0, self.params.a90, step.pattern90_deg, "90"),
+                                                   (self.p180, 1, self.params.a180, step.phase180_deg, "180")):
+                g = gate[2 * per + half]
+                if g == 0 or (kind == "90" and per > 0):
+                    continue
+                t0 = per * self.period_s + first / self.fs
+                out.append(Pulse(kind, per, t0, t0 + n / self.fs, a * abs(g), phi + (180.0 if g < 0 else 0.0)))
+        return out
+
+    def summary(self) -> dict:
+        p = self.params
+        return {
+            "f0_hz": p.f0_hz, "f_tx_hz": self.f_tx_hz, "f_tx_offset_hz": self.f_tx_hz - p.f0_hz,
+            "echo_spacing_s": self.period_s, "samples_per_period": self.samples_per_period,
+            "cycles_per_period": self.cycles_per_period, "n_echoes": p.n_echoes, "run_s": self.run_s,
+            "t90_s": self.p90[1] / self.fs, "t180_s": self.p180[1] / self.fs, "gate_points": len(self.gate),
+            "do_divider": self.tr.divider, "do_bits_per_period": self.tr.bits_per_period,
+            "tx_edge_before_180_s": self.p180[0] / self.fs - self.tr.tx_edge_s - DO_LATENCY_S,
+            "rx_edge_after_180_s": self.tr.rx_edge_s + DO_LATENCY_S - (self.p180[0] + self.p180[1]) / self.fs,
+            "phase_cycle": p.phase_cycle, "steps": len(self.steps), "warnings": list(self.warnings),
+        }
+
+
+def cycle_steps(p: CPMGParams) -> tuple[CycleStep, ...]:
+    out = []
+    for rot, inv in PHASE_CYCLES[p.phase_cycle]:
+        out.append(CycleStep(rot, inv, (rot + (180.0 if inv else 0.0)) % 360.0,
+                             (rot + p.refocus_phase_deg) % 360.0, (rot + (180.0 if inv else 0.0)) % 360.0))
+    return tuple(out)
+
+
+def _fir_half_s(p: CPMGParams, fs_ai: float) -> float:
+    """Half the demodulator's FIR as ``record.demod_for`` designs it."""
+    ntaps = int(8 * fs_ai / (1.2 * p.bandwidth_hz)) | 1
+    return ntaps / 2 / fs_ai
+
+
+def check(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> tuple[list[str], list[str], dict]:
+    """(problems, warnings, derived): everything that stops the sequence from being played as asked,
+    what is legal but doubtful, and the derived timing ``compile_cpmg`` builds from."""
+    probs: list[str] = []
+    warns: list[str] = []
+    fs = limits.system_clock_hz
+    d: dict = {}
+    if p.phase_cycle not in PHASE_CYCLES:
+        probs.append(f"phase_cycle {p.phase_cycle!r} is not one of {sorted(PHASE_CYCLES)}")
+        return probs, warns, d
+    if p.reference not in REFERENCES:
+        probs.append(f"reference {p.reference!r} is not one of {REFERENCES}")
+    if p.integration not in ("box", "matched"):
+        probs.append(f"integration {p.integration!r} is not box or matched")
+    if p.n_echoes < 1:
+        probs.append("n_echoes must be at least 1")
+    ncyc = len(PHASE_CYCLES[p.phase_cycle])
+    if not any(inv for _, inv in PHASE_CYCLES[p.phase_cycle]):
+        warns.append(f"phase_cycle {p.phase_cycle!r} has no PAP: the AM gate's leak of the muted 90 (-69 dBc) "
+                     "stays on every echo")
+    if p.n_scans < 1 or p.n_scans % ncyc:
+        probs.append(f"n_scans = {p.n_scans} is not a whole number of {p.phase_cycle} cycles ({ncyc} steps)")
+    for name, a in (("a90", p.a90), ("a180", p.a180)):
+        if not 0 < a <= 1:
+            probs.append(f"{name} = {a} is outside (0, 1]")
+    if not 0 < p.tx_amplitude_v <= limits.w1_max_v:
+        probs.append(f"tx_amplitude_v = {p.tx_amplitude_v} V is outside W1's (0, {limits.w1_max_v}] V")
+    if p.synthetic_echo < 0 or p.synthetic_echo > 1:
+        probs.append(f"synthetic_echo = {p.synthetic_echo} is outside [0, 1]")
+
+    # the DigitalOut bit and the period, in whole bits of both clocks
+    if limits.do_clock_hz != fs:
+        probs.append(f"DigitalOut's clock {limits.do_clock_hz / 1e6} MHz is not the system clock {fs / 1e6} MHz")
+    m_nom = p.echo_spacing_s * fs
+    div = p.do_divider or max(1, math.ceil(m_nom / limits.do_bits), math.ceil(fs / (2 * p.sclk_half_bits * p.sclk_max_hz) - 1e-9))
+    while p.do_divider is None and round(m_nom / (2 * div)) * 2 > limits.do_bits:
+        div += 1
+    m = int(round(m_nom / (2 * div))) * 2 * div
+    if m <= 0:
+        probs.append(f"echo_spacing_s = {p.echo_spacing_s} is too short")
+        return probs, warns, d
+    period = m / fs
+    mdo = m // div
+    d.update(divider=div, m=m, period=period, mdo=mdo)
+    if abs(period - p.echo_spacing_s) > 1e-12:
+        warns.append(f"tE rounded to {period * 1e6:.4f} us (a whole number of {2 * div}-tick DigitalOut bit pairs)")
+    if m > limits.carrier_samples:
+        probs.append(f"tE = {period * 1e6:.2f} us is {m} carrier samples; W1 holds {limits.carrier_samples} "
+                     f"({limits.carrier_samples / fs * 1e6:.1f} us) in this buffer configuration")
+    if mdo > limits.do_bits:
+        probs.append(f"a period is {mdo} DigitalOut bits at divider {div}; the buffer holds {limits.do_bits}")
+    n_periods = p.n_echoes + 1
+    if 2 * n_periods > limits.am_samples:
+        probs.append(f"{p.n_echoes} echoes need {2 * n_periods} gate points; the AM node holds {limits.am_samples} "
+                     f"(at most {limits.am_samples // 2 - 1} echoes)")
+
+    cyc = int(round(p.f0_hz * period))
+    f_tx = cyc / period
+    d.update(cycles=cyc, f_tx=f_tx)
+    if f_tx >= fs / 4:
+        probs.append(f"f_TX = {f_tx / 1e6:.3f} MHz is at or above W1's f_sys / 4 = {fs / 4e6:.2f} MHz cut-off")
+
+    # the pulses, in whole ticks, each inside its own half of the period
+    n90, n180 = int(round(p.t90_s * fs)), int(round(p.t180 * fs))
+    s90 = int(round(m / 4 - n90 / 2))
+    s180 = int(round(3 * m / 4 - n180 / 2))
+    d.update(p90=(s90, n90), p180=(s180, n180))
+    if n90 < 1 or n180 < 1:
+        probs.append("a pulse is shorter than one 8 ns tick")
+    if 2 * int(round(p.ramp_s * fs)) > min(n90, n180):
+        probs.append(f"ramp_s = {p.ramp_s * 1e6:.2f} us twice over is longer than the shorter pulse")
+    mg = CELL_MARGIN_S * fs
+    if s90 < mg or s90 + n90 > m / 2 - mg:
+        probs.append(f"the 90 ({n90 / fs * 1e6:.2f} us at {m / 4 / fs * 1e6:.2f} us) is not {CELL_MARGIN_S * 1e6:.0f} us "
+                     f"inside the first half of the {period * 1e6:.2f} us period")
+    if s180 < m / 2 + mg or s180 + n180 > m - mg:
+        probs.append(f"the 180 ({n180 / fs * 1e6:.2f} us at {3 * m / 4 / fs * 1e6:.2f} us) is not {CELL_MARGIN_S * 1e6:.0f} us "
+                     f"inside the second half of the period")
+    duty = (n180 * p.n_echoes + n90) / (n_periods * m)
+    if duty > p.max_tx_duty:
+        probs.append(f"TX duty {duty * 100:.1f} % exceeds max_tx_duty {p.max_tx_duty * 100:.0f} %")
+
+    # T/R edges, in DigitalOut bits
+    fdo = fs / div
+    nf = trs.frame_samples(p.sclk_half_bits)
+    t_s180, t_e180 = s180 / fs, (s180 + n180) / fs
+    r_tx = math.floor((t_s180 - p.tr_lead_s) * fdo + 1e-9)
+    r_rx = math.ceil((t_e180 + p.rx_delay_s) * fdo - 1e-9)
+    off = math.ceil(r_rx + p.clamp_release_s * fdo - 1e-9)
+    d.update(fdo=fdo, nf=nf, r_tx=r_tx, r_rx=r_rx, clamp_off=off)
+    lead = t_s180 - (r_tx / fdo + DO_LATENCY_S)
+    if lead < trs.T_ON_MAX_S + T_ON_MARGIN_S:
+        probs.append(f"the TX edge is {lead * 1e9:.0f} ns before the 180 (with DigitalOut's {DO_LATENCY_S * 1e9:.0f} ns "
+                     f"latency): the switch needs {trs.T_ON_MAX_S * 1e9:.0f} ns (t_ON max) + {T_ON_MARGIN_S * 1e9:.0f} ns")
+    if p.rx_delay_s < 0:
+        probs.append("rx_delay_s is negative: the receiver would connect during the 180")
+    if p.clamp_release_s < trs.T_OFF_MAX_S:
+        probs.append(f"clamp_release_s {p.clamp_release_s * 1e9:.0f} ns is shorter than the switch's t_OFF max "
+                     f"{trs.T_OFF_MAX_S * 1e9:.0f} ns")
+    if r_rx - nf <= r_tx:
+        probs.append("the RX frame would start before the TX frame's CS edge: lengthen the 180 or rx_delay_s, "
+                     "or shorten the frame (do_divider)")
+    if off > mdo:
+        probs.append("the clamp would still be on at the end of the period: shorten clamp_release_s or the 180")
+    sclk = fdo / (2 * p.sclk_half_bits)
+    if sclk > min(trs.SCLK_MAX_HZ, p.sclk_max_hz) * (1 + 1e-9):
+        probs.append(f"SCLK {sclk / 1e6:.2f} MHz exceeds {min(trs.SCLK_MAX_HZ, p.sclk_max_hz) / 1e6:.1f} MHz")
+    if r_tx - nf < 1:
+        probs.append("the TX frame would start before the period does")
+
+    # the echo window: after the clamp opens in the period before, before the next TX frame starts
+    w = p.window
+    c90 = (s90 + n90 / 2) / fs
+    fs_ai = fs / p.divider
+    fir = _fir_half_s(p, fs_ai)
+    w_lo, w_hi = c90 - w / 2, c90 + w / 2
+    d.update(window=w, fir_half=fir)
+    if w <= 0:
+        probs.append("echo_window_s must be positive")
+    if w_hi > (r_tx - nf) / fdo:
+        probs.append(f"the echo window ends {(w_hi - (r_tx - nf) / fdo) * 1e6:.2f} us after the next TX frame starts")
+    clamp_open = off / fdo + DO_LATENCY_S
+    if w_lo + period < clamp_open:
+        probs.append("the echo window starts while the receiver is still clamped")
+    elif w_lo + period - clamp_open < fir:
+        warns.append(f"the echo window starts {(w_lo + period - clamp_open) * 1e6:.1f} us after the clamp opens, "
+                     f"inside the demodulator's {fir * 1e6:.1f} us half-length: the 180's tail leaks in")
+
+    # acquisition
+    nch = len(p.record_channels)
+    if nch > 1 and p.divider < 22:
+        probs.append(f"{nch} channels at 125/{p.divider} MS/s: the record link fails above 2 x 125/22 MS/s (WP4)")
+    held = limits.ai_buffer / fs_ai
+    if held < 1.5 * HOST_POLL_GAP_S:
+        warns.append(f"the AnalogIn buffer holds {held * 1e3:.1f} ms at 125/{p.divider} MS/s, against host poll gaps of "
+                     f"up to {HOST_POLL_GAP_S * 1e3:.0f} ms: expect scans repeated for a stream that was not whole "
+                     "(buffer configuration 0 holds 2.0 ms, 5 holds 1.0 ms)")
+    if p.reference == "loopback" and p.signal_channel == 4:
+        warns.append("signal and reference are both W1's loopback")
+    run = n_periods * period
+    if p.repetition_s < run + 0.05:
+        probs.append(f"repetition_s {p.repetition_s} s is shorter than the run ({run * 1e3:.1f} ms) plus 50 ms")
+    st = rec.RecordSettings(p.record_channels, fs, p.divider, fs_ai, run + p.tail_s, int(round((run + p.tail_s) * fs_ai)),
+                            (p.range_v,) * nch, (0.0,) * nch, api.TRIGSRC_PC)
+    try:
+        rec.demod_for(st, f_tx, p.bandwidth_hz, channel=p.signal_channel)
+    except rec.RecordError as exc:
+        probs.append(str(exc))
+    if p.n_reference_pulses < 1 or p.n_reference_pulses > p.n_echoes:
+        probs.append("n_reference_pulses must be 1 .. n_echoes")
+    if not 1 <= p.fit_from_echo <= p.n_echoes - (3 if p.fit_offset else 2):
+        probs.append("fit_from_echo leaves too few echoes to fit")
+    d.update(run=run, n_periods=n_periods)
+    return probs, warns, d
+
+
+def compile_cpmg(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> CPMGSequence:
+    """The sequence's buffers and timing, or SequenceError with every reason it cannot be played."""
+    probs, warns, d = check(p, limits)
+    if probs:
+        raise SequenceError(probs)
+    m, div, mdo, nf = d["m"], d["divider"], d["mdo"], d["nf"]
+    n_periods = d["n_periods"]
+
+    gate = np.zeros(2 * n_periods)
+    gate[0] = 1.0                                   # the 90
+    gate[1:2 * n_periods - 1:2] = 1.0               # the 180s, periods 0 .. N-1
+    if p.synthetic_echo > 0:
+        k = np.arange(1, n_periods)
+        gate[2 * k] = p.synthetic_echo * np.exp(-k * d["period"] / p.synthetic_t2_s)
+
+    # one period of the T/R lines
+    cs, sclk, sdi, tg = np.ones(mdo, np.uint8), np.zeros(mdo, np.uint8), np.zeros(mdo, np.uint8), np.zeros(mdo, np.uint8)
+    for rise, word in ((d["r_tx"], trs.frame(trs.TX)), (d["r_rx"], trs.frame(trs.RX))):
+        f = trs.frame_waveform(word, p.sclk_half_bits)
+        cs[rise - nf:rise], sclk[rise - nf:rise], sdi[rise - nf:rise] = f["cs"], f["sclk"], f["sdi"]
+    tg[d["r_tx"]:d["clamp_off"]] = 1
+    pf = trs.frame_waveform(trs.frame(trs.TX), p.sclk_half_bits)
+    one, zero = np.ones(1, np.uint8), np.zeros(1, np.uint8)
+    pre = {"AD3_SPI_CS": np.concatenate([one, pf["cs"], one]), "AD3_SPI_SCLK": np.concatenate([zero, pf["sclk"], zero]),
+           "AD3_SPI_SDI": np.concatenate([zero, pf["sdi"], zero]), "AD3_TR_GATE": np.ones(nf + 2, np.uint8)}
+    fdo = d["fdo"]
+    tr = TRFrames(div, mdo, {"AD3_SPI_CS": cs, "AD3_SPI_SCLK": sclk, "AD3_SPI_SDI": sdi, "AD3_TR_GATE": tg}, pre,
+                  d["r_tx"] / fdo, d["r_rx"] / fdo, d["clamp_off"] / fdo, (d["r_tx"] - nf) / fdo, (d["r_rx"] - nf) / fdo)
+    return CPMGSequence(p, limits, m, d["period"], d["f_tx"], d["cycles"], n_periods, d["run"], d["run"] + p.tail_s,
+                        d["p90"], d["p180"], gate, tr, cycle_steps(p), tuple(warns))
+
+
+# ------------------------------------------------------------------ the instruments
+def _pack(bits: np.ndarray) -> Any:
+    b = np.packbits(np.asarray(bits, np.uint8), bitorder="little")
+    return (c_ubyte * len(b)).from_buffer_copy(b.tobytes())
+
+
+def program_w1(ad3: Any, seq: CPMGSequence, step: CycleStep) -> None:
+    """W1: the carrier pattern for this step times its gate, armed on the PC trigger."""
+    dwf, h, ch = ad3.dwf, ad3.hdwf, c_int(hw.W1)
+    car, am = c_int(api.ANALOG_OUT_NODE_CARRIER), c_int(api.ANALOG_OUT_NODE_AM)
+    chk = lambda rc, what: api.check(dwf, rc, what)
+    data = seq.carrier(step)
+    gate = seq.gate_for(step)
+    chk(dwf.FDwfAnalogOutReset(h, ch), "FDwfAnalogOutReset")
+    chk(dwf.FDwfAnalogOutNodeEnableSet(h, ch, car, c_int(1)), "carrier enable")
+    chk(dwf.FDwfAnalogOutNodeFunctionSet(h, ch, car, c_ubyte(api.FUNC_CUSTOM_PATTERN)), "carrier function")
+    chk(dwf.FDwfAnalogOutNodeFrequencySet(h, ch, car, c_double(seq.fs)), "carrier rate")
+    chk(dwf.FDwfAnalogOutNodeAmplitudeSet(h, ch, car, c_double(seq.params.tx_amplitude_v)), "carrier amplitude")
+    chk(dwf.FDwfAnalogOutNodeOffsetSet(h, ch, car, c_double(0.0)), "carrier offset")
+    chk(dwf.FDwfAnalogOutNodeDataSet(h, ch, car, (c_double * len(data))(*data), c_int(len(data))), "carrier data")
+    chk(dwf.FDwfAnalogOutNodeEnableSet(h, ch, am, c_int(1)), "AM enable")
+    chk(dwf.FDwfAnalogOutNodeFunctionSet(h, ch, am, c_ubyte(api.FUNC_CUSTOM)), "AM function")
+    chk(dwf.FDwfAnalogOutNodeFrequencySet(h, ch, am, c_double(1.0 / seq.run_s)), "AM frequency")
+    chk(dwf.FDwfAnalogOutNodeAmplitudeSet(h, ch, am, c_double(100.0)), "AM amplitude")
+    chk(dwf.FDwfAnalogOutNodeOffsetSet(h, ch, am, c_double(-100.0)), "AM offset")
+    chk(dwf.FDwfAnalogOutNodeDataSet(h, ch, am, (c_double * len(gate))(*gate), c_int(len(gate))), "AM data")
+    chk(dwf.FDwfAnalogOutRunSet(h, ch, c_double(seq.run_s)), "FDwfAnalogOutRunSet")
+    chk(dwf.FDwfAnalogOutRepeatSet(h, ch, c_int(1)), "FDwfAnalogOutRepeatSet")
+    chk(dwf.FDwfAnalogOutIdleSet(h, ch, c_int(api.ANALOG_OUT_IDLE_OFFSET)), "FDwfAnalogOutIdleSet")
+    chk(dwf.FDwfAnalogOutTriggerSourceSet(h, ch, c_ubyte(api.TRIGSRC_PC)), "FDwfAnalogOutTriggerSourceSet")
+    chk(dwf.FDwfAnalogOutConfigure(h, ch, c_int(1)), "FDwfAnalogOutConfigure (arm)")
+
+
+def _digital_out(ad3: Any, lines: dict[str, np.ndarray], divider: int, run_s: float, trigger: int,
+                 start: bool = True) -> None:
+    dwf, h = ad3.dwf, ad3.hdwf
+    chk = lambda rc, what: api.check(dwf, rc, what)
+    chk(dwf.FDwfDigitalOutReset(h), "FDwfDigitalOutReset")
+    for line in hw.DIO_LINES:
+        idle = api.DIGITAL_OUT_IDLE_HIGH if line.safe_level else api.DIGITAL_OUT_IDLE_LOW
+        chk(dwf.FDwfDigitalOutIdleSet(h, c_int(line.dio), c_int(idle)), f"FDwfDigitalOutIdleSet({line.name})")
+    for name, bits in lines.items():
+        c = c_int(hw.DIO_BY_NAME[name].dio)
+        chk(dwf.FDwfDigitalOutEnableSet(h, c, c_int(1)), f"FDwfDigitalOutEnableSet({name})")
+        chk(dwf.FDwfDigitalOutTypeSet(h, c, c_int(api.DIGITAL_OUT_TYPE_CUSTOM)), f"FDwfDigitalOutTypeSet({name})")
+        chk(dwf.FDwfDigitalOutDividerSet(h, c, c_uint(divider)), f"FDwfDigitalOutDividerSet({name})")
+        chk(dwf.FDwfDigitalOutDataSet(h, c, _pack(bits), c_uint(len(bits))), f"FDwfDigitalOutDataSet({name})")
+    chk(dwf.FDwfDigitalOutRunSet(h, c_double(run_s)), "FDwfDigitalOutRunSet")
+    chk(dwf.FDwfDigitalOutRepeatSet(h, c_uint(1)), "FDwfDigitalOutRepeatSet")
+    chk(dwf.FDwfDigitalOutTriggerSourceSet(h, c_ubyte(trigger)), "FDwfDigitalOutTriggerSourceSet")
+    chk(dwf.FDwfDigitalOutConfigure(h, c_int(int(start))), "FDwfDigitalOutConfigure")
+
+
+def _wait_state(ad3: Any, status: Callable[[], int], want: int, what: str, timeout_s: float = 1.0) -> None:
+    sleep = getattr(ad3, "_sleep", time.sleep)
+    waited = 0.0
+    while status() != want:
+        if waited >= timeout_s:
+            raise rec.RecordError(f"{what} did not reach state {want} in {timeout_s} s")
+        sleep(1e-3)
+        waited += 1e-3
+
+
+def program_tr(ad3: Any, seq: CPMGSequence) -> None:
+    """Hand the four T/R lines to DigitalOut, put the switch in TX with a one-shot frame, then arm the
+    periodic frames on the PC trigger."""
+    dwf, h = ad3.dwf, ad3.hdwf
+    chk = lambda rc, what: api.check(dwf, rc, what)
+    tr = seq.tr
+    fdo = seq.fs / tr.divider
+    npre = len(tr.preframe["AD3_SPI_CS"])
+    # 1. DigitalOut takes the four lines, stopped: an AD3 DigitalOut idle level drives only a channel
+    #    that is enabled, so the pre-frame's channels are set up first and hold their safe idle levels
+    _digital_out(ad3, tr.preframe, tr.divider, npre / fdo, api.TRIGSRC_NONE, start=False)
+    # 2. DigitalIO lets go of them: output enable AND output value cleared, in one configure.  On the
+    #    AD3 a line DigitalIO no longer enables but whose DigitalIO value is still 1 is held off, not
+    #    given to DigitalOut (bench, 2026-10-20: enable 0 + value 1 reads 0 whatever DigitalOut plays)
+    chk(dwf.FDwfDigitalIOOutputSet(h, c_uint(hw.DIO_SAFE_VALUE & ~TR_MASK)), "FDwfDigitalIOOutputSet (release T/R)")
+    chk(dwf.FDwfDigitalIOOutputEnableSet(h, c_uint(hw.DIO_MASK & ~TR_MASK)), "FDwfDigitalIOOutputEnableSet (release T/R)")
+    chk(dwf.FDwfDigitalIOConfigure(h), "FDwfDigitalIOConfigure")
+    # 3. the switch to TX, once
+    chk(dwf.FDwfDigitalOutConfigure(h, c_int(1)), "FDwfDigitalOutConfigure (pre-frame)")
+    sts = c_ubyte()
+
+    def do_state() -> int:
+        chk(dwf.FDwfDigitalOutStatus(h, byref(sts)), "FDwfDigitalOutStatus")
+        return sts.value
+
+    _wait_state(ad3, do_state, api.DWF_STATE_DONE, "the TX pre-frame")
+    _digital_out(ad3, tr.lines, tr.divider, seq.run_s, api.TRIGSRC_PC)
+
+
+# ------------------------------------------------------------------ one scan
+@dataclass
+class ScanData:
+    step: CycleStep
+    iq: np.ndarray
+    t: np.ndarray
+    reference_rad: float
+    reference_iq: np.ndarray | None       # the loopback's IQ over the reference windows, when used
+    reference_t: np.ndarray | None
+    report: rec.StreamReport
+    attempts: int
+
+
+def _windows(t: np.ndarray, centres: np.ndarray, width: float) -> np.ndarray:
+    """Index arrays (len(centres), L): an odd number L of samples spanning ``width``, centred on the
+    sample nearest each centre, so every window sits the same way round its echo to within half a
+    sample (edges found by comparison would move by a sample wherever an edge falls on a sample)."""
+    dt = t[1] - t[0]
+    half = max(0, int(round(width / dt / 2)))
+    mid = np.rint((np.asarray(centres) - t[0]) / dt).astype(np.int64)
+    first = np.clip(mid - half, 0, len(t) - (2 * half + 1))
+    return first[:, None] + np.arange(2 * half + 1)[None, :]
+
+
+def _reference_windows(seq: CPMGSequence, step: CycleStep) -> tuple[np.ndarray, np.ndarray, float]:
+    """(centres, programmed phases rad, width) of the windows the reference phase is taken over."""
+    p = seq.params
+    pulses = [q for q in seq.pulses(step) if q.kind == ("90" if p.reference == "pulse90" else "180")]
+    if p.reference != "pulse90":
+        pulses = pulses[:p.n_reference_pulses]
+    width = (pulses[0].end_s - pulses[0].start_s) + 2.0 / p.bandwidth_hz
+    return (np.array([q.centre_s for q in pulses]), np.radians([q.phase_deg for q in pulses]), width)
+
+
+def reference_phase(seq: CPMGSequence, step: CycleStep, iq: np.ndarray, t: np.ndarray) -> float:
+    """The scan's start phase: the phase of the reference pulses less what they were programmed with."""
+    c, ph, w = _reference_windows(seq, step)
+    idx = _windows(t, c, w)
+    return float(np.angle(np.sum(iq[idx] * np.exp(-1j * ph)[:, None])))
+
+
+def acquire_scan(ad3: Any, seq: CPMGSequence, step: CycleStep, recorder: rec.Recorder | None = None) -> ScanData:
+    """One scan: arm W1, the T/R frames and the record on the PC trigger, trigger, wait, read; the
+    device is put back in its safe state whatever happens.  Repeated up to ``max_retries`` times
+    if the stream is not whole."""
+    p = seq.params
+    r = recorder or rec.Recorder(ad3)
+    last: Exception | None = None
+    for attempt in range(1, p.max_retries + 2):
+        try:
+            st = r.configure(seconds=seq.record_s, divider=p.divider, channels=p.record_channels, range_v=p.range_v,
+                             trigger_source=api.TRIGSRC_PC)
+            dm = rec.demod_for(st, seq.f_tx_hz, p.bandwidth_hz, channel=p.signal_channel)
+            program_w1(ad3, seq, step)
+            program_tr(ad3, seq)
+            r.start(st, dm)
+            api.check(ad3.dwf, ad3.dwf.FDwfDeviceTriggerPC(ad3.hdwf), "FDwfDeviceTriggerPC")
+            report = r.wait()
+            iq = r.iq()
+            t = dm.times(len(iq))
+            ref_iq = ref_t = None
+            if p.reference == "loopback":
+                ref_iq, ref_t = _loopback_iq(r, st, dm, seq, step)
+                ref = reference_phase(seq, step, ref_iq, ref_t)
+            elif p.reference == "none":
+                ref = 0.0
+            else:
+                ref = reference_phase(seq, step, iq, t)
+            _wait_state(ad3, lambda: _ao_state(ad3), api.DWF_STATE_DONE, "W1's run", timeout_s=max(1.0, seq.run_s))
+            return ScanData(step, iq, t, ref, ref_iq, ref_t, report, attempt)
+        except rec.StreamError as exc:
+            last = exc
+        finally:
+            ad3.safe_state()
+    raise rec.RecordError(f"no whole stream in {p.max_retries + 1} attempts: {last}")
+
+
+def _ao_state(ad3: Any) -> int:
+    sts = c_ubyte()
+    api.check(ad3.dwf, ad3.dwf.FDwfAnalogOutStatus(ad3.hdwf, c_int(hw.W1), byref(sts)), "FDwfAnalogOutStatus")
+    return sts.value
+
+
+def _loopback_iq(r: rec.Recorder, st: rec.RecordSettings, dm: rec.Demod, seq: CPMGSequence,
+                 step: CycleStep) -> tuple[np.ndarray, np.ndarray]:
+    """W1's loopback channel demodulated like the signal, over the span of the reference windows."""
+    c, _, w = _reference_windows(seq, step)
+    d4 = replace(dm, channel=4)
+    ntaps = len(dm.taps)
+    lo = max(0, int((c.min() - w) * st.fs_hz) // dm.decim * dm.decim)
+    hi = min(st.expected, int((c.max() + w) * st.fs_hz) + ntaps)
+    volts = r.raw(channel=4, start=lo, n=hi - lo)
+    z = rec.demod_reference(volts, lo, d4)
+    return z, d4.times(len(z), start=lo // dm.decim)
+
+
+# ------------------------------------------------------------------ processing
+@dataclass(frozen=True)
+class PulseCheckRow:
+    kind: str
+    period: int
+    centre_s: float
+    centre_err_s: float             # measured centroid - programmed centre
+    amplitude_v: float              # mean amplitude over the pulse, from the window's integral
+    amplitude_ratio: float          # against what was programmed, relative to the first pulse of its kind
+    phase_err_deg: float            # measured - programmed - reference
+
+
+@dataclass(frozen=True)
+class PulseCheck:
+    rows: tuple[PulseCheckRow, ...]
+    muted_90_db: float              # the gated-off 90's window in period 1 against the 90 (synthetic off)
+    ok: bool
+    problems: tuple[str, ...]
+
+
+def pulse_check(seq: CPMGSequence, scan: ScanData, phase_tol_deg: float = 3.0, amp_tol: float = 0.05,
+                time_tol_s: float = 0.2e-6) -> PulseCheck:
+    """The realised pulses against the programmed ones, on the channel the reference was taken from:
+    the 90, the first four 180s and the last one."""
+    p = seq.params
+    if p.reference == "loopback":
+        iq, t = scan.reference_iq, scan.reference_t
+    else:
+        iq, t = scan.iq, scan.t
+    pulses = seq.pulses(scan.step)
+    p90 = [q for q in pulses if q.kind == "90"]
+    p180 = [q for q in pulses if q.kind == "180"]
+    chosen = p90 + p180[:4] + (p180[-1:] if len(p180) > 4 else [])
+    if p.reference == "loopback":                      # the loopback IQ only spans the reference windows
+        c, _, w = _reference_windows(seq, scan.step)
+        chosen = [q for q in chosen if c.min() - w / 2 <= q.centre_s <= c.max() + w / 2]
+    dt = t[1] - t[0]
+    rows, probs = [], []
+    first_amp: dict[str, float] = {}
+    area = {k: seq.envelope(*pp).sum() / seq.fs for k, pp in (("90", seq.p90), ("180", seq.p180))}
+    for q in chosen:
+        dur = q.end_s - q.start_s
+        w = dur + 4.0 / p.bandwidth_hz
+        idx = _windows(t, np.array([q.centre_s]), w)[0]
+        z = iq[idx]
+        s = z.sum()
+        amp = abs(s) * dt / area[q.kind]            # the pulse's mean amplitude over its flat-top-equivalent length
+        pw = np.abs(z) ** 2
+        centroid = float((t[idx] * pw).sum() / pw.sum()) if pw.sum() > 0 else float("nan")
+        perr = math.degrees(np.angle(s * np.exp(-1j * (math.radians(q.phase_deg) + scan.reference_rad))))
+        key = q.kind
+        if key not in first_amp:
+            first_amp[key] = amp / q.amplitude
+        ratio = (amp / q.amplitude) / first_amp[key]
+        rows.append(PulseCheckRow(q.kind, q.period, q.centre_s, centroid - q.centre_s, amp, ratio, perr))
+        if abs(perr) > phase_tol_deg:
+            probs.append(f"{q.kind} in period {q.period}: phase off by {perr:.2f} deg")
+        if abs(ratio - 1) > amp_tol:
+            probs.append(f"{q.kind} in period {q.period}: amplitude {ratio:.3f} of the first")
+        if abs(centroid - q.centre_s) > time_tol_s:
+            probs.append(f"{q.kind} in period {q.period}: centre {(centroid - q.centre_s) * 1e9:.0f} ns off")
+    if "90" in first_amp and "180" in first_amp:
+        want = (p.a90 / p.a180)
+        got = first_amp["90"] / first_amp["180"]
+        if abs(got / want - 1) > amp_tol:
+            probs.append(f"the 90 / 180 amplitude ratio is {got:.3f} of the programmed {want:.3f}")
+    muted = float("nan")
+    if p.synthetic_echo == 0 and p.reference != "loopback" and p90:
+        q = p90[0]
+        w = (q.end_s - q.start_s) + 2.0 / p.bandwidth_hz
+        idx0 = _windows(t, np.array([q.centre_s]), w)[0]
+        idx1 = _windows(t, np.array([q.centre_s + seq.period_s]), w)[0]
+        e0, e1 = np.sum(np.abs(iq[idx0]) ** 2), np.sum(np.abs(iq[idx1]) ** 2)
+        muted = 10 * math.log10(max(e1, 1e-30) / max(e0, 1e-30))
+    return PulseCheck(tuple(rows), muted, not probs, tuple(probs))
+
+
+@dataclass
+class CPMGResult:
+    params: CPMGParams
+    sequence: dict
+    echo_times_s: np.ndarray
+    echoes: np.ndarray                  # complex, scan-averaged and phased: echoes on +real
+    echoes_per_scan: np.ndarray         # complex (n_scans, N), each scan referenced and receiver-rotated
+    phase_deg: float                    # the rotation that put the average on +real
+    noise_v: float                      # rms per echo, from the imaginary part
+    fit: ExpFit | None
+    fit_error: str
+    reference_deg: np.ndarray           # each scan's start phase
+    attempts: list[int]
+    reports: list[rec.StreamReport]
+    pulse_checks: list[PulseCheck]
+    trace_t: np.ndarray | None = None   # the scan-averaged, phased IQ trace
+    trace: np.ndarray | None = None
+    template: tuple[np.ndarray, np.ndarray] | None = None   # the matched filter's echo shape (tau, shape)
+
+    @property
+    def snr(self) -> float:
+        return float(self.echoes.real[0] / self.noise_v) if self.noise_v > 0 else float("inf")
+
+    def describe(self) -> str:
+        s = self.sequence
+        lines = [f"CPMG: {self.params.n_echoes} echoes at tE {s['echo_spacing_s'] * 1e6:.3f} us, f_TX {s['f_tx_hz'] / 1e6:.6f} MHz "
+                 f"({s['f_tx_offset_hz']:+.0f} Hz from f0), {len(self.reports)} scans ({self.params.phase_cycle})",
+                 f"first echo {self.echoes.real[0] * 1e3:.3f} mV, noise {self.noise_v * 1e3:.4f} mV rms per echo "
+                 f"(SNR {self.snr:.1f}), phased by {self.phase_deg:.1f} deg",
+                 f"T2 fit: {self.fit.describe()}" if self.fit else f"T2 fit failed: {self.fit_error}"]
+        bad = [c for c in self.pulse_checks if not c.ok]
+        if self.pulse_checks:
+            lines.append(f"pulse check: {len(self.pulse_checks) - len(bad)} of {len(self.pulse_checks)} scans as programmed"
+                         + (f"; first problem: {bad[0].problems[0]}" if bad else ""))
+        retried = sum(a - 1 for a in self.attempts)
+        if retried:
+            lines.append(f"{retried} scans repeated for a stream that was not whole")
+        return "\n".join(lines)
+
+
+def matched_template(tau: np.ndarray, windows: np.ndarray, amplitude: np.ndarray, dt: float,
+                     max_echoes: int = 200) -> tuple[np.ndarray, np.ndarray] | None:
+    """The echo's shape (tau grid, shape with peak 1) from the phased, scan-averaged windows.
+
+    The echoes fall at every fraction of an IQ sample (tE is not a whole number of samples), so
+    a template averaged sample by sample is blurred by up to half a sample, and an echo projected
+    on it loses a percent or so depending on where it fell.  Instead each window, divided by its
+    own amplitude, is pooled at its exact offsets from the echo's centre into bins of a quarter
+    sample; each echo is then matched against the shape read off at its own offsets.  Only echoes
+    above a fifth of the strongest are pooled."""
+    a = np.asarray(amplitude, dtype=np.float64)
+    if a.size == 0 or a.max() <= 0:
+        return None
+    use = np.flatnonzero(a > 0.2 * a.max())[:max_echoes]
+    x = tau[use].ravel()
+    y = (windows[use].real / a[use, None]).ravel()
+    edges = np.arange(x.min() - dt / 8, x.max() + dt / 4, dt / 4)
+    which = np.digitize(x, edges) - 1
+    sums = np.bincount(which, weights=y, minlength=len(edges))
+    counts = np.bincount(which, minlength=len(edges))
+    have = counts > 0
+    grid = (edges[:-1] + dt / 8)[have[:-1]]
+    shape = (sums[:-1] / np.maximum(counts[:-1], 1))[have[:-1]]
+    if len(grid) < 3 or shape.max() <= 0:
+        return None
+    return grid, shape / shape.max()
+
+
+def process(seq: CPMGSequence, scans: list[ScanData]) -> CPMGResult:
+    """Reference, rotate, integrate, combine and fit (no hardware)."""
+    p = seq.params
+    centres = seq.echo_centres_s
+    n = min(len(s.iq) for s in scans)
+    t = scans[0].t[:n]
+    idx = _windows(t, centres, p.window)
+    rotated = []
+    for s in scans:
+        rot = np.exp(-1j * (s.reference_rad + math.radians(s.step.receiver_deg)))
+        rotated.append(s.iq[:n] * rot)
+    rotated = np.array(rotated)
+    win = rotated[:, idx]                                  # (scans, echoes, L)
+    box = win.mean(axis=2)
+    avg_box = box.mean(axis=0)
+    phase = float(np.angle(avg_box[: max(1, min(len(avg_box), 50))].sum()))
+    rot0 = np.exp(-1j * phase)
+    template = None
+    per_scan = box
+    if p.integration == "matched":
+        tau = t[idx] - centres[:, None]                       # each window's samples against its echo's centre
+        template = matched_template(tau, (win.mean(axis=0) * rot0), (avg_box * rot0).real, t[1] - t[0])
+        if template is not None:
+            tk_w = np.stack([np.interp(tau[k], template[0], template[1]) for k in range(len(centres))])
+            per_scan = (win * tk_w[None]).sum(axis=2) / (tk_w ** 2).sum(axis=1)[None]
+    per_scan = per_scan * rot0
+    echoes = per_scan.mean(axis=0)
+    noise = float(np.std(echoes.imag)) if len(echoes) > 2 else 0.0
+    tk = seq.echo_times_s
+    fit, err = None, ""
+    k0 = p.fit_from_echo - 1
+    try:
+        fit = fit_exponential(tk[k0:], echoes.real[k0:], sigma=noise if noise > 0 else None, offset=p.fit_offset)
+    except (FitError, np.linalg.LinAlgError) as exc:
+        err = str(exc)
+    checks = [pulse_check(seq, s) for s in scans] if p.reference != "none" else []
+    trace = trace_t = None
+    if p.keep_trace:
+        trace = (rotated.mean(axis=0) * rot0).astype(np.complex64)
+        trace_t = t
+    return CPMGResult(p, seq.summary(), tk, echoes, per_scan, math.degrees(phase), noise, fit, err,
+                      np.degrees([s.reference_rad for s in scans]), [s.attempts for s in scans],
+                      [s.report for s in scans], checks, trace_t, trace, template)
+
+
+def run_cpmg(ad3: Any, params: CPMGParams, progress: Callable[[int, ScanData], Any] | None = None) -> CPMGResult:
+    """Compile against the open device, play ``n_scans`` scans ``repetition_s`` apart, process."""
+    seq = compile_cpmg(params, read_limits(ad3))
+    sleep = getattr(ad3, "_sleep", time.sleep)
+    r = rec.Recorder(ad3)
+    scans: list[ScanData] = []
+    last_start = None
+    for i in range(params.n_scans):
+        if last_start is not None:
+            wait = params.repetition_s - (time.monotonic() - last_start)
+            if wait > 0:
+                sleep(wait)
+        last_start = time.monotonic()
+        s = acquire_scan(ad3, seq, seq.steps[i % len(seq.steps)], r)
+        scans.append(s)
+        if progress is not None:
+            progress(i, s)
+    return process(seq, scans)

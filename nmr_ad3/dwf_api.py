@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import ctypes
 import sys
-from ctypes import POINTER, c_char_p, c_double, c_int, c_short, c_ubyte, c_uint
+from ctypes import POINTER, c_char_p, c_double, c_int, c_short, c_ubyte, c_uint, c_void_p
 from typing import Any
 
 
@@ -58,6 +58,9 @@ DIGITAL_OUT_IDLE_INIT = 0
 DIGITAL_OUT_IDLE_LOW = 1
 DIGITAL_OUT_IDLE_HIGH = 2
 DIGITAL_OUT_IDLE_ZET = 3
+# DwfDigitalOutType
+DIGITAL_OUT_TYPE_PULSE = 0
+DIGITAL_OUT_TYPE_CUSTOM = 1
 
 # AnalogIn
 ACQMODE_SINGLE = 0
@@ -69,6 +72,7 @@ TRIGSRC_PC = 1
 TRIGSRC_DIGITAL_OUT = 6
 TRIGSRC_ANALOG_OUT_1 = 7
 FUNC_SINE = 1
+FUNC_CUSTOM_PATTERN = 28
 FUNC_CUSTOM = 30
 DWF_STATE_READY = 0
 DWF_STATE_ARMED = 1
@@ -83,8 +87,8 @@ DWFERC_ALREADY_OPENED = 3
 
 # --- prototypes (dwf.h) ------------------------------------------------------------------
 # HDWF, ENUMFILTER, DEVID, DEVVER, DwfParam, DwfEnumConfigInfo, AnalogOutNode, DwfAnalogOutIdle,
-# DwfDigitalOutIdle, DWFERC, ACQMODE and FILTER are all `int`; FUNC, TRIGSRC and DwfState are
-# `unsigned char`.
+# DwfDigitalOutIdle, DwfDigitalOutType, DWFERC, ACQMODE and FILTER are all `int`; FUNC, TRIGSRC and
+# DwfState are `unsigned char`; DigitalOut's bit buffer is `void *`.
 P_INT = POINTER(c_int)
 P_UBYTE = POINTER(c_ubyte)
 P_SHORT = POINTER(c_short)
@@ -165,6 +169,20 @@ PROTOTYPES: dict[str, tuple[Any, ...]] = {
     "FDwfAnalogOutTriggerSourceSet": (c_int, c_int, c_ubyte),
     "FDwfDeviceTriggerPC": (c_int,),
     "FDwfAnalogOutStatus": (c_int, c_int, P_UBYTE),
+    "FDwfAnalogOutNodeFrequencyInfo": (c_int, c_int, c_int, P_DOUBLE, P_DOUBLE),
+    "FDwfAnalogOutRunInfo": (c_int, c_int, P_DOUBLE, P_DOUBLE),
+    # DigitalOut patterns (WP2: the T/R frames)
+    "FDwfDigitalOutStatus": (c_int, P_UBYTE),
+    "FDwfDigitalOutInternalClockInfo": (c_int, P_DOUBLE),
+    "FDwfDigitalOutTriggerSourceSet": (c_int, c_ubyte),
+    "FDwfDigitalOutRunSet": (c_int, c_double),
+    "FDwfDigitalOutRepeatSet": (c_int, c_uint),
+    "FDwfDigitalOutEnableSet": (c_int, c_int, c_int),
+    "FDwfDigitalOutTypeSet": (c_int, c_int, c_int),
+    "FDwfDigitalOutDividerInfo": (c_int, c_int, P_UINT, P_UINT),
+    "FDwfDigitalOutDividerSet": (c_int, c_int, c_uint),
+    "FDwfDigitalOutDataInfo": (c_int, c_int, P_UINT),
+    "FDwfDigitalOutDataSet": (c_int, c_int, c_void_p, c_uint),
 }
 
 
