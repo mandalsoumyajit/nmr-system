@@ -30,6 +30,7 @@ def test_open_drives_and_verifies_the_safe_state():
         assert dwf.vplus_v(h) == pytest.approx(hw.V_PLUS)
         assert dwf.analog_out_v(h, hw.W1) == 0.0 and dwf.analog_out_v(h, hw.W2) == 0.0
         assert dwf.handles[h].on_close == api.ON_CLOSE_SHUTDOWN
+        assert dwf.params[api.DWF_PARAM_FREQUENCY] == 125_000_000 and ad3.info.system_clock_hz == 125_000_000
         st = ad3.status()
         assert st.dio_levels == {line.name: line.safe_level for line in hw.DIO_LINES}
         assert st.dio_levels["AD3_TR_GATE"] == 1 and st.dio_levels["AD3_GRAD_EN"] == 0

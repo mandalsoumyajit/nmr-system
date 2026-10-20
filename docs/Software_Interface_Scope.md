@@ -69,7 +69,44 @@ The signal itself is narrow.  The field spread over the sample is σ = 135 kHz (
 
 N = 15, 16, 19 and 22 keep the echo inside one zone at both ends of the magnet tolerance and in the middle; N = 25 does so only from 18.0 MHz up, so the software picks N for the magnet's measured $f_0$.  The extra gain matters because what is left once the band is narrow is the AD3's own folded floor (386 nV/√Hz at 8.3 MS/s against the receiver's 603).
 
-**Proposed:** A for v1, since it is software only (about 4 dB, which S3 measures in about a day on a bare AD3); **A2 in the next AFE revision**, since a few filter parts and a gain change make band-pass sampling almost free; B if S3 shows the lab PCs cannot sustain ~8 MS/s, since it needs only ~2 MS/s; C only if neither works.  (Which of DigitalIO and DigitalOut wins on a shared pin is not in the SDK manual; S1 answers it, since the safe state holds the DIO pins with DigitalIO between sequences.)  This is the first decision in §6, and it shapes WP4 and the sequence validator (WP3), which must refuse a sequence whose acquisition does not fit the chosen path.
+**Measured on the bench AD3** ([spikes/s3_bandpass_snr.py](../spikes/s3_bandpass_snr.py), [results](../results/s3_bandpass_snr.json), 2026-10-19).  The receiver is not built, so W1 played what it would deliver to CH1 through the loopback cable: a Gaussian echo at $f_0$ (σ = 1.18 µs, 50 mV peak) plus noise synthesised with the receiver's computed spectrum.  The loopback's own transfer was measured bin by bin and equalised (W1 rolls off: −5.65 dB at $f_0$), and its floor was recorded: **1.40 mV rms**, against the AD3's own 0.79 mV, because W1 adds its noise.  Each $f_s$ = 125/N ran the same demodulation and matched filter over an echo-only capture and 40 noise realisations (about 520 independent windows, ±0.19 dB per SNR).  Penalty against 125 MS/s, measured / predicted by sample-picking the same waveforms and recorded floor in software / the model above given the loopback's floor:
+
+| $f_s$ (N) | as built | A2 (two more 3 MHz stages, +8 dB) |
+| :--- | :---: | :---: |
+| 25 MS/s (5) | 0.86 / 0.84 / 1.40 dB | 0.16 / 0.15 / 0.25 dB |
+| 8.33 MS/s (15) | **4.43** / 4.86 / 5.05 dB | **0.78** / 0.82 / 0.87 dB |
+| 7.81 MS/s (16) | 4.47 / 4.62 / 5.36 dB | 0.73 / 0.88 / 1.12 dB |
+| 6.58 MS/s (19) | 5.11 / 5.63 / 6.02 dB | 0.95 / 1.02 / 1.19 dB |
+| 5.68 MS/s (22) | 6.73 / 7.36 / 6.66 dB | 1.59 / 1.81 / 1.41 dB |
+| 5.00 MS/s (25) | 6.62 / 7.10 / 7.22 dB | 1.62 / 1.88 / 1.99 dB |
+
+What this shows: the AD3's decimation is plain sample picking (the hardware matches the software picking within 0.6 dB, and is at most 0.02 dB worse), and the model holds: it is at most 0.2 dB optimistic (N = 22) and up to 0.9 dB pessimistic.  With the real receiver the floor is the AD3's own, so the model's figures above stand to within those margins: **about 4 dB as built and about 0.35 dB with A2 at 8.33 MS/s**.  The loopback numbers are higher only because of W1's extra floor.
+
+Found on the way, for WP1/WP4: the AD3's system clock (`DwfParamFrequency`) **defaults to 100 MHz**, so AnalogIn tops out at 100 MS/s and decimated rates are 100/N, and the setting **persists from one program to the next**; the software must set it (125 MHz for the 125/N ladder) every time.  The first AnalogIn buffer after configuring it is invalid (stale data), so one is discarded after every change.
+
+**Streaming measured on the bench AD3** ([spikes/s3_record_stream.py](../spikes/s3_record_stream.py), [results](../results/s3_record_stream.json), 2026-10-19, this laptop, WaveForms 3.25.1, buffer configuration 1).  Record mode with W1 playing a continuous $f_0$ sine into CH1; every 4,096-sample block is demodulated against the absolute sample index as it arrives, so a dropped sample shows as a phase step (70–123° for one sample at these rates; the clean runs' largest step is 0.1°).  Three readers: in the loop with the demodulation, in its own thread, and in its own thread at high priority (`tp`).
+
+| Stream | Reader | Runs | Result |
+| :--- | :--- | :--- | :--- |
+| 8.33 MS/s, one channel | in the loop / own thread | 20, 60, 60, 120 s | **loss** in all four |
+| 8.33 MS/s | `tp` | 60 s, 180 s | clean, then **loss** (197 k lost, 435 k corrupted, 60 phase steps) |
+| 7.81 MS/s | in the loop, `tp` | 20, 60, 180 s | clean, clean, then **loss** |
+| 6.58 MS/s | in the loop, `tp` | 20, 60, 120 s | **loss** all three times |
+| 5.00 MS/s | in the loop, `tp` | 20 s, 180 s | clean, then **loss** (20 phase steps) |
+| 5 + 5 MS/s, two channels | in the loop, `tp` | 20 s, 30 s | **loss** |
+| 13–17 MS/s, two channels | in the loop | 20 s | heavy loss (as specified) |
+| **1.98 MS/s, one channel** | `tp` | 180 s | **clean**, peak backlog 8.3 k samples |
+| **1 + 1 MS/s, two channels** | `tp` | 180 s | **clean**, peak backlog 13 k samples |
+
+What a loss is: the stream slips (the tone resumes with a fixed phase offset; [raw samples](../results/) round two of them are in `results/s3_glitch_*.npz`).  They come every 10–60 s, in clusters, when the backlog reaches about 64 Ki samples, so the device's record FIFO is about 64 Ki samples and the host stalls longer than it covers: about 8 ms at 8.33 MS/s, 13 ms at 5 MS/s.  **Not every loss is reported**: the SDK flagged most as "corrupted" (some as "lost"), but four slips in the 120 s run at 8.33 MS/s and the slips at 6.58 MS/s and 5 + 5 MS/s came with zero lost and zero corrupted.  So the software must check the stream itself, not only `FDwfAnalogInStatusRecord`.  At ~2 MS/s the same FIFO covers 32 ms of stall, and the backlog never passed 13 k samples.
+
+So on this host band-pass sampling cannot stream a long train reliably at any rate it needs (4.4 MS/s or more for the echo's zone), while ~2 MS/s in total can.  The lab PCs may differ (this laptop runs OneDrive and other background work), and a reader in C instead of Python might hold up better; S3 should be repeated on a lab PC before the decision is final.
+
+**Proposed (after S3):**
+* **v1, board as built: band-pass sampling in single buffers** (option A without streaming): one 32,768-sample buffer at 8.33 MS/s holds 3.9 ms, about 30 echoes at $t_E$ = 130 µs, at a measured ~4 dB folding cost; longer trains by delayed buffers (D) where needed.
+* **Next AFE revision: both the two extra band-pass stages and the quadrature demodulator (B).**  The extra stages are worth having on either path: they bring 8 dB of gain and cut the band-pass sampling penalty to ~0.35 dB (measured 0.78 dB through the noisier loopback), and ahead of a mixer they limit the noise and image bandwidth.  B is what makes long trains stream: I and Q at 1 MS/s each (2 MS/s in total) streamed cleanly for 180 s, where every band-pass rate failed within minutes.  Its LO locks to the AD3's reference clock (Trigger IO 1).
+* Every streamed acquisition checks itself (block phase of a known component, or at minimum the SDK's counts plus its own sample count) and repeats a scan that slipped.
+* C (a separate ADC + RAM board) only if B cannot be made to work.  (Which of DigitalIO and DigitalOut wins on a shared pin is not in the SDK manual; S1 answers it, since the safe state holds the DIO pins with DigitalIO between sequences.)  This is the first decision in §6, and it shapes WP4 and the sequence validator (WP3), which must refuse a sequence whose acquisition does not fit the chosen path.
 
 ## 4. Technical risks to retire first (spikes, on the real AD3)
 
@@ -77,7 +114,7 @@ N = 15, 16, 19 and 22 keep the echo inside one zone at both ends of the magnet t
 | :--- | :--- | :--- | :--- |
 | **S1** | Can DigitalOut play the T/R frames (and the TR_GATE clamp edges) on time, from a 2,048-bit buffer? | It is the only way to switch T/R inside a sequence (F1). | A scheme that fits: SCLK as a free-running clock channel; SDI cycling a 16-bit pattern [TX byte, RX byte] in daisy-chain mode; CS a custom channel whose bit period is one 8-bit frame, low in the slot that carries the wanted byte.  At SCLK = 2 MHz a frame is 4 µs, a CS slot 4 µs, and 2,048 slots cover **8.2 ms** of sequence at 8 µs granularity (the TX frame then starts 4.6–12.6 µs before each pulse).  Prove it by capturing DIO0–2 with DigitalIn on the same AD3 and by watching the RX leakage switch on the scope. |
 | **S2** | How long a sequence can W1 play? | The AM/PM envelopes are single buffers spanning the whole sequence: 16,384 points (config 0) at 0.5 µs resolution cover **8.2 ms**, i.e. ~60 echoes at $t_E$ = 130 µs; 4,096 points (config 1) cover 2 ms.  A water CPMG train in this magnet wants hundreds of echoes. | Options to try: amplitude- rather than length-calibrated pulses (coarser envelope); a periodic one-echo envelope with the 90° pulse and the first T/R state preloaded before the trigger and DigitalOut/AnalogOut started with a `Wait`; WaveForms AnalogOut *play* (streamed) mode.  Measure each for phase continuity and gaps. |
-| **S3** *(first: F4)* | How long a receive window can CH1 record, and at what SNR cost? | One buffer at 25 MS/s is 0.66 ms (config 0) or 1.3 ms (config 1); record mode is specified at about 10 MS/s in total, below the 14.4 MS/s the 7.2 MHz receiver band needs without folding (computed cost of folding: F4's table).  This decides option A of F4. | Record CH1 at 125/N MS/s for N = 12–20 (10.4–6.25 MS/s), alone and with CH2: lost/corrupted counts over 10 s runs on the lab PC; for each rate the Nyquist zone that holds 17.71–18.85 MHz and the folded noise at $f_0$, computed from the receiver's response and measured with the receiver input terminated. |
+| **S3** *(first: F4; answered 2026-10-19 on the bench AD3, see F4)* | How long a receive window can CH1 record, and at what SNR cost? | One buffer at 25 MS/s is 0.66 ms (config 0) or 1.3 ms (config 1); record mode is specified at about 10 MS/s in total, below the 14.4 MS/s the 7.2 MHz receiver band needs without folding (computed cost of folding: F4's table).  This decides option A of F4. | Record CH1 at 125/N MS/s for N = 12–20 (10.4–6.25 MS/s), alone and with CH2: lost/corrupted counts over 10 s runs on the lab PC; for each rate the Nyquist zone that holds 17.71–18.85 MHz and the folded noise at $f_0$, computed from the receiver's response and measured with the receiver input terminated. |
 | **S4** | How deterministic is the W1 → DigitalOut → CH1 trigger chain? | T/R frames and gradient gates must land at the same place every scan; PAP cancellation needs sub-ns repeatability (the existing code already corrects the residual). | Repeat a short sequence 1,000 times; histogram the DIO edge positions (DigitalIn) and the 180° pulse phase (CH1). |
 
 S1–S3 decide the size of the first release: if they come out badly, v1 is limited to **short sequences** (Hahn echo, inversion recovery, nutation, CPMG of a few tens of echoes), which already cover most of the course's labs.
@@ -112,7 +149,7 @@ Sizes are rough person-days for one engineer who knows Python and has the hardwa
 
 ## 6. Decisions to make
 
-1. **Acquisition path (F4), high priority:** A (lower-rate band-pass sampling, demodulated on the host, ~4 dB) for v1, and A2 (the same with a narrower anti-alias band and more gain, ~0.4 dB) in the next AFE revision; or B (analog quadrature demodulation with an LO locked to the AD3's reference clock), or C (a separate ADC + RAM board)?  S3 measures A.  With A or B, long CPMG trains are in v1 provided the transmit side (S2) also extends.
+1. **Acquisition path (F4), high priority:** after S3, band-pass sampling in single buffers for v1 (about 30 echoes per scan, ~4 dB), and in the next AFE revision the two extra band-pass stages (~0.35 dB) *and* the quadrature demodulator, because only ~2 MS/s streamed reliably on the bench laptop?  To confirm on a lab PC before committing.  S3 measures A.  With A or B, long CPMG trains are in v1 provided the transmit side (S2) also extends.
 2. **Transmit envelope for long trains (S2)**: a periodic one-echo envelope or AnalogOut play mode, whichever keeps carrier phase across the train.
 3. **T/R readback (F1)**: F2 and F3 are fixed and the RX clamp is on its own DIO; the switch's SDO still reaches only a pull-up, so its state cannot be read back.  A reverse isolator channel for it (a different isolator: the `ISO7740`'s four forward channels are all in use) is the remaining board change.
 4. **Is PGSE worth building?**  Check against MRSpinDynamics first: the magnet's own field spread across the sample implies a large static background gradient, which a pulsed gradient of ~0.1–0.4 T/m has to compete with.

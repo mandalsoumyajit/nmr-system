@@ -8,7 +8,9 @@
 Opening, in this order (each step's reason in ``hardware.py``):
 
 1. ``DwfParamOnClose`` = shutdown, so that a crash or a lost USB link leaves the supplies and
-   outputs off, not running;
+   outputs off, not running; and the system clock (``DwfParamFrequency``) to 125 MHz, so AnalogIn
+   runs at up to 125 MS/s with rates 125/N.  The AD3 defaults to 100 MHz, and the setting persists
+   from one program to the next (found on the bench, Software scope F4), so it is set every time;
 2. refuse a device another program holds (the WaveForms GUI and Python cannot share it) or one
    that is not an AD3;
 3. open the chosen buffer configuration with AutoConfigure off: nothing changes on the pins until
@@ -61,6 +63,7 @@ class DeviceInfo:
     devid: int
     config: BufferConfig
     dwf_version: str
+    system_clock_hz: int
 
 
 @dataclass(frozen=True)
@@ -114,7 +117,8 @@ class AD3:
 
     def __init__(self, device_index: int = 0, config: int | None = None, *, dwf: Any | None = None,
                  sleep: Callable[[float], None] = time.sleep, require_ad3: bool = True,
-                 analog_in: int = 0, analog_out: int = 0, digital_in: int = 0, digital_out: int = 0) -> None:
+                 analog_in: int = 0, analog_out: int = 0, digital_in: int = 0, digital_out: int = 0,
+                 system_clock_hz: int = 125_000_000) -> None:
         """``config`` picks a buffer configuration by index; left out, the one with the largest
         AnalogIn buffer that meets the ``analog_in``/``analog_out``/``digital_*`` minima."""
         self.dwf = dwf if dwf is not None else api.load_dwf()
@@ -123,6 +127,7 @@ class AD3:
         self._minima = dict(analog_in=analog_in, analog_out=analog_out, digital_in=digital_in, digital_out=digital_out)
         self._sleep = sleep
         self._require_ad3 = require_ad3
+        self._system_clock_hz = int(system_clock_hz)
         self.hdwf = c_int(api.HDWF_NONE)
         self.info: DeviceInfo | None = None
         self.vplus_rise_s: float | None = None
@@ -138,6 +143,8 @@ class AD3:
         dwf = self.dwf
         api.check(dwf, dwf.FDwfParamSet(c_int(api.DWF_PARAM_ON_CLOSE), c_int(api.ON_CLOSE_SHUTDOWN)),
                   "FDwfParamSet(OnClose)")
+        api.check(dwf, dwf.FDwfParamSet(c_int(api.DWF_PARAM_FREQUENCY), c_int(self._system_clock_hz)),
+                  "FDwfParamSet(Frequency)")
         n = c_int()
         api.check(dwf, dwf.FDwfEnum(c_int(api.ENUMFILTER_ALL), byref(n)), "FDwfEnum")
         if not 0 <= self.device_index < n.value:
@@ -169,7 +176,8 @@ class AD3:
 
         api.check(dwf, dwf.FDwfDeviceConfigOpen(idx, c_int(cfg.index), byref(self.hdwf)), "FDwfDeviceConfigOpen")
         _OPEN_DEVICES.add(self)
-        self.info = DeviceInfo(name, serial, devid.value, cfg, ver.value.decode("ascii", errors="replace"))
+        self.info = DeviceInfo(name, serial, devid.value, cfg, ver.value.decode("ascii", errors="replace"),
+                               self._system_clock_hz)
         try:
             api.check(dwf, dwf.FDwfDeviceAutoConfigureSet(self.hdwf, c_int(0)), "FDwfDeviceAutoConfigureSet")
             self.safe_state()

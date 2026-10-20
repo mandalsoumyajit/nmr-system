@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import ctypes
 import sys
-from ctypes import POINTER, c_char_p, c_double, c_int, c_ubyte, c_uint
+from ctypes import POINTER, c_char_p, c_double, c_int, c_short, c_ubyte, c_uint
 from typing import Any
 
 
@@ -41,6 +41,7 @@ DECI_DIGITAL_OUT_BUFFER_SIZE = 10
 
 # FDwfParamSet
 DWF_PARAM_ON_CLOSE = 4          # 0 continue, 1 stop outputs, 2 shutdown
+DWF_PARAM_FREQUENCY = 8         # system clock, Hz (AD3: default 100 MHz)
 ON_CLOSE_CONTINUE, ON_CLOSE_STOP, ON_CLOSE_SHUTDOWN = 0, 1, 2
 
 # AnalogOut
@@ -58,14 +59,29 @@ DIGITAL_OUT_IDLE_LOW = 1
 DIGITAL_OUT_IDLE_HIGH = 2
 DIGITAL_OUT_IDLE_ZET = 3
 
+# AnalogIn
+ACQMODE_SINGLE = 0
+ACQMODE_RECORD = 3
+FILTER_DECIMATE = 0
+FILTER_AVERAGE = 1
+TRIGSRC_NONE = 0
+TRIGSRC_ANALOG_OUT_1 = 7
+FUNC_SINE = 1
+FUNC_CUSTOM = 30
+DWF_STATE_ARMED = 1
+DWF_STATE_DONE = 2
+
 # DWFERC (FDwfGetLastError)
 DWFERC_NO_ERC = 0
 DWFERC_ALREADY_OPENED = 3
 
 # --- prototypes (dwf.h) ------------------------------------------------------------------
 # HDWF, ENUMFILTER, DEVID, DEVVER, DwfParam, DwfEnumConfigInfo, AnalogOutNode, DwfAnalogOutIdle,
-# DwfDigitalOutIdle and DWFERC are all `int`; FUNC is `unsigned char`.
+# DwfDigitalOutIdle, DWFERC, ACQMODE and FILTER are all `int`; FUNC, TRIGSRC and DwfState are
+# `unsigned char`.
 P_INT = POINTER(c_int)
+P_UBYTE = POINTER(c_ubyte)
+P_SHORT = POINTER(c_short)
 P_UINT = POINTER(c_uint)
 P_DOUBLE = POINTER(c_double)
 
@@ -107,6 +123,37 @@ PROTOTYPES: dict[str, tuple[Any, ...]] = {
     "FDwfDigitalOutReset": (c_int,),
     "FDwfDigitalOutConfigure": (c_int, c_int),
     "FDwfDigitalOutIdleSet": (c_int, c_int, c_int),
+    # AnalogIn (the S3 spikes, WP4)
+    "FDwfAnalogInReset": (c_int,),
+    "FDwfAnalogInConfigure": (c_int, c_int, c_int),
+    "FDwfAnalogInStatus": (c_int, c_int, P_UBYTE),
+    "FDwfAnalogInStatusData": (c_int, c_int, P_DOUBLE, c_int),
+    "FDwfAnalogInStatusData16": (c_int, c_int, P_SHORT, c_int, c_int),
+    "FDwfAnalogInStatusRecord": (c_int, P_INT, P_INT, P_INT),
+    "FDwfAnalogInStatusSamplesValid": (c_int, P_INT),
+    "FDwfAnalogInFrequencySet": (c_int, c_double),
+    "FDwfAnalogInFrequencyGet": (c_int, P_DOUBLE),
+    "FDwfAnalogInBufferSizeSet": (c_int, c_int),
+    "FDwfAnalogInBufferSizeGet": (c_int, P_INT),
+    "FDwfAnalogInChannelEnableSet": (c_int, c_int, c_int),
+    "FDwfAnalogInChannelRangeSet": (c_int, c_int, c_double),
+    "FDwfAnalogInChannelRangeGet": (c_int, c_int, P_DOUBLE),
+    "FDwfAnalogInChannelOffsetSet": (c_int, c_int, c_double),
+    "FDwfAnalogInChannelFilterSet": (c_int, c_int, c_int),
+    "FDwfAnalogInAcquisitionModeSet": (c_int, c_int),
+    "FDwfAnalogInRecordLengthSet": (c_int, c_double),
+    "FDwfAnalogInTriggerSourceSet": (c_int, c_ubyte),
+    "FDwfAnalogInTriggerPositionSet": (c_int, c_double),
+    # AnalogOut playback (the S3 spikes)
+    "FDwfAnalogOutNodeFrequencySet": (c_int, c_int, c_int, c_double),
+    "FDwfAnalogOutNodeFrequencyGet": (c_int, c_int, c_int, P_DOUBLE),
+    "FDwfAnalogOutNodeDataSet": (c_int, c_int, c_int, P_DOUBLE, c_int),
+    "FDwfAnalogOutNodeDataInfo": (c_int, c_int, c_int, P_INT, P_INT),
+    "FDwfAnalogOutRunSet": (c_int, c_int, c_double),
+    "FDwfAnalogOutRepeatSet": (c_int, c_int, c_int),
+    "FDwfAnalogOutWaitSet": (c_int, c_int, c_double),
+    "FDwfAnalogOutTriggerSourceSet": (c_int, c_int, c_ubyte),
+    "FDwfAnalogOutStatus": (c_int, c_int, P_UBYTE),
 }
 
 

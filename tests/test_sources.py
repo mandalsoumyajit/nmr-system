@@ -14,7 +14,8 @@ from nmr_ad3 import hardware as hw
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DWF_H = pathlib.Path(__import__("os").environ.get("ProgramFiles(x86)", "/")) / "Digilent/WaveFormsSDK/inc/dwf.h"
 INT_TYPES = {"HDWF", "ENUMFILTER", "DEVID", "DEVVER", "DwfParam", "DwfEnumConfigInfo", "AnalogOutNode",
-             "DwfAnalogOutIdle", "DwfDigitalOutIdle", "DWFERC", "int"}
+             "DwfAnalogOutIdle", "DwfDigitalOutIdle", "DWFERC", "ACQMODE", "FILTER", "int"}
+UBYTE_TYPES = {"FUNC", "TRIGSRC", "DwfState"}
 
 
 def _ctype(decl: str):
@@ -24,8 +25,10 @@ def _ctype(decl: str):
     base = decl.replace("*", " ").split()[0]
     if base == "unsigned":
         t = ctypes.c_uint if "int" in decl.split("*")[0] else ctypes.c_ubyte
-    elif base == "FUNC":
+    elif base in UBYTE_TYPES:
         t = ctypes.c_ubyte
+    elif base == "short":
+        t = ctypes.c_short
     elif base == "double":
         t = ctypes.c_double
     elif base in INT_TYPES:
@@ -49,7 +52,7 @@ def test_prototypes_match_dwf_h():
 def test_constants_match_dwf_h():
     h = DWF_H.read_text(encoding="latin-1")
     for c_name, value in (("hdwfNone", api.HDWF_NONE), ("enumfilterAll", api.ENUMFILTER_ALL),
-                          ("devidDiscovery3", api.DEVID_DISCOVERY3), ("DwfParamOnClose", api.DWF_PARAM_ON_CLOSE),
+                          ("devidDiscovery3", api.DEVID_DISCOVERY3), ("DwfParamOnClose", api.DWF_PARAM_ON_CLOSE), ("DwfParamFrequency", api.DWF_PARAM_FREQUENCY),
                           ("DECIAnalogInBufferSize", api.DECI_ANALOG_IN_BUFFER_SIZE),
                           ("DECIDigitalOutBufferSize", api.DECI_DIGITAL_OUT_BUFFER_SIZE),
                           ("AnalogOutNodeCarrier", api.ANALOG_OUT_NODE_CARRIER), ("funcDC", api.FUNC_DC),
@@ -57,7 +60,12 @@ def test_constants_match_dwf_h():
                           ("DwfDigitalOutIdleLow", api.DIGITAL_OUT_IDLE_LOW),
                           ("DwfDigitalOutIdleHigh", api.DIGITAL_OUT_IDLE_HIGH),
                           ("DwfDigitalOutIdleZet", api.DIGITAL_OUT_IDLE_ZET),
-                          ("dwfercAlreadyOpened", api.DWFERC_ALREADY_OPENED)):
+                          ("dwfercAlreadyOpened", api.DWFERC_ALREADY_OPENED),
+                          ("acqmodeSingle", api.ACQMODE_SINGLE), ("acqmodeRecord", api.ACQMODE_RECORD),
+                          ("filterDecimate", api.FILTER_DECIMATE), ("filterAverage", api.FILTER_AVERAGE),
+                          ("trigsrcNone", api.TRIGSRC_NONE), ("trigsrcAnalogOut1", api.TRIGSRC_ANALOG_OUT_1),
+                          ("funcSine", api.FUNC_SINE), ("funcCustom", api.FUNC_CUSTOM),
+                          ("DwfStateArmed", api.DWF_STATE_ARMED), ("DwfStateDone", api.DWF_STATE_DONE)):
         m = re.search(r"\b" + c_name + r"\s*=\s*(\d+)", h)
         assert m, f"{c_name} is not in dwf.h"
         assert int(m.group(1)) == value, c_name
