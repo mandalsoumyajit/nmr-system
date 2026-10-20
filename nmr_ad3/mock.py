@@ -33,7 +33,10 @@ What is modelled:
   custom channels (bits LSB first, one bit per divider count of the 125 MHz clock, the data
   looping over the run, or played ``FDwfDigitalOutRepetitionSet`` times and then held at its last
   bit until the run ends, as the bench AD3 does; the idle level outside the run), with every run kept in ``do_runs`` and
-  rendered by ``digital_out_levels``.
+  rendered by ``digital_out_levels``; W2 as a timer for a second segment: an AnalogOut channel
+  starts its run ``FDwfAnalogOutWaitSet`` after its trigger, and W2's start is the
+  ``trigsrcAnalogOut2`` event that W1, DigitalOut and AnalogIn can be armed on (one armed after
+  that instant has missed it and never starts, as on the device).
 
 The DIO pins follow the bench AD3's rules (S1, measured 2026-10-20; ``pin_levels``): a pin DigitalIO
 enables is DigitalIO's; one it does not is DigitalOut's only if DigitalIO's value for it is 0 and
@@ -93,6 +96,7 @@ class _Handle:
     digital_out: _Instr = field(default_factory=_Instr)
     analog_in: _Instr = field(default_factory=_Instr)
     ai_run: dict = field(default_factory=dict)          # the running record, if any
+    ao2_fire_at: float | None = None                    # when W2 starts: the trigsrcAnalogOut2 event
     io_status: dict = field(default_factory=dict)       # last FDwf...Status snapshot
 
 
@@ -125,6 +129,7 @@ class MockDWF:
         self._ai_rng = np.random.default_rng(1)
         self.ai_start_jitter_ticks = 0
         self.ai_loop_gain = 1.0
+        self.ai_ao2_lead_s = 140e-9     # a record started by W2's start starts this early against W1 (bench AD3)
         self.w1_am_floor = 0.0          # what AM at -100 % leaves of the carrier (bench AD3: 3.5e-4, -69 dBc)
         self.status_poll_s = 0.002      # what one FDwfAnalogOutStatus / FDwfDigitalOutStatus costs
         self._ao_started_at: dict[int, float] = {}
@@ -159,6 +164,11 @@ class MockDWF:
             return 1 if ok else 0
 
         return call
+
+    def host_time(self) -> float:
+        """The clock a host-side deadline is measured on (cpmg.acquire_scan's reload check): the
+        virtual clock, where on the device it is the wall clock."""
+        return self.clock_s
 
     def sleep(self, seconds: float) -> None:
         """A virtual clock for the device layer's settling waits."""
@@ -354,11 +364,21 @@ class MockDWF:
             if a in aos:
                 a.applied = dict(a.pending, running=bool(_val(start)))
                 self._ao_started_at.pop(c, None)
+                if c == 1:
+                    h.ao2_fire_at = None
                 if _val(start):
-                    if a.applied.get("trigger", api.TRIGSRC_NONE) == api.TRIGSRC_PC:
+                    trig = a.applied.get("trigger", api.TRIGSRC_NONE)
+                    if trig == api.TRIGSRC_PC:
                         a.applied["armed"] = True
+                    elif trig == api.TRIGSRC_ANALOG_OUT_2:
+                        if h.ao2_fire_at is None:
+                            a.applied["armed_ao2"] = True
+                        elif self.clock_s <= h.ao2_fire_at:
+                            self._ao_started_at[c] = h.ao2_fire_at
                     else:
-                        self._ao_started_at[c] = self.clock_s
+                        self._ao_started_at[c] = self.clock_s + float(a.applied.get("wait_s", 0.0))
+                        if c == 1:
+                            h.ao2_fire_at = self._ao_started_at[c]
                 self.timeline.append(("analog_out", c, self.analog_out_v(_val(hdwf), c), bool(_val(start))))
         return True
 
@@ -418,7 +438,7 @@ class MockDWF:
         started = self._ao_started_at.get(c)
         if not a.get("running"):
             st = api.DWF_STATE_READY
-        elif started is None:
+        elif started is None or self.clock_s < started:
             st = api.DWF_STATE_ARMED
         elif a.get("run_s", 0.0) and self.clock_s >= started + float(a.get("run_s", 0.0)):
             st = api.DWF_STATE_DONE
@@ -434,7 +454,13 @@ class MockDWF:
         now = self.clock_s
         for c, a in h.analog_out.items():
             if a.applied.pop("armed", False):
-                self._ao_started_at[c] = now
+                self._ao_started_at[c] = now + float(a.applied.get("wait_s", 0.0))
+                if c == 1:
+                    h.ao2_fire_at = self._ao_started_at[c]
+        if h.ao2_fire_at is not None:
+            for c, a in h.analog_out.items():
+                if a.applied.pop("armed_ao2", False):
+                    self._ao_started_at[c] = h.ao2_fire_at
         r = h.ai_run
         if r and r["t_trig"] is None and h.analog_in.applied.get("trigger") == api.TRIGSRC_PC:
             jitter = int(self._ai_rng.integers(0, self.ai_start_jitter_ticks + 1)) if self.ai_start_jitter_ticks else 0
@@ -442,8 +468,13 @@ class MockDWF:
             r["jitter_ticks"] = jitter
         d = h.digital_out.applied
         if d.get("armed"):
-            d["armed"] = False
-            self._do_start(h, now)
+            if d.get("trigger") == api.TRIGSRC_ANALOG_OUT_2:
+                if h.ao2_fire_at is not None:
+                    d["armed"] = False
+                    self._do_start(h, h.ao2_fire_at)
+            else:
+                d["armed"] = False
+                self._do_start(h, now)
         self.timeline.append(("trigger_pc", now))
         return True
 
@@ -639,12 +670,24 @@ class MockDWF:
         if not r:
             _out(psts, api.DWF_STATE_READY)
             return True
-        self.clock_s += self.ai_poll_s
+        # Polling costs device time, except while a record armed on W2's start waits for a W1 the host
+        # has not yet re-armed for it: on the device the host's reload takes its own wall-clock time,
+        # which this virtual clock does not model, so the reader's polls must not race past the gap.
+        w1 = h.analog_out[0].applied
+        held = (h.analog_in.applied.get("trigger") == api.TRIGSRC_ANALOG_OUT_2
+                and (r["t_trig"] is None or self.clock_s < r["t_trig"])
+                and not (w1.get("running") and w1.get("trigger") == api.TRIGSRC_ANALOG_OUT_2))
+        if not held:
+            self.clock_s += self.ai_poll_s
         if r["t_trig"] is None:
             started = self._ao_started_at.get(0)
-            if (h.analog_in.applied.get("trigger") == api.TRIGSRC_ANALOG_OUT_1 and started is not None
+            trig = h.analog_in.applied.get("trigger")
+            if (trig == api.TRIGSRC_ANALOG_OUT_1 and started is not None
                     and started >= r["t_start"] and h.analog_out[0].applied.get("running")):
                 r["t_trig"] = started
+            elif trig == api.TRIGSRC_ANALOG_OUT_2 and h.ao2_fire_at is not None and h.ao2_fire_at >= r["t_start"]:
+                jitter = int(self._ai_rng.integers(0, self.ai_start_jitter_ticks + 1)) if self.ai_start_jitter_ticks else 0
+                r["t_trig"] = h.ao2_fire_at - self.ai_ao2_lead_s + jitter / self._sysclk()
             else:
                 _out(psts, api.DWF_STATE_ARMED)
                 return True
@@ -865,8 +908,14 @@ class MockDWF:
                                  "run_s": float(pend.get("run_s", 0.0)), "repeat": int(pend.get("repeat", 0)),
                                  "trigger": pend.get("trigger", api.TRIGSRC_NONE), "armed": False, "started_at": None}
         if _val(start):
-            if h.digital_out.applied["trigger"] == api.TRIGSRC_PC:
+            trig = h.digital_out.applied["trigger"]
+            if trig == api.TRIGSRC_PC:
                 h.digital_out.applied["armed"] = True
+            elif trig == api.TRIGSRC_ANALOG_OUT_2:
+                if h.ao2_fire_at is None:
+                    h.digital_out.applied["armed"] = True
+                elif self.clock_s <= h.ao2_fire_at:
+                    self._do_start(h, h.ao2_fire_at)
             else:
                 self._do_start(h, self.clock_s)
         self.timeline.append(("digital_out", dict(h.digital_out.applied["idle"]), bool(_val(start))))

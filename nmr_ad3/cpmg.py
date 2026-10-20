@@ -117,6 +117,10 @@ T_ON_MARGIN_S = 100e-9
 # edge alike (bench AD3, 2026-10-20, spikes/cpmg_bench.py); W1's pulses reach CH1 within ~50 ns of
 # where AnalogIn expects them (the pulse check), so the T/R edges run this much late against them.
 DO_LATENCY_S = 112e-9
+# A record started by W2's start (after a preparation, ``nmr_ad3.prep``) starts this much earlier
+# against W1 than one started by the PC trigger: the pulses land 129-235 ns late in it, against
+# -13-99 ns (bench AD3, 2026-10-20, 8 scans each); the scatter is the record's start jitter.
+SPLIT_RECORD_LEAD_S = 140e-9
 PHASE_CYCLES: dict[str, tuple[tuple[float, bool], ...]] = {
     "none": ((0.0, False),),
     "pap": ((0.0, False), (0.0, True)),
@@ -234,6 +238,7 @@ class CPMGParams:
                                             # W1's AM is not linear near 0, bench: 1.4e-3 of full scale at 0.05)
     synthetic_t2_s: float = 20e-3
     synthetic_diffusion_m2_s: float = 0.0   # > 0: the synthetic echoes also fall by exp(-b D), b from the lobes
+    synthetic_scale: float = 1.0            # multiplies the synthetic echoes (a preparation's factor; may be < 0)
     # provisional limits
     max_tx_duty: float = 0.10               # pulse time / train time (no thermal measurement yet)
     keep_trace: bool = True                 # keep the scan-averaged IQ trace in the result
@@ -613,6 +618,8 @@ def check(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> tuple[lis
         probs.append(f"tx_amplitude_v = {p.tx_amplitude_v} V is outside W1's (0, {limits.w1_max_v}] V")
     if p.synthetic_echo < 0 or p.synthetic_echo > 1:
         probs.append(f"synthetic_echo = {p.synthetic_echo} is outside [0, 1]")
+    if abs(p.synthetic_scale) > 1:
+        probs.append(f"synthetic_scale = {p.synthetic_scale} is outside [-1, 1]")
 
     # the DigitalOut bit and the period, in whole bits of both clocks
     if limits.do_clock_hz != fs:
@@ -768,6 +775,7 @@ def compile_cpmg(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> CP
         gate[2 * j] = p.synthetic_echo * np.exp(-j * d["period"] / p.synthetic_t2_s)
         if d.get("grad") is not None and p.synthetic_diffusion_m2_s:
             gate[2 * j] *= math.exp(-d["grad"].b_s_per_m2 * p.synthetic_diffusion_m2_s)
+        gate[2 * j] *= p.synthetic_scale
 
     # one period of the T/R lines
     cs, sclk, sdi, tg = np.ones(mdo, np.uint8), np.zeros(mdo, np.uint8), np.zeros(mdo, np.uint8), np.zeros(mdo, np.uint8)
@@ -807,30 +815,34 @@ def _pack(bits: np.ndarray) -> Any:
     return (c_ubyte * len(b)).from_buffer_copy(b.tobytes())
 
 
-def program_w1(ad3: Any, seq: CPMGSequence, step: CycleStep) -> None:
-    """W1: the carrier pattern for this step times its gate, armed on the PC trigger."""
+def program_w1(ad3: Any, seq: CPMGSequence, step: CycleStep, trigger: int = api.TRIGSRC_PC) -> None:
+    """W1: the carrier pattern for this step times its gate, armed on ``trigger``."""
+    load_w1(ad3, seq.carrier(step), seq.gate_for(step), seq.run_s, seq.params.tx_amplitude_v, seq.fs, trigger)
+
+
+def load_w1(ad3: Any, data: np.ndarray, gate: np.ndarray, run_s: float, amplitude_v: float, rate_hz: float,
+            trigger: int) -> None:
+    """W1 as one period of carrier pattern (``data`` at ``rate_hz``) times a whole-run AM gate."""
     dwf, h, ch = ad3.dwf, ad3.hdwf, c_int(hw.W1)
     car, am = c_int(api.ANALOG_OUT_NODE_CARRIER), c_int(api.ANALOG_OUT_NODE_AM)
     chk = lambda rc, what: api.check(dwf, rc, what)
-    data = seq.carrier(step)
-    gate = seq.gate_for(step)
     chk(dwf.FDwfAnalogOutReset(h, ch), "FDwfAnalogOutReset")
     chk(dwf.FDwfAnalogOutNodeEnableSet(h, ch, car, c_int(1)), "carrier enable")
     chk(dwf.FDwfAnalogOutNodeFunctionSet(h, ch, car, c_ubyte(api.FUNC_CUSTOM_PATTERN)), "carrier function")
-    chk(dwf.FDwfAnalogOutNodeFrequencySet(h, ch, car, c_double(seq.fs)), "carrier rate")
-    chk(dwf.FDwfAnalogOutNodeAmplitudeSet(h, ch, car, c_double(seq.params.tx_amplitude_v)), "carrier amplitude")
+    chk(dwf.FDwfAnalogOutNodeFrequencySet(h, ch, car, c_double(rate_hz)), "carrier rate")
+    chk(dwf.FDwfAnalogOutNodeAmplitudeSet(h, ch, car, c_double(amplitude_v)), "carrier amplitude")
     chk(dwf.FDwfAnalogOutNodeOffsetSet(h, ch, car, c_double(0.0)), "carrier offset")
     chk(dwf.FDwfAnalogOutNodeDataSet(h, ch, car, (c_double * len(data))(*data), c_int(len(data))), "carrier data")
     chk(dwf.FDwfAnalogOutNodeEnableSet(h, ch, am, c_int(1)), "AM enable")
     chk(dwf.FDwfAnalogOutNodeFunctionSet(h, ch, am, c_ubyte(api.FUNC_CUSTOM)), "AM function")
-    chk(dwf.FDwfAnalogOutNodeFrequencySet(h, ch, am, c_double(1.0 / seq.run_s)), "AM frequency")
+    chk(dwf.FDwfAnalogOutNodeFrequencySet(h, ch, am, c_double(1.0 / run_s)), "AM frequency")
     chk(dwf.FDwfAnalogOutNodeAmplitudeSet(h, ch, am, c_double(100.0)), "AM amplitude")
     chk(dwf.FDwfAnalogOutNodeOffsetSet(h, ch, am, c_double(-100.0)), "AM offset")
     chk(dwf.FDwfAnalogOutNodeDataSet(h, ch, am, (c_double * len(gate))(*gate), c_int(len(gate))), "AM data")
-    chk(dwf.FDwfAnalogOutRunSet(h, ch, c_double(seq.run_s)), "FDwfAnalogOutRunSet")
+    chk(dwf.FDwfAnalogOutRunSet(h, ch, c_double(run_s)), "FDwfAnalogOutRunSet")
     chk(dwf.FDwfAnalogOutRepeatSet(h, ch, c_int(1)), "FDwfAnalogOutRepeatSet")
     chk(dwf.FDwfAnalogOutIdleSet(h, ch, c_int(api.ANALOG_OUT_IDLE_OFFSET)), "FDwfAnalogOutIdleSet")
-    chk(dwf.FDwfAnalogOutTriggerSourceSet(h, ch, c_ubyte(api.TRIGSRC_PC)), "FDwfAnalogOutTriggerSourceSet")
+    chk(dwf.FDwfAnalogOutTriggerSourceSet(h, ch, c_ubyte(trigger)), "FDwfAnalogOutTriggerSourceSet")
     chk(dwf.FDwfAnalogOutConfigure(h, ch, c_int(1)), "FDwfAnalogOutConfigure (arm)")
 
 
@@ -887,7 +899,7 @@ def _wait_state(ad3: Any, status: Callable[[], int], want: int, what: str, timeo
         waited += 1e-3
 
 
-def program_tr(ad3: Any, seq: CPMGSequence) -> None:
+def program_tr(ad3: Any, seq: CPMGSequence, trigger: int = api.TRIGSRC_PC) -> None:
     """Hand the four T/R lines to DigitalOut, put the switch in TX with a one-shot frame, then arm the
     periodic frames on the PC trigger."""
     dwf, h = ad3.dwf, ad3.hdwf
@@ -921,7 +933,7 @@ def program_tr(ad3: Any, seq: CPMGSequence) -> None:
     if seq.grad is not None:                        # one tau1 pattern each, twice, on their own divider
         lines.update(seq.grad.lines)
         own = {name: (seq.grad.divider, seq.grad.repetition) for name in GRAD_LINES}
-    _digital_out(ad3, lines, tr.divider, seq.run_s, api.TRIGSRC_PC, own=own)
+    _digital_out(ad3, lines, tr.divider, seq.run_s, trigger, own=own)
 
 
 # ------------------------------------------------------------------ one scan
@@ -935,6 +947,7 @@ class ScanData:
     reference_t: np.ndarray | None
     report: rec.StreamReport
     attempts: int
+    reload_s: float | None = None         # after a preparation: the PC trigger to W1 re-armed (host time)
 
 
 def _windows(t: np.ndarray, centres: np.ndarray, width: float) -> np.ndarray:
@@ -965,23 +978,54 @@ def reference_phase(seq: CPMGSequence, step: CycleStep, iq: np.ndarray, t: np.nd
     return float(np.angle(np.sum(iq[idx] * np.exp(-1j * ph)[:, None])))
 
 
-def acquire_scan(ad3: Any, seq: CPMGSequence, step: CycleStep, recorder: rec.Recorder | None = None) -> ScanData:
+class SegmentError(rec.RecordError):
+    """A split sequence's acquisition was not armed before its gap ended (the scan is repeated)."""
+
+
+def acquire_scan(ad3: Any, seq: CPMGSequence, step: CycleStep, recorder: rec.Recorder | None = None,
+                 prep: Any = None) -> ScanData:
     """One scan: arm W1, the T/R frames and the record on the PC trigger, trigger, wait, read; the
     device is put back in its safe state whatever happens.  Repeated up to ``max_retries`` times
-    if the stream is not whole."""
+    if the stream is not whole.
+
+    With ``prep`` (a compiled preparation segment, ``nmr_ad3.prep``): the record and the T/R frames
+    are armed on W2's start (``trigsrcAnalogOut2``) before the PC trigger, after the TX pre-frame, so
+    the switch stays in TX through the preparation; the preparation arms W1 with its own pulses and
+    W2 with the gap as its wait, both on the PC trigger; once W1 has played the preparation the host
+    reloads it with the acquisition, armed on W2's start.  If that reload ends less than
+    ``prep.margin_s`` before the gap does, the scan is refused (``SegmentError``) and repeated."""
     p = seq.params
     r = recorder or rec.Recorder(ad3)
     last: Exception | None = None
+    trig = api.TRIGSRC_PC if prep is None else api.TRIGSRC_ANALOG_OUT_2
+    reload_s = None
     for attempt in range(1, p.max_retries + 2):
         try:
             st = r.configure(seconds=seq.record_s, divider=p.divider, channels=p.record_channels, range_v=p.range_v,
-                             trigger_source=api.TRIGSRC_PC)
+                             trigger_source=trig)
             dm = rec.demod_for(st, seq.f_tx_hz, p.bandwidth_hz, channel=p.signal_channel)
-            program_w2(ad3, seq)
-            program_w1(ad3, seq, step)
-            program_tr(ad3, seq)
-            r.start(st, dm)
-            api.check(ad3.dwf, ad3.dwf.FDwfDeviceTriggerPC(ad3.hdwf), "FDwfDeviceTriggerPC")
+            if prep is None:
+                program_w2(ad3, seq)
+                program_w1(ad3, seq, step)
+                program_tr(ad3, seq)
+                r.start(st, dm)
+                api.check(ad3.dwf, ad3.dwf.FDwfDeviceTriggerPC(ad3.hdwf), "FDwfDeviceTriggerPC")
+            else:
+                program_tr(ad3, seq, trigger=trig)
+                prep.arm(ad3)
+                r.start(st, dm)
+                clock = getattr(ad3.dwf, "host_time", time.perf_counter)    # the mock gives its virtual clock
+                t0 = clock()
+                api.check(ad3.dwf, ad3.dwf.FDwfDeviceTriggerPC(ad3.hdwf), "FDwfDeviceTriggerPC")
+                _wait_state(ad3, lambda: _ao_state(ad3), api.DWF_STATE_DONE, "the preparation",
+                            timeout_s=max(1.0, 2 * prep.run_s))
+                program_w1(ad3, seq, step, trigger=trig)
+                armed = clock() - t0
+                reload_s = armed
+                if armed > prep.wait_s - prep.margin_s:
+                    r.stop()
+                    raise SegmentError(f"W1 was re-armed {armed * 1e3:.1f} ms after the trigger, within "
+                                       f"{prep.margin_s * 1e3:.1f} ms of the {prep.wait_s * 1e3:.1f} ms gap's end")
             report = r.wait()
             iq = r.iq()
             t = dm.times(len(iq))
@@ -994,8 +1038,8 @@ def acquire_scan(ad3: Any, seq: CPMGSequence, step: CycleStep, recorder: rec.Rec
             else:
                 ref = reference_phase(seq, step, iq, t)
             _wait_state(ad3, lambda: _ao_state(ad3), api.DWF_STATE_DONE, "W1's run", timeout_s=max(1.0, seq.run_s))
-            return ScanData(step, iq, t, ref, ref_iq, ref_t, report, attempt)
-        except rec.StreamError as exc:
+            return ScanData(step, iq, t, ref, ref_iq, ref_t, report, attempt, reload_s)
+        except (rec.StreamError, SegmentError) as exc:
             last = exc
         finally:
             ad3.safe_state()
@@ -1071,17 +1115,18 @@ def pulse_check(seq: CPMGSequence, scan: ScanData, phase_tol_deg: float = 3.0, a
         pw = np.abs(z) ** 2
         centroid = float((t[idx] * pw).sum() / pw.sum()) if pw.sum() > 0 else float("nan")
         perr = math.degrees(np.angle(s * np.exp(-1j * (math.radians(q.phase_deg) + scan.reference_rad))))
+        expect = q.centre_s + (SPLIT_RECORD_LEAD_S if scan.reload_s is not None else 0.0)
         key = q.kind
         if key not in first_amp:
             first_amp[key] = amp / q.amplitude
         ratio = (amp / q.amplitude) / first_amp[key]
-        rows.append(PulseCheckRow(q.kind, q.period, q.centre_s, centroid - q.centre_s, amp, ratio, perr))
+        rows.append(PulseCheckRow(q.kind, q.period, q.centre_s, centroid - expect, amp, ratio, perr))
         if abs(perr) > phase_tol_deg:
             probs.append(f"{q.kind} in period {q.period}: phase off by {perr:.2f} deg")
         if abs(ratio - 1) > amp_tol:
             probs.append(f"{q.kind} in period {q.period}: amplitude {ratio:.3f} of the first")
-        if abs(centroid - q.centre_s) > time_tol_s:
-            probs.append(f"{q.kind} in period {q.period}: centre {(centroid - q.centre_s) * 1e9:.0f} ns off")
+        if abs(centroid - expect) > time_tol_s:
+            probs.append(f"{q.kind} in period {q.period}: centre {(centroid - expect) * 1e9:.0f} ns off")
     if "90" in first_amp and "180" in first_amp:
         want = (p.a90 / p.a180)
         got = first_amp["90"] / first_amp["180"]
@@ -1116,6 +1161,7 @@ class CPMGResult:
     trace_t: np.ndarray | None = None   # the scan-averaged, phased IQ trace
     trace: np.ndarray | None = None
     template: tuple[np.ndarray, np.ndarray] | None = None   # the matched filter's echo shape (tau, shape)
+    reload_s: list[float | None] = field(default_factory=list)  # each scan's W1 reload after a preparation
 
     @property
     def snr(self) -> float:
@@ -1166,8 +1212,11 @@ def matched_template(tau: np.ndarray, windows: np.ndarray, amplitude: np.ndarray
     return grid, shape / shape.max()
 
 
-def process(seq: CPMGSequence, scans: list[ScanData]) -> CPMGResult:
-    """Reference, rotate, integrate, combine and fit (no hardware)."""
+def process(seq: CPMGSequence, scans: list[ScanData], template: tuple[np.ndarray, np.ndarray] | None = None) -> CPMGResult:
+    """Reference, rotate, integrate, combine and fit (no hardware).  ``template``: a matched-filter
+    shape to use instead of this experiment's own (a sweep measures every point against the
+    template of its strongest point: one estimated from weak echoes is noisy, and a noisy template
+    biases the amplitude it measures)."""
     p = seq.params
     centres = seq.echo_centres_s
     n = min(len(s.iq) for s in scans)
@@ -1183,11 +1232,11 @@ def process(seq: CPMGSequence, scans: list[ScanData]) -> CPMGResult:
     avg_box = box.mean(axis=0)
     phase = float(np.angle(avg_box[: max(1, min(len(avg_box), 50))].sum()))
     rot0 = np.exp(-1j * phase)
-    template = None
     per_scan = box
     if p.integration == "matched":
         tau = t[idx] - centres[:, None]                       # each window's samples against its echo's centre
-        template = matched_template(tau, (win.mean(axis=0) * rot0), (avg_box * rot0).real, t[1] - t[0])
+        if template is None:
+            template = matched_template(tau, (win.mean(axis=0) * rot0), (avg_box * rot0).real, t[1] - t[0])
         if template is not None:
             tk_w = np.stack([np.interp(tau[k], template[0], template[1]) for k in range(len(centres))])
             per_scan = (win * tk_w[None]).sum(axis=2) / (tk_w ** 2).sum(axis=1)[None]
@@ -1208,7 +1257,7 @@ def process(seq: CPMGSequence, scans: list[ScanData]) -> CPMGResult:
         trace_t = t
     return CPMGResult(p, seq.summary(), tk, echoes, per_scan, math.degrees(phase), noise, fit, err,
                       np.degrees([s.reference_rad for s in scans]), [s.attempts for s in scans],
-                      [s.report for s in scans], checks, trace_t, trace, template)
+                      [s.report for s in scans], checks, trace_t, trace, template, [s.reload_s for s in scans])
 
 
 @dataclass
@@ -1244,17 +1293,25 @@ def run_pgse(ad3: Any, params: CPMGParams, currents_a: list[float], n_sum: int =
     if params.gradient is None:
         raise SequenceError(["run_pgse needs params.gradient for the lobes' timing"])
     pts, bs, ss, es = [], [], [], []
-    for k, i in enumerate(currents_a):
+    order = sorted(range(len(currents_a)), key=lambda k: currents_a[k])      # the weakest gradient first
+    results: dict[int, CPMGResult] = {}
+    template = None
+    for k in order:
+        i = currents_a[k]
         p = replace(params, gradient=replace(params.gradient, current_a=i) if i > 0 else None)
-        res = run_cpmg(ad3, p)
+        results[k] = run_cpmg(ad3, p, template=template)
+        if template is None:
+            template = results[k].template
+        if progress is not None:
+            progress(k, results[k])
+    for k, i in enumerate(currents_a):
+        res = results[k]
         b = res.sequence["gradient"]["b_s_per_m2"] if res.sequence["gradient"] else 0.0
         pts.append(res)
         bs.append(b)
         k_sum = min(n_sum, len(res.echoes))
         ss.append(float(res.echoes.real[:k_sum].mean()))
         es.append(res.noise_v / math.sqrt(k_sum))
-        if progress is not None:
-            progress(k, res)
     b_arr, s_arr, e_arr = np.array(bs), np.array(ss), np.array(es)
     d = d_err = s0 = float("nan")
     err = ""
@@ -1266,9 +1323,13 @@ def run_pgse(ad3: Any, params: CPMGParams, currents_a: list[float], n_sum: int =
     return PGSEResult(np.asarray(currents_a, float), b_arr, s_arr, e_arr, d, d_err, s0, err, pts)
 
 
-def run_cpmg(ad3: Any, params: CPMGParams, progress: Callable[[int, ScanData], Any] | None = None) -> CPMGResult:
-    """Compile against the open device, play ``n_scans`` scans ``repetition_s`` apart, process."""
+def run_cpmg(ad3: Any, params: CPMGParams, progress: Callable[[int, ScanData], Any] | None = None,
+             prep: Any = None, template: tuple[np.ndarray, np.ndarray] | None = None) -> CPMGResult:
+    """Compile against the open device, play ``n_scans`` scans ``repetition_s`` apart, process.
+    ``prep``: a split-segment preparation (``nmr_ad3.prep.Preparation``) played before each scan's
+    acquisition; it compiles against the acquisition (``prep.compile(seq)``)."""
     seq = compile_cpmg(params, read_limits(ad3))
+    segment = prep.compile(seq) if prep is not None else None
     sleep = getattr(ad3, "_sleep", time.sleep)
     r = rec.Recorder(ad3)
     scans: list[ScanData] = []
@@ -1279,8 +1340,8 @@ def run_cpmg(ad3: Any, params: CPMGParams, progress: Callable[[int, ScanData], A
             if wait > 0:
                 sleep(wait)
         last_start = time.monotonic()
-        s = acquire_scan(ad3, seq, seq.steps[i % len(seq.steps)], r)
+        s = acquire_scan(ad3, seq, seq.steps[i % len(seq.steps)], r, segment)
         scans.append(s)
         if progress is not None:
             progress(i, s)
-    return process(seq, scans)
+    return process(seq, scans, template)

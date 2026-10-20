@@ -1,6 +1,6 @@
 # Preparation + CPMG acquisition sequences: the plan
 
-**Status:** plan, 2026-10-20.  Items 1 and 2 of the order of work (§9) are built and bench-tested, the same day (§10, §11).  It extends the bench-tested CPMG experiment ([nmr_ad3/cpmg.py](../nmr_ad3/cpmg.py), [architecture report](CPMG_Software_Architecture.html), Software scope §3 F4) from one fixed sequence to a preparation segment (T1, diffusion, exchange) followed by CPMG acquisition.  Part of WP3 (the sequence model), WP6 (the experiments) and WP7 (gradients) of the [Software scope](Software_Interface_Scope.md).
+**Status:** plan, 2026-10-20.  Items 1 and 2 of the order of work (§9), and item 3's T1 experiments, are built and bench-tested, the same day (§10–§12); PGSTE and T2–T2 are still to do (§12).  It extends the bench-tested CPMG experiment ([nmr_ad3/cpmg.py](../nmr_ad3/cpmg.py), [architecture report](CPMG_Software_Architecture.html), Software scope §3 F4) from one fixed sequence to a preparation segment (T1, diffusion, exchange) followed by CPMG acquisition.  Part of WP3 (the sequence model), WP6 (the experiments) and WP7 (gradients) of the [Software scope](Software_Interface_Scope.md).
 
 ## 1. What the CPMG of today assumes
 
@@ -62,7 +62,7 @@ An experiment is a sweep: preparation values (τ or b) × scans × echoes → a 
 
 | | Question | Decides |
 | :--- | :--- | :--- |
-| **S5** | W2's wait as the trigger for W1, DigitalOut and AnalogIn (`trigsrcAnalogOut2`); W1's reload time while W2 waits; the gap's jitter (DigitalIn capture) | split segments: IR, SR, PGSTE, T2–T2 |
+| **S5** *(answered, §12)* | W2's wait as the trigger for W1, DigitalOut and AnalogIn (`trigsrcAnalogOut2`); W1's reload time while W2 waits; the gap's jitter (DigitalIn capture) | split segments: IR, SR, PGSTE, T2–T2 |
 | **S6** *(answered, §11)* | DigitalOut pulse-type channels (delay, repetition) beside the custom T/R channels; their timing against W1 | GRAD_EN / IDLE_CLAMP |
 | **S7** *(not needed, §11: W2 holds a DC set-point)* | W2's start latency against W1 (DigitalOut's is 112 ns); a lobe on W2's loopback (AnalogIn channel 5) | gradient timing |
 | **S8** *(optional)* | Streaming the AM gate (play mode, ~15 kS/s at two cells per period) alongside the 8.33 MS/s record | removes the 2(N+1) ≤ 2,048 budget: long on-grid preparations and > 1,023 echoes |
@@ -109,4 +109,32 @@ An experiment is a sweep: preparation values (τ or b) × scans × echoes → a 
     - GRAD_EN on the real pins (DigitalIn, 5 µs samples): 0.595–2.600 and 21.470–23.475 ms for 0.596–2.599 and 21.468–23.472 programmed; IDLE_CLAMP high from the start, low over each lobe and its 0.36 ms discharge, then held high to the run's end (S6); all lines back at their safe levels after the scan.
     - Five currents, 0–4.4 A (b up to 8.95 × 10⁸ s/m²): **D = 2.308 ± 0.007 × 10⁻⁹ m²/s** for 2.300 programmed; every point within 0.2 mV of S₀ e^(−bD); every pulse check passed.
     - Found on the way: estimating S as each point's T2-fit amplitude at t = 0 gave 2.358 × 10⁻⁹.  The high-b synthetic echoes run down to gate values of 0.03–0.01, where W1's AM is not linear (Software scope F4), which biased those points' T2 fits long (51–57 ms for 50) and their extrapolation back from t = 42 ms low.  Real echoes have no such floor, but the first-echoes estimator is the better one anyway: it extrapolates nothing.
+
+## 12. Item 3, as built (2026-10-20): split segments and T1
+
+* **S5, measured** ([spikes/s5_chain_bench.py](../spikes/s5_chain_bench.py), [results](../results/s5_chain_bench.json)): W2 armed on the PC trigger with `FDwfAnalogOutWaitSet(τ)` starts its run τ later, and that start (`trigsrcAnalogOut2`) starts a W1 and a DigitalOut armed on it **0.15 µs after τ, the same every time** (spread 0.24 µs, two samples of the record that measured it), for τ from 5 to 50 ms.  The host re-armed W1 3–7 ms after the trigger; at τ = 3 ms one second segment in 10 was missed, at 2 ms five.
+* **The split sequence** ([nmr_ad3/prep.py](../nmr_ad3/prep.py); `cpmg.acquire_scan(..., prep=)`): before the PC trigger, the TX pre-frame, then the acquisition's T/R frames and its record armed on W2's start; the preparation's W1 run and W2's wait armed on the PC trigger.  The switch therefore stays in TX through the preparation, and only W1 is reloaded inside the gap, by the host, as soon as the preparation has played.  A reload that ends less than `margin_s` (1 ms) before the gap does is refused (`SegmentError`) and the scan repeated; the mock measures that on its own clock, since its reload takes real time the device would not.  τ runs from the centre of the preparation's last pulse to the centre of the acquisition's 90°; the gap must be at least the preparation plus `min_gap_s` (10 ms).  W2 is the timer, so a split acquisition carries no gradient lobes.
+* **The preparations** are slot pulses of the acquisition's own carrier pattern, gated to just themselves: inversion, the 180° slot of one period; saturation, the 90° slot of six periods spaced 13, 10, 7, 5 and 3 tE apart (spacings that all differ, so that no pair refocuses into an echo).  No receiving happens in a preparation, so the 90° slot is usable in any of its periods.
+* **T1** (`run_t1`): one CPMG per τ, the longest first; every point is integrated with that point's matched-filter template and phased on its phase, so inverted points keep their sign; S(τ) = S∞ + A e^(−τ/T1), and −A/S∞ reports the preparation's efficiency (2 for an inversion, 1 for a saturation).  Synthetic mode scales the echoes by the programmed recovery.
+* **Found: a template estimated from weak echoes biases the amplitude high.**  The matched filter divides by the template's peak, and the peak of a noisy template is high: at 5 mV echoes in 2 mV of noise per sample the amplitude read +9 % (+19 % at 5 mV of noise), while the T2 fit, which only sees the shape, is unaffected.  The sweeps (`run_t1`, `run_pgse`) now integrate every point with their strongest point's template, which is unbiased (`tests/test_prep.py`); a single experiment at low SNR still estimates its own (open: §13).  The first version of the fixed template was silently replaced by the point's own; the test that caught it is kept.
+* **Found: a record started by W2 starts about 140 ns earlier against W1** than one started by the PC trigger (pulse centres 129–235 ns late against −13–99 ns, eight scans each; the scatter is the start jitter); the pulse check expects it (`SPLIT_RECORD_LEAD_S`) and the mock models it.
+* **Bench** ([spikes/t1_bench.py](../spikes/t1_bench.py), [results](../results/t1_bench.json); W1 → CH1, synthetic echoes at 0.5 of the 90° with T2 = 50 ms, scaled for T1 = 250 ms; τ from 12 ms to 1.2 s; PAP, 4 scans per point):
+
+  | Preparation | T1 fitted | −A/S∞ | W1 re-armed after the trigger | Streams / pulse checks |
+  | :--- | :---: | :---: | :---: | :---: |
+  | Inversion | 250.5 ± 0.3 ms | 1.999 | 4.0–6.4 ms | all whole first time / all pass |
+  | Saturation | 251.6 ± 0.6 ms | 1.000 | 9.9–17.0 ms (after the 5 ms comb) | all whole first time / all pass |
+
+  On the mock, six noise seeds each give 249.9 ± 0.5 ms (saturation) and 250.0 ± 0.3 ms (inversion), with the reported errors matching the scatter.  The saturation sweep's 0.6 % is in the synthetic echoes' smallest gate values, where W1's AM is not linear (Software scope F4).
+
+### Still to do in item 3
+
+* **PGSTE-CPMG**: its gradient lobes fall on both sides of the gap, so W2 cannot be both their set-point and the timer, and DigitalOut must run across the gap.  Two ways to try: a DigitalIn pattern trigger (`trigsrcDetectorDigitalIn`) on a DigitalOut edge on a spare DIO line as the timer, freeing W2; or one DigitalOut run across both segments with the acquisition's T/R channels delayed by `FDwfDigitalOutDividerInitSet`.
+* **T2–T2 exchange**: an RF-only preparation (90°, n₁ CPMG echoes, a storing 90°) fits the machinery as it is, but needs the storing pulse's phase cycled against the receiver (so that the magnetization that recovers by T1 during t_mix cancels), i.e. a phase cycle that reaches into the preparation.
+
+## 13. Open items across items 1–3
+
+* A single experiment at low SNR estimates its own matched-filter template and reads its amplitude high (§12); T2 is unaffected.  A template smoothed or fitted before it is normalised, or one kept from a calibration scan, would remove it.
+* The gradient's b uses the nominal coil efficiency and ramp model; WP6 calibrates it on water.
+* No eddy-current settling measurement yet (`GradientLobes.settle_s` is a guess); no thermal limits for the TX bridge or the gradient driver.
 

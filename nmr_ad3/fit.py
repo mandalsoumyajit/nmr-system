@@ -42,7 +42,9 @@ class ExpFit:
 
 
 def fit_exponential(t: np.ndarray, y: np.ndarray, sigma: float | np.ndarray | None = None, offset: bool = False,
-                    max_iter: int = 200) -> ExpFit:
+                    max_iter: int = 200, p0: tuple[float, ...] | None = None) -> ExpFit:
+    """``p0`` = (A, T[, C]) replaces the log-linear start (a recovery curve, which crosses zero,
+    has no log-linear start)."""
     t = np.asarray(t, dtype=np.float64)
     y = np.asarray(y, dtype=np.float64)
     npar = 3 if offset else 2
@@ -60,6 +62,8 @@ def fit_exponential(t: np.ndarray, y: np.ndarray, sigma: float | np.ndarray | No
     else:
         rate, amp = 1.0 / max(t.max() - t.min(), 1e-12), y[0]
     p = np.array([amp, rate, 0.0][:npar])
+    if p0 is not None:
+        p = np.array([p0[0], 1.0 / p0[1]] + ([p0[2] if len(p0) > 2 else 0.0] if offset else []), dtype=np.float64)
 
     def resid(p: np.ndarray) -> np.ndarray:
         m = p[0] * np.exp(-p[1] * t) + (p[2] if offset else 0.0)
