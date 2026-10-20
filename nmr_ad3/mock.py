@@ -88,6 +88,7 @@ class MockDWF:
         self.timeline: list[tuple] = []
         self.fail: dict[str, tuple[int, str]] = {}
         self.vplus_error_v = 0.0
+        self.vminus_error_v = 0.0
         self.vplus_rise_s = 0.15
         self.vplus_load_a = 0.0         # nothing on the header
         self._vplus_on_at: float | None = None
@@ -358,24 +359,36 @@ class MockDWF:
         if now and not was:
             self._vplus_on_at = self.clock_s
         self.timeline.append(("vplus", now))
+        self.timeline.append(("vminus", self.vminus_v(_val(hdwf))))
         return True
+
+    def _supply_v(self, hdwf: int, ch: int) -> float:
+        a = self.handles[hdwf].analog_io.applied
+        on = a.get("master", 0) and a.get((ch, 0), 0)
+        return float(a.get((ch, 1), 0.0)) if on else 0.0
 
     def vplus_v(self, hdwf: int) -> float:
         """V+ as applied: its set voltage when the channel and the master enable are both on."""
-        a = self.handles[hdwf].analog_io.applied
-        on = a.get("master", 0) and a.get((0, 0), 0)
-        return float(a.get((0, 1), 0.0)) if on else 0.0
+        return self._supply_v(hdwf, 0)
+
+    def vminus_v(self, hdwf: int) -> float:
+        """V- as applied, the same way (channel 1); it ramps with V+ (enabled in the same configure)."""
+        return self._supply_v(hdwf, 1)
 
     def _FDwfAnalogIOStatus(self, hdwf: Any) -> bool:
         h = self._h(hdwf)
         if h is None:
             return self._error(0x10, "invalid handle")
         v = self.vplus_v(_val(hdwf))
-        if v and self._vplus_on_at is not None and self.vplus_rise_s > 0:
-            v *= min(1.0, (self.clock_s - self._vplus_on_at) / self.vplus_rise_s)
+        vm = self.vminus_v(_val(hdwf))
+        if self._vplus_on_at is not None and self.vplus_rise_s > 0:
+            ramp = min(1.0, (self.clock_s - self._vplus_on_at) / self.vplus_rise_s)
+            v, vm = v * ramp, vm * ramp
         h.io_status = {
             (0, 1): v + (self.vplus_error_v if v else 0.0),
             (0, 2): self.vplus_load_a if v else 0.0,
+            (1, 1): vm + (self.vminus_error_v if vm else 0.0),
+            (1, 2): 0.0,
             (2, 2): self.USB_V,
             (2, 3): self.USB_IDLE_A + (self.USB_VPLUS_LOAD_A if v else 0.0),
         }

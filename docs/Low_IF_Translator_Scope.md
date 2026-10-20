@@ -144,4 +144,4 @@ The translator's TX output must deliver 2.40 V pk at f0 into `T_TX_ISO`.  A diod
 
 ## 10. Decision
 
-Whether to adopt the translator for the next AFE revision instead of A2's filters; and if so, whether stage 2's transmit up-converter goes in at the same time.  The low-IF receive path makes A2's two extra band-pass stages redundant for receive, but T1' reuses the same design as its TX band-pass.  Proposed order: S-L1 and S-R2 first (an afternoon with a breadboard), then the board.
+**Decided 2026-10-20: the translator is for the next AFE revision; the rev-3 board takes A2** (a two-resonator LC band-pass and the MFB pair re-valued, 0.48 dB at 8.33 MS/s in LTspice; Software scope F4, RF doc §12.7 item 11) and streams one continuous 8.33 MS/s record per scan.  For that revision: S-L1 and S-R2 first (an afternoon with a breadboard), then whether stage 2's transmit up-converter goes in at the same time.

@@ -28,13 +28,14 @@ def test_open_drives_and_verifies_the_safe_state():
         h = ad3.hdwf.value
         assert dwf.pin_levels(h) & hw.DIO_MASK == hw.DIO_SAFE_VALUE
         assert dwf.vplus_v(h) == pytest.approx(hw.V_PLUS)
+        assert dwf.vminus_v(h) == pytest.approx(hw.V_MINUS)
         assert dwf.analog_out_v(h, hw.W1) == 0.0 and dwf.analog_out_v(h, hw.W2) == 0.0
         assert dwf.handles[h].on_close == api.ON_CLOSE_SHUTDOWN
         assert dwf.params[api.DWF_PARAM_FREQUENCY] == 125_000_000 and ad3.info.system_clock_hz == 125_000_000
         st = ad3.status()
         assert st.dio_levels == {line.name: line.safe_level for line in hw.DIO_LINES}
         assert st.dio_levels["AD3_TR_GATE"] == 1 and st.dio_levels["AD3_GRAD_EN"] == 0
-        assert st.vplus_v == pytest.approx(5.0)
+        assert st.vplus_v == pytest.approx(5.0) and st.vminus_v == pytest.approx(-5.0)
         assert ad3.info.serial == "210415C1188A" and ad3.info.name == "Analog Discovery 3"
 
 
@@ -131,6 +132,24 @@ def test_a_sagging_vplus_stops_before_any_line_is_driven():
     assert not dwf.handles and dwf.timeline[-1][0] == "close"
 
 
+def test_a_sagging_vminus_stops_before_any_line_is_driven():
+    ad3, dwf = make()
+    dwf.vminus_error_v = 1.0          # e.g. a short on the W1 input stage's -5 V
+    with pytest.raises(SafeStateError, match="V- reads -4.000 V 1.00 s after"):
+        ad3.open()
+    assert not any(e[0] == "digital_io" and e[1] == hw.DIO_MASK for e in dwf.timeline)
+    assert not dwf.handles and dwf.timeline[-1][0] == "close"
+
+
+def test_close_turns_both_supplies_off():
+    ad3, dwf = make()
+    with ad3:
+        pass
+    vm = [e[1] for e in dwf.timeline if e[0] == "vminus"]
+    vp = [e[1] for e in dwf.timeline if e[0] == "vplus"]
+    assert hw.V_MINUS in vm and vm[-1] == 0.0 and hw.V_PLUS in vp and vp[-1] == 0.0
+
+
 def test_a_slow_vplus_is_waited_for_and_a_dead_one_is_not():
     ad3, dwf = make()
     dwf.vplus_rise_s = 0.6
@@ -158,7 +177,7 @@ def test_close_keeps_going_past_a_failing_step():
     ad3.open()
     dwf.fail["FDwfAnalogIOConfigure"] = (1, "USB transfer failed")
     ad3.close()
-    assert any("V+ off" in e and "USB transfer failed" in e for e in ad3.close_errors)
+    assert any("V+ and V- off" in e and "USB transfer failed" in e for e in ad3.close_errors)
     assert not dwf.handles                                   # still closed
 
 

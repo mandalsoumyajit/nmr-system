@@ -70,6 +70,8 @@ class DeviceInfo:
 class Status:
     vplus_v: float
     vplus_a: float
+    vminus_v: float
+    vminus_a: float
     usb_v: float
     usb_a: float
     dio_levels: dict[str, int]
@@ -187,13 +189,13 @@ class AD3:
         return self
 
     def close(self) -> None:
-        """Release the DIO lines, V+ off, outputs to 0 V, close.  Never raises; errors are kept in
-        ``close_errors``."""
+        """Release the DIO lines, V+ and V- off, outputs to 0 V, close.  Never raises; errors are
+        kept in ``close_errors``."""
         self.close_errors: list[str] = []
         if not self.is_open:
             return
         dwf, h = self.dwf, self.hdwf
-        # every AFE line high-impedance (DigitalIO released, DigitalOut idle Z) before V+ goes off,
+        # every AFE line high-impedance (DigitalIO released, DigitalOut idle Z) before the supplies go off,
         # so no line high back-powers the ISO7740 or the logic through its input
         steps = (
             ("release DIO", lambda: (dwf.FDwfDigitalIOOutputEnableSet(h, c_uint(0)), dwf.FDwfDigitalIOConfigure(h))),
@@ -201,8 +203,9 @@ class AD3:
                                           *(dwf.FDwfDigitalOutIdleSet(h, c_int(line.dio), c_int(api.DIGITAL_OUT_IDLE_ZET))
                                             for line in hw.DIO_LINES),
                                           dwf.FDwfDigitalOutConfigure(h, c_int(0)))),
-            ("V+ off", lambda: (dwf.FDwfAnalogIOChannelNodeSet(h, c_int(hw.AIO_VPLUS), c_int(hw.AIO_NODE_ENABLE), c_double(0.0)),
-                                dwf.FDwfAnalogIOEnableSet(h, c_int(0)), dwf.FDwfAnalogIOConfigure(h))),
+            ("V+ and V- off", lambda: (dwf.FDwfAnalogIOChannelNodeSet(h, c_int(hw.AIO_VPLUS), c_int(hw.AIO_NODE_ENABLE), c_double(0.0)),
+                                       dwf.FDwfAnalogIOChannelNodeSet(h, c_int(hw.AIO_VMINUS), c_int(hw.AIO_NODE_ENABLE), c_double(0.0)),
+                                       dwf.FDwfAnalogIOEnableSet(h, c_int(0)), dwf.FDwfAnalogIOConfigure(h))),
             ("analog outputs to 0 V", lambda: self._analog_outputs_safe()),
         )
         for what, fn in steps:
@@ -257,18 +260,24 @@ class AD3:
 
         api.check(dwf, dwf.FDwfAnalogIOChannelNodeSet(h, c_int(hw.AIO_VPLUS), c_int(hw.AIO_NODE_VOLTAGE), c_double(hw.V_PLUS)), "V+ voltage")
         api.check(dwf, dwf.FDwfAnalogIOChannelNodeSet(h, c_int(hw.AIO_VPLUS), c_int(hw.AIO_NODE_ENABLE), c_double(1.0)), "V+ enable")
+        api.check(dwf, dwf.FDwfAnalogIOChannelNodeSet(h, c_int(hw.AIO_VMINUS), c_int(hw.AIO_NODE_VOLTAGE), c_double(hw.V_MINUS)), "V- voltage")
+        api.check(dwf, dwf.FDwfAnalogIOChannelNodeSet(h, c_int(hw.AIO_VMINUS), c_int(hw.AIO_NODE_ENABLE), c_double(1.0)), "V- enable")
         api.check(dwf, dwf.FDwfAnalogIOEnableSet(h, c_int(1)), "FDwfAnalogIOEnableSet")
         api.check(dwf, dwf.FDwfAnalogIOConfigure(h), "FDwfAnalogIOConfigure")
         waited = 0.0
-        while True:                      # V+ ramps; wait for it to arrive (hardware.py)
+        while True:                      # the supplies ramp; wait for both to arrive (hardware.py)
             self._sleep(hw.V_PLUS_POLL_S)
             waited += hw.V_PLUS_POLL_S
             vplus = self._read_aio(hw.AIO_VPLUS, hw.AIO_NODE_VOLTAGE)
-            if abs(vplus - hw.V_PLUS) <= hw.V_PLUS_TOLERANCE:
+            vminus = self._read_aio(hw.AIO_VMINUS, hw.AIO_NODE_VOLTAGE)
+            ok_p = abs(vplus - hw.V_PLUS) <= hw.V_PLUS_TOLERANCE
+            ok_m = abs(vminus - hw.V_MINUS) <= hw.V_PLUS_TOLERANCE
+            if ok_p and ok_m:
                 break
             if waited >= hw.V_PLUS_TIMEOUT_S - 1e-9:
-                raise SafeStateError(f"V+ reads {vplus:.3f} V {waited:.2f} s after it was enabled, not "
-                                     f"{hw.V_PLUS:.2f} +- {hw.V_PLUS_TOLERANCE:.2f} V: the AFE's AD3 side may be "
+                which, v, want = ("V+", vplus, hw.V_PLUS) if not ok_p else ("V-", vminus, hw.V_MINUS)
+                raise SafeStateError(f"{which} reads {v:.3f} V {waited:.2f} s after it was enabled, not "
+                                     f"{want:.2f} +- {hw.V_PLUS_TOLERANCE:.2f} V: the AFE's AD3 side may be "
                                      "shorted; the DIO lines were not driven")
         self.vplus_rise_s = waited
 
@@ -291,11 +300,12 @@ class AD3:
         return v.value
 
     def status(self) -> Status:
-        """V+ (voltage, current) and USB readback, and the level of every AFE line."""
+        """V+ and V- (voltage, current) and USB readback, and the level of every AFE line."""
         dwf, h = self.dwf, self.hdwf
         api.check(dwf, dwf.FDwfAnalogIOStatus(h), "FDwfAnalogIOStatus")
         vals = []
         for ch, node in ((hw.AIO_VPLUS, hw.AIO_NODE_VOLTAGE), (hw.AIO_VPLUS, hw.AIO_NODE_CURRENT),
+                         (hw.AIO_VMINUS, hw.AIO_NODE_VOLTAGE), (hw.AIO_VMINUS, hw.AIO_NODE_CURRENT),
                          (hw.AIO_SYSMON, hw.AIO_NODE_USB_VOLTAGE), (hw.AIO_SYSMON, hw.AIO_NODE_USB_CURRENT)):
             v = c_double()
             api.check(dwf, dwf.FDwfAnalogIOChannelNodeStatus(h, c_int(ch), c_int(node), byref(v)), "FDwfAnalogIOChannelNodeStatus")
@@ -304,7 +314,7 @@ class AD3:
         pins = c_uint()
         api.check(dwf, dwf.FDwfDigitalIOInputStatus(h, byref(pins)), "FDwfDigitalIOInputStatus")
         levels = {line.name: pins.value >> line.dio & 1 for line in hw.DIO_LINES}
-        return Status(vals[0], vals[1], vals[2], vals[3], levels)
+        return Status(*vals, levels)
 
 
 def _as_tuple(x: Any) -> tuple:

@@ -87,7 +87,7 @@ def G(n: int | float) -> float:
 
 POWER_RAIL_NETS = {
     "+12V_AFE", "-12V_AFE", "+5V_AFE", "+10V_LT3042",
-    "+12V_GRAD", "+5V_AD3", "+3V3_AD3", "GND_AFE", "GND_AD3",
+    "+12V_GRAD", "+5V_AD3", "-5V_AD3", "+3V3_AD3", "GND_AFE", "GND_AD3",
 }
 
 
@@ -1872,13 +1872,12 @@ def build_project_3_afe_board() -> dict:
         2, root_uuid, det_uuid(f"{proj_name}_s2_sym"),
         comment1="20.4 V_pk,diff (2.08 W_pk) on +-12 V_AFE -> t_90 = 3.32 us",
         comment2="Includes Local 100nF + 10uF Supply Decoupling on V+ and V- (B.Cu)",
-        ports=[],
+        ports=["TX_PRI"],
     )
     s2.add_box(15.0, 16.0, 280.0, 170.0, "Galvanically Isolated BTL RF Transmitter (Symmetric THS3092DDA Feedback) & Vertical Decoupling")
-    s2.place("NMR:Conn_SMA_R", "J_W1_IN", "SMA_AD3_W1_Coax", G(14), G(27), {"1": "W1_RF_P", "2": "GND_AD3"})
     s2.place(
         "NMR:PWB_Balun", "T_TX_ISO", "PWB2010-1L_1:1_CT", G(30), G(28),
-        {"1": "W1_RF_P", "2": "GND_AD3", "3": "GND_AD3", "6": "TX_IN_P", "5": "GND_AFE", "4": "TX_IN_N"},
+        {"1": "TX_PRI", "2": "GND_AD3", "3": "GND_AD3", "6": "TX_IN_P", "5": "GND_AFE", "4": "TX_IN_N"},
     )
     s2.place(
         "NMR:THS3092", "U_TX", "THS3092DDA_BTL", G(58), G(28),
@@ -1926,11 +1925,11 @@ def build_project_3_afe_board() -> dict:
         "2_Case5_RF_Receiver_GALI74_And_AD8045_MFB",
         "Sheet 3: Case 5 RF Receiver (GALI-74+ LNA & Dual AD8045 BPF)",
         3, root_uuid, det_uuid(f"{proj_name}_s3_sym"),
-        comment1="GALI-74+ (+24.2 dB) + Dual AD8045 MFB BPF (f0 = 20.17 MHz)",
+        comment1="GALI-74+ + 2-resonator LC BPF + Dual AD8045 MFB BPF (f0 = 18.29 MHz, +61 dB)",
         comment2="Dedicated Local 100nF+1uF Decoupling on U_LNA, U_BPF1, U_BPF2",
-        ports=[],
+        ports=["CH1_RF_OUT"],
     )
-    s3.add_box(12.0, 14.0, 283.0, 170.0, "Case 5 RF Receiver Chain (Left-to-Right LNA -> Stage 1 & 2 MFB BPF -> Balun -> Coax; Top-to-Bottom DC Bias)")
+    s3.add_box(12.0, 14.0, 283.0, 170.0, "RF Receiver Chain (LNA -> 2-Resonator LC BPF -> Stage 1 & 2 MFB BPF -> Balun -> Coax; Top-to-Bottom DC Bias)")
     # Top Tier: LNA Input -> GALI-74+ -> Output Coupling, with Top-to-Bottom Active Bias Feed (R_BIAS -> L_BIAS)
     s3.place("NMR:Conn_SMA_R", "J_RX_IN", "SMA_From_Probe_RX", G(12), G(18), {"1": "RX_SMA_50", "2": "GND_AFE"})
     s3.place("NMR:C", "C_RX_IN", "10nF_C0G", G(26), G(17), {"1": "RX_SMA_50", "2": "LNA_IN"})
@@ -1941,19 +1940,33 @@ def build_project_3_afe_board() -> dict:
              fp_override="Resistor_SMD:R_2512_6332Metric")
     s3.place("NMR:L_Choke_V", "L_BIAS", "4.7uH_RF_Choke", G(72), G(13), {"1": "LNA_BIAS_MID", "2": "LNA_OUT"})
     s3.place("NMR:C_V", "C_LNA_DEC", "100nF_LNA_Dec", G(86), G(13), {"1": "+10V_LT3042", "2": "GND_AFE"})
-    s3.place("NMR:C", "C_LNA_OUT", "10nF_C0G", G(52), G(17), {"1": "LNA_OUT", "2": "BPF1_S1"})
+    s3.place("NMR:C", "C_LNA_OUT", "10nF_C0G", G(52), G(17), {"1": "LNA_OUT", "2": "RXF_IN"})
+    # A2 (Software scope F4; simulate_rx_a2.py): a two-resonator LC band-pass between the LNA and
+    # stage 1, top-C coupled, ~2 MHz wide at f0 with the MFB pair, so band-pass sampling at 8.33 MS/s
+    # folds ~0.5 dB of noise instead of ~4.4 dB.  Air-core 1515SQ-47N (Q ~50-100 at 18 MHz, 2 %)
+    # resonate with ~1.5 nF straight into the LNA's and stage 1's ~50 ohm, no taps.  The shunt
+    # inductors sit at DC ground, so C_RXF_DC blocks stage 1's 5 V mid-rail from them.
+    s3.place("NMR:C_V", "C_RXF1", "1.5nF_C0G_2%", G(16), G(62), {"1": "RXF_IN", "2": "GND_AFE"})
+    s3.place("NMR:L_Choke_V", "L_RXF1", "47nH_1515SQ-47NGE", G(25), G(62), {"1": "RXF_IN", "2": "GND_AFE"},
+             fp_override="NMR_Custom:Coilcraft_1515SQ")
+    s3.place("NMR:C", "C_RXF12", "200pF_C0G_2%", G(32), G(60), {"1": "RXF_IN", "2": "RXF_OUT"})
+    s3.place("NMR:L_Choke_V", "L_RXF2", "47nH_1515SQ-47NGE", G(39), G(62), {"1": "RXF_OUT", "2": "GND_AFE"},
+             fp_override="NMR_Custom:Coilcraft_1515SQ")
+    s3.place("NMR:C_V", "C_RXF2", "1.2nF_C0G_2%", G(48), G(62), {"1": "RXF_OUT", "2": "GND_AFE"})
+    s3.place("NMR:C", "C_RXF_DC", "10nF_C0G", G(56), G(60), {"1": "RXF_OUT", "2": "BPF1_S1"})
 
     # Middle Tier: Stage 1 MFB Bandpass Filter (U_BPF1) -> Stage 2 MFB Bandpass Filter (U_BPF2) -> T_RX_ISO -> J_CH1_OUT
     # Case 5 of section 7 (simulate_gali74_ltc6269_ltspice.py), retuned for the rev-3 magnet's
-    # f0 = 18.29 MHz (17.71-18.85 MHz with the bar tolerance) in simulate_bandpass_retune.py:
-    # R1 = 56, R2 = 240 to the mid-rail, C1 = C2 = 43 pF (was 39 pF for 20.17 MHz), R3 = 620 per
-    # stage.  Single supply on +10V_LT3042: +IN and the R2 shunts sit on a 5 V mid-rail reference
+    # f0 = 18.29 MHz (17.71-18.85 MHz with the bar tolerance) in simulate_bandpass_retune.py
+    # (C1 = C2 = 43 pF, R3 = 620), and for A2 in simulate_rx_a2.py: R1 = 56, R2 = 240 to the
+    # mid-rail, C1 = C2 = 33 pF, R3 = 1.00 k per stage, +4.5 dB each, which with the LC band-pass
+    # puts the chain at +61 dB (+9.1 dB on Case 5; the echo ~0.15 V pk at CH1).  Single supply on +10V_LT3042: +IN and the R2 shunts sit on a 5 V mid-rail reference
     # (BPF_VREF), and the output is AC-coupled into T_RX_ISO so the bias drives no DC into it.
     s3.place("NMR:R", "R_MFB1_1", "56R", G(12), G(36), {"1": "BPF1_S1", "2": "BPF1_MID"})
     s3.place("NMR:R_V", "R_MFB1_2", "240R", G(18), G(44), {"1": "BPF1_MID", "2": "BPF_VREF"})
-    s3.place("NMR:C", "C_MFB1_A", "43pF_C0G", G(24), G(36), {"1": "BPF1_MID", "2": "BPF1_INN"})
-    s3.place("NMR:C", "C_MFB1_B", "43pF_C0G", G(36), G(25), {"1": "BPF1_MID", "2": "BPF1_OUT"})
-    s3.place("NMR:R", "R_MFB1_3", "620R", G(36), G(31), {"1": "BPF1_INN", "2": "BPF1_OUT"})
+    s3.place("NMR:C", "C_MFB1_A", "33pF_C0G_2%", G(24), G(36), {"1": "BPF1_MID", "2": "BPF1_INN"})
+    s3.place("NMR:C", "C_MFB1_B", "33pF_C0G_2%", G(36), G(25), {"1": "BPF1_MID", "2": "BPF1_OUT"})
+    s3.place("NMR:R", "R_MFB1_3", "1.00k_1%", G(36), G(31), {"1": "BPF1_INN", "2": "BPF1_OUT"})
     s3.place(
         "NMR:AD8045", "U_BPF1", "AD8045ARDZ_MFB1", G(36), G(39),
         {"1": "NC_B1", "2": "BPF1_INN", "3": "BPF_VREF", "4": "GND_AFE", "5": "NC_B1B", "6": "BPF1_OUT", "7": "+10V_LT3042", "8": "NC_B1C", "9": "GND_AFE"},
@@ -1961,9 +1974,9 @@ def build_project_3_afe_board() -> dict:
 
     s3.place("NMR:R", "R_MFB2_1", "56R", G(52), G(36), {"1": "BPF1_OUT", "2": "BPF2_MID"})
     s3.place("NMR:R_V", "R_MFB2_2", "240R", G(58), G(44), {"1": "BPF2_MID", "2": "BPF_VREF"})
-    s3.place("NMR:C", "C_MFB2_A", "43pF_C0G", G(64), G(36), {"1": "BPF2_MID", "2": "BPF2_INN"})
-    s3.place("NMR:C", "C_MFB2_B", "43pF_C0G", G(76), G(25), {"1": "BPF2_MID", "2": "BPF2_OUT"})
-    s3.place("NMR:R", "R_MFB2_3", "620R", G(76), G(31), {"1": "BPF2_INN", "2": "BPF2_OUT"})
+    s3.place("NMR:C", "C_MFB2_A", "33pF_C0G_2%", G(64), G(36), {"1": "BPF2_MID", "2": "BPF2_INN"})
+    s3.place("NMR:C", "C_MFB2_B", "33pF_C0G_2%", G(76), G(25), {"1": "BPF2_MID", "2": "BPF2_OUT"})
+    s3.place("NMR:R", "R_MFB2_3", "1.00k_1%", G(76), G(31), {"1": "BPF2_INN", "2": "BPF2_OUT"})
     s3.place(
         "NMR:AD8045", "U_BPF2", "AD8045ARDZ_MFB2", G(76), G(39),
         {"1": "NC_B2", "2": "BPF2_INN", "3": "BPF_VREF", "4": "GND_AFE", "5": "NC_B2B", "6": "BPF2_OUT", "7": "+10V_LT3042", "8": "NC_B2C", "9": "GND_AFE"},
@@ -1981,7 +1994,6 @@ def build_project_3_afe_board() -> dict:
     s3.place("NMR:R_V", "R_VREF1", "10k", G(88), G(58), {"1": "+10V_LT3042", "2": "BPF_VREF"})
     s3.place("NMR:R_V", "R_VREF2", "10k", G(94), G(58), {"1": "BPF_VREF", "2": "GND_AFE"})
     s3.place("NMR:C_V", "C_VREF", "100nF", G(100), G(58), {"1": "BPF_VREF", "2": "GND_AFE"})
-    s3.place("NMR:Conn_SMA", "J_CH1_OUT", "SMA_AD3_CH1_Coax", G(108), G(48), {"1": "CH1_RF_OUT", "2": "GND_AD3"})
 
     # Bottom Tier: Per-Stage +10V_LT3042 Decoupling Capacitors (Vertical Top-to-Bottom)
     s3.place("NMR:C_V", "C_BPF1_DEC", "100nF_BPF1_Dec", G(30), G(56), {"1": "+10V_LT3042", "2": "GND_AFE"})
@@ -2155,7 +2167,7 @@ def build_project_3_afe_board() -> dict:
     s6.place(
         "NMR:Conn_AD3_2x15", "J_AD3_PLUG", "AD3_2x15_Direct_Plug", G(20), G(50),
         {
-            "19": "GND_AD3", "20": "GND_AD3", "23": "+5V_AD3", "25": "GND_AD3", "26": "GND_AD3",
+            "19": "GND_AD3", "20": "GND_AD3", "23": "+5V_AD3", "24": "-5V_AD3", "25": "GND_AD3", "26": "GND_AD3",
             "15": "AD3_SPI_CS", "16": "AD3_GRAD_EN", "13": "AD3_SPI_SCLK", "14": "AD3_IDLE_CLAMP",
             "11": "AD3_SPI_SDI", "12": "AD3_TR_GATE",
         },
@@ -2201,7 +2213,66 @@ def build_project_3_afe_board() -> dict:
     # sheet: drawn as labels at their pins
     s6.labels("AD3_GRAD_EN", "AD3_IDLE_CLAMP", "CMP_OUT")
 
-    subsheets = [s2, s3, s4, s5, s6]
+    # Sheet 7: the AD3's analog interface, matched 50 ohm both ways (RF doc section 12.7 item 12).
+    # Both coax runs between the AFE and the BNC adapter are terminated at the receiving end, so
+    # their length (their capacitance) no longer enters either response.
+    s7 = SubSheetBuilder(
+        proj_name, "afe_ad3_analog_interface.kicad_sch",
+        "6_AD3_Analog_Interface_Matched_50R",
+        "Sheet 7: AD3 Analog Interface, Matched 50 Ohm (W1 In, CH1 Out)",
+        7, root_uuid, det_uuid(f"{proj_name}_s7_sym"),
+        comment1="W1 -> 49.9R -> THS3092 x2.5 (+-5 V) -> T_TX_ISO; T_RX_ISO -> AD8045 x2 -> 49.9R -> CH1",
+        comment2="BNC adapter W1 jumper at 50R; 50R feed-through at the AD3's CH1 BNC",
+        ports=["TX_PRI", "CH1_RF_OUT"],
+    )
+    s7.add_box(12.0, 14.0, 283.0, 170.0, "AD3 Analog Interface (GND_AD3): Terminated W1 Input + x2.5 Drive Stage, Back-Terminated CH1 Line Driver")
+    # W1 in: the BNC adapter's W1 output set to 50 ohm (its jumper) into R_W1_TERM, so the cable is
+    # matched at both ends; W1 then gives at most ~1.26 V pk here at f0 (19 mA at full drive, inside
+    # its 30 mA), and U_TX_DRV (one THS3092 half on the AD3's +-5 V, TI's 909 ohm feedback at G = 2,
+    # SLOS428 p. 6) brings it to the 2.40 V pk the gain-8.50 stages need, with 2.4 dB to spare.
+    # Rg = 909 ohm instead gives G = 2.0 if the bench measurement of the receive leak (section 12.7
+    # item 10) wants the lower noise gain.  The other half is a grounded follower.
+    s7.place("NMR:Conn_SMA_R", "J_W1_IN", "SMA_AD3_W1_Coax", G(10), G(24), {"1": "W1_RF_P", "2": "GND_AD3"})
+    s7.place("NMR:R_V", "R_W1_TERM", "49.9R_1%", G(18), G(28), {"1": "W1_RF_P", "2": "GND_AD3"})
+    s7.place("NMR:R", "R_TXD_G", "604R_1%", G(26), G(14), {"1": "GND_AD3", "2": "TXD_INN"})
+    s7.place("NMR:R_RL", "R_TXD_F", "909R_1%", G(42), G(14), {"1": "TXD_OUT", "2": "TXD_INN"})
+    s7.place(
+        "NMR:THS3092", "U_TX_DRV", "THS3092DDA_+-5V", G(36), G(26),
+        {
+            "1": "TXD_OUT", "2": "TXD_INN", "3": "W1_RF_P", "4": "-5V_AD3",
+            "5": "GND_AD3", "6": "TXD_U_INN", "7": "TXD_U_OUT", "8": "+5V_AD3", "9": "GND_AD3",
+        },
+    )
+    s7.place("NMR:R_RL", "R_TXD_U", "909R_1%", G(42), G(38), {"1": "TXD_U_OUT", "2": "TXD_U_INN"})
+    s7.place("NMR:R", "R_TXD_S", "4.99R_1%", G(50), G(22), {"1": "TXD_OUT", "2": "TX_PRI"})
+    # CH1 out: T_RX_ISO's secondary keeps its 402 ohm load (R_CH1_TERM, sheet 3) and drives U_CH1_DRV,
+    # an AD8045 on +5V_AD3 biased at mid-rail like the receiver's stages, gain 2 (DC gain 1), into a
+    # 49.9 ohm back-termination and the cable to a 50 ohm feed-through at the AD3: the AD3 sees the
+    # secondary's voltage for any cable length (simulate_rx_a2.py: 62.09-62.10 dB from 0 to 2 m).
+    s7.place("NMR:C", "C_CHD_IN", "10nF_C0G", G(64), G(30), {"1": "CH1_RF_OUT", "2": "CHD_INP"})
+    s7.place("NMR:R_V", "R_CHD_B", "10k", G(70), G(38), {"1": "CHD_INP", "2": "CHD_VREF"})
+    s7.place("NMR:R", "R_CHD_G", "499R_1%", G(70), G(18), {"1": "CHD_GND", "2": "CHD_INN"})
+    s7.place("NMR:C_V", "C_CHD_G", "10nF_C0G", G(62), G(20), {"1": "CHD_GND", "2": "GND_AD3"})
+    s7.place("NMR:R", "R_CHD_F", "499R_1%", G(84), G(22), {"1": "CHD_INN", "2": "CHD_OUT"})
+    s7.place(
+        "NMR:AD8045", "U_CH1_DRV", "AD8045ARDZ_CH1_Driver", G(84), G(32),
+        {"1": "NC_D1", "2": "CHD_INN", "3": "CHD_INP", "4": "GND_AD3", "5": "NC_D2", "6": "CHD_OUT", "7": "+5V_AD3", "8": "NC_D3", "9": "GND_AD3"},
+    )
+    s7.place("NMR:C", "C_CHD_OUT", "10nF_C0G", G(96), G(30), {"1": "CHD_OUT", "2": "CHD_OUT_AC"})
+    s7.place("NMR:R", "R_CH1_BT", "49.9R_1%", G(102), G(30), {"1": "CHD_OUT_AC", "2": "CH1_SMA"})
+    s7.place("NMR:Conn_SMA", "J_CH1_OUT", "SMA_AD3_CH1_Coax", G(108), G(36), {"1": "CH1_SMA", "2": "GND_AD3"})
+    s7.place("NMR:R_V", "R_CHD_V1", "10k", G(76), G(50), {"1": "+5V_AD3", "2": "CHD_VREF"})
+    s7.place("NMR:R_V", "R_CHD_V2", "10k", G(82), G(50), {"1": "CHD_VREF", "2": "GND_AD3"})
+    s7.place("NMR:C_V", "C_CHD_V", "100nF", G(88), G(50), {"1": "CHD_VREF", "2": "GND_AD3"})
+    # decoupling, one pair per rail per amplifier
+    s7.place("NMR:C_V", "C_TXD_DP", "100nF_TXD_V+", G(14), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s7.place("NMR:C_V", "C_TXD_BP", "4.7uF_TXD_V+", G(22), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s7.place("NMR:C_V", "C_TXD_DN", "100nF_TXD_V-", G(30), G(52), {"1": "-5V_AD3", "2": "GND_AD3"})
+    s7.place("NMR:C_V", "C_TXD_BN", "4.7uF_TXD_V-", G(38), G(52), {"1": "-5V_AD3", "2": "GND_AD3"})
+    s7.place("NMR:C_V", "C_CHD_DEC", "100nF_CHD_Dec", G(56), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s7.place("NMR:C_V", "C_CHD_BLK", "1.0uF_CHD_Bulk", G(64), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
+
+    subsheets = [s2, s3, s4, s5, s6, s7]
     prune_single_ports(subsheets)
     for sub in subsheets:
         (proj_dir / sub.filename).write_text(sub.render(), encoding="utf-8")
@@ -2218,6 +2289,7 @@ def build_project_3_afe_board() -> dict:
             (17.78, 88.90, 91.44, 33.02),
             (162.56, 22.86, 91.44, 40.64),
             (162.56, 76.20, 91.44, 60.96),
+            (17.78, 129.54, 91.44, 22.86),
         ],
         notes=[
             (17.78, 14.0, "Left Column: Domain A — Isolated RF Transceiver (GND_AFE) | Right Column: Domain B — Bang-Bang Gradient Driver & Direct AD3 Plug (GND_AD3)"),
@@ -2237,7 +2309,7 @@ def build_project_3_afe_board() -> dict:
     if SCH_ONLY:
         return {"name": proj_name, "sch": sch_path, "pcb": None, "dir": proj_dir}
     pcb_path = afe_board.build(proj_dir / f"{proj_name}.kicad_pcb", proj_name, all_insts, short_map)
-    return {"name": proj_name, "sch": sch_path, "pcb": pcb_path, "dir": proj_dir, "sheets": 6}
+    return {"name": proj_name, "sch": sch_path, "pcb": pcb_path, "dir": proj_dir, "sheets": 7}
 
 
 def write_custom_symbol_library() -> None:

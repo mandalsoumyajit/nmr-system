@@ -16,7 +16,9 @@ The safe level of each line is the one that is harmless whatever the rest of the
   high, so an undriven AD3 also leaves it clamped.
 * W1 (RF drive) and W2 (gradient set-point) idle at 0 V.
 * V+ at 5.0 V: it powers the AD3 side of the AFE (logic, comparator, sense amplifier, ISO7740 side
-  1).  The DIO lines are driven only after it is up, so no line back-powers an unpowered input.
+  1, the CH1 line driver).  V- at -5.0 V: the W1 input stage's negative rail (U_TX_DRV, a THS3092
+  half on +-5 V; RF doc section 12.7 item 12).  The DIO lines are driven only after both are up,
+  so no line back-powers an unpowered input.
 """
 
 from __future__ import annotations
@@ -56,6 +58,7 @@ ANALOG_OUT_SAFE_V = 0.0
 # channel 2 "System Monitor" with nodes 0 Temp, 1 Die, 2 VUSB, 3 IUSB, 4 VAUX, 5 IAUX, 6 VCC1,
 # 7 VCC2; channel 3 "Power Supply" (V+-), node 0 Limit [W].
 AIO_VPLUS = 0
+AIO_VMINUS = 1
 AIO_NODE_ENABLE = 0
 AIO_NODE_VOLTAGE = 1
 AIO_NODE_CURRENT = 2
@@ -63,8 +66,9 @@ AIO_SYSMON = 2
 AIO_NODE_USB_VOLTAGE = 2
 AIO_NODE_USB_CURRENT = 3
 V_PLUS = 5.0
-V_PLUS_TOLERANCE = 0.25          # readback must be within this of V_PLUS
+V_MINUS = -5.0
+V_PLUS_TOLERANCE = 0.25          # readback must be within this of V_PLUS (and of V_MINUS)
 # V+ ramps after it is enabled: on the bench AD3 (nothing on the header) it read 0.68 V at 0.1 s
-# and 4.995 V at 0.2 s.  The readback is polled until it is in tolerance, or V_PLUS_TIMEOUT_S.
+# and 4.995 V at 0.2 s.  The readbacks are polled until both are in tolerance, or V_PLUS_TIMEOUT_S.
 V_PLUS_POLL_S = 0.02
 V_PLUS_TIMEOUT_S = 1.0

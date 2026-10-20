@@ -29,8 +29,8 @@ import os
 
 from .router import NetClass
 
-W, H = 124.0, 92.0
-XM, YM = 36.0, 57.0          # moat centre lines: vertical x = XM (y < YM), horizontal y = YM (x > XM)
+W, H = 134.0, 92.0
+XM, YM = 46.0, 57.0          # moat centre lines: vertical x = XM (y < YM), horizontal y = YM (x > XM)
 MOAT = 2.0
 
 OUTLINE = [(0.0, 0.0), (W, 0.0), (W, H), (0.0, H)]
@@ -78,24 +78,52 @@ def place(L) -> None:
     # --- the three isolators across the vertical moat --------------------------------------
     L.place("T_TX_ISO", XM, 11.0, 0, center=True)        # pins 1-3 (W1, GND_AD3) left, 4-6 (TX pair) right
     L.place("U_ISO", XM, 30.0, 0, center=True)           # pins 1-8 side 1 (AD3) left, 9-16 side 2 right
-    L.place("C_ISO_D1", 29.5, 22.0, 90, center=True)
-    L.place("C_ISO_D2", 42.5, 22.0, 90, center=True)
+    L.place("C_ISO_D1", 39.5, 22.0, 90, center=True)
+    L.place("C_ISO_D2", 52.5, 22.0, 90, center=True)
     L.place("T_RX_ISO", XM, 46.0, 180, center=True)      # pins 1-3 (BPF out, GND_AFE) right, 4-6 (CH1) left
-    L.place("R_CH1_TERM", 29.5, 46.0, 90, center=True)   # 402 ohm across the secondary, beside its CH1 pins
+    L.place("R_CH1_TERM", 39.5, 46.0, 90, center=True)   # 402 ohm across the secondary, beside its CH1 pins
+    # --- the AD3's analog interface, matched 50 ohm (RF doc 12.7 item 12) -----------------------
+    # W1 in: the termination at its SMA, the THS3092 drive stage east of the W2 SMA and just west of
+    # T_TX_ISO; its -5 V comes up a trace from the header's V- (pin 24)
+    L.place("R_W1_TERM", 17.6, 10.6, 90, center=True)
+    L.place("U_TX_DRV", 34.0, 14.0, 0, center=True)         # pins 1-4 west (OUT, -IN, +IN, V-), 5-8 east
+    L.place("R_TXD_F", 28.6, 12.0, 90, center=True)         # OUT to -IN, beside pins 1-2
+    L.place("R_TXD_G", 33.0, 9.6, 0, center=True)
+    L.place("R_TXD_S", 36.6, 9.4, 0, center=True)
+    L.place("R_TXD_U", 39.6, 14.0, 90, center=True)
+    L.place("C_TXD_DP", 40.4, 10.0, 90, center=True)
+    L.place("C_TXD_BP", 36.0, 18.4, 0, center=True)
+    L.place("C_TXD_DN", 30.4, 18.4, 0, center=True)
+    L.place("C_TXD_BN", 26.6, 18.4, 90, center=True)
+    # CH1 out: the line driver between T_RX_ISO's secondary (input on the right) and the 50 ohm run
+    # down to J_CH1_OUT (output on the left), turned 180 deg so the signal flows right to left
+    L.place("U_CH1_DRV", 30.0, 50.0, 180, center=True)
+    L.place("C_CHD_IN", 36.4, 50.0, 90, center=True)
+    L.place("R_CHD_B", 36.4, 54.0, 90, center=True)
+    L.place("R_CHD_F", 30.0, 45.6, 0, center=True)
+    L.place("R_CHD_G", 32.4, 55.0, 0, center=True)
+    L.place("C_CHD_G", 28.6, 55.0, 0, center=True)
+    L.place("C_CHD_OUT", 24.6, 49.4, 90, center=True)
+    L.place("R_CH1_BT", 24.6, 53.2, 90, center=True)
+    L.place("C_CHD_DEC", 21.8, 49.6, 90, center=True)
+    L.place("C_CHD_BLK", 21.8, 53.4, 90, center=True)
+    L.place("R_CHD_V1", 39.6, 51.6, 90, center=True)
+    L.place("R_CHD_V2", 39.6, 55.4, 90, center=True)
+    L.place("C_CHD_V", 36.4, 57.6, 90, center=True)
 
     # --- AFE: transmitter along the top -----------------------------------------------------
-    L.place("U_TX", 52.0, 14.0, 0, center=True)
-    L.place("R_TX_F1", 46.5, 9.5, 0, center=True)
-    L.place("R_TX_G1", 46.5, 18.5, 0, center=True)
-    L.place("R_TX_F2", 57.5, 9.5, 0, center=True)
+    L.place("U_TX", 62.0, 14.0, 0, center=True)
+    L.place("R_TX_F1", 56.5, 9.5, 0, center=True)
+    L.place("R_TX_G1", 56.5, 18.5, 0, center=True)
+    L.place("R_TX_F2", 67.5, 9.5, 0, center=True)
     # output isolation resistors in the strip right of the amplifier, after the feedback take-off
-    L.place("R_ISO_P", 60.4, 13.4, 90, center=True)
-    L.place("R_ISO_N", 62.8, 13.4, 90, center=True)
-    L.place("R_TX_G2", 57.5, 18.5, 0, center=True)
-    L.place("C_TX_DP", 61.5, 9.5, 90, center=True)
-    L.place("C_TX_BP", 64.5, 9.5, 90, center=True)
-    L.place("C_TX_DN", 52.0, 21.5, 0, center=True)
-    L.place("C_TX_BN", 52.0, 24.5, 0, center=True)
+    L.place("R_ISO_P", 70.4, 13.4, 90, center=True)
+    L.place("R_ISO_N", 72.8, 13.4, 90, center=True)
+    L.place("R_TX_G2", 67.5, 18.5, 0, center=True)
+    L.place("C_TX_DP", 71.5, 9.5, 90, center=True)
+    L.place("C_TX_BP", 74.5, 9.5, 90, center=True)
+    L.place("C_TX_DN", 62.0, 21.5, 0, center=True)
+    L.place("C_TX_BN", 62.0, 24.5, 0, center=True)
     _edge_sma(L, "J_TX_P", "right", 13.5)
     _edge_sma(L, "J_TX_N", "right", 25.0)
     # crossed diodes just inside each TX SMA (RF doc 12.7 item 10): the trace from R_ISO runs on the
@@ -103,113 +131,122 @@ def place(L) -> None:
     # one diode each way between TX_OUT_x (left pads) and TX_COAX_x (right pads); SOD-323 pad 1 is
     # the cathode, on the left at 0 deg.
     for leg, y in (("P", 13.5), ("N", 25.0)):
-        L.place(f"D_TX_{leg}1", 111.5, y - 1.2, 180, center=True)   # anode left (TX_OUT), cathode right
-        L.place(f"D_TX_{leg}2", 111.5, y + 1.2, 0, center=True)     # cathode left (TX_OUT), anode right
+        L.place(f"D_TX_{leg}1", 121.5, y - 1.2, 180, center=True)   # anode left (TX_OUT), cathode right
+        L.place(f"D_TX_{leg}2", 121.5, y + 1.2, 0, center=True)     # cathode left (TX_OUT), anode right
     # battery terminal on the top edge, wire entry outward
-    L.place("J_BAT_AFE", 88.0, 4.72 + 0.8, 180)
+    L.place("J_BAT_AFE", 98.0, 4.72 + 0.8, 180)
     # battery protection beside its terminal: +12 V (pin 1, right) to the right, -12 V (pin 3) to the left
-    L.place("F_AFE_P", 95.0, 14.0, 0, center=True)
-    L.place("Q_REV_P", 99.5, 14.4, 0, center=True)
-    L.place("R_QP1", 103.6, 13.0, 0, center=True)
-    L.place("R_QP2", 103.6, 16.0, 0, center=True)
-    L.place("F_AFE_N", 72.0, 13.8, 0, center=True)
-    L.place("Q_REV_N", 67.2, 13.6, 0, center=True)
-    L.place("R_QN1", 66.0, 17.4, 0, center=True)
-    L.place("R_QN2", 70.0, 17.4, 0, center=True)
-    L.place("C_LDO_IN", 84.0, 13.0, 0, center=True)
+    L.place("F_AFE_P", 105.0, 14.0, 0, center=True)
+    L.place("Q_REV_P", 109.5, 14.4, 0, center=True)
+    L.place("R_QP1", 113.6, 13.0, 0, center=True)
+    L.place("R_QP2", 113.6, 16.0, 0, center=True)
+    L.place("F_AFE_N", 82.0, 13.8, 0, center=True)
+    L.place("Q_REV_N", 77.2, 13.6, 0, center=True)
+    L.place("R_QN1", 76.0, 17.4, 0, center=True)
+    L.place("R_QN2", 80.0, 17.4, 0, center=True)
+    L.place("C_LDO_IN", 94.0, 13.0, 0, center=True)
     # +10 V LT3042: IN on the +12 V side above, OUT down into the receiver
-    L.place("U_LDO", 84.0, 22.0, 270, center=True)
-    L.place("R_SET", 79.5, 22.0, 90, center=True)
-    L.place("C_SET", 76.5, 22.0, 90, center=True)
-    L.place("C_LDO_OUT", 88.5, 22.0, 90, center=True)
+    L.place("U_LDO", 94.0, 22.0, 270, center=True)
+    L.place("R_SET", 89.5, 22.0, 90, center=True)
+    L.place("C_SET", 86.5, 22.0, 90, center=True)
+    L.place("C_LDO_OUT", 98.5, 22.0, 90, center=True)
 
     # --- AFE: receiver right to left across the middle ---------------------------------------
     _edge_sma(L, "J_RX_IN", "right", 37.0)
-    L.place("C_RX_IN", 113.0, 37.0, 0, center=True)
-    L.place("U_LNA", 107.0, 38.0, 0, center=True)
-    L.place("C_LNA_OUT", 100.5, 38.0, 0, center=True)
-    L.place("L_BIAS", 104.0, 31.5, 0, center=True)
-    L.place("R_BIAS", 98.5, 31.0, 90, center=True)     # 2512 (1 W), stood up between the decoupler and L_BIAS
-    L.place("C_LNA_DEC", 94.5, 31.5, 90, center=True)
+    L.place("C_RX_IN", 123.0, 37.0, 0, center=True)
+    L.place("U_LNA", 117.0, 38.0, 0, center=True)
+    L.place("C_LNA_OUT", 110.5, 38.0, 0, center=True)
+    L.place("L_BIAS", 114.0, 31.5, 0, center=True)
+    L.place("R_BIAS", 108.5, 31.0, 90, center=True)     # 2512 (1 W), stood up between the decoupler and L_BIAS
+    L.place("C_LNA_DEC", 104.5, 31.5, 90, center=True)
+    # A2's two-resonator LC band-pass in the open block above the LNA bias network, input on the
+    # right: the two air-core inductors at right angles (axes along x and along y) and 10 mm apart,
+    # so their mutual coupling stays small against the 200 pF coupling capacitor
+    L.place("C_RXF1", 111.75, 22.5, 90, center=True)
+    L.place("L_RXF1", 116.0, 22.5, 0, center=True)
+    L.place("C_RXF12", 108.95, 22.5, 0, center=True)
+    L.place("L_RXF2", 104.5, 22.5, 90, center=True)
+    L.place("C_RXF2", 101.0, 22.5, 90, center=True)
+    L.place("C_RXF_DC", 103.0, 26.8, 0, center=True)
     # stage 1 (input on the right)
-    L.place("U_BPF1", 87.0, 42.0, 180, center=True)
-    L.place("R_MFB1_1", 95.5, 40.5, 0, center=True)
-    L.place("R_MFB1_2", 95.5, 44.5, 90, center=True)
-    L.place("C_MFB1_A", 92.0, 37.5, 0, center=True)
-    L.place("C_MFB1_B", 87.0, 36.0, 0, center=True)
-    L.place("R_MFB1_3", 87.0, 47.5, 0, center=True)
-    L.place("C_BPF1_DEC", 81.5, 38.5, 90, center=True)
-    L.place("C_BPF1_BLK", 81.5, 34.5, 90, center=True)
+    L.place("U_BPF1", 97.0, 42.0, 180, center=True)
+    L.place("R_MFB1_1", 105.5, 40.5, 0, center=True)
+    L.place("R_MFB1_2", 105.5, 44.5, 90, center=True)
+    L.place("C_MFB1_A", 102.0, 37.5, 0, center=True)
+    L.place("C_MFB1_B", 97.0, 36.0, 0, center=True)
+    L.place("R_MFB1_3", 97.0, 47.5, 0, center=True)
+    L.place("C_BPF1_DEC", 91.5, 38.5, 90, center=True)
+    L.place("C_BPF1_BLK", 91.5, 34.5, 90, center=True)
     # stage 2
-    L.place("U_BPF2", 66.0, 42.0, 180, center=True)
-    L.place("R_MFB2_1", 74.5, 40.5, 0, center=True)
-    L.place("R_MFB2_2", 74.5, 44.5, 90, center=True)
-    L.place("C_MFB2_A", 71.0, 37.5, 0, center=True)
-    L.place("C_MFB2_B", 66.0, 36.0, 0, center=True)
-    L.place("R_MFB2_3", 66.0, 47.5, 0, center=True)
-    L.place("C_BPF2_DEC", 60.5, 38.5, 90, center=True)
-    L.place("C_BPF2_BLK", 60.5, 34.5, 90, center=True)
+    L.place("U_BPF2", 76.0, 42.0, 180, center=True)
+    L.place("R_MFB2_1", 84.5, 40.5, 0, center=True)
+    L.place("R_MFB2_2", 84.5, 44.5, 90, center=True)
+    L.place("C_MFB2_A", 81.0, 37.5, 0, center=True)
+    L.place("C_MFB2_B", 76.0, 36.0, 0, center=True)
+    L.place("R_MFB2_3", 76.0, 47.5, 0, center=True)
+    L.place("C_BPF2_DEC", 70.5, 38.5, 90, center=True)
+    L.place("C_BPF2_BLK", 70.5, 34.5, 90, center=True)
     # the band-pass's 5 V mid-rail reference, beside stage 2, and the output coupling into T_RX_ISO
-    L.place("R_VREF1", 60.5, 43.0, 90, center=True)
-    L.place("R_VREF2", 60.5, 47.0, 90, center=True)
-    L.place("C_VREF", 57.2, 45.0, 90, center=True)
-    L.place("C_RX_T2", 45.0, 47.0, 0, center=True)
+    L.place("R_VREF1", 70.5, 43.0, 90, center=True)
+    L.place("R_VREF2", 70.5, 47.0, 90, center=True)
+    L.place("C_VREF", 67.2, 45.0, 90, center=True)
+    L.place("C_RX_T2", 55.0, 47.0, 0, center=True)
     # +5 V LT3042 for the isolator's AFE side and the probe's logic
-    L.place("U_LDO_5V", 50.0, 33.0, 270, center=True)
-    L.place("R_SET_5V", 45.5, 33.0, 90, center=True)
-    L.place("C_SET_5V", 45.5, 37.5, 90, center=True)
-    L.place("C_5V_OUT", 54.5, 33.0, 90, center=True)
+    L.place("U_LDO_5V", 60.0, 33.0, 270, center=True)
+    L.place("R_SET_5V", 55.5, 33.0, 90, center=True)
+    L.place("C_SET_5V", 55.5, 37.5, 90, center=True)
+    L.place("C_5V_OUT", 64.5, 33.0, 90, center=True)
     # control header for the probe: rows along x, pin 1 at the left end of the lower row
-    L.place("J_PROBE_CTRL", 113.0, 49.5, 90, center=True)
+    L.place("J_PROBE_CTRL", 123.0, 49.5, 90, center=True)
 
     # --- AD3 domain: gradient band along the bottom -------------------------------------------
-    L.place("U_LOGIC", 42.0, 70.0, 0, center=True)
-    L.place("C_LOG_DEC", 46.5, 63.8, 0, center=True)
+    L.place("U_LOGIC", 52.0, 70.0, 0, center=True)
+    L.place("C_LOG_DEC", 56.5, 63.8, 0, center=True)
     # the bridge logic's inverters west of U_LOGIC (inputs from the header side and the comparator),
     # its OR gates between U_LOGIC and the bridge (their outputs drive LSIN_A / LSIN_B), each with its
     # decoupling capacitor on the back underneath; the OR gates are turned so their VCC pin faces
-    # west, because east of x = 50.4 In2 is the +12V_GRAD island and a +5V_AD3 via there would dangle
-    L.place("U_INV", 32.0, 73.1, 0, center=True)
-    L.place("C_INV_DEC", 32.0, 73.1, 90, bottom=True, center=True)
-    L.place("U_OR", 49.2, 69.0, 180, center=True)
-    L.place("C_OR_DEC", 49.2, 69.0, 90, bottom=True, center=True)
+    # west, because east of x = 60.4 In2 is the +12V_GRAD island and a +5V_AD3 via there would dangle
+    L.place("U_INV", 42.0, 73.1, 0, center=True)
+    L.place("C_INV_DEC", 42.0, 73.1, 90, bottom=True, center=True)
+    L.place("U_OR", 59.2, 69.0, 180, center=True)
+    L.place("C_OR_DEC", 59.2, 69.0, 90, bottom=True, center=True)
     # (below the board's silk label block)
-    L.place("R_PD_GEN", 31.0, 77.0, 90, center=True)
-    L.place("R_PD_CLAMP", 33.6, 77.0, 90, center=True)
-    L.place("U_CMP", 42.0, 84.5, 0, center=True)
-    L.place("C_CMP_DEC", 47.5, 84.5, 90, center=True)
+    L.place("R_PD_GEN", 41.0, 77.0, 90, center=True)
+    L.place("R_PD_CLAMP", 43.6, 77.0, 90, center=True)
+    L.place("U_CMP", 52.0, 84.5, 0, center=True)
+    L.place("C_CMP_DEC", 57.5, 84.5, 90, center=True)
     # current-sense amplifier beside the comparator, on +5 V_AD3; Kelvin lines run to the shunt
-    L.place("U_CS", 42.0, 77.8, 0, center=True)
-    L.place("C_CS_DEC", 47.0, 77.8, 90, center=True)
-    L.place("R_HYST_IN", 36.5, 82.0, 90, center=True)
-    L.place("R_REF_DIV", 33.6, 82.0, 90, center=True)
-    L.place("R_HYST_FB", 42.0, 89.6, 0, center=True)
-    L.place("U_HBA", 60.0, 64.0, 0, center=True)
-    L.place("U_HBB", 60.0, 76.0, 0, center=True)
-    L.place("C_VDD_A", 55.0, 63.5, 90, center=True)
-    L.place("C_VDD_B", 55.0, 75.5, 90, center=True)
-    L.place("C_BOOT_A", 55.5, 68.3, 0, center=True)
-    L.place("C_BOOT_B", 55.5, 79.6, 0, center=True)
+    L.place("U_CS", 52.0, 77.8, 0, center=True)
+    L.place("C_CS_DEC", 57.0, 77.8, 90, center=True)
+    L.place("R_HYST_IN", 46.5, 82.0, 90, center=True)
+    L.place("R_REF_DIV", 43.6, 82.0, 90, center=True)
+    L.place("R_HYST_FB", 52.0, 89.6, 0, center=True)
+    L.place("U_HBA", 70.0, 64.0, 0, center=True)
+    L.place("U_HBB", 70.0, 76.0, 0, center=True)
+    L.place("C_VDD_A", 65.0, 63.5, 90, center=True)
+    L.place("C_VDD_B", 65.0, 75.5, 90, center=True)
+    L.place("C_BOOT_A", 65.5, 68.3, 0, center=True)
+    L.place("C_BOOT_B", 65.5, 79.6, 0, center=True)
     # VIN-to-GND loop capacitors right under the bridge, on the back
-    L.place("C_VIN_A", 60.4, 64.0, 90, bottom=True, center=True)
-    L.place("C_VIN_B", 60.4, 76.0, 90, bottom=True, center=True)
-    L.place("C_GDEC1", 66.0, 70.0, 90, center=True)
-    L.place("C_GDEC2", 69.0, 70.0, 90, center=True)
+    L.place("C_VIN_A", 70.4, 64.0, 90, bottom=True, center=True)
+    L.place("C_VIN_B", 70.4, 76.0, 90, bottom=True, center=True)
+    L.place("C_GDEC1", 76.0, 70.0, 90, center=True)
+    L.place("C_GDEC2", 79.0, 70.0, 90, center=True)
     # battery terminal on the bottom edge, wire entry outward (+y)
-    L.place("J_BAT_GRAD", 53.0, H - 4.72 - 0.8, 0)
+    L.place("J_BAT_GRAD", 63.0, H - 4.72 - 0.8, 0)
     # gradient battery protection in the open block between the bridge and the ballast inductor
-    L.place("F_GRAD", 71.4, 80.4, 0, center=True)
-    L.place("Q_REV_G", 71.4, 75.2, 0, center=True)
+    L.place("F_GRAD", 81.4, 80.4, 0, center=True)
+    L.place("Q_REV_G", 81.4, 75.2, 0, center=True)
     # (its gate divider on the back underneath: on top it had no room for its +12V_GRAD via)
-    L.place("R_QG1", 70.0, 75.2, 90, bottom=True, center=True)
-    L.place("R_QG2", 73.0, 75.2, 90, bottom=True, center=True)
-    L.place("R_SENSE", 70.0, 86.0, 0, center=True)
-    L.place("L_EXT", 91.5, 74.5, 0, center=True)
+    L.place("R_QG1", 80.0, 75.2, 90, bottom=True, center=True)
+    L.place("R_QG2", 83.0, 75.2, 90, bottom=True, center=True)
+    L.place("R_SENSE", 80.0, 86.0, 0, center=True)
+    L.place("L_EXT", 101.5, 74.5, 0, center=True)
     # output terminal on the right edge, wire entry outward (+x): pin 1 below pin 2
     L.place("J_GRAD_OUT", W - 4.72 - 0.8, 77.0, 90)
-    L.place("FB_G1", 119.0, 87.0, 0, center=True)
-    L.place("FB_G2", 118.0, 63.5, 180, center=True)
-    for h, (x, y) in zip(("H1", "H2", "H3", "H4"), ((4.0, 4.0), (W - 4.0, 4.0), (4.0, H - 4.0), (112.0, H - 3.5))):
+    L.place("FB_G1", 129.0, 87.0, 0, center=True)
+    L.place("FB_G2", 128.0, 63.5, 180, center=True)
+    for h, (x, y) in zip(("H1", "H2", "H3", "H4"), ((4.0, 4.0), (W - 4.0, 4.0), (4.0, H - 4.0), (122.0, H - 3.5))):
         L.place(h, x, y, 0)
     L.check_all_placed()
 
@@ -269,18 +306,20 @@ def finish(L, pcb_path):
     # (the receiver), +5 V (isolator side 2, the 5 V LDO and a strip under the probe header)
     # (each LT3042's PGFB, pin 6, is tied to IN but sits on the OUT side: the island below the
     # part leaves a +12 V notch for its via)
-    p10 = [(57.8, 23.0), (81.6, 23.0), (81.6, 25.8), (83.4, 25.8), (83.4, 23.0), (101.6, 23.0),
-           (101.6, 49.0), (57.8, 49.0)]
-    p5 = [(AFE[0][0], 20.0), (44.0, 20.0), (44.0, 34.6), (47.6, 34.6), (47.6, 37.4), (49.4, 37.4),
-          (49.4, 34.6), (57.0, 34.6), (57.0, 51.6), (116.6, 51.6), (116.6, AFE[2][1]), (AFE[0][0], AFE[2][1])]
+    p10 = [(67.8, 23.0), (91.6, 23.0), (91.6, 25.8), (93.4, 25.8), (93.4, 23.0), (111.6, 23.0),
+           (111.6, 49.0), (67.8, 49.0)]
+    p5 = [(AFE[0][0], 20.0), (54.0, 20.0), (54.0, 34.6), (57.6, 34.6), (57.6, 37.4), (59.4, 37.4),
+          (59.4, 34.6), (67.0, 34.6), (67.0, 51.6), (126.6, 51.6), (126.6, AFE[2][1]), (AFE[0][0], AFE[2][1])]
     # AD3 domain: GND on F.Cu, B.Cu and In1; In2 is +5 V_AD3 with a +3V3 island (the
     # isolator side 1) and the +12 V gradient battery under the bridge
-    p3v3 = [(15.6, 17.0), (XM - MOAT / 2 - 0.4, 17.0), (XM - MOAT / 2 - 0.4, 40.0), (15.6, 40.0)]
-    pg = [(50.4, YM + MOAT / 2 + 0.4), (W - 0.6, YM + MOAT / 2 + 0.4), (W - 0.6, H - 0.6), (50.4, H - 0.6)]
+    # (from the isolator's AD3 side west to its decoupler, and down to the LDO under the socket rows)
+    p3v3 = [(38.4, 17.0), (XM - MOAT / 2 - 0.4, 17.0), (XM - MOAT / 2 - 0.4, 40.0), (19.0, 40.0), (19.0, 31.0),
+            (38.4, 31.0)]
+    pg = [(60.4, YM + MOAT / 2 + 0.4), (W - 0.6, YM + MOAT / 2 + 0.4), (W - 0.6, H - 0.6), (60.4, H - 0.6)]
     # where In2 really is +5 V_AD3 for a via: the AD3 domain less the +12V_GRAD island (pg), which
-    # has the higher priority (a +5 V via east of x = 50.4 below the moat would land in +12V_GRAD)
+    # has the higher priority (a +5 V via east of x = 60.4 below the moat would land in +12V_GRAD)
     p5ad3 = [(0.6, 0.6), (XM - MOAT / 2 - 0.4, 0.6), (XM - MOAT / 2 - 0.4, YM + MOAT / 2 + 0.4),
-             (50.0, YM + MOAT / 2 + 0.4), (50.0, H - 0.6), (0.6, H - 0.6)]
+             (60.0, YM + MOAT / 2 + 0.4), (60.0, H - 0.6), (0.6, H - 0.6)]
     L.zone("F.Cu", "GND_AFE", AFE, priority=1, thermal=False)
     L.zone("In1.Cu", "GND_AFE", AFE, priority=1)
     L.zone("B.Cu", "-12V_AFE", AFE, priority=1, thermal=False)
@@ -293,6 +332,11 @@ def finish(L, pcb_path):
     L.zone("In2.Cu", "+5V_AD3", AD3, priority=1, clearance=0.4, min_width=0.3, thermal=False)
     L.zone("In2.Cu", "+3V3_AD3", p3v3, priority=2, clearance=0.4, min_width=0.3, thermal=False)
     L.zone("In2.Cu", "+12V_GRAD", pg, priority=2, clearance=0.4, min_width=0.3, thermal=False)
+    # -5 V_AD3 (the AD3's V-, header pin 24) to the W1 drive stage: a 2 mm In2 strip down the
+    # socket's outer side and along under the stage, since pin 24 sits inside the socket's pin field
+    # where no trace gets out; +5 V_AD3 stays connected round both ends of it
+    pm5 = [(7.0, 16.2), (33.0, 16.2), (33.0, 19.0), (9.0, 19.0), (9.0, 46.7), (11.6, 46.7), (11.6, 49.2), (7.0, 49.2)]
+    L.zone("In2.Cu", "-5V_AD3", pm5, priority=3, clearance=0.4, min_width=0.3, thermal=False)
 
     L.fanout("+10V_LT3042", only={"U_BPF1", "U_BPF2"}, region=p10)
     L.fanout("GND_AFE", only={"C_LDO_IN"})
@@ -300,10 +344,12 @@ def finish(L, pcb_path):
     logic = {"U_LOGIC", "U_INV", "U_OR", "C_INV_DEC", "C_OR_DEC", "U_CS", "C_CS_DEC", "U_CMP", "C_CMP_DEC"}
     L.fanout("+5V_AD3", only=logic, region=p5ad3)
     L.fanout("GND_AD3", only=logic)
-    rf = [("W1_RF_P", "rf"), ("TX_IN_P", "rf"), ("TX_IN_N", "rf"), ("TX_FB_P", "rf"), ("TX_FB_N", "rf"),
+    rf = [("W1_RF_P", "rf"), ("TX_PRI", "rf"), ("TXD_OUT", "rf"), ("TXD_INN", "rf"),
+          ("CHD_INP", "rf"), ("CHD_INN", "rf"), ("CHD_GND", "rf"), ("CHD_OUT", "rf"), ("CHD_OUT_AC", "rf"), ("CH1_SMA", "rf"),
+          ("TX_IN_P", "rf"), ("TX_IN_N", "rf"), ("TX_FB_P", "rf"), ("TX_FB_N", "rf"),
           ("TX_PA_P", "rf"), ("TX_PA_N", "rf"), ("TX_OUT_P", "rf"), ("TX_OUT_N", "rf"), ("TX_COAX_P", "rf"), ("TX_COAX_N", "rf"), ("RX_SMA_50", "rf"),
           ("BAT_P12", "rf"), ("BAT_P12_F", "rf"), ("BAT_N12", "rf"), ("BAT_N12_F", "rf"), ("LNA_IN", "rf"), ("LNA_OUT", "rf"),
-          ("LNA_BIAS_MID", "rf"), ("BPF1_S1", "rf"), ("BPF1_MID", "rf"), ("BPF1_INN", "rf"), ("BPF1_OUT", "rf"),
+          ("LNA_BIAS_MID", "rf"), ("RXF_IN", "rf"), ("RXF_OUT", "rf"), ("BPF1_S1", "rf"), ("BPF1_MID", "rf"), ("BPF1_INN", "rf"), ("BPF1_OUT", "rf"),
           ("BPF2_MID", "rf"), ("BPF2_INN", "rf"), ("BPF2_OUT", "rf"), ("RX_T2_PRI", "rf"), ("CH1_RF_OUT", "rf"),
           ("BPF_VREF", "rf")]
     grad = [(n, "grad") for n in ("SW_A", "SW_B", "L_EXT_OUT", "GRAD_OUT_P", "GRAD_OUT_N", "SHUNT_P", "BAT_GRAD", "BAT_GRAD_F")]
@@ -311,7 +357,8 @@ def finish(L, pcb_path):
                                 "AD3_TR_GATE", "SPI_CS_ISO", "SPI_SCLK_ISO", "SPI_SDI_ISO", "TR_GATE_ISO",
                                 "AD3_GRAD_EN", "AD3_IDLE_CLAMP", "CMP_OUT", "CMP_INP", "W2_VREF", "VSENSE_OUT",
                                 "HSIN_A", "LSIN_A", "HSIN_B", "LSIN_B", "VBOOT_A", "VBOOT_B",
-                                "CMP_OUT_N", "AD3_GRAD_EN_N", "LSA_PWM", "LSA_CLAMP", "QP_GATE", "QN_GATE", "QG_GATE")]
+                                "CMP_OUT_N", "AD3_GRAD_EN_N", "LSA_PWM", "LSA_CLAMP", "QP_GATE", "QN_GATE", "QG_GATE",
+                                "TXD_U_INN", "TXD_U_OUT", "CHD_VREF")]
     epc = {"U_HBA", "U_HBB"}
 
     def stage():
@@ -324,6 +371,7 @@ def finish(L, pcb_path):
         L.fanout("-12V_AFE", region=AFE)
         L.fanout("+5V_AD3", region=p5ad3)
         L.fanout("+3V3_AD3", region=p3v3)
+        L.fanout("-5V_AD3", skip={"J_AD3_PLUG"}, region=pm5)
         L.fanout("+12V_GRAD", skip=epc, region=pg)
         return unrouted
     L.secure_pours(stage, classes=("sig", "rf", "grad"))
@@ -352,13 +400,13 @@ def labels(L) -> None:
         ("NMR AFE BOARD", 1.3, True),
         ("RF transceiver + gradient driver", 0.7, False),
         ("EECS 397 low-field NMR", 0.7, False),
-        ("proton 20.17 MHz  |  B0 474 mT", 0.7, False),
+        ("proton 18.29 MHz  |  B0 430 mT", 0.7, False),
         (f"Rev {REV}  |  {DATE}", 0.9, True),
     ])
-    L.text("ISOLATED (GND_AFE)", 60.0, 28.0, 0.8)
+    L.text("ISOLATED (GND_AFE)", 70.0, 28.0, 0.8)
     L.text("AD3 DOMAIN (GND_AD3)", 20.0, 79.0, 0.8)
     L.text("<- AD3 / BNC adapter", 20.0, 16.0, 0.7)
-    L.text("probe ->", 112.0, 44.0, 0.7)
+    L.text("probe ->", 122.0, 44.0, 0.7)
     for ref, t in (("J_W1_IN", "W1"), ("J_W2_IN", "W2"), ("J_CH1_OUT", "CH1"), ("J_CH2_MON", "CH2"),
                    ("J_TX_P", "TX+"), ("J_TX_N", "TX-"), ("J_RX_IN", "RX")):
         L.label_part(ref, t)

@@ -50,6 +50,11 @@
 		(uuid "3495a060-7697-50bd-9fa8-605ee2f5ccce")
 		(property "Sheetname" "1_Isolated_THS3092_BTL_RF_Transmitter" (at 17.78 21.36 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
 		(property "Sheetfile" "afe_rf_transmitter.kicad_sch" (at 17.78 47.22 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(pin "TX_PRI" bidirectional
+			(at 109.22 30.48 0)
+			(effects (font (size 1.10 1.10)) (justify right))
+			(uuid "100324d2-a7ca-5c82-b796-572a1817dc38")
+		)
 		(instances
 			(project "NMR_AFE_Transceiver_Gradient"
 				(path "/70926853-dffe-5114-b8be-1c0b2278b22a"
@@ -58,6 +63,8 @@
 			)
 		)
 	)
+	(wire (pts (xy 109.22 30.48) (xy 116.84 30.48)) (stroke (width 0) (type default)) (uuid "aea1fa00-6472-5579-b8a6-ca5f381e606b"))
+	(global_label "TX_PRI" (shape bidirectional) (at 116.84 30.48 0) (effects (font (size 1.05 1.05) bold) (justify left)) (uuid "58b67483-159d-5535-87ed-df911a759fea") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 0 0 0) (effects (font (size 1.05 1.05)) (hide yes))))
 	(sheet
 		(at 17.78 55.88)
 		(size 91.44 22.86)
@@ -71,6 +78,11 @@
 		(uuid "b2814e2e-d356-5f97-bce1-129ef9af4fba")
 		(property "Sheetname" "2_Case5_RF_Receiver_GALI74_And_AD8045_MFB" (at 17.78 54.38 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
 		(property "Sheetfile" "afe_rf_receiver_case5.kicad_sch" (at 17.78 80.24 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(pin "CH1_RF_OUT" bidirectional
+			(at 109.22 63.50 0)
+			(effects (font (size 1.10 1.10)) (justify right))
+			(uuid "d8e6b006-cd0f-5b42-9afa-3280665c0432")
+		)
 		(instances
 			(project "NMR_AFE_Transceiver_Gradient"
 				(path "/70926853-dffe-5114-b8be-1c0b2278b22a"
@@ -79,6 +91,8 @@
 			)
 		)
 	)
+	(wire (pts (xy 109.22 63.50) (xy 116.84 63.50)) (stroke (width 0) (type default)) (uuid "f6467ef8-fe09-553a-b592-a8303c72352f"))
+	(global_label "CH1_RF_OUT" (shape bidirectional) (at 116.84 63.50 0) (effects (font (size 1.05 1.05) bold) (justify left)) (uuid "99ec85b9-19f9-58dd-81ad-a9e10083d9ac") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 0 0 0) (effects (font (size 1.05 1.05)) (hide yes))))
 	(sheet
 		(at 17.78 88.90)
 		(size 91.44 33.02)
@@ -286,6 +300,41 @@
 	(wire (pts (xy 116.84 111.76) (xy 139.70 111.76)) (stroke (width 0) (type default)) (uuid "9a25458e-3758-5cf4-986c-f3c6bde8f76d"))
 	(wire (pts (xy 139.70 111.76) (xy 139.70 129.54)) (stroke (width 0) (type default)) (uuid "556ad73e-319a-5a6e-9120-a9309d1f7647"))
 	(wire (pts (xy 139.70 129.54) (xy 162.56 129.54)) (stroke (width 0) (type default)) (uuid "c1c323f2-6d2f-5d72-9789-cf022f71ec6e"))
+	(sheet
+		(at 17.78 129.54)
+		(size 91.44 22.86)
+		(exclude_from_sim yes)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.254) (type solid))
+		(fill (color 245 248 255 1.0000))
+		(uuid "94e4d215-c1f3-5594-ad92-46a8922cdc9d")
+		(property "Sheetname" "6_AD3_Analog_Interface_Matched_50R" (at 17.78 128.04 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "afe_ad3_analog_interface.kicad_sch" (at 17.78 153.90 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(pin "TX_PRI" bidirectional
+			(at 109.22 137.16 0)
+			(effects (font (size 1.10 1.10)) (justify right))
+			(uuid "3fb568cb-c8ec-51a2-b1f3-ee3c4df493ea")
+		)
+		(pin "CH1_RF_OUT" bidirectional
+			(at 109.22 142.24 0)
+			(effects (font (size 1.10 1.10)) (justify right))
+			(uuid "272fae30-dbb8-5b49-b6b9-2d8310377ea8")
+		)
+		(instances
+			(project "NMR_AFE_Transceiver_Gradient"
+				(path "/70926853-dffe-5114-b8be-1c0b2278b22a"
+					(page "7")
+				)
+			)
+		)
+	)
+	(wire (pts (xy 109.22 137.16) (xy 116.84 137.16)) (stroke (width 0) (type default)) (uuid "458918ee-5a2d-5834-9f3b-8c464ca2339f"))
+	(global_label "TX_PRI" (shape bidirectional) (at 116.84 137.16 0) (effects (font (size 1.05 1.05) bold) (justify left)) (uuid "caae1d45-2a59-5db2-812f-4007969ec024") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 0 0 0) (effects (font (size 1.05 1.05)) (hide yes))))
+	(wire (pts (xy 109.22 142.24) (xy 116.84 142.24)) (stroke (width 0) (type default)) (uuid "4bed5130-e1b5-5bb2-980e-939edc17a235"))
+	(global_label "CH1_RF_OUT" (shape bidirectional) (at 116.84 142.24 0) (effects (font (size 1.05 1.05) bold) (justify left)) (uuid "47f328a0-1dda-59ab-b366-05ebe8b32a98") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 0 0 0) (effects (font (size 1.05 1.05)) (hide yes))))
 	(sheet_instances
 		(path "/" (page "1"))
 		(path "/3495a060-7697-50bd-9fa8-605ee2f5ccce" (page "2"))
@@ -293,5 +342,6 @@
 		(path "/a906d687-a3c3-5c64-96cb-164c091c5e8f" (page "4"))
 		(path "/627a4f9c-d7f5-5a4e-aa44-b6d57ef42b8a" (page "5"))
 		(path "/463ead95-1a03-5d8a-84cb-a316ef9b8d54" (page "6"))
+		(path "/94e4d215-c1f3-5594-ad92-46a8922cdc9d" (page "7"))
 	)
 )

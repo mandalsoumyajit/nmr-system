@@ -45,6 +45,26 @@ def coilcraft_2929sq(paddle_half: float) -> CustomFootprint:
     )
 
 
+def coilcraft_1515sq() -> CustomFootprint:
+    """Coilcraft 1515SQ-47N (docs/1515sq.pdf, Document 720-2): A = 4.06 long (along the axis),
+    B = 3.56 wide, C = 3.73 tall; recommended land pattern D = 3.56 (pad centre spacing),
+    E = 4.45 (pad length across the coil), F = 1.78 (pad width along the axis)."""
+    D, F, E = 3.56, 1.78, 4.45
+    pads = [Pad("1", -D / 2, 0.0, F, E, "roundrect", rratio=0.1), Pad("2", D / 2, 0.0, F, E, "roundrect", rratio=0.1)]
+    body = Body(-4.06 / 2, -3.56 / 2, 4.06 / 2, 3.56 / 2, 3.73, COPPER)
+    w = 0.5
+    walls = [
+        Body(-4.06 / 2, -3.56 / 2, 4.06 / 2, -3.56 / 2 + w, 3.73, COPPER),
+        Body(-4.06 / 2, 3.56 / 2 - w, 4.06 / 2, 3.56 / 2, 3.73, COPPER),
+        Body(-4.06 / 2, -3.56 / 2, 4.06 / 2, 3.56 / 2, w, COPPER),
+        Body(-4.06 / 2, -3.56 / 2, 4.06 / 2, 3.56 / 2, w, COPPER, z0=3.73 - w),
+    ]
+    return CustomFootprint(
+        "Coilcraft_1515SQ", "Coilcraft 1515SQ square air-core inductor, 4.06 x 3.56 x 3.73 mm, land pattern per Doc 720-2",
+        pads, body, pin1=None, extra_bodies=walls, model_body=False, datasheet="docs/1515sq.pdf",
+    )
+
+
 def coilcraft_pwb() -> CustomFootprint:
     """Coilcraft PWB surface-mount wideband RF transformers (Document 591-1, the course's
     'Coilcraft PWB Designer's Kit.pdf'): body 6.77 x 6.48 x 4.45 mm; recommended land
@@ -110,5 +130,5 @@ def murata_1410460c() -> CustomFootprint:
 def write_all(lib_dir: pathlib.Path, model_dir: pathlib.Path, model_var: str, paddle_half: float) -> None:
     lib_dir.mkdir(parents=True, exist_ok=True)
     model_dir.mkdir(parents=True, exist_ok=True)
-    for fp in [coilcraft_2929sq(paddle_half), coilcraft_pwb(), epc2152(), murata_1410460c()]:
+    for fp in [coilcraft_2929sq(paddle_half), coilcraft_1515sq(), coilcraft_pwb(), epc2152(), murata_1410460c()]:
         write_footprint(fp, lib_dir, model_dir, model_var)
