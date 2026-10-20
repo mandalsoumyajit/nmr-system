@@ -1,0 +1,167 @@
+"""W1 at f0, through the W1 -> CH1 loopback: its idle noise, and how much it can drive.
+
+Two questions the transmit design depends on (Software scope F5):
+
+1. Idle noise.  In receive, SW1/SW2 are open but leak the THS3092 outputs into the match at the
+   ADGS5412's off isolation (about -33 dB at 18.3 MHz, datasheet Figure 18), and the THS3092
+   amplifies W1 by 5.53.  So W1's noise density near f0 in the state receive leaves it in matters.
+   Measured in three states: idle at 0 V (configured, not running: the device layer's safe state),
+   running at zero amplitude, and reset.  CH1 at 125 MS/s on the +-2.5 V range, Welch-averaged;
+   the AD3's own CH1 floor near 20 MHz is 95.7 nV/rtHz (RF doc section 4), and is subtracted in
+   power to estimate W1's share.
+
+2. Drive at f0.  The transmit budget (RF doc section 3) needs about 3.7 V pk from W1 at f0 (20.4 V
+   pk differential through the 1:1 transformer and two non-inverting stages of 1 + 825/182).  W1
+   sine at f0 and at 1 MHz, 0.25-5 V, CH1 on the +-25 V range: the ratio shows the roll-off, and a
+   ratio that falls with amplitude shows slew limiting.  W1 and CH1 are measured together.
+
+    python spikes/w1_characterise.py
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+from ctypes import byref, c_double, c_int, c_ubyte
+
+import numpy as np
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from nmr_ad3 import AD3                        # noqa: E402
+from nmr_ad3 import dwf_api as api             # noqa: E402
+
+FS = 125e6
+F0 = 18.292e6
+N = 16_384
+AD3_FLOOR_NV = 95.7             # CH1 near 20 MHz, +-2.5 V range, bench AD3 (RF doc section 4)
+
+
+def ai_setup(d, h, range_v: float) -> None:
+    for rc, what in (
+        (d.FDwfAnalogInReset(h), "AI reset"),
+        (d.FDwfAnalogInChannelEnableSet(h, c_int(0), c_int(1)), "AI ch1"),
+        (d.FDwfAnalogInChannelEnableSet(h, c_int(1), c_int(0)), "AI ch2 off"),
+        (d.FDwfAnalogInChannelRangeSet(h, c_int(0), c_double(range_v)), "AI range"),
+        (d.FDwfAnalogInChannelFilterSet(h, c_int(0), c_int(api.FILTER_DECIMATE)), "AI decimate"),
+        (d.FDwfAnalogInFrequencySet(h, c_double(FS)), "AI rate"),
+        (d.FDwfAnalogInBufferSizeSet(h, c_int(N)), "AI buffer"),
+        (d.FDwfAnalogInAcquisitionModeSet(h, c_int(api.ACQMODE_SINGLE)), "AI single"),
+        (d.FDwfAnalogInTriggerSourceSet(h, c_ubyte(api.TRIGSRC_NONE)), "AI no trigger"),
+        (d.FDwfAnalogInConfigure(h, c_int(1), c_int(0)), "AI configure"),
+    ):
+        api.check(d, rc, what)
+    capture(d, h)                     # the first buffer after configuring is not valid
+
+
+def capture(d, h) -> np.ndarray:
+    sts = c_ubyte()
+    api.check(d, d.FDwfAnalogInConfigure(h, c_int(0), c_int(1)), "AI start")
+    while True:
+        api.check(d, d.FDwfAnalogInStatus(h, c_int(1), byref(sts)), "AI status")
+        if sts.value == api.DWF_STATE_DONE:
+            break
+    buf = (c_double * N)()
+    api.check(d, d.FDwfAnalogInStatusData(h, c_int(0), buf, c_int(N)), "AI data")
+    return np.frombuffer(buf).copy()
+
+
+def psd(d, h, n_avg: int = 64) -> tuple[np.ndarray, np.ndarray]:
+    """One-sided PSD, V^2/Hz, Hann window, averaged over n_avg buffers."""
+    w = np.hanning(N)
+    acc = np.zeros(N // 2 + 1)
+    for _ in range(n_avg):
+        x = capture(d, h)
+        X = np.fft.rfft((x - x.mean()) * w)
+        acc += np.abs(X) ** 2
+    acc /= n_avg
+    s = 2 * acc / (FS * np.sum(w ** 2))
+    return np.fft.rfftfreq(N, 1 / FS), s
+
+
+def band(f, s, lo, hi) -> float:
+    m = (f >= lo) & (f <= hi)
+    return float(np.sqrt(np.mean(s[m])) * 1e9)            # nV/rtHz
+
+
+def w1(d, h, func: int | None, freq: float = 0.0, amp: float = 0.0, run: bool = True) -> float:
+    ch, node = c_int(0), c_int(api.ANALOG_OUT_NODE_CARRIER)
+    api.check(d, d.FDwfAnalogOutReset(h, ch), "AO reset")
+    if func is None:                                         # reset only
+        api.check(d, d.FDwfAnalogOutConfigure(h, ch, c_int(0)), "AO configure")
+        return 0.0
+    for rc, what in (
+        (d.FDwfAnalogOutIdleSet(h, ch, c_int(api.ANALOG_OUT_IDLE_OFFSET)), "AO idle offset"),
+        (d.FDwfAnalogOutNodeEnableSet(h, ch, node, c_int(1)), "AO enable"),
+        (d.FDwfAnalogOutNodeFunctionSet(h, ch, node, c_ubyte(func)), "AO function"),
+        (d.FDwfAnalogOutNodeFrequencySet(h, ch, node, c_double(freq)), "AO frequency"),
+        (d.FDwfAnalogOutNodeAmplitudeSet(h, ch, node, c_double(amp)), "AO amplitude"),
+        (d.FDwfAnalogOutNodeOffsetSet(h, ch, node, c_double(0.0)), "AO offset"),
+        (d.FDwfAnalogOutRunSet(h, ch, c_double(0.0)), "AO continuous"),
+        (d.FDwfAnalogOutConfigure(h, ch, c_int(1 if run else 0)), "AO configure"),
+    ):
+        api.check(d, rc, what)
+    got = c_double()
+    d.FDwfAnalogOutNodeFrequencyGet(h, ch, node, byref(got))
+    return got.value
+
+
+def tone(x: np.ndarray, f: float) -> tuple[float, float]:
+    """Amplitude at f and the worst harmonic (2nd-5th, below Nyquist) relative to it, dB."""
+    t = np.arange(x.size) / FS
+
+    def amp_at(fx):
+        M = np.column_stack([np.cos(2 * np.pi * fx * t), np.sin(2 * np.pi * fx * t), np.ones_like(t)])
+        c, *_ = np.linalg.lstsq(M, x, rcond=None)
+        return float(np.hypot(c[0], c[1]))
+    a1 = amp_at(f)
+    hs = [amp_at(k * f) for k in range(2, 6) if k * f < FS / 2 - 1e6]
+    return a1, float(20 * np.log10(max(hs) / a1)) if hs else float("nan")
+
+
+def main() -> None:
+    out: dict = {}
+    with AD3(config=0) as ad3:
+        d, h = ad3.dwf, ad3.hdwf
+        # 1. idle noise near f0
+        ai_setup(d, h, 5.0)
+        rows = {}
+        for label, args in (("idle at 0 V (configured, stopped)", (api.FUNC_DC, 0.0, 0.0, False)),
+                            ("running, zero amplitude", (api.FUNC_SINE, F0, 0.0, True)),
+                            ("reset", (None,))):
+            w1(d, h, *args)
+            f, s = psd(d, h)
+            at_f0 = band(f, s, F0 - 0.5e6, F0 + 0.5e6)
+            rows[label] = {"at_f0_nV": at_f0, "10_30MHz_nV": band(f, s, 10e6, 30e6),
+                           "1_5MHz_nV": band(f, s, 1e6, 5e6),
+                           "w1_share_at_f0_nV": float(np.sqrt(max(at_f0 ** 2 - AD3_FLOOR_NV ** 2, 0.0))),
+                           "rms_uV": float(np.sqrt(np.trapezoid(s, f)) * 1e6)}
+            r = rows[label]
+            print(f"{label:36s} CH1 at f0 +-0.5 MHz {r['at_f0_nV']:7.1f} nV/rtHz (W1 share ~{r['w1_share_at_f0_nV']:6.1f}), "
+                  f"10-30 MHz {r['10_30MHz_nV']:7.1f}, 1-5 MHz {r['1_5MHz_nV']:7.1f}, total {r['rms_uV']:7.0f} uV rms", flush=True)
+        out["idle_noise"] = rows
+        # 2. drive at f0 against 1 MHz, CH1 on +-25 V
+        ai_setup(d, h, 50.0)
+        rows = []
+        for amp in (0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0):
+            fa = w1(d, h, api.FUNC_SINE, 1e6, amp)
+            capture(d, h)
+            a_lo, _ = tone(capture(d, h), fa)
+            fb = w1(d, h, api.FUNC_SINE, F0, amp)
+            capture(d, h)
+            a_hi, hd = tone(capture(d, h), fb)
+            rows.append({"set_V": amp, "out_1MHz_V": a_lo, "out_f0_V": a_hi, "ratio_dB": float(20 * np.log10(a_hi / a_lo)),
+                         "worst_harmonic_dBc": hd})
+            print(f"W1 set {amp:4.2f} V: CH1 sees {a_lo:5.3f} V at 1 MHz, {a_hi:5.3f} V at f0 "
+                  f"({20 * np.log10(a_hi / a_lo):6.2f} dB), worst harmonic {hd:6.1f} dBc", flush=True)
+        out["drive"] = rows
+        w1(d, h, None)
+    path = ROOT / "results" / "w1_characterise.json"
+    path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(f"wrote {path}")
+
+
+if __name__ == "__main__":
+    main()
