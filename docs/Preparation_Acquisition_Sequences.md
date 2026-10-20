@@ -179,3 +179,29 @@ The reload is 1.6 ms when the USB bus is quiet; here it shares the bus with the 
 * T2–T2's two-step cycle has not been run through the pathway check (only PGSTE's has); its storing pulse removes the recovered magnetization, but pathways through the first train's 180°s that survive the storage are argued, not enumerated.
 * Synthetic mode puts the magnetization that recovers in a storage at the stimulated echo's own times, which is pessimistic; on spins, 90₃'s FID of it refocuses at other times in the train (echo j + 1 first), which the four-step cycle also cancels.
 
+## 14. 2D experiments (2026-10-20)
+
+A preparation swept over its timing, with a whole CPMG train at each point, is a 2D dataset: the indirect dimension is the preparation's variable and the direct one the echo times ([nmr_ad3/twod.py](../nmr_ad3/twod.py)).
+
+| Experiment | Indirect variable | Kernel | Driver |
+| :--- | :--- | :--- | :--- |
+| T1–T2 | τ of an inversion (or saturation) recovery | (1 − 2e^(−τ/T1)) e^(−t/T2) | `run_t1t2` |
+| D–T2, PGSE | the lobes' length δ (or current), b from the compiled lobes | e^(−bD) e^(−t/T2) | `run_dt2(method="pgse")` |
+| D–T2, PGSTE | the same, across a z-storage (Δ ≈ 54 ms) | e^(−bD) e^(−t/T2), each pool weighted by e^(−t_mix/T1) | `run_dt2(method="pgste")` |
+| T2–T2 | the first train's n₁ tE (§12) | e^(−t₁/T2a) e^(−t/T2b) | `prep.run_t2t2`, then `from_t2t2` |
+
+* **The sweep keeps the direct dimension fixed.** Every point has the same echo times. The diffusion sweeps vary δ at a fixed current, so the T2 weighting never changes with b, and b comes from each point's own compiled lobes (δ_eff from the current trapezoid). A δ of 0 means no lobes. Each point is integrated with the strongest point's matched-filter template and phased on its phase, so inverted rows stay negative, as the signed IR kernel needs. `Dataset2D.save` / `load` keep the arrays with a JSON header in one `.npz`.
+* **The inversion is MRSpinDynamics'** (`spin_dynamics.analysis`, in `MRSpinDynamics\PythonSpinDynamics`): its kernels, its nonnegative Tikhonov solve with a curvature penalty, and `select_regularization_2d`, which keeps the largest strength whose residual is within the noise. `twod.ilt2d` only projects both dimensions on the kernels' leading singular vectors first (Venkataramanan, Song and Hürlimann 2002). The noise stays white, and a 12 × 800 dataset becomes at most 20 × 20, so a 30 × 30 map takes about 2 s instead of a dense 9,600-row solve per trial strength. It needs SciPy and either an installed `python-spin-dynamics` or `SPIN_DYNAMICS_SRC` pointing at its `src`. Its tests skip, and say why, when it is not importable.
+* **A known answer on the bench.** `CPMGParams.synthetic_profile` lets W1 play any echo amplitudes, signed. `SyntheticSample.two_pools()` writes the echoes a two-pool sample would give at each point: 60 % with T1 60 ms, T2 15 ms and D 2.3 × 10⁻⁹ m²/s, and 40 % with T1 300 ms, T2 60 ms and D 0.3 × 10⁻⁹ m²/s. Each map is therefore checked against the sample that made it, from the pulses through the record to the inversion.
+* **Bench** ([spikes/twod_bench.py](../spikes/twod_bench.py), [results](../results/twod_bench.json), maps [T1–T2](../results/twod_t1t2.png), [PGSE](../results/twod_pgse.png), [PGSTE](../results/twod_pgste.png); W1 → CH1, nothing on the header; 800 echoes at tE 130 µs):
+
+  | Map | Points × echoes, time | Pool 1 found (expected) | Pool 2 found (expected) | Residual / noise |
+  | :--- | :---: | :--- | :--- | :---: |
+  | T1–T2, IR, τ 8 ms–1.5 s | 12 × 800, 71 s | 57.7 %, T1 59.4 ms, T2 14.8 ms (60 %, 60, 15) | 39.5 %, T1 298 ms, T2 57.3 ms (40 %, 300, 60) | 0.95 |
+  | D–T2, PGSE, δ 0–6 ms at 4.49 A | 10 × 800, 41 s | 60.4 %, D 2.46e-9, T2 14.2 ms (60 %, 2.3e-9, 15) | 39.1 %, D 3.2e-10, T2 56.8 ms (40 %, 3.0e-10, 60) | 0.95 |
+  | D–T2, PGSTE, δ 0–2 ms at 4.0 A | 9 × 800, 34 s | 42.8 %, D 2.21e-9, T2 15.5 ms (43.5 %, 2.3e-9, 15) | 52.2 %, D 3.0e-10, T2 57.9 ms (56.5 %, 3.0e-10, 60) | 0.86 |
+
+  Every pulse check passed, and 3 of 160 scans were repeated for a stream that was not whole. In PGSTE the T1 weighting of the storage moves the shares as it should: the fast pool loses e^(−50/60) and the slow one e^(−50/300). Two small edge peaks, 1.9 % and 1.4 %, come with its lower SNR (half the magnetization is stored).
+* **What the bench adds over the mock:** the mock, whose AM is linear, run through the same three sweeps and inversion, recovers the T2s within 1.5 % (14.8–15.0 and 59.1–59.5 ms), the Ds within 1 % and the shares within 2.5 points. On the AD3 the T2s read 2–5 % short and PGSE's fast D 7 % high. Both errors point the way W1's AM compresses small gate values (Software scope F4), and the late echoes and high-b points are the small ones. That is a hypothesis: a sweep at a larger `amplitude` would test it.
+* **The selected strength.** In T1–T2 and PGSE the discrepancy rule kept the weakest strength tried (10⁻⁹), so those peaks are a cell or two wide. They are not smoothed out at this SNR, but their widths mean nothing. A fixed larger strength, or a criterion that is less permissive at high SNR, would give smoother maps.
+

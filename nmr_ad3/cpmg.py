@@ -243,6 +243,9 @@ class CPMGParams:
     synthetic_t2_s: float = 20e-3
     synthetic_diffusion_m2_s: float = 0.0   # > 0: the synthetic echoes also fall by exp(-b D), b from the lobes
     synthetic_scale: float = 1.0            # multiplies the synthetic echoes (a preparation's factor; may be < 0)
+    synthetic_profile: tuple[float, ...] | None = None   # with synthetic_echo > 0: echo k's amplitude (fraction of
+                                            # the 90, may be < 0) in place of synthetic_echo exp(-t/T2) [exp(-b D)]:
+                                            # a sample of several components (nmr_ad3.twod.SyntheticSample)
     # provisional limits
     max_tx_duty: float = 0.10               # pulse time / train time (no thermal measurement yet)
     keep_trace: bool = True                 # keep the scan-averaged IQ trace in the result
@@ -636,6 +639,13 @@ def check(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> tuple[lis
         probs.append(f"synthetic_echo = {p.synthetic_echo} is outside [0, 1]")
     if abs(p.synthetic_scale) > 1:
         probs.append(f"synthetic_scale = {p.synthetic_scale} is outside [-1, 1]")
+    if p.synthetic_profile is not None:
+        if p.synthetic_echo <= 0:
+            probs.append("synthetic_profile needs synthetic_echo > 0 (synthetic mode)")
+        if len(p.synthetic_profile) != p.n_echoes:
+            probs.append(f"synthetic_profile has {len(p.synthetic_profile)} values for {p.n_echoes} echoes")
+        if p.synthetic_profile and max(abs(v) for v in p.synthetic_profile) > 1:
+            probs.append("synthetic_profile values must lie in [-1, 1]")
 
     # the DigitalOut bit and the period, in whole bits of both clocks
     if limits.do_clock_hz != fs:
@@ -788,9 +798,12 @@ def compile_cpmg(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> CP
         gate[q.cell] = q.amplitude
     if p.synthetic_echo > 0:                        # the 90 slot replays the excitation where each echo is
         j = np.asarray(d["echo_periods"])
-        gate[2 * j] = p.synthetic_echo * np.exp(-j * d["period"] / p.synthetic_t2_s)
-        if d.get("grad") is not None and p.synthetic_diffusion_m2_s:
-            gate[2 * j] *= math.exp(-d["grad"].b_s_per_m2 * p.synthetic_diffusion_m2_s)
+        if p.synthetic_profile is not None:
+            gate[2 * j] = np.asarray(p.synthetic_profile, dtype=np.float64)
+        else:
+            gate[2 * j] = p.synthetic_echo * np.exp(-j * d["period"] / p.synthetic_t2_s)
+            if d.get("grad") is not None and p.synthetic_diffusion_m2_s:
+                gate[2 * j] *= math.exp(-d["grad"].b_s_per_m2 * p.synthetic_diffusion_m2_s)
         gate[2 * j] *= p.synthetic_scale
 
     # one period of the T/R lines
