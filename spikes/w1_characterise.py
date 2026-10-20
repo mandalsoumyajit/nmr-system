@@ -121,7 +121,37 @@ def tone(x: np.ndarray, f: float) -> tuple[float, float]:
     return a1, float(20 * np.log10(max(hs) / a1)) if hs else float("nan")
 
 
+def floor_only() -> None:
+    """``python spikes/w1_characterise.py floor``, with the loopback cable unplugged: CH1's own
+    floor (an open 1 Mohm input adds almost nothing at 18 MHz: its 24 pF shunts it), so that the
+    loopback figures can be split into W1's share and CH1's."""
+    path = ROOT / "results" / "w1_characterise.json"
+    out = json.loads(path.read_text(encoding="utf-8"))
+    with AD3(config=0) as ad3:
+        d, h = ad3.dwf, ad3.hdwf
+        ai_setup(d, h, 5.0)
+        f, s = psd(d, h, n_avg=128)
+        r = {"at_f0_nV": band(f, s, F0 - 0.5e6, F0 + 0.5e6), "10_30MHz_nV": band(f, s, 10e6, 30e6),
+             "1_5MHz_nV": band(f, s, 1e6, 5e6), "rms_uV": float(np.sqrt(np.trapezoid(s, f)) * 1e6),
+             "spectrum_MHz": (f[::64] / 1e6).tolist(), "spectrum_nV": (np.sqrt(s[::64]) * 1e9).tolist()}
+    loop = out["idle_noise"]["idle at 0 V (configured, stopped)"]
+    w1_f0 = float(np.sqrt(max(loop["at_f0_nV"] ** 2 - r["at_f0_nV"] ** 2, 0.0)))
+    w1_band = float(np.sqrt(max(loop["10_30MHz_nV"] ** 2 - r["10_30MHz_nV"] ** 2, 0.0)))
+    r["w1_idle_at_f0_nV"] = w1_f0
+    r["w1_idle_10_30MHz_nV"] = w1_band
+    out["ch1_floor_unplugged"] = r
+    path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(f"CH1 alone (cable unplugged): at f0 +-0.5 MHz {r['at_f0_nV']:.1f} nV/rtHz, 10-30 MHz {r['10_30MHz_nV']:.1f}, "
+          f"1-5 MHz {r['1_5MHz_nV']:.1f}, total {r['rms_uV']:.0f} uV rms")
+    print(f"with the loopback, W1 idle at 0 V: at f0 {loop['at_f0_nV']:.1f} nV/rtHz -> W1's own idle noise at f0 "
+          f"{w1_f0:.1f} nV/rtHz (10-30 MHz: {w1_band:.1f})")
+    print(f"wrote {path}")
+
+
 def main() -> None:
+    if sys.argv[1:] == ["floor"]:
+        floor_only()
+        return
     out: dict = {}
     with AD3(config=0) as ad3:
         d, h = ad3.dwf, ad3.hdwf
