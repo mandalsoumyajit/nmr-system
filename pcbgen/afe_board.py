@@ -98,6 +98,13 @@ def place(L) -> None:
     L.place("C_TX_BN", 52.0, 24.5, 0, center=True)
     _edge_sma(L, "J_TX_P", "right", 13.5)
     _edge_sma(L, "J_TX_N", "right", 25.0)
+    # crossed diodes just inside each TX SMA (RF doc 12.7 item 10): the trace from R_ISO runs on the
+    # amplifier side, so almost nothing but the coax loads the diodes' switch side.  Each pair is
+    # one diode each way between TX_OUT_x (left pads) and TX_COAX_x (right pads); SOD-323 pad 1 is
+    # the cathode, on the left at 0 deg.
+    for leg, y in (("P", 13.5), ("N", 25.0)):
+        L.place(f"D_TX_{leg}1", 111.5, y - 1.2, 180, center=True)   # anode left (TX_OUT), cathode right
+        L.place(f"D_TX_{leg}2", 111.5, y + 1.2, 0, center=True)     # cathode left (TX_OUT), anode right
     # battery terminal on the top edge, wire entry outward
     L.place("J_BAT_AFE", 88.0, 4.72 + 0.8, 180)
     # battery protection beside its terminal: +12 V (pin 1, right) to the right, -12 V (pin 3) to the left
@@ -294,7 +301,7 @@ def finish(L, pcb_path):
     L.fanout("+5V_AD3", only=logic, region=p5ad3)
     L.fanout("GND_AD3", only=logic)
     rf = [("W1_RF_P", "rf"), ("TX_IN_P", "rf"), ("TX_IN_N", "rf"), ("TX_FB_P", "rf"), ("TX_FB_N", "rf"),
-          ("TX_PA_P", "rf"), ("TX_PA_N", "rf"), ("TX_OUT_P", "rf"), ("TX_OUT_N", "rf"), ("RX_SMA_50", "rf"),
+          ("TX_PA_P", "rf"), ("TX_PA_N", "rf"), ("TX_OUT_P", "rf"), ("TX_OUT_N", "rf"), ("TX_COAX_P", "rf"), ("TX_COAX_N", "rf"), ("RX_SMA_50", "rf"),
           ("BAT_P12", "rf"), ("BAT_P12_F", "rf"), ("BAT_N12", "rf"), ("BAT_N12_F", "rf"), ("LNA_IN", "rf"), ("LNA_OUT", "rf"),
           ("LNA_BIAS_MID", "rf"), ("BPF1_S1", "rf"), ("BPF1_MID", "rf"), ("BPF1_INN", "rf"), ("BPF1_OUT", "rf"),
           ("BPF2_MID", "rf"), ("BPF2_INN", "rf"), ("BPF2_OUT", "rf"), ("RX_T2_PRI", "rf"), ("CH1_RF_OUT", "rf"),

@@ -38,11 +38,24 @@ HERE = pathlib.Path(__file__).resolve().parent
 WORK = HERE / "ltspice_sim" / "tx_isolation"
 F0 = 18.292e6
 DATASHEET_ISO_DB = -32.8          # ADGS5412 Figure 18 at 18.29 MHz (-38 dB at 10 MHz, 20 dB/decade)
-W1_NOISE_DIFF = 95e-9 * 5.53      # differential at the amplifier outputs, V/rtHz
-THS_NOISE_DIFF = 25e-9            # the THS3092's own, differential, V/rtHz
+W1_IDLE = 95e-9                   # W1's idle noise at f0, V/rtHz (bench AD3, spikes/w1_characterise.py)
+KT4 = 4 * 1.380649e-23 * 300.0
+
+
+def ths_noise_diff(rf: float, rg: float) -> float:
+    """The two THS3092 stages' own output noise, differential, V/rtHz (SLOS428: 2 nV/rtHz, 13 pA/rtHz)."""
+    g = 1 + rf / rg
+    leg2 = (2e-9 * g) ** 2 + (13e-12 * rf) ** 2 + KT4 * rf + KT4 * rg * (rf / rg) ** 2
+    return float(np.sqrt(2 * leg2))
+
+
+MODEL_NAME = {"1N4148": "1N4148", "BAS16HY": "BAS16HY", "BAS16J max": "BAS16J"}
+GAINS = {"as built (825/182, x5.53)": (825.0, 182.0), "new (634/84.5, x8.50)": (634.0, 84.5)}
 RX_NOISE = 1.59e-9                # the receiver's input-referred noise at the match (probe + switch + LNA), V/rtHz
 PROBE_THERMAL = 1.29e-9           # 100 ohm differential, V/rtHz
 DIODES = {"1N4148": ".model 1N4148 D(Is=2.52n Rs=.568 N=1.752 Cjo=4p M=.4 tt=20n Iave=200m Vpk=75)",
+          "BAS16J max": ".model BAS16J D(Is=10.825E-15 N=0.9242 Rs=896.25E-3 Ikf=1.7426E-6 Cjo=1.5p M=0.0662 "
+                        "Vj=0.6504 Isr=9.7471E-9 Bv=100 Tt=4.5428E-9 Iave=0.25 Vpk=100)",
           "BAS16HY": ".model BAS16HY D(Is=10.825E-15 N=0.9242 Rs=896.25E-3 Ikf=1.7426E-6 Cjo=640.32E-15 M=0.0662 "
                      "Vj=0.6504 Isr=9.7471E-9 Bv=100 Tt=4.5428E-9 Iave=0.215 Vpk=100)"}
 
@@ -64,11 +77,11 @@ def chain(diodes: str | None, n_pairs: int, place: str) -> str:
     coax_in = "a"
     out = ""
     if diodes and place == "afe":
-        out += _pairs("a", "c0", diodes, n_pairs)
+        out += _pairs("a", "c0", MODEL_NAME[diodes], n_pairs)
         coax_in = "c0"
     out += f"T1 {coax_in} 0 c1 0 Z0=50 Td=0.75n\n"
     if diodes and place == "probe":
-        out += _pairs("c1", "s", diodes, n_pairs)
+        out += _pairs("c1", "s", MODEL_NAME[diodes], n_pairs)
     else:
         out += "RJ c1 s 1m\n"
     return out
@@ -95,7 +108,7 @@ RISO amp a 4.99
 .ac list {F0}
 .end
 """
-    tag = f"leak_{extra_pf:.2f}_{diodes or 'none'}_{n_pairs}_{place}".replace(".", "p")
+    tag = f"leak_{extra_pf:.2f}_{diodes or 'none'}_{n_pairs}_{place}".replace(".", "p").replace(" ", "_")
     _, d = run_ltspice_batch(WORK / f"{tag}.cir", net)
     return float(20 * np.log10(abs(d["v(match)"][0])))
 
@@ -164,7 +177,7 @@ RISO amp a 4.99
 .options plotwinsize=0
 .end
 """
-    tag = f"tx_{diodes or 'none'}_{n_pairs}_{place}"
+    tag = f"tx_{diodes or 'none'}_{n_pairs}_{place}".replace(" ", "_")
     cir = WORK / f"{tag}.cir"
     cir.write_text(net, encoding="ascii")
     subprocess.run([str(LTSPICE_EXE), "-b", "-ascii", str(cir)], check=True)
@@ -181,10 +194,11 @@ RISO amp a 4.99
             "h5_dBc": float(20 * np.log10(amps[3] / amps[0]))}
 
 
-def snr_loss_db(leak_db_one_leg: float) -> tuple[float, float]:
+def snr_loss_db(leak_db_one_leg: float, rf: float = 825.0, rg: float = 182.0) -> tuple[float, float]:
     h = 10 ** (leak_db_one_leg / 20)
-    leak = h * np.hypot(W1_NOISE_DIFF, THS_NOISE_DIFF)
-    leak_ths_only = h * THS_NOISE_DIFF
+    g = 1 + rf / rg
+    leak = h * np.hypot(W1_IDLE * g, ths_noise_diff(rf, rg))
+    leak_ths_only = h * ths_noise_diff(rf, rg)
     loss = 10 * np.log10(1 + (leak / RX_NOISE) ** 2)
     loss_muted = 10 * np.log10(1 + (leak_ths_only / RX_NOISE) ** 2)
     return float(loss), float(loss_muted)
@@ -195,25 +209,33 @@ def main() -> None:
     extra, vendor_ds = calibrate_extra_pf()
     print(f"ADGS5412 open, datasheet test at f0: vendor model {vendor_ds:.1f} dB; Figure 18 says {DATASHEET_ISO_DB} dB "
           f"-> {extra:.2f} pF of extra S-D coupling reproduces it")
-    variants = [(None, 0, "-")] + [(dm, n, pl) for dm in ("1N4148", "BAS16HY") for n in (1, 2) for pl in ("afe", "probe")]
+    variants = [(None, 0, "-")] + [(dm, n, pl) for dm in ("1N4148", "BAS16HY", "BAS16J max") for n in (1, 2)
+                                   for pl in ("afe", "probe")]
     rows = []
     for sw_label, xpf in (("vendor model", 0.0), ("datasheet Figure 18", extra)):
         for dm, n, pl in variants:
             db = leak_db(xpf, dm, n, pl)
-            loss, loss_m = snr_loss_db(db)
-            rows.append({"switch": sw_label, "diodes": dm or "none", "pairs": n, "place": pl, "leak_dB": db,
-                         "rx_snr_loss_dB": loss, "rx_snr_loss_if_W1_muted_dB": loss_m})
-            print(f"  {sw_label:20s} {dm or 'no diodes':8s} x{n} {pl:5s}: leak {db:7.1f} dB -> receive SNR loss "
-                  f"{loss:6.2f} dB (W1 muted: {loss_m:5.2f})", flush=True)
+            row = {"switch": sw_label, "diodes": dm or "none", "pairs": n, "place": pl, "leak_dB": db}
+            cells = []
+            for gname, (rf, rg) in GAINS.items():
+                loss, loss_m = snr_loss_db(db, rf, rg)
+                row[gname] = {"rx_snr_loss_dB": loss, "rx_snr_loss_if_W1_muted_dB": loss_m}
+                cells.append(f"{loss:6.2f} dB")
+            rows.append(row)
+            print(f"  {sw_label:20s} {dm or 'no diodes':10s} x{n} {pl:5s}: leak {db:7.1f} dB -> receive SNR loss "
+                  f"as built {cells[0]}, at x8.50 {cells[1]}", flush=True)
     tx = []
-    for dm, n, pl in [(None, 0, "-"), ("1N4148", 1, "afe"), ("BAS16HY", 1, "afe"), ("BAS16HY", 2, "afe"), ("BAS16HY", 1, "probe")]:
+    for dm, n, pl in [(None, 0, "-"), ("1N4148", 1, "afe"), ("BAS16HY", 1, "afe"), ("BAS16J max", 1, "afe"),
+                      ("BAS16HY", 2, "afe"), ("BAS16HY", 1, "probe")]:
         r = tx_large_signal(dm, n, pl)
         r.update({"diodes": dm or "none", "pairs": n, "place": pl})
         tx.append(r)
-        print(f"  TX {dm or 'no diodes':8s} x{n} {pl:5s}: fundamental {r['fundamental_V']:.3f} V pk at the match, "
+        print(f"  TX {dm or 'no diodes':10s} x{n} {pl:5s}: fundamental {r['fundamental_V']:.3f} V pk at the match, "
               f"H2 {r['h2_dBc']:.1f}, H3 {r['h3_dBc']:.1f}, H5 {r['h5_dBc']:.1f} dBc", flush=True)
     out = {"f0_MHz": F0 / 1e6, "datasheet_iso_dB": DATASHEET_ISO_DB, "vendor_model_iso_dB": vendor_ds,
-           "extra_coupling_pF": extra, "w1_noise_diff_nV": W1_NOISE_DIFF * 1e9, "ths_noise_diff_nV": THS_NOISE_DIFF * 1e9,
+           "extra_coupling_pF": extra, "w1_idle_nV": W1_IDLE * 1e9,
+           "gains": {g: {"rf": rf, "rg": rg, "gain": 1 + rf / rg, "ths_noise_diff_nV": ths_noise_diff(rf, rg) * 1e9}
+                     for g, (rf, rg) in GAINS.items()},
            "rx_noise_nV": RX_NOISE * 1e9, "leak": rows, "tx": tx}
     (HERE / "results" / "tx_isolation.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print("wrote results/tx_isolation.json")

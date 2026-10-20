@@ -146,6 +146,23 @@ def get_master_symbol_defs() -> dict[str, dict]:
             bw=5.08, bh=2.032, descr=desc + " (Right-to-Left)", hide_pins=True, pin_len=2.54, gfx=r_h_gfx, orient="H",
         )
 
+    # --- 1b. Horizontal diode, anode left (pin 2) and cathode right (pin 1), the SOD-323 footprint's
+    # numbering; _RL is the same part drawn cathode left, for the reversed half of a crossed pair ---
+    for sid, sgn, pins in (
+        ("NMR:D", 1.0, [("2", "A", -5.08, 0.0, 0, "passive"), ("1", "K", 5.08, 0.0, 180, "passive")]),
+        ("NMR:D_RL", -1.0, [("1", "K", -5.08, 0.0, 0, "passive"), ("2", "A", 5.08, 0.0, 180, "passive")]),
+    ):
+        b, t = -1.27 * sgn, 1.27 * sgn         # triangle base (anode side) and tip (cathode bar)
+        d_gfx = [
+            f"\t\t\t\t(polyline (pts (xy {b} 1.27) (xy {b} -1.27) (xy {t} 0) (xy {b} 1.27)) (stroke (width 0.254) (type default)) (fill (type background)))",
+            f"\t\t\t\t(polyline (pts (xy {t} 1.27) (xy {t} -1.27)) (stroke (width 0.254) (type default)) (fill (type none)))",
+            f"\t\t\t\t(polyline (pts (xy -2.54 0) (xy -1.27 0)) (stroke (width 0.20) (type default)) (fill (type none)))",
+            f"\t\t\t\t(polyline (pts (xy 1.27 0) (xy 2.54 0)) (stroke (width 0.20) (type default)) (fill (type none)))",
+        ]
+        define(sid, "D", "BAS16J", "Diode_SMD:D_SOD-323", pins, bw=5.08, bh=2.54,
+               descr="Nexperia BAS16J 100 V 250 mA switching diode, SOD-323F, Cd 1.5 pF", hide_pins=True,
+               pin_len=2.54, gfx=d_gfx, orient="H")
+
     # --- 2. Vertical Resistor (Pin 1 Top +5.08, Pin 2 Bottom -5.08) ---
     r_v_gfx = [
         "\t\t\t\t(rectangle (start -1.016 2.54) (end 1.016 -2.54) (stroke (width 0.254) (type default)) (fill (type background)))"
@@ -1871,10 +1888,14 @@ def build_project_3_afe_board() -> dict:
         },
     )
     # Mirror-Symmetric Top & Bottom BTL Feedback Networks around U_TX
-    s2.place("NMR:R", "R_TX_G1", "182R", G(42), G(18), {"1": "GND_AFE", "2": "TX_FB_P"})
-    s2.place("NMR:R_RL", "R_TX_F1", "825R", G(58), G(18), {"1": "TX_PA_P", "2": "TX_FB_P"})
-    s2.place("NMR:R", "R_TX_G2", "182R", G(42), G(38), {"1": "GND_AFE", "2": "TX_FB_N"})
-    s2.place("NMR:R_RL", "R_TX_F2", "825R", G(58), G(38), {"1": "TX_PA_N", "2": "TX_FB_N"})
+    # Gain 1 + 634/84.5 = 8.50 per stage (was 1 + 825/182 = 5.53): W1 rolls off to 2.52 V pk at f0
+    # (-6 dB; the AD3's AWG is -3 dB at 12 MHz), and the full 20.4 V pk differential needs 2.40 V pk.
+    # The feedback resistor follows TI's table for this current-feedback part (715 ohm at G = 5,
+    # 604 ohm at G = 10; SLOS428), not just the ratio (RF doc section 12.7 item 9).
+    s2.place("NMR:R", "R_TX_G1", "84.5R_1%", G(42), G(18), {"1": "GND_AFE", "2": "TX_FB_P"})
+    s2.place("NMR:R_RL", "R_TX_F1", "634R_1%", G(58), G(18), {"1": "TX_PA_P", "2": "TX_FB_P"})
+    s2.place("NMR:R", "R_TX_G2", "84.5R_1%", G(42), G(38), {"1": "GND_AFE", "2": "TX_FB_N"})
+    s2.place("NMR:R_RL", "R_TX_F2", "634R_1%", G(58), G(38), {"1": "TX_PA_N", "2": "TX_FB_N"})
     # R_ISO after the feedback take-off (THS3092 SLOS428B Figures 58-60): in RX the switches are open and
     # each output sees only the coax and the switch's OFF capacitance, ~30 pF.  4.99 ohm (TI's Figure 59
     # value) costs 0.7 dB of drive; Figure 58 wants ~27 ohm at 30 pF (3.3 dB), and a 20-50 ohm-at-100 MHz
@@ -1882,8 +1903,17 @@ def build_project_3_afe_board() -> dict:
     # pads take either if a bench test of the open-coax case shows ringing
     s2.place("NMR:R", "R_ISO_P", "4.99R_1%", G(72), G(22), {"1": "TX_PA_P", "2": "TX_OUT_P"})
     s2.place("NMR:R", "R_ISO_N", "4.99R_1%", G(72), G(34), {"1": "TX_PA_N", "2": "TX_OUT_N"})
-    s2.place("NMR:Conn_SMA", "J_TX_P", "SMA_To_Probe_TX_P_Coax", G(86), G(22), {"1": "TX_OUT_P", "2": "GND_AFE"})
-    s2.place("NMR:Conn_SMA", "J_TX_N", "SMA_To_Probe_TX_N_Coax", G(86), G(34), {"1": "TX_OUT_N", "2": "GND_AFE"})
+    # Crossed diodes in series with each leg (RF doc section 12.7 item 10): in TX the drive turns them
+    # on (about 1 dB of amplitude); in RX the THS3092's noise and W1's idle noise (95 nV/rtHz x 8.5)
+    # are millivolts, far below turn-on, so each pair is ~3 pF in series, and with the coax and the
+    # open ADGS5412 behind it the leak into the match falls from -38 to -60 dB or better
+    # (simulate_tx_isolation.py).  On the AFE side of the coax: its capacitance completes the divider.
+    s2.place("NMR:D", "D_TX_P1", "BAS16J", G(81), G(20), {"2": "TX_OUT_P", "1": "TX_COAX_P"})
+    s2.place("NMR:D_RL", "D_TX_P2", "BAS16J", G(81), G(24), {"1": "TX_OUT_P", "2": "TX_COAX_P"})
+    s2.place("NMR:D", "D_TX_N1", "BAS16J", G(81), G(32), {"2": "TX_OUT_N", "1": "TX_COAX_N"})
+    s2.place("NMR:D_RL", "D_TX_N2", "BAS16J", G(81), G(36), {"1": "TX_OUT_N", "2": "TX_COAX_N"})
+    s2.place("NMR:Conn_SMA", "J_TX_P", "SMA_To_Probe_TX_P_Coax", G(96), G(23), {"1": "TX_COAX_P", "2": "GND_AFE"})
+    s2.place("NMR:Conn_SMA", "J_TX_N", "SMA_To_Probe_TX_N_Coax", G(96), G(35), {"1": "TX_COAX_N", "2": "GND_AFE"})
     # Vertical Top-to-Bottom Supply Decoupling Banks (+12V_AFE, -12V_AFE -> GND_AFE)
     s2.place("NMR:C_V", "C_TX_DP", "100nF_V+_Dec", G(26), G(55), {"1": "+12V_AFE", "2": "GND_AFE"})
     s2.place("NMR:C_V", "C_TX_BP", "10uF_25V_X7R_V+_Bulk", G(38), G(55), {"1": "+12V_AFE", "2": "GND_AFE"})

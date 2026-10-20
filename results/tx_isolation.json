@@ -3,8 +3,21 @@
  "datasheet_iso_dB": -32.8,
  "vendor_model_iso_dB": -46.83045100224053,
  "extra_coupling_pF": 1.676497487523494,
- "w1_noise_diff_nV": 525.3500000000001,
- "ths_noise_diff_nV": 25.0,
+ "w1_idle_nV": 95.0,
+ "gains": {
+  "as built (825/182, x5.53)": {
+   "rf": 825.0,
+   "rg": 182.0,
+   "gain": 5.532967032967033,
+   "ths_noise_diff_nV": 25.024286891836866
+  },
+  "new (634/84.5, x8.50)": {
+   "rf": 634.0,
+   "rg": 84.5,
+   "gain": 8.502958579881657,
+   "ths_noise_diff_nV": 29.881320882233886
+  }
+ },
  "rx_noise_nV": 1.59,
  "leak": [
   {
@@ -13,8 +26,14 @@
    "pairs": 0,
    "place": "-",
    "leak_dB": -52.707325302362605,
-   "rx_snr_loss_dB": 2.0047151941928867,
-   "rx_snr_loss_if_W1_muted_dB": 0.005752410859473022
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 2.0064415025950395,
+    "rx_snr_loss_if_W1_muted_dB": 0.0057635855261498285
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 3.776072475993363,
+    "rx_snr_loss_if_W1_muted_dB": 0.008215731991754151
+   }
   },
   {
    "switch": "vendor model",
@@ -22,8 +41,14 @@
    "pairs": 1,
    "place": "afe",
    "leak_dB": -66.7016766760195,
-   "rx_snr_loss_dB": 0.10038602775733396,
-   "rx_snr_loss_if_W1_muted_dB": 0.00022945152039895677
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.1004927357982025,
+    "rx_snr_loss_if_W1_muted_dB": 0.00022989753828183584
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.233494462439078,
+    "rx_snr_loss_if_W1_muted_dB": 0.00032779746266390004
+   }
   },
   {
    "switch": "vendor model",
@@ -31,8 +56,14 @@
    "pairs": 1,
    "place": "probe",
    "leak_dB": -62.57425621893039,
-   "rx_snr_loss_dB": 0.2550523093205268,
-   "rx_snr_loss_if_W1_muted_dB": 0.0005934918823918432
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.2553186666067745,
+    "rx_snr_loss_if_W1_muted_dB": 0.000594645489382598
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.5799937095995631,
+    "rx_snr_loss_if_W1_muted_dB": 0.0008478550862090085
+   }
   },
   {
    "switch": "vendor model",
@@ -40,8 +71,14 @@
    "pairs": 2,
    "place": "afe",
    "leak_dB": -71.98792929529,
-   "rx_snr_loss_dB": 0.029962496154158677,
-   "rx_snr_loss_if_W1_muted_dB": 6.793189878773094e-05
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.02999460450262636,
+    "rx_snr_loss_if_W1_muted_dB": 6.806395023934171e-05
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.07044518783626495,
+    "rx_snr_loss_if_W1_muted_dB": 9.704917841383205e-05
+   }
   },
   {
    "switch": "vendor model",
@@ -49,8 +86,14 @@
    "pairs": 2,
    "place": "probe",
    "leak_dB": -67.26634641700365,
-   "rx_snr_loss_dB": 0.08827023406319745,
-   "rx_snr_loss_if_W1_muted_dB": 0.0002014769484330672
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.08836419392928145,
+    "rx_snr_loss_if_W1_muted_dB": 0.0002018685893856414
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.20568924658501297,
+    "rx_snr_loss_if_W1_muted_dB": 0.0002878330182103212
+   }
   },
   {
    "switch": "vendor model",
@@ -58,8 +101,14 @@
    "pairs": 1,
    "place": "afe",
    "leak_dB": -81.0119591813198,
-   "rx_snr_loss_dB": 0.0037625808968160695,
-   "rx_snr_loss_if_W1_muted_dB": 8.504988615741324e-06
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.0037666251317273586,
+    "rx_snr_loss_if_W1_muted_dB": 8.521521404936442e-06
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.008882417179932186,
+    "rx_snr_loss_if_W1_muted_dB": 1.215047117578491e-05
+   }
   },
   {
    "switch": "vendor model",
@@ -67,8 +116,14 @@
    "pairs": 1,
    "place": "probe",
    "leak_dB": -75.74900725471451,
-   "rx_snr_loss_dB": 0.012628088709229806,
-   "rx_snr_loss_if_W1_muted_dB": 2.8573795081817505e-05
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.012641648236220404,
+    "rx_snr_loss_if_W1_muted_dB": 2.8629339358990578e-05
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.029770161977762322,
+    "rx_snr_loss_if_W1_muted_dB": 4.082130445661129e-05
+   }
   },
   {
    "switch": "vendor model",
@@ -76,8 +131,14 @@
    "pairs": 2,
    "place": "afe",
    "leak_dB": -87.84277797816594,
-   "rx_snr_loss_dB": 0.0007808238448097727,
-   "rx_snr_loss_if_W1_muted_dB": 1.764380275050578e-06
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.0007816634069194152,
+    "rx_snr_loss_if_W1_muted_dB": 1.7678100450824398e-06
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.0018441713544635103,
+    "rx_snr_loss_if_W1_muted_dB": 2.520645209344129e-06
+   }
   },
   {
    "switch": "vendor model",
@@ -85,8 +146,74 @@
    "pairs": 2,
    "place": "probe",
    "leak_dB": -82.45217617542286,
-   "rx_snr_loss_dB": 0.002700954291787114,
-   "rx_snr_loss_if_W1_muted_dB": 6.10452894390837e-06
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.0027038577855281534,
+    "rx_snr_loss_if_W1_muted_dB": 6.116395499353706e-06
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.0063772693682404135,
+    "rx_snr_loss_if_W1_muted_dB": 8.721106530821096e-06
+   }
+  },
+  {
+   "switch": "vendor model",
+   "diodes": "BAS16J max",
+   "pairs": 1,
+   "place": "afe",
+   "leak_dB": -74.06118150981482,
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.018633160321100527,
+    "rx_snr_loss_if_W1_muted_dB": 4.22272909997896e-05
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.04383886919760222,
+    "rx_snr_loss_if_W1_muted_dB": 6.020998009886727e-05
+   }
+  },
+  {
+   "switch": "vendor model",
+   "diodes": "BAS16J max",
+   "pairs": 1,
+   "place": "probe",
+   "leak_dB": -69.14580713580466,
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.057527618170341924,
+    "rx_snr_loss_if_W1_muted_dB": 0.00013095624749753966
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.13453840720874513,
+    "rx_snr_loss_if_W1_muted_dB": 0.0001867237648559758
+   }
+  },
+  {
+   "switch": "vendor model",
+   "diodes": "BAS16J max",
+   "pairs": 2,
+   "place": "afe",
+   "leak_dB": -80.14407372314493,
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.004599380092931971,
+    "rx_snr_loss_if_W1_muted_dB": 1.0406521619654935e-05
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.010844800228864042,
+    "rx_snr_loss_if_W1_muted_dB": 1.483821060519792e-05
+   }
+  },
+  {
+   "switch": "vendor model",
+   "diodes": "BAS16J max",
+   "pairs": 2,
+   "place": "probe",
+   "leak_dB": -74.94314144143087,
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.015214635934866529,
+    "rx_snr_loss_if_W1_muted_dB": 3.4466534285293876e-05
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.035815016523978345,
+    "rx_snr_loss_if_W1_muted_dB": 4.9144287589804566e-05
+   }
   },
   {
    "switch": "datasheet Figure 18",
@@ -94,8 +221,14 @@
    "pairs": 0,
    "place": "-",
    "leak_dB": -38.403281174543736,
-   "rx_snr_loss_dB": 12.254036979431893,
-   "rx_snr_loss_if_W1_muted_dB": 0.1523705933236882
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 12.258426907680363,
+    "rx_snr_loss_if_W1_muted_dB": 0.15266164035812188
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 15.835396595476443,
+    "rx_snr_loss_if_W1_muted_dB": 0.2160791079034877
+   }
   },
   {
    "switch": "datasheet Figure 18",
@@ -103,8 +236,14 @@
    "pairs": 1,
    "place": "afe",
    "leak_dB": -52.761519355212485,
-   "rx_snr_loss_dB": 1.9847568813824912,
-   "rx_snr_loss_if_W1_muted_dB": 0.00568112123820238
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 1.9864696373445705,
+    "rx_snr_loss_if_W1_muted_dB": 0.005692157507983114
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 3.7446774574946544,
+    "rx_snr_loss_if_W1_muted_dB": 0.008113942940720677
+   }
   },
   {
    "switch": "datasheet Figure 18",
@@ -112,8 +251,14 @@
    "pairs": 1,
    "place": "probe",
    "leak_dB": -48.84428353292853,
-   "rx_snr_loss_dB": 3.8520694651566565,
-   "rx_snr_loss_if_W1_muted_dB": 0.013987566384287203
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 3.854815058198552,
+    "rx_snr_loss_if_W1_muted_dB": 0.014014712921574404
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 6.407349538829482,
+    "rx_snr_loss_if_W1_muted_dB": 0.0199692817783459
+   }
   },
   {
    "switch": "datasheet Figure 18",
@@ -121,8 +266,14 @@
    "pairs": 2,
    "place": "afe",
    "leak_dB": -58.08641843528518,
-   "rx_snr_loss_dB": 0.6818511066072891,
-   "rx_snr_loss_if_W1_muted_dB": 0.0016678033569128795
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.6825296035151324,
+    "rx_snr_loss_if_W1_muted_dB": 0.0016710447680636324
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 1.4661017048909581,
+    "rx_snr_loss_if_W1_muted_dB": 0.002382476756432115
+   }
   },
   {
    "switch": "datasheet Figure 18",
@@ -130,8 +281,14 @@
    "pairs": 2,
    "place": "probe",
    "leak_dB": -53.63972302096492,
-   "rx_snr_loss_dB": 1.6828373244135795,
-   "rx_snr_loss_if_W1_muted_dB": 0.00464157827055991
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 1.6843372776447487,
+    "rx_snr_loss_if_W1_muted_dB": 0.004650596182641094
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 3.2591163235303213,
+    "rx_snr_loss_if_W1_muted_dB": 0.006629577044081485
+   }
   },
   {
    "switch": "datasheet Figure 18",
@@ -139,8 +296,14 @@
    "pairs": 1,
    "place": "afe",
    "leak_dB": -67.14332577526466,
-   "rx_snr_loss_dB": 0.09078005058367257,
-   "rx_snr_loss_if_W1_muted_dB": 0.0002072655576236913
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.09087665419000404,
+    "rx_snr_loss_if_W1_muted_dB": 0.00020766845049544918
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.21145742258329225,
+    "rx_snr_loss_if_W1_muted_dB": 0.00029610262834191113
+   }
   },
   {
    "switch": "datasheet Figure 18",
@@ -148,8 +311,14 @@
    "pairs": 1,
    "place": "probe",
    "leak_dB": -62.221794809538046,
-   "rx_snr_loss_dB": 0.27594351898575986,
-   "rx_snr_loss_if_W1_muted_dB": 0.0006436628079672231
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.2762310075307612,
+    "rx_snr_loss_if_W1_muted_dB": 0.000644913928057294
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.625653175595333,
+    "rx_snr_loss_if_W1_muted_dB": 0.0009195263672352509
+   }
   },
   {
    "switch": "datasheet Figure 18",
@@ -157,8 +326,14 @@
    "pairs": 2,
    "place": "afe",
    "leak_dB": -73.98157978774323,
-   "rx_snr_loss_dB": 0.018956744042484906,
-   "rx_snr_loss_if_W1_muted_dB": 4.292496551987302e-05
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.018977084189239997,
+    "rx_snr_loss_if_W1_muted_dB": 4.300840673690474e-05
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.04464564566392848,
+    "rx_snr_loss_if_W1_muted_dB": 6.132373527289413e-05
+   }
   },
   {
    "switch": "datasheet Figure 18",
@@ -166,8 +341,74 @@
    "pairs": 2,
    "place": "probe",
    "leak_dB": -68.94913802204152,
-   "rx_snr_loss_dB": 0.06011005638752405,
-   "rx_snr_loss_if_W1_muted_dB": 0.00013675696054372505
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.06017424836206914,
+    "rx_snr_loss_if_W1_muted_dB": 0.0001370227975370348
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.14067111777864733,
+    "rx_snr_loss_if_W1_muted_dB": 0.00019537368782714674
+   }
+  },
+  {
+   "switch": "datasheet Figure 18",
+   "diodes": "BAS16J max",
+   "pairs": 1,
+   "place": "afe",
+   "leak_dB": -60.171699781748,
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.4347578809504741,
+    "rx_snr_loss_if_W1_muted_dB": 0.0010339315971802094
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.9636677382312432,
+    "rx_snr_loss_if_W1_muted_dB": 0.0014741645275056113
+   }
+  },
+  {
+   "switch": "datasheet Figure 18",
+   "diodes": "BAS16J max",
+   "pairs": 1,
+   "place": "probe",
+   "leak_dB": -55.554205506493005,
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 1.155712441269644,
+    "rx_snr_loss_if_W1_muted_dB": 0.0029932518638718093
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 2.353752429638195,
+    "rx_snr_loss_if_W1_muted_dB": 0.004267324908987893
+   }
+  },
+  {
+   "switch": "datasheet Figure 18",
+   "diodes": "BAS16J max",
+   "pairs": 2,
+   "place": "afe",
+   "leak_dB": -66.27177886276334,
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.11081693845374252,
+    "rx_snr_loss_if_W1_muted_dB": 0.00025381828549741765
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.2570844247602742,
+    "rx_snr_loss_if_W1_muted_dB": 0.0003619042335678737
+   }
+  },
+  {
+   "switch": "datasheet Figure 18",
+   "diodes": "BAS16J max",
+   "pairs": 2,
+   "place": "probe",
+   "leak_dB": -61.40427513458839,
+   "as built (825/182, x5.53)": {
+    "rx_snr_loss_dB": 0.3313127903636571,
+    "rx_snr_loss_if_W1_muted_dB": 0.0007784792577081639
+   },
+   "new (634/84.5, x8.50)": {
+    "rx_snr_loss_dB": 0.7446928719760142,
+    "rx_snr_loss_if_W1_muted_dB": 0.0011099582220453843
+   }
   }
  ],
  "tx": [
@@ -195,6 +436,15 @@
    "h3_dBc": -29.157569162876932,
    "h5_dBc": -31.50333570148216,
    "diodes": "BAS16HY",
+   "pairs": 1,
+   "place": "afe"
+  },
+  {
+   "fundamental_V": 7.023487156366769,
+   "h2_dBc": -77.32297278119121,
+   "h3_dBc": -29.164863447417964,
+   "h5_dBc": -31.536512660348887,
+   "diodes": "BAS16J max",
    "pairs": 1,
    "place": "afe"
   },
