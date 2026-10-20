@@ -1,0 +1,671 @@
+"""Calibration and utility sequences (WP6): find f0, look at the receiver's noise, calibrate the
+pulse amplitude, and tune the probe.
+
+    frequency_sweep   a CPMG at each f_TX; the first echoes' amplitude against frequency, and the
+                      peak (f0 and the line's width)
+    noise_spectrum    the receiver with the switch in RX and W1 off: CH1's noise density around f0,
+                      its spurs, and the same with the RX input clamped for comparison
+    nutation          a CPMG at each drive amplitude (or the 90 alone, or the pulse length); the
+                      first echoes against it, and the drive that makes a 90
+    s11_sweep         the probe's reflection through an external fixture, measured with W1 and two
+                      AnalogIn channels as a stepped-sine lock-in, corrected by an open / short /
+                      load calibration (``OSLCal``)
+
+**The frequency grid.**  W1's carrier is one echo period of pattern, so f_TX is a whole number of
+cycles per period: a grid of 1 / tE (7.7 kHz at tE = 130 us).  ``frequency_sweep`` lands on each
+requested frequency anyway by choosing, for each point, the echo period near the nominal one (in
+steps of the T/R frames' DigitalOut bit pair) whose whole number of cycles comes closest; tE moves
+by at most ``te_tolerance`` (2 %), which the first echoes' amplitude does not notice, and the
+achieved f_TX is reported: within about 1 kHz of the target (930 Hz at worst in a 300 kHz sweep
+near tE = 130 us, where W1's 16,384-sample buffer leaves only 8 longer periods), against lines
+tens of kHz wide.
+
+**S11.**  The AD3's network analyzer cannot be used, and the probe's tuning port (the probe board's
+``J_RX`` SMA, "SMA_RX_50Ohm_VNA", in RX mode: Minimal_RF_Frontend_Analysis section 8) has no
+coupler behind it.  So the measurement needs a reflection fixture between W1 and the port: a
+resistive return-loss bridge, a directional coupler (an ``ADC-10-1R+`` on a small test board), or
+just a series resistor with both its ends on the scope (the "V-I" method).  Any linear fixture
+gives a measured ratio m = b / a that is a bilinear function of the port's reflection, so one
+open / short / load calibration at the port's reference plane removes the fixture, the cables and
+the AD3's input capacitance together.  W1 and the two scope channels are re-cabled from the AFE to
+the fixture for this; the probe board stays powered so its switch can be put in RX.
+"""
+
+from __future__ import annotations
+
+import math
+import time
+from ctypes import byref, c_double, c_int, c_ubyte, c_uint
+from dataclasses import dataclass, field, replace
+from typing import Any, Callable
+
+import numpy as np
+
+from . import cpmg
+from . import dwf_api as api
+from . import hardware as hw
+from . import record as rec
+from . import tr_switch as trs
+
+
+# ------------------------------------------------------------------ helpers
+def _first_echoes(res: cpmg.CPMGResult, n_sum: int, phi_ref_deg: float | None = None) -> tuple[float, float]:
+    """(signed amplitude, its error): the mean of the first n_sum echoes, on ``phi_ref_deg`` (the
+    point's own phase if None, which makes it a magnitude)."""
+    phi = res.phase_deg if phi_ref_deg is None else phi_ref_deg
+    z = res.echoes * np.exp(1j * math.radians(res.phase_deg - phi))
+    k = min(n_sum, len(z))
+    return float(z.real[:k].mean()), res.noise_v / math.sqrt(k)
+
+
+def period_for(f_hz: float, nominal: cpmg.CPMGSequence, limits: cpmg.HardwareLimits,
+               te_tolerance: float = 0.02) -> tuple[float, float]:
+    """(echo period s, the f_TX it gives) nearest ``f_hz``: periods in steps of the T/R frames'
+    bit pair within ``te_tolerance`` of the nominal one, each with the whole number of carrier
+    cycles nearest f_hz."""
+    fs, div, m0 = nominal.fs, nominal.tr.divider, nominal.samples_per_period
+    step = 2 * div
+    k = int(te_tolerance * m0 / step)
+    best = None
+    for i in range(-k, k + 1):
+        m = m0 + i * step
+        if m <= 0 or m > limits.carrier_samples or m // div > limits.do_bits:
+            continue
+        cyc = max(1, round(f_hz * m / fs))
+        f = cyc * fs / m
+        key = (abs(f - f_hz), abs(i))
+        if best is None or key < best[0]:
+            best = (key, m / fs, f)
+    if best is None:
+        raise cpmg.SequenceError([f"no echo period within {te_tolerance * 100:.0f} % of {nominal.period_s * 1e6:.2f} us fits"])
+    return best[1], best[2]
+
+
+def _peak_fit(x: np.ndarray, y: np.ndarray, frac: float = 0.5) -> tuple[float, float, float, float]:
+    """(centre, its error, FWHM, peak) from a parabola through ln y over the points above ``frac``
+    of the maximum (a Gaussian's log); nan where fewer than three points qualify."""
+    i = int(np.argmax(y))
+    keep = y > frac * y[i]
+    # the contiguous run of qualifying points around the maximum
+    lo = i
+    while lo > 0 and keep[lo - 1]:
+        lo -= 1
+    hi = i
+    while hi < len(y) - 1 and keep[hi + 1]:
+        hi += 1
+    xs, ys = x[lo:hi + 1], y[lo:hi + 1]
+    if len(xs) < 3:
+        return float(x[i]), float("nan"), float("nan"), float(y[i])
+    x0 = xs.mean()
+    c, cov = np.polyfit(xs - x0, np.log(ys), 2, cov=True) if len(xs) > 3 else (np.polyfit(xs - x0, np.log(ys), 2), None)
+    a, b, _ = c
+    if a >= 0:
+        return float(x[i]), float("nan"), float("nan"), float(y[i])
+    centre = -b / (2 * a)
+    sigma = math.sqrt(-1 / (2 * a))
+    err = float("nan")
+    if cov is not None:
+        j = np.array([b / (2 * a * a), -1 / (2 * a), 0.0])           # d centre / d (a, b, c)
+        err = float(math.sqrt(max(j @ cov @ j, 0.0)))
+    peak = float(np.exp(np.polyval(c, centre)))
+    return float(centre + x0), err, 2 * math.sqrt(2 * math.log(2)) * sigma, peak
+
+
+# ------------------------------------------------------------------ 1. frequency sweep
+@dataclass(frozen=True)
+class SyntheticLine:
+    """Bench only: a Lorentzian line at ``f0_hz`` of full width ``fwhm_hz``, as the synthetic echoes'
+    scale at each f_TX (W1's replayed echoes do not depend on frequency by themselves)."""
+    f0_hz: float
+    fwhm_hz: float
+
+    def scale(self, f_hz: float) -> float:
+        return 1.0 / (1.0 + ((f_hz - self.f0_hz) / (self.fwhm_hz / 2)) ** 2)
+
+
+@dataclass
+class FrequencySweep:
+    target_hz: np.ndarray
+    f_tx_hz: np.ndarray             # what each point played
+    echo_spacing_s: np.ndarray
+    amplitude_v: np.ndarray         # the first n_sum echoes' mean, each point on its own phase
+    amplitude_err_v: np.ndarray
+    phase_deg: np.ndarray
+    f0_hz: float                    # the peak, from a parabola through ln A over the points above half maximum
+    f0_err_hz: float
+    fwhm_hz: float
+    points: list[cpmg.CPMGResult] = field(repr=False)
+
+    def describe(self) -> str:
+        worst = float(np.max(np.abs(self.f_tx_hz - self.target_hz)))
+        return (f"frequency sweep: {len(self.f_tx_hz)} points, {self.f_tx_hz.min() / 1e6:.4f} to {self.f_tx_hz.max() / 1e6:.4f} MHz "
+                f"(f_TX within {worst:.0f} Hz of each target)\npeak at {self.f0_hz / 1e6:.5f} MHz +- {self.f0_err_hz / 1e3:.2f} kHz, "
+                f"FWHM {self.fwhm_hz / 1e3:.1f} kHz (Gaussian on the points above half maximum); largest point "
+                f"{self.amplitude_v.max() * 1e3:.3f} mV at {self.f_tx_hz[np.argmax(self.amplitude_v)] / 1e6:.5f} MHz")
+
+
+def frequency_sweep(ad3: Any, params: cpmg.CPMGParams, freqs_hz: list[float], n_sum: int = 10, exact: bool = True,
+                    te_tolerance: float = 0.02, synthetic_line: SyntheticLine | None = None,
+                    progress: Callable[[int, cpmg.CPMGResult], Any] | None = None) -> FrequencySweep:
+    """A CPMG at each frequency (``exact``: on it, by moving tE a little; else on the 1 / tE grid),
+    and the first echoes' amplitude against f_TX.  Off resonance the echoes turn in phase, so each
+    point is measured on its own phase (an amplitude, biased up by the noise where there is no
+    signal, which leaves the peak where it is)."""
+    limits = cpmg.read_limits(ad3)
+    nominal = cpmg.compile_cpmg(params, limits)
+    pts, ft, te, a, e, ph = [], [], [], [], [], []
+    for k, f in enumerate(freqs_hz):
+        p = replace(params, f0_hz=f, do_divider=nominal.tr.divider)
+        if exact:
+            period, _ = period_for(f, nominal, limits, te_tolerance)
+            p = replace(p, echo_spacing_s=period)
+        if synthetic_line is not None:
+            seq = cpmg.compile_cpmg(p, limits)
+            p = replace(p, synthetic_scale=synthetic_line.scale(seq.f_tx_hz))
+        res = cpmg.run_cpmg(ad3, p)
+        amp, err = _first_echoes(res, n_sum)
+        pts.append(res)
+        ft.append(res.sequence["f_tx_hz"])
+        te.append(res.sequence["echo_spacing_s"])
+        a.append(amp)
+        e.append(err)
+        ph.append(res.phase_deg)
+        if progress is not None:
+            progress(k, res)
+    ft_a, a_a = np.array(ft), np.array(a)
+    order = np.argsort(ft_a)
+    c, ce, w, _ = _peak_fit(ft_a[order], a_a[order])
+    return FrequencySweep(np.asarray(freqs_hz, float), ft_a, np.array(te), a_a, np.array(e), np.array(ph), c, ce, w, pts)
+
+
+# ------------------------------------------------------------------ 2. noise spectrum
+def hold_rx(ad3: Any, run_s: float, clamped: bool = False, divider: int = 8, half_clock: int = 1) -> None:
+    """The T/R lines to DigitalOut, one SPI frame putting the switch in RX (``clamped``: in TX with
+    the RX input clamped, the receiver's own floor) and the lines held there for ``run_s``: each
+    channel plays its pattern once and then holds its first bit (bench S9), CS high, SCLK and SDI
+    low, TR_GATE low (RX) or high (clamped).  Back to the safe idle levels when the run ends."""
+    dwf, h = ad3.dwf, ad3.hdwf
+    chk = lambda rc, what: api.check(dwf, rc, what)
+    pf = trs.frame_waveform(trs.frame(trs.TX if clamped else trs.RX), half_clock)
+    one, zero = np.ones(1, np.uint8), np.zeros(1, np.uint8)
+    n = len(pf["cs"]) + 2
+    lines = {"AD3_SPI_CS": np.concatenate([one, pf["cs"], one]), "AD3_SPI_SCLK": np.concatenate([zero, pf["sclk"], zero]),
+             "AD3_SPI_SDI": np.concatenate([zero, pf["sdi"], zero]),
+             "AD3_TR_GATE": np.ones(n, np.uint8) if clamped else np.zeros(n, np.uint8)}
+    own = {name: (divider, 1) for name in lines}
+    cpmg._digital_out(ad3, lines, divider, run_s, api.TRIGSRC_NONE, start=False, own=own)
+    release = cpmg.TR_MASK
+    chk(dwf.FDwfDigitalIOOutputSet(h, c_uint(hw.DIO_SAFE_VALUE & ~release)), "FDwfDigitalIOOutputSet (release)")
+    chk(dwf.FDwfDigitalIOOutputEnableSet(h, c_uint(hw.DIO_MASK & ~release)), "FDwfDigitalIOOutputEnableSet (release)")
+    chk(dwf.FDwfDigitalIOConfigure(h), "FDwfDigitalIOConfigure")
+    chk(dwf.FDwfDigitalOutConfigure(h, c_int(1)), "FDwfDigitalOutConfigure (RX hold)")
+
+
+def welch_psd(v: np.ndarray, fs: float, nperseg: int = 16384) -> tuple[np.ndarray, np.ndarray]:
+    """One-sided PSD (V^2/Hz) by Welch's method, Hann windows, half overlap."""
+    v = np.asarray(v, dtype=np.float64) - np.mean(v)
+    nperseg = min(nperseg, len(v))
+    w = np.hanning(nperseg)
+    step = nperseg // 2
+    segs = [v[i:i + nperseg] for i in range(0, len(v) - nperseg + 1, step)]
+    acc = np.zeros(nperseg // 2 + 1)
+    for s in segs:
+        acc += np.abs(np.fft.rfft(s * w)) ** 2
+    psd = acc / len(segs) / (fs * (w ** 2).sum())
+    psd[1:-1] *= 2
+    return np.fft.rfftfreq(nperseg, 1 / fs), psd
+
+
+def rf_axis(fb: np.ndarray, fs: float, f0_hz: float) -> np.ndarray:
+    """The RF frequency each baseband bin stands for in the Nyquist zone that holds f0 (the AFE's
+    band-pass picks that zone): zones alternate in direction."""
+    k = int(f0_hz // (fs / 2))
+    return k * fs / 2 + fb if k % 2 == 0 else (k + 1) * fs / 2 - fb
+
+
+@dataclass
+class NoiseSpectrum:
+    fs_hz: float
+    f_rf_hz: np.ndarray             # the zone holding f0, increasing
+    psd_v2_hz: np.ndarray           # CH1, one-sided
+    psd_clamped_v2_hz: np.ndarray | None
+    f0_hz: float
+    band_hz: float
+    density_v_rthz: float           # the median over f0 +- band / 2
+    density_clamped_v_rthz: float
+    rms_in_band_v: float
+    spurs: list[tuple[float, float]]    # (RF Hz, dB above the local floor), largest first
+    rx_gain_db: float | None
+
+    @property
+    def probe_excess_db(self) -> float:
+        """RX over clamped at f0: what the probe adds to the receiver's own noise."""
+        if not self.density_clamped_v_rthz:
+            return float("nan")
+        return 20 * math.log10(self.density_v_rthz / self.density_clamped_v_rthz)
+
+    def describe(self) -> str:
+        out = [f"noise spectrum: CH1 at {self.fs_hz / 1e6:.4f} MS/s, the zone {self.f_rf_hz.min() / 1e6:.3f}-"
+               f"{self.f_rf_hz.max() / 1e6:.3f} MHz; at f0 = {self.f0_hz / 1e6:.4f} MHz +- {self.band_hz / 2e3:.0f} kHz: "
+               f"{self.density_v_rthz * 1e9:.1f} nV/rtHz at CH1 ({self.rms_in_band_v * 1e6:.1f} uV rms in the band)"]
+        if self.rx_gain_db is not None:
+            vin = self.density_v_rthz / 10 ** (self.rx_gain_db / 20)
+            kt = math.sqrt(4 * 1.380649e-23 * 295 * 50) / 2              # a matched 50 ohm source into 50 ohm
+            out.append(f"  referred to the receiver's input ({self.rx_gain_db:.1f} dB): {vin * 1e9:.3f} nV/rtHz, "
+                       f"{20 * math.log10(vin / kt):.2f} dB over a matched 50 ohm source's {kt * 1e9:.3f} nV/rtHz")
+        if self.psd_clamped_v2_hz is not None:
+            out.append(f"  RX input clamped: {self.density_clamped_v_rthz * 1e9:.1f} nV/rtHz; the probe adds "
+                       f"{self.probe_excess_db:+.2f} dB")
+        if self.spurs:
+            out.append("  spurs: " + ", ".join(f"{f / 1e6:.4f} MHz +{d:.1f} dB" for f, d in self.spurs[:6]))
+        return "\n".join(out)
+
+
+def _spurs(f: np.ndarray, psd: np.ndarray, threshold_db: float, width: int = 101) -> list[tuple[float, float]]:
+    pad = width // 2
+    p = np.pad(psd, pad, mode="edge")
+    floor = np.array([np.median(p[i:i + width]) for i in range(len(psd))])
+    r = 10 * np.log10(psd / floor)
+    out = []
+    for i in range(1, len(psd) - 1):
+        if r[i] > threshold_db and psd[i] >= psd[i - 1] and psd[i] >= psd[i + 1]:
+            out.append((float(f[i]), float(r[i])))
+    return sorted(out, key=lambda x: -x[1])
+
+
+def _single_buffers(ad3: Any, n_buffers: int, range_v: float, nperseg: int) -> tuple[float, np.ndarray, np.ndarray]:
+    """(fs, f, PSD): CH1 at 125 MS/s, ``n_buffers`` single-mode buffers (the AD3's whole AnalogIn
+    buffer each), one PSD per buffer, averaged; the first buffer after configuring is discarded."""
+    dwf, h = ad3.dwf, ad3.hdwf
+    chk = lambda rc, what: api.check(dwf, rc, what)
+    lo, hi = c_int(), c_int()
+    chk(dwf.FDwfAnalogInBufferSizeInfo(h, byref(lo), byref(hi)), "FDwfAnalogInBufferSizeInfo")
+    n = hi.value
+    fs = 125e6
+    chk(dwf.FDwfAnalogInReset(h), "FDwfAnalogInReset")
+    chk(dwf.FDwfAnalogInChannelEnableSet(h, c_int(0), c_int(1)), "CH1 on")
+    chk(dwf.FDwfAnalogInChannelEnableSet(h, c_int(1), c_int(0)), "CH2 off")
+    chk(dwf.FDwfAnalogInChannelRangeSet(h, c_int(0), c_double(range_v)), "CH1 range")
+    chk(dwf.FDwfAnalogInChannelFilterSet(h, c_int(0), c_int(api.FILTER_DECIMATE)), "CH1 decimate")
+    chk(dwf.FDwfAnalogInFrequencySet(h, c_double(fs)), "AnalogIn rate")
+    chk(dwf.FDwfAnalogInBufferSizeSet(h, c_int(n)), "AnalogIn buffer")
+    chk(dwf.FDwfAnalogInAcquisitionModeSet(h, c_int(api.ACQMODE_SINGLE)), "AnalogIn single")
+    chk(dwf.FDwfAnalogInTriggerSourceSet(h, c_ubyte(api.TRIGSRC_NONE)), "AnalogIn no trigger")
+    chk(dwf.FDwfAnalogInConfigure(h, c_int(1), c_int(0)), "AnalogIn configure")
+    buf = (c_double * n)()
+    sts = c_ubyte()
+    acc, f = None, None
+    for k in range(n_buffers + 1):
+        chk(dwf.FDwfAnalogInConfigure(h, c_int(0), c_int(1)), "AnalogIn start")
+        while True:
+            chk(dwf.FDwfAnalogInStatus(h, c_int(1), byref(sts)), "FDwfAnalogInStatus")
+            if sts.value == api.DWF_STATE_DONE:
+                break
+        chk(dwf.FDwfAnalogInStatusData(h, c_int(0), buf, c_int(n)), "FDwfAnalogInStatusData")
+        if k == 0:
+            continue
+        f, p = welch_psd(np.frombuffer(buf).copy(), fs, min(nperseg, n))
+        acc = p if acc is None else acc + p
+    return fs, f, acc / n_buffers
+
+
+def noise_spectrum(ad3: Any, f0_hz: float = 18.292e6, seconds: float = 0.2, divider: int = 15, band_hz: float = 100e3,
+                   range_v: float = 0.5, compare_clamped: bool = True, rx_gain_db: float | None = None,
+                   nperseg: int = 16384, spur_db: float = 10.0, direct: bool = False, n_buffers: int = 64) -> NoiseSpectrum:
+    """CH1's noise with W1 and W2 off and the switch held in RX (and, with ``compare_clamped``, again
+    with the RX input clamped: the receiver's own floor), as PSDs over the Nyquist zone holding f0.
+
+    By default it is recorded as the acquisitions record it (125 / ``divider``, band-pass sampled),
+    which counts the noise of every zone the AFE's band-pass lets through.  ``direct`` takes
+    ``n_buffers`` single buffers at 125 MS/s instead: f0 in the first zone, nothing folded, the
+    spectrum to 62.5 MHz (each buffer is only the AD3's 16 Ki samples, 131 us: 30 kHz bins at the
+    default ``nperseg`` of 4096).  Without the AFE (the W1 -> CH1 bench) the two differ by the
+    folding."""
+    out: dict[bool, tuple[np.ndarray, np.ndarray]] = {}
+    fs = None
+    for clamped in ([False, True] if compare_clamped else [False]):
+        r = rec.Recorder(ad3)
+        try:
+            ad3.safe_state()                            # W1 and W2 idle at 0 V, GRAD_EN low
+            if direct:
+                hold_rx(ad3, 2.0 + n_buffers * 5e-3, clamped)
+                getattr(ad3, "_sleep", time.sleep)(2e-3)
+                fs, fb, p = _single_buffers(ad3, n_buffers, range_v, min(nperseg, 4096))
+                out[clamped] = (fb, p)
+                continue
+            st = r.configure(seconds=seconds, divider=divider, channels=(0,), range_v=range_v)
+            hold_rx(ad3, seconds + 0.05, clamped)
+            getattr(ad3, "_sleep", time.sleep)(2e-3)    # the frame has gone out and the switch settled
+            r.start(st)
+            r.wait()
+            v = r.raw(0)
+        finally:
+            ad3.safe_state()
+        fs = st.fs_hz
+        out[clamped] = welch_psd(v, fs, nperseg)
+    fb, psd = out[False]
+    f_rf = rf_axis(fb, fs, f0_hz)
+    order = np.argsort(f_rf)
+    f_rf, psd = f_rf[order], psd[order]
+    band = np.abs(f_rf - f0_hz) <= band_hz / 2
+    dens = math.sqrt(float(np.median(psd[band]))) if band.any() else float("nan")
+    rms = math.sqrt(float(np.sum(psd[band]) * (f_rf[1] - f_rf[0]))) if band.any() else float("nan")
+    psd_c, dens_c = None, 0.0
+    if True in out:
+        psd_c = out[True][1][order]
+        dens_c = math.sqrt(float(np.median(psd_c[band])))
+    return NoiseSpectrum(fs, f_rf, psd, psd_c, f0_hz, band_hz, dens, dens_c, rms, _spurs(f_rf, psd, spur_db), rx_gain_db)
+
+
+# ------------------------------------------------------------------ 3. nutation
+MODES = ("amplitude", "excite", "length")
+
+
+@dataclass
+class Nutation:
+    mode: str
+    values: np.ndarray              # W1 V (amplitude), the 90's gate value (excite), or t90 s (length)
+    amplitude_v: np.ndarray         # signed, on the strongest point's phase
+    amplitude_err_v: np.ndarray
+    x90: float                      # the value that makes a 90 (the first maximum of A sin(pi x / (2 x90)))
+    x90_err: float
+    a_v: float
+    points: list[cpmg.CPMGResult] = field(repr=False)
+
+    def describe(self) -> str:
+        unit = {"amplitude": "V", "excite": "(gate)", "length": "s"}[self.mode]
+        v = f"{self.x90 * 1e6:.3f} us +- {self.x90_err * 1e6:.3f}" if self.mode == "length" else f"{self.x90:.4f} +- {self.x90_err:.4f} {unit}"
+        return (f"nutation ({self.mode}): {len(self.values)} points, {self.values.min():.4g} to {self.values.max():.4g} {unit}\n"
+                f"a 90 at {v}; A = {self.a_v * 1e3:.3f} mV (fit: A sin(pi x / (2 x90)))")
+
+
+def _sine_fit(x: np.ndarray, y: np.ndarray, sigma: np.ndarray) -> tuple[float, float, float]:
+    """(x90, its error, A) for y = A sin(pi x / (2 x90)): x90 by a grid then golden search, A linear."""
+    w = 1 / np.maximum(sigma, 1e-15) ** 2
+
+    def chi(x90: float) -> tuple[float, float]:
+        s = np.sin(np.pi * x / (2 * x90))
+        a = float((w * s * y).sum() / max((w * s * s).sum(), 1e-300))
+        return float((w * (y - a * s) ** 2).sum()), a
+
+    grid = np.linspace(x.max() / 8, 4 * x.max(), 400)
+    vals = [chi(g)[0] for g in grid]
+    i = int(np.argmin(vals))
+    lo, hi = grid[max(i - 1, 0)], grid[min(i + 1, len(grid) - 1)]
+    g = (math.sqrt(5) - 1) / 2
+    for _ in range(80):
+        a1, b1 = hi - g * (hi - lo), lo + g * (hi - lo)
+        if chi(a1)[0] < chi(b1)[0]:
+            hi = b1
+        else:
+            lo = a1
+    x90 = 0.5 * (lo + hi)
+    c0, a = chi(x90)
+    h = 1e-4 * x90
+    curv = (chi(x90 + h)[0] - 2 * c0 + chi(x90 - h)[0]) / h ** 2      # d2 chi2 / d x90^2 (A refit: profile)
+    err = math.sqrt(2 / curv) if curv > 0 else float("nan")
+    return x90, err, a
+
+
+def nutation(ad3: Any, params: cpmg.CPMGParams, values: list[float], mode: str = "amplitude", n_sum: int = 10,
+             synthetic_x90: float | None = None,
+             progress: Callable[[int, cpmg.CPMGResult], Any] | None = None) -> Nutation:
+    """A CPMG at each value and the first echoes against it.
+
+    ``amplitude`` (the default and the cleanest): W1's peak drive, every pulse scaled together, set
+    by W1's output amplitude, which is linear (the AM gate is not, near 0).  ``excite``: the 90's
+    gate value alone, the 180s left as they are (a 180 slightly off still refocuses a CPMG's y
+    component), so the signal follows sin of the 90's flip angle.  ``length``: t90, with t180 = 2 t90.
+    Every point is measured with the strongest point's matched-filter template on its phase, so the
+    points past 180 degrees come out negative.  ``synthetic_x90`` (W1 -> CH1 bench only): the
+    synthetic echoes follow sin(pi x / (2 x90)); they replay the carrier's 90 slot, so they also
+    carry its drive, gate value or length, which is divided out."""
+    if mode not in MODES:
+        raise cpmg.SequenceError([f"mode {mode!r} is not one of {MODES}"])
+    xs = np.asarray(values, float)
+    runs = []
+    for x in xs:
+        if mode == "amplitude":
+            p = replace(params, tx_amplitude_v=x)
+        elif mode == "excite":
+            p = replace(params, a90=x)
+        else:
+            p = replace(params, t90_s=x, t180_s=2 * x)
+        if synthetic_x90 is not None:
+            s = math.sin(math.pi * x / (2 * synthetic_x90))
+            s *= xs.min() / x                               # the echoes replay the 90 slot: its drive, gate or length too
+            p = replace(p, synthetic_scale=s)
+        runs.append(p)
+    first = int(np.argmin(np.abs(xs - (synthetic_x90 if synthetic_x90 else xs[len(xs) // 2]))))
+    results: dict[int, cpmg.CPMGResult] = {}
+    template = None
+    for k in [first] + [i for i in range(len(xs)) if i != first]:
+        results[k] = cpmg.run_cpmg(ad3, runs[k], template=template)
+        if template is None:
+            template = results[k].template
+        if progress is not None:
+            progress(k, results[k])
+    pts = [results[k] for k in range(len(xs))]
+    phi = pts[first].phase_deg
+    amp = np.array([_first_echoes(r, n_sum, phi)[0] for r in pts])
+    err = np.array([_first_echoes(r, n_sum, phi)[1] for r in pts])
+    x90, x90e, a = _sine_fit(xs, amp, err)
+    return Nutation(mode, xs, amp, err, x90, x90e, a, pts)
+
+
+# ------------------------------------------------------------------ 4. S11 through a fixture
+def w1_sine(ad3: Any, f_hz: float, amplitude_v: float) -> None:
+    """W1 a continuous sine, started now."""
+    dwf, h, ch = ad3.dwf, ad3.hdwf, c_int(hw.W1)
+    car = c_int(api.ANALOG_OUT_NODE_CARRIER)
+    chk = lambda rc, what: api.check(dwf, rc, what)
+    chk(dwf.FDwfAnalogOutReset(h, ch), "FDwfAnalogOutReset(W1)")
+    chk(dwf.FDwfAnalogOutNodeEnableSet(h, ch, car, c_int(1)), "W1 enable")
+    chk(dwf.FDwfAnalogOutNodeFunctionSet(h, ch, car, c_ubyte(api.FUNC_SINE)), "W1 sine")
+    chk(dwf.FDwfAnalogOutNodeFrequencySet(h, ch, car, c_double(f_hz)), "W1 frequency")
+    chk(dwf.FDwfAnalogOutNodeAmplitudeSet(h, ch, car, c_double(amplitude_v)), "W1 amplitude")
+    chk(dwf.FDwfAnalogOutNodeOffsetSet(h, ch, car, c_double(0.0)), "W1 offset")
+    chk(dwf.FDwfAnalogOutIdleSet(h, ch, c_int(api.ANALOG_OUT_IDLE_OFFSET)), "W1 idle")
+    chk(dwf.FDwfAnalogOutRunSet(h, ch, c_double(0.0)), "W1 run (continuous)")
+    chk(dwf.FDwfAnalogOutTriggerSourceSet(h, ch, c_ubyte(api.TRIGSRC_NONE)), "W1 trigger")
+    chk(dwf.FDwfAnalogOutConfigure(h, ch, c_int(1)), "FDwfAnalogOutConfigure(W1)")
+
+
+def lockin_divider(f_hz: float, dividers: range = range(22, 64), margin: float = 0.08) -> int:
+    """A divider (two channels in record mode: >= 22) whose rate puts f's alias at least ``margin``
+    of the rate from DC and from Nyquist, the nearest to 22 among them."""
+    for d in dividers:
+        fa = (f_hz * d / 125e6) % 1.0
+        if min(fa, 1 - fa) > margin and abs(fa - 0.5) > margin:
+            return d
+    raise rec.RecordError(f"no divider in {dividers.start}..{dividers.stop - 1} keeps {f_hz / 1e6:.3f} MHz off DC and Nyquist")
+
+
+def _phasor(v: np.ndarray, f_hz: float, fs: float) -> complex:
+    """The complex amplitude of the tone at f in v (sample index from 0), Hann-windowed."""
+    n = np.arange(len(v))
+    w = np.hanning(len(v))
+    return complex(2 * np.sum(w * v * np.exp(-2j * np.pi * f_hz * n / fs)) / w.sum())
+
+
+@dataclass
+class LockinSweep:
+    freqs_hz: np.ndarray
+    ratio: np.ndarray               # meas / ref, complex
+    ref_v: np.ndarray               # |ref|
+    meas_channel: int
+    ref_channel: int
+
+    def describe(self) -> str:
+        return (f"lock-in: {len(self.freqs_hz)} points {self.freqs_hz.min() / 1e6:.3f}-{self.freqs_hz.max() / 1e6:.3f} MHz, "
+                f"|m| {np.abs(self.ratio).min():.4f}-{np.abs(self.ratio).max():.4f}, ref {self.ref_v.mean() * 1e3:.1f} mV")
+
+
+def lockin_sweep(ad3: Any, freqs_hz: list[float], amplitude_v: float = 0.2, meas_channel: int = 0,
+                 ref_channel: int | None = None, dwell_s: float = 0.5e-3, range_v: float = 2.0,
+                 settle_s: float = 1e-3) -> LockinSweep:
+    """W1 a sine at each frequency; the complex ratio of ``meas_channel`` to ``ref_channel`` (default:
+    W1's on-device loopback), sampled together, so W1's phase and the record's start cancel."""
+    if ref_channel is None:
+        ref_channel = rec.w1_loopback_channel(ad3.dwf, ad3.hdwf)
+    chans = tuple(sorted({meas_channel, ref_channel}))
+    sleep = getattr(ad3, "_sleep", time.sleep)
+    ratios, refs = [], []
+    try:
+        for f in freqs_hz:
+            w1_sine(ad3, f, amplitude_v)
+            sleep(settle_s)
+            r = rec.Recorder(ad3)
+            st = r.configure(seconds=dwell_s, divider=lockin_divider(f), channels=chans, range_v=range_v)
+            r.start(st)
+            r.wait()
+            a = _phasor(r.raw(ref_channel), f, st.fs_hz)
+            b = _phasor(r.raw(meas_channel), f, st.fs_hz)
+            ratios.append(b / a)
+            refs.append(abs(a))
+    finally:
+        ad3.safe_state()
+    return LockinSweep(np.asarray(freqs_hz, float), np.array(ratios), np.array(refs), meas_channel, ref_channel)
+
+
+@dataclass
+class OSLCal:
+    """The one-port error terms at each frequency, from open, short and load at the port:
+    m = e00 + e10e01 G / (1 - e11 G)."""
+    freqs_hz: np.ndarray
+    e00: np.ndarray
+    e11: np.ndarray
+    e10e01: np.ndarray
+
+    @staticmethod
+    def from_standards(freqs_hz: np.ndarray, m_open: np.ndarray, m_short: np.ndarray, m_load: np.ndarray) -> "OSLCal":
+        e00 = np.asarray(m_load, complex)
+        mo, ms = np.asarray(m_open, complex) - e00, np.asarray(m_short, complex) - e00
+        e11 = (mo + ms) / (mo - ms)
+        t = mo * (1 - e11)
+        return OSLCal(np.asarray(freqs_hz, float), e00, e11, t)
+
+    def correct(self, m: np.ndarray) -> np.ndarray:
+        d = np.asarray(m, complex) - self.e00
+        return d / (self.e10e01 + self.e11 * d)
+
+    def save(self, path: str) -> None:
+        np.savez(path, freqs_hz=self.freqs_hz, e00=self.e00, e11=self.e11, e10e01=self.e10e01)
+
+    @staticmethod
+    def load(path: str) -> "OSLCal":
+        z = np.load(path)
+        return OSLCal(z["freqs_hz"], z["e00"], z["e11"], z["e10e01"])
+
+
+@dataclass
+class S11Sweep:
+    freqs_hz: np.ndarray
+    s11: np.ndarray
+    z0_ohm: float
+    f0_hz: float
+    calibrated: bool
+
+    @property
+    def s11_db(self) -> np.ndarray:
+        return 20 * np.log10(np.maximum(np.abs(self.s11), 1e-12))
+
+    @property
+    def z_ohm(self) -> np.ndarray:
+        return self.z0_ohm * (1 + self.s11) / (1 - self.s11)
+
+    @property
+    def f_min_hz(self) -> float:
+        return float(self.freqs_hz[int(np.argmin(np.abs(self.s11)))])
+
+    def at(self, f_hz: float) -> complex:
+        return complex(np.interp(f_hz, self.freqs_hz, self.s11.real) + 1j * np.interp(f_hz, self.freqs_hz, self.s11.imag))
+
+    def describe(self) -> str:
+        g = self.at(self.f0_hz)
+        z = self.z0_ohm * (1 + g) / (1 - g)
+        i = int(np.argmin(np.abs(self.s11)))
+        hint = ""
+        if abs(self.f_min_hz - self.f0_hz) > 2 * (self.freqs_hz[1] - self.freqs_hz[0]):
+            hint = ("; the match sits above f0: add tuning capacitance (C1's trimmer up)" if self.f_min_hz > self.f0_hz
+                    else "; the match sits below f0: take tuning capacitance off (C1's trimmer down)")
+        return (f"S11{'' if self.calibrated else ' (UNCALIBRATED)'}: best {self.s11_db[i]:.1f} dB at {self.f_min_hz / 1e6:.4f} MHz; "
+                f"at f0 = {self.f0_hz / 1e6:.4f} MHz {20 * math.log10(max(abs(g), 1e-12)):.1f} dB, Z = {z.real:.1f} "
+                f"{'+' if z.imag >= 0 else '-'} j{abs(z.imag):.1f} ohm{hint}")
+
+
+def s11_sweep(ad3: Any, freqs_hz: list[float], cal: OSLCal | None, f0_hz: float = 18.292e6, z0_ohm: float = 50.0,
+              **lockin: Any) -> S11Sweep:
+    """The port's reflection through the fixture, corrected by ``cal`` (measured at the same
+    frequencies).  Without a calibration the raw ratio is returned, labelled as such."""
+    sw = lockin_sweep(ad3, freqs_hz, **lockin)
+    if cal is not None and (len(cal.freqs_hz) != len(sw.freqs_hz) or not np.allclose(cal.freqs_hz, sw.freqs_hz)):
+        raise ValueError("the calibration was measured at other frequencies")
+    s = cal.correct(sw.ratio) if cal is not None else sw.ratio
+    return S11Sweep(sw.freqs_hz, s, z0_ohm, f0_hz, cal is not None)
+
+
+def probe_s11(freqs_hz: np.ndarray, l_h: float = 330e-9, q: float = 50.0, c1_f: float = 208e-12, c2_f: float = 47e-12,
+              z0_ohm: float = 50.0) -> np.ndarray:
+    """The rev-3 probe's S11 at the 50 ohm port as a model: the coil (L, Q) with C1 across it, a C2
+    in series in each leg (balanced, 100 ohm), then the 1:2 balun to 50 ohm (RF doc sections 7.4, 8)."""
+    w = 2 * np.pi * np.asarray(freqs_hz, float)
+    zl = 1j * w * l_h + w * l_h / q
+    ztank = 1 / (1 / zl + 1j * w * c1_f)
+    zbal = ztank + 2 / (1j * w * c2_f)
+    z = zbal / 2
+    return (z - z0_ohm) / (z + z0_ohm)
+
+
+# ------------------------------------------------------------------ pictures
+def plot(result: Any, path: str, title: str = "") -> None:
+    """A quick figure of any of the four results (needs matplotlib)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    if isinstance(result, S11Sweep):
+        fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4.2), dpi=120)
+        a1.plot(result.freqs_hz / 1e6, result.s11_db)
+        a1.axvline(result.f0_hz / 1e6, color="r", ls=":", lw=1)
+        a1.set_xlabel("f (MHz)")
+        a1.set_ylabel("|S11| (dB)")
+        a1.grid(alpha=0.3)
+        t = np.linspace(0, 2 * np.pi, 200)
+        a2.plot(np.cos(t), np.sin(t), "k", lw=0.6)
+        a2.plot(result.s11.real, result.s11.imag)
+        g = result.at(result.f0_hz)
+        a2.plot(g.real, g.imag, "ro", ms=4)
+        a2.set_aspect("equal")
+        a2.set_xlim(-1.05, 1.05)
+        a2.set_ylim(-1.05, 1.05)
+        a2.set_title("reflection plane", fontsize=9)
+    else:
+        fig, a1 = plt.subplots(figsize=(6.4, 4.2), dpi=120)
+        if isinstance(result, FrequencySweep):
+            o = np.argsort(result.f_tx_hz)
+            a1.errorbar(result.f_tx_hz[o] / 1e6, result.amplitude_v[o] * 1e3, result.amplitude_err_v[o] * 1e3, fmt="o-", ms=3)
+            a1.axvline(result.f0_hz / 1e6, color="r", ls=":", lw=1)
+            a1.set_xlabel("f_TX (MHz)")
+            a1.set_ylabel("first echoes (mV)")
+        elif isinstance(result, Nutation):
+            scale = 1e6 if result.mode == "length" else 1.0
+            a1.errorbar(result.values * scale, result.amplitude_v * 1e3, result.amplitude_err_v * 1e3, fmt="o", ms=3)
+            xx = np.linspace(result.values.min(), result.values.max(), 300)
+            a1.plot(xx * scale, result.a_v * np.sin(np.pi * xx / (2 * result.x90)) * 1e3, "-", lw=1)
+            a1.axvline(result.x90 * scale, color="r", ls=":", lw=1)
+            a1.axhline(0, color="k", lw=0.5)
+            a1.set_xlabel({"amplitude": "W1 drive (V)", "excite": "90 gate value", "length": "t90 (us)"}[result.mode])
+            a1.set_ylabel("first echoes (mV)")
+        elif isinstance(result, NoiseSpectrum):
+            a1.semilogy(result.f_rf_hz / 1e6, np.sqrt(result.psd_v2_hz) * 1e9, lw=0.6, label="RX")
+            if result.psd_clamped_v2_hz is not None:
+                a1.semilogy(result.f_rf_hz / 1e6, np.sqrt(result.psd_clamped_v2_hz) * 1e9, lw=0.6, label="RX clamped")
+            a1.axvline(result.f0_hz / 1e6, color="r", ls=":", lw=1)
+            a1.set_xlabel("RF frequency in the zone holding f0 (MHz)")
+            a1.set_ylabel("CH1 (nV/rtHz)")
+            a1.legend(fontsize=8)
+        a1.grid(alpha=0.3)
+    fig.suptitle(title, fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)

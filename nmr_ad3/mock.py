@@ -632,6 +632,19 @@ class MockDWF:
     def _FDwfAnalogInAcquisitionModeSet(self, hdwf: Any, v: Any) -> bool:
         return self._ai_set(hdwf, "mode", _val(v))
 
+    def _FDwfAnalogInBufferSizeSet(self, hdwf: Any, v: Any) -> bool:
+        return self._ai_set(hdwf, "buffer", int(_val(v)))
+
+    def _FDwfAnalogInStatusData(self, hdwf: Any, ch: Any, buf: Any, n: Any) -> bool:
+        """Single mode: the buffer's samples, in volts (as ``_ai_volts`` makes them)."""
+        h = self._h(hdwf)
+        if h is None or not h.ai_run.get("single"):
+            return self._error(0x11, "no single-mode buffer")
+        k = int(_val(n))
+        v = self._ai_volts(h, int(_val(ch)), np.arange(k, dtype=np.int64), h.ai_run["fs"])
+        np.ctypeslib.as_array(buf, shape=(k,))[:] = v
+        return True
+
     def _FDwfAnalogInRecordLengthSet(self, hdwf: Any, v: Any) -> bool:
         return self._ai_set(hdwf, "length_s", float(_val(v)))
 
@@ -656,8 +669,14 @@ class MockDWF:
             h.analog_in.applied = dict(h.analog_in.applied, **h.analog_in.pending)
         if _val(start):
             a = h.analog_in.applied
+            if a.get("mode") == api.ACQMODE_SINGLE:     # one buffer, taken at once (no trigger modelled)
+                fs = float(a.get("fs", self._sysclk()))
+                n = int(a.get("buffer", 8192))
+                h.ai_run = {"single": True, "fs": fs, "n": n, "t_trig": self.clock_s, "t_start": self.clock_s}
+                self.clock_s += n / fs
+                return True
             if a.get("mode") != api.ACQMODE_RECORD:
-                return self._error(0x11, "the mock models record mode only")
+                return self._error(0x11, "the mock models record and single modes only")
             fs = float(a.get("fs", self._sysclk()))
             h.ai_run = {"fs": fs, "expected": int(round(float(a.get("length_s", 0.0)) * fs)), "next": 0,
                         "t_start": self.clock_s, "t_trig": None if a.get("trigger", 0) else self.clock_s,
@@ -687,6 +706,10 @@ class MockDWF:
         r = h.ai_run
         if not r:
             _out(psts, api.DWF_STATE_READY)
+            return True
+        if r.get("single"):
+            self.clock_s += self.ai_poll_s
+            _out(psts, api.DWF_STATE_DONE)
             return True
         # Polling costs device time, except while a record armed on W2's start waits for a W1 the host
         # has not yet re-armed for it: on the device the host's reload takes its own wall-clock time,
