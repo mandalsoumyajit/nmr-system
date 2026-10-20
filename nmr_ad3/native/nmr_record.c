@@ -31,7 +31,7 @@
 #include "dwf.h"
 
 #define NMR_API __declspec(dllexport)
-#define ABI 1
+#define ABI 2
 #define MAX_CH 2
 #define MAX_GAPS 4096
 #define MAX_TAPS 2048
@@ -51,6 +51,8 @@ typedef struct {
 static struct {
     HDWF hdwf;
     int channels, flags;
+    int chan[MAX_CH];                   /* the AnalogIn channel index of each ring (0, 1 real; the
+                                           AWG loopbacks after the real and filter channels) */
     int64_t raw_cap, iq_cap, expected;
     int16_t *raw[MAX_CH];
     float *iq;                          /* interleaved re, im */
@@ -209,8 +211,8 @@ static DWORD WINAPI reader_thread(LPVOID unused) {
         int64_t w = R.written, p = w % R.raw_cap;
         int first = (int)((int64_t)avail < R.raw_cap - p ? avail : R.raw_cap - p);
         for (int c = 0; c < R.channels; c++) {
-            if (!FDwfAnalogInStatusData16(R.hdwf, c, R.raw[c] + p, 0, first)) { set_error("FDwfAnalogInStatusData16", 1); goto out; }
-            if (first < avail && !FDwfAnalogInStatusData16(R.hdwf, c, R.raw[c], first, avail - first)) {
+            if (!FDwfAnalogInStatusData16(R.hdwf, R.chan[c], R.raw[c] + p, 0, first)) { set_error("FDwfAnalogInStatusData16", 1); goto out; }
+            if (first < avail && !FDwfAnalogInStatusData16(R.hdwf, R.chan[c], R.raw[c], first, avail - first)) {
                 set_error("FDwfAnalogInStatusData16", 1); goto out;
             }
         }
@@ -241,10 +243,12 @@ static void *alloc_touched(size_t bytes) {
     return p;
 }
 
-/* raw_cap samples per channel; iq_cap complex outputs.  Kept across scans. */
-NMR_API int nmr_rec_alloc(int channels, int64_t raw_cap, int64_t iq_cap) {
+/* one raw ring of raw_cap samples per AnalogIn channel in idx; iq_cap complex outputs.  Kept across
+ * scans while the sizes do not change. */
+NMR_API int nmr_rec_alloc(int channels, const int *idx, int64_t raw_cap, int64_t iq_cap) {
     if (R.state == ST_STARTING || R.state == ST_ARMED || R.state == ST_RUNNING) return 0;
     if (channels < 1 || channels > MAX_CH || raw_cap < 65536 || iq_cap < 1024) return 0;
+    for (int c = 0; c < channels; c++) R.chan[c] = idx[c];
     if (R.raw_cap == raw_cap && R.iq_cap == iq_cap && R.channels == channels && R.raw[channels - 1]) return 1;
     nmr_rec_free();
     for (int c = 0; c < channels; c++)

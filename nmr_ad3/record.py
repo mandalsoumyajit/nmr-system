@@ -41,7 +41,7 @@ from . import dwf_api as api
 
 NATIVE_DIR = pathlib.Path(__file__).resolve().parent / "native"
 DLL_PATH = NATIVE_DIR / "nmr_record.dll"
-ABI = 1
+ABI = 2
 FIFO_PAGE = 65_536                  # the AD3's record FIFO: slips come in pages of this size
 RAW_RING_MAX = 1 << 29              # samples per channel (1 GiB of int16)
 
@@ -170,7 +170,8 @@ def demod_reference(volts: np.ndarray, n0: int, d: Demod) -> np.ndarray:
 
 def reference_phase(iq: np.ndarray, d: Demod, t0_s: float, t1_s: float) -> float:
     """The carrier phase (rad) of a phase-locked feature between t0 and t1 of a record (an RF pulse's
-    breakthrough): the per-scan reference.  The AD3 starts a record a whole number of 8 ns ticks
+    breakthrough, its carrier feedthrough, or W1's loopback channel demodulated the same way): the
+    per-scan reference.  The AD3 starts a record a whole number of 8 ns ticks
     after the sequence that triggers it, differently every scan (wp4_record_bench: 52.7 deg per tick
     at f0, spread over the full circle), so each scan is rotated by its own reference before
     scans are averaged; the shift is a time shift, so the echo's phase against its pulse is exact."""
@@ -179,6 +180,20 @@ def reference_phase(iq: np.ndarray, d: Demod, t0_s: float, t1_s: float) -> float
     if not sel.any():
         raise RecordError(f"no IQ samples between {t0_s} and {t1_s} s")
     return float(np.angle(iq[sel].sum()))
+
+
+def w1_loopback_channel(dwf: Any, hdwf: Any) -> int:
+    """The AnalogIn index of W1's on-device loopback.  The SDK orders AnalogIn channels as the real
+    inputs, then the FIR/IIR filter channels, then the AWG loopbacks (its AnalogIn_Filter sample);
+    on the bench AD3: 2 real, 2 filter, so W1 is channel 4.  Recorded with CH1 it is each scan's
+    phase reference: CH1 against it held 127.8 deg to 0.2 deg over 12 triggered acquisitions while
+    each acquisition's own start phase moved over the full circle."""
+    real, filt, total = c_int(), c_int(), c_int()
+    api.check(dwf, dwf.FDwfAnalogInChannelCounts(hdwf, byref(real), byref(filt), byref(total)), "FDwfAnalogInChannelCounts")
+    idx = real.value + filt.value
+    if idx >= total.value:
+        raise RecordError(f"no AWG loopback channel ({real.value} real, {filt.value} filter, {total.value} in all)")
+    return idx
 
 
 def configure(dwf: Any, hdwf: Any, seconds: float, divider: int = 15, channels: tuple[int, ...] = (0,),
@@ -193,7 +208,7 @@ def configure(dwf: Any, hdwf: Any, seconds: float, divider: int = 15, channels: 
         chk(dwf.FDwfAnalogInFrequencyInfo(h, byref(c_double()), byref(f)), "FDwfAnalogInFrequencyInfo")
         system_clock_hz = f.value
     chk(dwf.FDwfAnalogInReset(h), "FDwfAnalogInReset")
-    for c in (0, 1):
+    for c in sorted(set((0, 1)) | set(channels)):
         chk(dwf.FDwfAnalogInChannelEnableSet(h, c_int(c), c_int(int(c in channels))), "FDwfAnalogInChannelEnableSet")
     for c in channels:
         chk(dwf.FDwfAnalogInChannelRangeSet(h, c_int(c), c_double(range_v)), "FDwfAnalogInChannelRangeSet")
@@ -285,7 +300,7 @@ class NativeBackend:
             lib = ctypes.CDLL(str(path))
             P_I16, P_F32, P_I64 = POINTER(c_short), POINTER(c_float), POINTER(c_int64)
             sig = {
-                "nmr_rec_abi": ([], c_int), "nmr_rec_alloc": ([c_int, c_int64, c_int64], c_int),
+                "nmr_rec_abi": ([], c_int), "nmr_rec_alloc": ([c_int, POINTER(c_int), c_int64, c_int64], c_int),
                 "nmr_rec_demod_setup": ([c_int, c_double, c_int, P_F32, c_int, c_double, c_double], c_int),
                 "nmr_rec_start": ([c_int, c_int64, c_int], c_int), "nmr_rec_status": ([POINTER(_NativeStatus)], c_int),
                 "nmr_rec_wait": ([c_double], c_int), "nmr_rec_stop": ([], c_int), "nmr_rec_free": ([], None),
@@ -302,9 +317,10 @@ class NativeBackend:
             NativeBackend._lib = lib
         self.lib = NativeBackend._lib
 
-    def alloc(self, channels: int, raw_cap: int, iq_cap: int) -> None:
-        if not self.lib.nmr_rec_alloc(channels, raw_cap, iq_cap):
-            raise RecordError(f"could not allocate {channels} x {raw_cap} raw and {iq_cap} IQ samples")
+    def alloc(self, channels: tuple[int, ...], raw_cap: int, iq_cap: int) -> None:
+        idx = (c_int * len(channels))(*channels)
+        if not self.lib.nmr_rec_alloc(len(channels), idx, raw_cap, iq_cap):
+            raise RecordError(f"could not allocate {len(channels)} x {raw_cap} raw and {iq_cap} IQ samples")
 
     def demod_setup(self, d: Demod, scale: float, offset: float, ring: int = 0) -> None:
         taps = np.ascontiguousarray(d.taps, np.float32)
@@ -374,8 +390,9 @@ class PythonBackend:
         self._threads: list[threading.Thread] = []
         self._demod: tuple[Demod, float, float] | None = None
 
-    def alloc(self, channels: int, raw_cap: int, iq_cap: int) -> None:
-        self.raw = [np.zeros(raw_cap, np.int16) for _ in range(channels)]
+    def alloc(self, channels: tuple[int, ...], raw_cap: int, iq_cap: int) -> None:
+        self.chan = tuple(channels)
+        self.raw = [np.zeros(raw_cap, np.int16) for _ in channels]
         self.iq = np.zeros(iq_cap, np.complex64)
 
     def demod_setup(self, d: Demod, scale: float, offset: float, ring: int = 0) -> None:
@@ -425,13 +442,13 @@ class PythonBackend:
                 w = st["written"]
                 p = w % cap
                 first = min(a, cap - p)
-                for c, ring in enumerate(self.raw):
+                for ci, ring in zip(self.chan, self.raw):
                     seg = ring[p:p + first]
-                    api.check(dwf, dwf.FDwfAnalogInStatusData16(c_int(hdwf), c_int(c), seg.ctypes.data_as(POINTER(c_short)),
+                    api.check(dwf, dwf.FDwfAnalogInStatusData16(c_int(hdwf), c_int(ci), seg.ctypes.data_as(POINTER(c_short)),
                                                                c_int(0), c_int(first)), "FDwfAnalogInStatusData16")
                     if first < a:
                         seg2 = ring[: a - first]
-                        api.check(dwf, dwf.FDwfAnalogInStatusData16(c_int(hdwf), c_int(c), seg2.ctypes.data_as(POINTER(c_short)),
+                        api.check(dwf, dwf.FDwfAnalogInStatusData16(c_int(hdwf), c_int(ci), seg2.ctypes.data_as(POINTER(c_short)),
                                                                    c_int(first), c_int(a - first)), "FDwfAnalogInStatusData16")
                 st["written"] = w + a
             st["state"] = ST_STOPPED if self._stop else ST_DONE
@@ -533,7 +550,7 @@ class Recorder:
         self.settings, self.demod = st, demod
         raw_cap = raw_ring or min(max(st.expected + FIFO_PAGE, FIFO_PAGE), RAW_RING_MAX)
         iq_cap = (st.expected // demod.decim + 1024) if demod else 1024
-        self.backend.alloc(len(st.channels), raw_cap, iq_cap)
+        self.backend.alloc(st.channels, raw_cap, iq_cap)
         flags = F_START | (F_PRIORITY if priority else 0) | (F_MMCSS if mmcss else 0)
         if demod is not None:
             i = st.channels.index(demod.channel)

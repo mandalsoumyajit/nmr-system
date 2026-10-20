@@ -142,6 +142,7 @@ PROTOTYPES: dict[str, tuple[Any, ...]] = {
     "FDwfAnalogInFrequencyGet": (c_int, P_DOUBLE),
     "FDwfAnalogInBufferSizeSet": (c_int, c_int),
     "FDwfAnalogInBufferSizeGet": (c_int, P_INT),
+    "FDwfAnalogInChannelCounts": (c_int, P_INT, P_INT, P_INT),
     "FDwfAnalogInChannelEnableSet": (c_int, c_int, c_int),
     "FDwfAnalogInChannelRangeSet": (c_int, c_int, c_double),
     "FDwfAnalogInChannelRangeGet": (c_int, c_int, P_DOUBLE),

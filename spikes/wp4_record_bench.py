@@ -11,6 +11,10 @@
    whole number of 8 ns ticks after W1, so it lands on a ladder of 360 * f0 / 125 MHz = 52.7 deg.
 4. pc: the same with both AnalogOut and AnalogIn armed on one PC trigger, to see whether a common
    trigger makes the relative start deterministic (it does not).
+5. loopback: W1's on-device loopback (AnalogIn channel 4 on the AD3) recorded with CH1 as each
+   scan's phase reference: triggered two-channel scans at 125/22 = 5.68 MS/s (CH1 against the
+   loopback must hold one phase while each scan's start phase moves), and 60 s two-channel streams
+   at 125/15 and 125/22 against the record link's capacity.
 
     python spikes/wp4_record_bench.py [long_seconds]
 """
@@ -85,6 +89,30 @@ def triggered_scans(ad3: AD3, r: rec.Recorder, n: int, pc: bool) -> dict:
             "phase0_spread_deg": float(np.ptp(np.degrees(np.unwrap(np.radians(np.sort(p0)))))),
             "phase0_mod_tick_deg": sorted(round(float(v), 2) for v in np.mod(p0, tick)),
             "max_phase_change_within_scan_deg": float(np.max(np.abs(within)))}
+
+
+def loopback_scans(ad3: AD3, r: rec.Recorder, lb: int, n: int, divider: int) -> dict:
+    rows = []
+    for _ in range(n):
+        f = w1(ad3, start=False)
+        st = r.configure(seconds=0.2, divider=divider, channels=(0, lb), trigger_source=api.TRIGSRC_ANALOG_OUT_1)
+        d = rec.demod_for(st, f, 0.5e6)
+        r.start(st, d)
+        w1_start(ad3)
+        rp = r.wait(check=False)
+        iq = r.iq()
+        dl = rec.Demod(1, f, st.fs_hz, d.decim, d.taps)
+        ref = rec.demod_reference(r.raw(lb, 0, 2000 * d.decim + len(d.taps)), 0, dl)
+        p1, p0 = np.angle(iq[20:220].mean()), np.angle(ref[20:220].mean())
+        rows.append({"ok": rp.ok, "describe": rp.describe(), "ch1_deg": float(np.degrees(p1)), "loopback_deg": float(np.degrees(p0)),
+                     "ch1_minus_loopback_deg": float(np.degrees(np.angle(np.exp(1j * (p1 - p0))))),
+                     "loopback_amp_V": float(abs(ref[20:220].mean()))})
+        w1_stop(ad3)
+    diff = np.array([x["ch1_minus_loopback_deg"] for x in rows])
+    ch1 = np.array([x["ch1_deg"] for x in rows])
+    return {"divider": divider, "scans": rows, "all_ok": all(x["ok"] for x in rows),
+            "ch1_start_spread_deg": float(np.degrees(np.ptp(np.unwrap(np.radians(np.sort(ch1)))))),
+            "ch1_minus_loopback_spread_deg": float(np.ptp(diff)), "ch1_minus_loopback_mean_deg": float(diff.mean())}
 
 
 def w1_start(ad3: AD3) -> None:
@@ -175,6 +203,22 @@ def main() -> None:
             print(f"{key}: 30 scans all whole {res['all_ok']}; start phase over {res['phase0_spread_deg']:.1f} deg, "
                   f"mod one 8 ns tick: {sorted(set(round(v) for v in res['phase0_mod_tick_deg']))} deg; "
                   f"within a scan at most {res['max_phase_change_within_scan_deg']:.3f} deg")
+        # 5. W1's on-device loopback as the per-scan reference
+        lb = rec.w1_loopback_channel(ad3.dwf, ad3.hdwf)
+        out["loopback"] = {"channel": lb, "scans": loopback_scans(ad3, r, lb, 30, 22), "streams": []}
+        res = out["loopback"]["scans"]
+        print(f"loopback (channel {lb}) at 125/22: 30 scans all whole {res['all_ok']}; CH1 start over "
+              f"{res['ch1_start_spread_deg']:.1f} deg, CH1 - loopback {res['ch1_minus_loopback_mean_deg']:.2f} deg "
+              f"spread {res['ch1_minus_loopback_spread_deg']:.3f} deg")
+        for div in (15, 22):
+            f = w1(ad3, start=True)
+            st = r.configure(seconds=60.0, divider=div, channels=(0, lb))
+            r.start(st, rec.demod_for(st, f, 0.5e6))
+            rp = r.wait(timeout_s=90, check=False)
+            w1_stop(ad3)
+            out["loopback"]["streams"].append({"divider": div, "fs_Hz": st.fs_hz, "ok": rp.ok, "describe": rp.describe(),
+                                               "lost": rp.lost, "corrupted": rp.corrupted, "shortfall": rp.shortfall})
+            print(f"  60 s, CH1 + loopback at 125/{div} = {st.fs_hz / 1e6:.3f} MS/s each: {rp.describe()}")
     OUT.write_text(json.dumps(out, indent=1, default=float) + "\n", encoding="utf-8")
     print("wrote", OUT)
 

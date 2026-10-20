@@ -147,3 +147,21 @@ def test_a_record_triggered_by_w1_waits_armed_for_it():
         assert report.ok
         iq = r.iq()
         assert np.abs(iq[10:]).mean() == pytest.approx(0.2, rel=0.02)
+
+
+def test_w1_loopback_is_found_and_records_beside_ch1_as_the_scans_reference():
+    ad3, dwf = open_mock()
+    with ad3:
+        lb = rec.w1_loopback_channel(ad3.dwf, ad3.hdwf)
+        assert lb == 4                                  # 2 real + 2 filter channels, as the bench AD3
+        w1_sine(ad3, F0, 0.3)
+        w1_start(ad3)
+        r = rec.Recorder(ad3)
+        st = r.configure(seconds=0.01, divider=22, channels=(0, lb))
+        d = rec.demod_for(st, F0, 0.5e6)
+        assert r.record(st, d).ok
+        dl = rec.Demod(1, F0, st.fs_hz, d.decim, d.taps)
+        ref = rec.demod_reference(r.raw(lb, 0, 400 * d.decim + len(d.taps)), 0, dl)
+        iq = r.iq()
+        diff = np.angle(iq[20:300] * np.conj(ref[20:300]))
+        assert np.max(np.abs(diff)) < 1e-3                # the mock's CH1 is W1 itself

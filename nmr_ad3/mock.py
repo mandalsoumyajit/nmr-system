@@ -382,6 +382,14 @@ class MockDWF:
         h.ai_run = {}
         return True
 
+    def _FDwfAnalogInChannelCounts(self, hdwf: Any, preal: Any, pfilter: Any, ptotal: Any) -> bool:
+        if self._h(hdwf) is None:
+            return self._error(0x10, "invalid handle")
+        _out(preal, 2)                  # as the bench AD3: CH1, CH2; two filter channels; W1, W2, V+, V-
+        _out(pfilter, 2)
+        _out(ptotal, 8)
+        return True
+
     def _FDwfAnalogInChannelEnableSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
         return self._ai_set(hdwf, f"ch{_val(ch)}_enable", _val(v))
 
@@ -472,7 +480,8 @@ class MockDWF:
             v = np.zeros(len(n))
             w1 = h.analog_out[0].applied
             node = api.ANALOG_OUT_NODE_CARRIER
-            if ch == 0 and w1.get("running") and w1.get(f"node{node}_func") == api.FUNC_SINE:
+            # CH1 through the bench's loopback cable, and channel 4, W1's on-device loopback
+            if ch in (0, 4) and w1.get("running") and w1.get(f"node{node}_func") == api.FUNC_SINE:
                 t0 = self._ao_started_at.get(0, 0.0) - h.ai_run["t_trig"]
                 f = float(w1.get(f"node{node}_frequency", 1000.0))
                 v = float(w1.get(f"node{node}_amplitude", 0.0)) * np.sin(2 * np.pi * f * (n / fs - t0)) \
