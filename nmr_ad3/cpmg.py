@@ -59,6 +59,16 @@ on-device loopback recorded as a second channel (``loopback``), less the phase e
 with; then by the receiver phase of the cycle step.  Artefacts the cycle does not flip (ring-down,
 the carrier the AM gate leaves, about -69 dBc) cancel in the sum.
 
+**The gate as a program.**  ``gate_program`` lists the run's slot pulses (``SlotPulse``: period,
+slot, role, gate value) and everything else derives from it: the gate, the pulses, where the echoes
+are and their times.  A pulse can sit in any period's 180 slot, but in a 90 slot only in period 0
+(the T/R frames are periodic, so later 90 slots are in RX: ``program_problems``).  The first
+preparation on that grid is a Hahn delay (``hahn_periods`` = m): the first 180 in period m, so
+tau1 = (m + 1/2) tE, its echo at P/4 of period 2m + 1 and the train from there (PGSE's timing;
+docs/Preparation_Acquisition_Sequences.md).  Each cycle step's receiver phase is the first echo's
+coherence pathway's (``pathways``), and ``CPMGSequence.cycle_check`` checks the cycle against
+every pathway that refocuses at the first echoes.
+
 **Processing.**  Each echo is integrated over a window centred on it (``box``: the mean; or
 ``matched``: projected on the averaged echo's own shape); the average is phased so its echoes lie
 on +real (``phase_deg`` says by how much), and its real part is fitted with A exp(-t / T2) (+ C) by
@@ -85,6 +95,7 @@ import numpy as np
 
 from . import dwf_api as api
 from . import hardware as hw
+from . import pathways as pw
 from . import record as rec
 from . import tr_switch as trs
 from .fit import ExpFit, FitError, fit_exponential
@@ -166,6 +177,8 @@ class CPMGParams:
     # the train
     echo_spacing_s: float = 130e-6          # tE = 2 tau
     n_echoes: int = 200
+    hahn_periods: int = 0                   # m > 0: the first 180 comes m periods late, a Hahn-echo delay
+                                            # tau1 = (m + 1/2) tE before the train (PGSE's timing, no lobes)
     # scans
     n_scans: int = 2
     phase_cycle: str = "pap"                # none | pap | cyclops | pap_cyclops
@@ -246,8 +259,54 @@ class TRFrames:
 
 
 @dataclass(frozen=True)
+class SlotPulse:
+    """One pulse of the gate program: which pattern slot plays it, in which period, at what gate
+    value.  The "90" slot is centred at P/4 of every period and the "180" slot at 3P/4; the gate
+    opens one slot's cell in one period."""
+    period: int
+    slot: str                       # "90" or "180"
+    role: str                       # "excite" or "refocus"
+    amplitude: float = 1.0          # the gate value's magnitude
+
+    @property
+    def cell(self) -> int:
+        return 2 * self.period + (0 if self.slot == "90" else 1)
+
+
+def gate_program(p: CPMGParams) -> tuple[tuple[SlotPulse, ...], tuple[int, ...], int]:
+    """(slot pulses, the period of each echo k = 1 .. N, periods in the run) for the parameters.
+
+    Plain CPMG: the 90 in period 0, a 180 in each of periods 0 .. N-1, echo k at P/4 of period k.
+    With a Hahn delay of m periods, the first 180 is in period m, its echo at P/4 of period
+    2m + 1, and the train continues from there: 180s in periods 2m + 1 .. 2m + N - 1, echo k in
+    period 2m + k."""
+    m, n = p.hahn_periods, p.n_echoes
+    program = [SlotPulse(0, "90", "excite"), SlotPulse(m, "180", "refocus")]
+    program += [SlotPulse(2 * m + j, "180", "refocus") for j in range(1, n)]
+    echoes = tuple(2 * m + k for k in range(1, n + 1))
+    return tuple(sorted(program, key=lambda q: q.cell)), echoes, 2 * m + n + 1
+
+
+def program_problems(program: tuple[SlotPulse, ...]) -> list[str]:
+    """What a gate program asks that the T/R frames cannot give.  The frames are periodic: the switch
+    is in TX around every period's 180 slot and in RX over every 90 slot except period 0's, which the
+    one-shot pre-frame covers; a pulse in a later period's 90 slot would never reach the coil."""
+    out = []
+    cells = [q.cell for q in program]
+    if len(set(cells)) != len(cells):
+        out.append("two slot pulses share one gate cell")
+    for q in program:
+        if q.slot == "90" and q.period > 0:
+            out.append(f"a pulse in the 90 slot of period {q.period}: the switch is in RX there (only period 0 has "
+                       "its 90 slot in TX), so an excitation can only open a run")
+        if not 0 < q.amplitude <= 1:
+            out.append(f"slot pulse in period {q.period}: gate value {q.amplitude} is outside (0, 1]")
+    return out
+
+
+@dataclass(frozen=True)
 class Pulse:
-    kind: str                       # "90" or "180"
+    kind: str                       # "90" or "180": the slot that plays it
     period: int
     start_s: float                  # from the run's start
     end_s: float
@@ -276,6 +335,8 @@ class CPMGSequence:
     tr: TRFrames = field(repr=False)
     steps: tuple[CycleStep, ...] = ()
     warnings: tuple[str, ...] = ()
+    program: tuple[SlotPulse, ...] = ()
+    echo_periods: tuple[int, ...] = ()
 
     @property
     def fs(self) -> float:
@@ -291,13 +352,14 @@ class CPMGSequence:
 
     @property
     def echo_centres_s(self) -> np.ndarray:
-        """Echo k = 1 .. N, s from the run's start."""
-        return self.c90_s + self.period_s * np.arange(1, self.params.n_echoes + 1)
+        """Echo k = 1 .. N, s from the run's start: P/4 of its period."""
+        return self.c90_s + self.period_s * np.asarray(self.echo_periods, dtype=np.float64)
 
     @property
     def echo_times_s(self) -> np.ndarray:
-        """Echo k's time after the 90 (k tE): the fit's axis."""
-        return self.period_s * np.arange(1, self.params.n_echoes + 1)
+        """Echo k's time after the 90, the fit's axis: k tE for plain CPMG, 2 tau1 + (k - 1) tE
+        after a Hahn delay."""
+        return self.period_s * np.asarray(self.echo_periods, dtype=np.float64)
 
     def envelope(self, first: int, n: int) -> np.ndarray:
         """A pulse's envelope over its n samples: 1, with raised-cosine edges of ``ramp_s``."""
@@ -322,24 +384,43 @@ class CPMGSequence:
         return out
 
     def gate_for(self, step: CycleStep) -> np.ndarray:
-        """The AM gate for this cycle step: the 90's cell (and the synthetic echoes) carry its sign."""
+        """The AM gate for this cycle step: the excitation's cell, and the synthetic echoes in the 90
+        slot's cells, carry its sign."""
         g = self.gate.copy()
         if step.invert_90:
             g[0::2] = -g[0::2]
         return g
 
     def pulses(self, step: CycleStep) -> list[Pulse]:
-        """Every pulse the run plays, after the gate."""
+        """Every pulse the run plays, from the gate program, in time order."""
         out = []
-        gate = self.gate_for(step)
-        for per in range(self.n_periods):
-            for (first, n), half, a, phi, kind in ((self.p90, 0, self.params.a90, step.pattern90_deg, "90"),
-                                                   (self.p180, 1, self.params.a180, step.phase180_deg, "180")):
-                g = gate[2 * per + half]
-                if g == 0 or (kind == "90" and per > 0):
-                    continue
-                t0 = per * self.period_s + first / self.fs
-                out.append(Pulse(kind, per, t0, t0 + n / self.fs, a * abs(g), phi + (180.0 if g < 0 else 0.0)))
+        for q in self.program:
+            first, n = self.p90 if q.slot == "90" else self.p180
+            a = self.params.a90 if q.slot == "90" else self.params.a180
+            phi = step.pattern90_deg if q.slot == "90" else step.phase180_deg
+            if q.slot == "90" and step.invert_90:
+                phi += 180.0
+            t0 = q.period * self.period_s + first / self.fs
+            out.append(Pulse(q.slot, q.period, t0, t0 + n / self.fs, a * q.amplitude, phi % 360.0))
+        return out
+
+    def cycle_check(self, n_echoes: int = 3) -> list[pw.CycleCheck]:
+        """The phase cycle against the coherence pathways of the first echoes (``pathways``): every
+        pathway from the excitation that refocuses at an echo must survive whole; every other one,
+        and two pseudo-pathways (an instrumental offset, and W1's AM leak of the muted 90 slot, which
+        follows that slot's pattern phase but not its gate sign), should cancel."""
+        out = []
+        steps_pulses = [self.pulses(st) for st in self.steps]
+        rx = [st.receiver_deg for st in self.steps]
+        pseudo = {"an instrumental offset": [0.0] * len(self.steps),
+                  "W1's AM leak of the muted 90 slot": [st.pattern90_deg for st in self.steps]}
+        for k in range(1, min(n_echoes, len(self.echo_periods)) + 1):
+            before = self.echo_centres_s[k - 1]
+            idx = [i for i, q in enumerate(steps_pulses[0]) if q.centre_s < before]
+            times = tuple(steps_pulses[0][i].centre_s for i in idx)
+            phases = [tuple(sp[i].phase_deg for i in idx) for sp in steps_pulses]
+            out.append(pw.check_cycle(phases, times, pw.cpmg_orders(len(idx) - 1), rx=rx, pseudo=pseudo,
+                                      also_wanted=pw.cpmg_wanted, time_tol_s=self.params.window / 2))
         return out
 
     def summary(self) -> dict:
@@ -347,7 +428,8 @@ class CPMGSequence:
         return {
             "f0_hz": p.f0_hz, "f_tx_hz": self.f_tx_hz, "f_tx_offset_hz": self.f_tx_hz - p.f0_hz,
             "echo_spacing_s": self.period_s, "samples_per_period": self.samples_per_period,
-            "cycles_per_period": self.cycles_per_period, "n_echoes": p.n_echoes, "run_s": self.run_s,
+            "cycles_per_period": self.cycles_per_period, "n_echoes": p.n_echoes, "hahn_periods": p.hahn_periods,
+            "first_echo_s": float(self.echo_times_s[0]), "run_s": self.run_s,
             "t90_s": self.p90[1] / self.fs, "t180_s": self.p180[1] / self.fs, "gate_points": len(self.gate),
             "do_divider": self.tr.divider, "do_bits_per_period": self.tr.bits_per_period,
             "tx_edge_before_180_s": self.p180[0] / self.fs - self.tr.tx_edge_s - DO_LATENCY_S,
@@ -357,11 +439,12 @@ class CPMGSequence:
 
 
 def cycle_steps(p: CPMGParams) -> tuple[CycleStep, ...]:
-    out = []
-    for rot, inv in PHASE_CYCLES[p.phase_cycle]:
-        out.append(CycleStep(rot, inv, (rot + (180.0 if inv else 0.0)) % 360.0,
-                             (rot + p.refocus_phase_deg) % 360.0, (rot + (180.0 if inv else 0.0)) % 360.0))
-    return tuple(out)
+    """The cycle's steps, each with the receiver phase the first echo's coherence pathway gives it
+    (the excitation to p = +1, the refocusing to p = -1: -phi90 + 2 phi180, relative to step 0)."""
+    cyc = PHASE_CYCLES[p.phase_cycle]
+    phases = [((rot + (180.0 if inv else 0.0)) % 360.0, (rot + p.refocus_phase_deg) % 360.0) for rot, inv in cyc]
+    rx = pw.receiver_phases(phases, pw.cpmg_orders(1))
+    return tuple(CycleStep(rot, inv, ph[0], ph[1], r) for (rot, inv), ph, r in zip(cyc, phases, rx))
 
 
 def _fir_half_s(p: CPMGParams, fs_ai: float) -> float:
@@ -386,10 +469,12 @@ def check(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> tuple[lis
         probs.append(f"integration {p.integration!r} is not box or matched")
     if p.n_echoes < 1:
         probs.append("n_echoes must be at least 1")
+    if p.hahn_periods < 0:
+        probs.append("hahn_periods must be 0 or more")
+        return probs, warns, d
     ncyc = len(PHASE_CYCLES[p.phase_cycle])
-    if not any(inv for _, inv in PHASE_CYCLES[p.phase_cycle]):
-        warns.append(f"phase_cycle {p.phase_cycle!r} has no PAP: the AM gate's leak of the muted 90 (-69 dBc) "
-                     "stays on every echo")
+    # (the phase cycle itself is checked against the coherence pathways once the program is built:
+    # compile_cpmg, CPMGSequence.cycle_check)
     if p.n_scans < 1 or p.n_scans % ncyc:
         probs.append(f"n_scans = {p.n_scans} is not a whole number of {p.phase_cycle} cycles ({ncyc} steps)")
     for name, a in (("a90", p.a90), ("a180", p.a180)):
@@ -421,9 +506,12 @@ def check(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> tuple[lis
                      f"({limits.carrier_samples / fs * 1e6:.1f} us) in this buffer configuration")
     if mdo > limits.do_bits:
         probs.append(f"a period is {mdo} DigitalOut bits at divider {div}; the buffer holds {limits.do_bits}")
-    n_periods = p.n_echoes + 1
+    program, echo_periods, n_periods = gate_program(p)
+    probs += program_problems(program)
+    d.update(program=program, echo_periods=echo_periods)
     if 2 * n_periods > limits.am_samples:
-        probs.append(f"{p.n_echoes} echoes need {2 * n_periods} gate points; the AM node holds {limits.am_samples} "
+        probs.append(f"{p.n_echoes} echoes after a {p.hahn_periods}-period Hahn delay need {2 * n_periods} gate points; "
+                     f"the AM node holds {limits.am_samples} "
                      f"(at most {limits.am_samples // 2 - 1} echoes)")
 
     cyc = int(round(p.f0_hz * period))
@@ -535,11 +623,11 @@ def compile_cpmg(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> CP
     n_periods = d["n_periods"]
 
     gate = np.zeros(2 * n_periods)
-    gate[0] = 1.0                                   # the 90
-    gate[1:2 * n_periods - 1:2] = 1.0               # the 180s, periods 0 .. N-1
-    if p.synthetic_echo > 0:
-        k = np.arange(1, n_periods)
-        gate[2 * k] = p.synthetic_echo * np.exp(-k * d["period"] / p.synthetic_t2_s)
+    for q in d["program"]:
+        gate[q.cell] = q.amplitude
+    if p.synthetic_echo > 0:                        # the 90 slot replays the excitation where each echo is
+        j = np.asarray(d["echo_periods"])
+        gate[2 * j] = p.synthetic_echo * np.exp(-j * d["period"] / p.synthetic_t2_s)
 
     # one period of the T/R lines
     cs, sclk, sdi, tg = np.ones(mdo, np.uint8), np.zeros(mdo, np.uint8), np.zeros(mdo, np.uint8), np.zeros(mdo, np.uint8)
@@ -554,8 +642,22 @@ def compile_cpmg(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> CP
     fdo = d["fdo"]
     tr = TRFrames(div, mdo, {"AD3_SPI_CS": cs, "AD3_SPI_SCLK": sclk, "AD3_SPI_SDI": sdi, "AD3_TR_GATE": tg}, pre,
                   d["r_tx"] / fdo, d["r_rx"] / fdo, d["clamp_off"] / fdo, (d["r_tx"] - nf) / fdo, (d["r_rx"] - nf) / fdo)
-    return CPMGSequence(p, limits, m, d["period"], d["f_tx"], d["cycles"], n_periods, d["run"], d["run"] + p.tail_s,
-                        d["p90"], d["p180"], gate, tr, cycle_steps(p), tuple(warns))
+    seq = CPMGSequence(p, limits, m, d["period"], d["f_tx"], d["cycles"], n_periods, d["run"], d["run"] + p.tail_s,
+                       d["p90"], d["p180"], gate, tr, cycle_steps(p), tuple(warns), d["program"], d["echo_periods"])
+    # the phase cycle against the first echoes' coherence pathways: losing signal is a problem, keeping
+    # an offset or W1's AM leak a warning (a cycle with no PAP step keeps the leak)
+    lost, kept = [], {}
+    pap = any(inv for _, inv in PHASE_CYCLES[p.phase_cycle])
+    for k, chk in enumerate(seq.cycle_check(), 1):
+        named = {sv.name for sv in chk.survivors}
+        lost += [f"echo {k}: {msg}" for msg in chk.problems if not any(n in msg for n in named)]
+        for sv in chk.survivors:
+            kept[sv.name] = max(kept.get(sv.name, 0.0), sv.weight)
+    if lost:
+        raise SequenceError(lost)
+    cyc = [f"phase_cycle {p.phase_cycle!r} keeps {w:.2f} of {name} on the echoes" + ("" if pap else ": it has no PAP step")
+           for name, w in kept.items()]
+    return replace(seq, warnings=tuple(warns) + tuple(cyc))
 
 
 # ------------------------------------------------------------------ the instruments

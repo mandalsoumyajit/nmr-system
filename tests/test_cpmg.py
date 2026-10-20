@@ -12,6 +12,7 @@ import pytest
 
 from nmr_ad3 import AD3
 from nmr_ad3 import cpmg
+from nmr_ad3 import pathways as pw
 from nmr_ad3 import dwf_api as api
 from nmr_ad3 import hardware as hw
 from nmr_ad3 import record as rec
@@ -288,4 +289,60 @@ def test_pap_inverts_the_90_by_its_gate_so_the_am_leak_of_the_muted_90_cancels()
         ad3.close()
     assert fits["pap"] == pytest.approx(20e-3, rel=0.01)
     assert fits["cyclops"] > 20e-3 * 1.05
-    assert "no PAP" in " ".join(cpmg.check(cpmg.CPMGParams(phase_cycle="cyclops", n_scans=4))[1])
+    warns = " ".join(cpmg.compile_cpmg(cpmg.CPMGParams(phase_cycle="cyclops", n_scans=4)).warnings)
+    assert "no PAP" in warns and "AM leak" in warns
+    assert not any("keeps" in w for w in cpmg.compile_cpmg(cpmg.CPMGParams(phase_cycle="pap_cyclops", n_scans=8)).warnings)
+
+
+# --- the gate program and the first on-grid preparation ---------------------------------------
+def test_the_receiver_phase_comes_from_the_pathway_and_equals_the_old_rule():
+    for cyc, n in (("none", 1), ("pap", 2), ("cyclops", 4), ("pap_cyclops", 8)):
+        for st in cpmg.cycle_steps(cpmg.CPMGParams(phase_cycle=cyc, n_scans=n)):
+            assert st.receiver_deg == pytest.approx((st.rotation_deg + (180 if st.invert_90 else 0)) % 360)
+
+
+def test_the_program_refuses_what_the_tr_frames_cannot_give():
+    ok = (cpmg.SlotPulse(0, "90", "excite"), cpmg.SlotPulse(0, "180", "refocus"))
+    assert cpmg.program_problems(ok) == []
+    late = ok + (cpmg.SlotPulse(3, "90", "excite"),)
+    assert any("RX there" in m for m in cpmg.program_problems(late))
+    assert any("share one gate cell" in m for m in cpmg.program_problems(ok + (cpmg.SlotPulse(0, "180", "refocus"),)))
+
+
+def test_a_hahn_delay_puts_the_first_echo_at_two_tau1_and_the_train_after_it():
+    m, n = 40, 30
+    seq = cpmg.compile_cpmg(cpmg.CPMGParams(n_echoes=n, hahn_periods=m, synthetic_echo=0.5))
+    P = seq.period_s
+    assert seq.n_periods == 2 * m + n + 1 and len(seq.gate) == 2 * seq.n_periods
+    tau1 = (m + 0.5) * P
+    assert seq.echo_times_s[0] == pytest.approx(2 * tau1 + P / 2 - P / 2, abs=1e-12)          # 2 tau1 = (2m + 1) P
+    assert np.allclose(np.diff(seq.echo_times_s), P)
+    pulses = seq.pulses(seq.steps[0])
+    assert [q.period for q in pulses[:3]] == [0, m, 2 * m + 1] and pulses[1].kind == "180"
+    assert pulses[1].centre_s - pulses[0].centre_s == pytest.approx(tau1, abs=8e-9)
+    # every echo is where its coherence pathway refocuses
+    for k in (1, 2, 3):
+        before = [q for q in pulses if q.centre_s < seq.echo_centres_s[k - 1]]
+        t = pw.refocus_time(tuple(q.centre_s for q in before), pw.cpmg_orders(len(before) - 1))
+        assert t == pytest.approx(seq.echo_centres_s[k - 1], abs=10e-9)
+    # the gate: the delay periods closed, synthetic echoes only in the echoes' 90 cells
+    g = seq.gate
+    assert g[0] == 1 and g[2 * m + 1] == 1 and not g[1:2 * m + 1:2].any() and not g[2 * m + 3:4 * m + 2:2].any()
+    assert np.flatnonzero(g[2::2]).tolist() == [j - 1 for j in seq.echo_periods]
+    assert all(c.ok for c in seq.cycle_check())
+
+
+def test_the_hahn_delay_spends_the_gate_budget():
+    with pytest.raises(cpmg.SequenceError, match="Hahn delay need"):
+        cpmg.compile_cpmg(cpmg.CPMGParams(n_echoes=900, hahn_periods=100))
+
+
+def test_cpmg_after_a_hahn_delay_end_to_end():
+    ad3, dwf = open_mock(ai_start_jitter_ticks=7, ai_noise_v=2e-3, ai_loop_gain=0.5)
+    p = cpmg.CPMGParams(tx_amplitude_v=0.4, n_echoes=150, n_scans=4, phase_cycle="pap", hahn_periods=40,
+                        synthetic_echo=0.5, synthetic_t2_s=20e-3, ramp_s=0.8e-6)
+    res = cpmg.run_cpmg(ad3, p)
+    assert res.echo_times_s[0] == pytest.approx(81 * res.sequence["echo_spacing_s"])
+    assert res.fit.t_s == pytest.approx(20e-3, abs=max(4 * res.fit.t_err_s, 1e-4))
+    assert all(c.ok for c in res.pulse_checks), [c.problems for c in res.pulse_checks]
+    ad3.close()

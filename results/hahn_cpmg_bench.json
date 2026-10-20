@@ -1,0 +1,190 @@
+{
+ "date": "2026-10-20 13:12",
+ "base": {
+  "tx_amplitude_v": 0.4,
+  "ramp_s": 8e-07,
+  "synthetic_echo": 0.5,
+  "synthetic_t2_s": 0.02,
+  "repetition_s": 0.25,
+  "n_echoes": 300,
+  "n_scans": 8,
+  "phase_cycle": "pap_cyclops",
+  "max_retries": 4
+ },
+ "runs": [
+  {
+   "hahn_periods": 0,
+   "first_echo_s": 0.000130048,
+   "t2_fit_s": 0.019893004908520147,
+   "t2_err_s": 1.4024717252140322e-05,
+   "amplitude_v": 0.11032964217778991,
+   "snr": 394.8416347935958,
+   "noise_v": 0.0002773957403661727,
+   "attempts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "pulse_check_ok": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "max_phase_err_deg": 0.28716993311905453,
+   "max_centre_err_ns": 95.73528556993013,
+   "checked_pulse_periods": [
+    0,
+    0,
+    1,
+    2,
+    3,
+    299
+   ],
+   "cycle_check": [
+    {
+     "wanted": 1.0,
+     "pathways_checked": 0,
+     "ok": true
+    },
+    {
+     "wanted": 1.0,
+     "pathways_checked": 1,
+     "ok": true
+    },
+    {
+     "wanted": 1.0,
+     "pathways_checked": 4,
+     "ok": true
+    }
+   ],
+   "warnings": [],
+   "describe": "CPMG: 300 echoes at tE 130.048 us, f_TX 18.293246 MHz (+1246 Hz from f0), 8 scans (pap_cyclops)\nfirst echo 109.527 mV, noise 0.2774 mV rms per echo (SNR 394.8), phased by -0.1 deg\nT2 fit: A = 0.1103 +- 4.8e-05, T = 19.89 +- 0.014 ms (300 points, residual rms 0.00016)\npulse check: 8 of 8 scans as programmed"
+  },
+  {
+   "hahn_periods": 10,
+   "first_echo_s": 0.002731008,
+   "t2_fit_s": 0.019879952383547724,
+   "t2_err_s": 1.596100738806921e-05,
+   "amplitude_v": 0.11061272731827493,
+   "snr": 346.5733274232094,
+   "noise_v": 0.000277874755553492,
+   "attempts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "pulse_check_ok": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "max_phase_err_deg": 0.2177927767538316,
+   "max_centre_err_ns": 112.31846486314502,
+   "checked_pulse_periods": [
+    0,
+    10,
+    21,
+    22,
+    23,
+    319
+   ],
+   "cycle_check": [
+    {
+     "wanted": 1.0,
+     "pathways_checked": 0,
+     "ok": true
+    },
+    {
+     "wanted": 1.0,
+     "pathways_checked": 0,
+     "ok": true
+    },
+    {
+     "wanted": 1.0,
+     "pathways_checked": 1,
+     "ok": true
+    }
+   ],
+   "warnings": [],
+   "describe": "CPMG: 300 echoes at tE 130.048 us, f_TX 18.293246 MHz (+1246 Hz from f0), 8 scans (pap_cyclops)\nfirst echo 96.304 mV, noise 0.2779 mV rms per echo (SNR 346.6), phased by -0.2 deg\nT2 fit: A = 0.1106 +- 6.4e-05, T = 19.88 +- 0.016 ms (300 points, residual rms 0.000162)\npulse check: 8 of 8 scans as programmed"
+  },
+  {
+   "hahn_periods": 40,
+   "first_echo_s": 0.010533888000000002,
+   "t2_fit_s": 0.019853878161341515,
+   "t2_err_s": 1.9625294931950108e-05,
+   "amplitude_v": 0.11083760090943023,
+   "snr": 281.6325587486539,
+   "noise_v": 0.00023137063073925195,
+   "attempts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "pulse_check_ok": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "max_phase_err_deg": 0.3520227380585931,
+   "max_centre_err_ns": 117.31965897116697,
+   "checked_pulse_periods": [
+    0,
+    40,
+    81,
+    82,
+    83,
+    379
+   ],
+   "cycle_check": [
+    {
+     "wanted": 1.0,
+     "pathways_checked": 0,
+     "ok": true
+    },
+    {
+     "wanted": 1.0,
+     "pathways_checked": 0,
+     "ok": true
+    },
+    {
+     "wanted": 1.0,
+     "pathways_checked": 1,
+     "ok": true
+    }
+   ],
+   "warnings": [],
+   "describe": "CPMG: 300 echoes at tE 130.048 us, f_TX 18.293246 MHz (+1246 Hz from f0), 8 scans (pap_cyclops)\nfirst echo 65.162 mV, noise 0.2314 mV rms per echo (SNR 281.6), phased by -0.4 deg\nT2 fit: A = 0.1108 +- 0.00012, T = 19.85 +- 0.02 ms (300 points, residual rms 0.000164)\npulse check: 8 of 8 scans as programmed"
+  }
+ ]
+}
