@@ -1,0 +1,227 @@
+{
+ "board": "NMR_Probe_Main",
+ "board_sha256": "98c5cfc9223cfa7cde6b23ca7a33cbab16dd781741e3f92aaa96eb44fbc4acd5",
+ "board_sha256_note": "sha256 of the .kicad_pcb with line endings normalised, as in assembly-validation.json",
+ "title": "NMR probe, main board",
+ "kicad": "10.0.6",
+ "board_size_mm": {
+  "width": 96.0,
+  "height": 36.0,
+  "thickness": 0.8
+ },
+ "format": {
+  "gerber": "Gerber X2, metric (mm), format 4.6, absolute, leading zeros omitted; silkscreen clipped against solder-mask openings",
+  "drill": "Excellon, metric (mm), decimal, absolute, unmirrored, PTH and NPTH in separate files"
+ },
+ "origin": "KiCad absolute origin, +Y up (Y negative), NOT the drill/place file origin: the frame of assembly/NMR_Probe_Main_CPL-JLCPCB.csv",
+ "creation_date": "KiCad's export-time stamps set to 2026-10-19T00:00:00+00:00 (pcbgen.project.DATE, the board revision date) so a rebuild of the same board writes the same bytes",
+ "layers": [
+  {
+   "file": "NMR_Probe_Main-F_Paste.gtp",
+   "function": "SolderPaste,Top",
+   "what": "top paste (SMT stencil only)"
+  },
+  {
+   "file": "NMR_Probe_Main-F_Silkscreen.gto",
+   "function": "Legend,Top",
+   "what": "top silkscreen"
+  },
+  {
+   "file": "NMR_Probe_Main-F_Mask.gts",
+   "function": "SolderMask,Top",
+   "what": "top solder mask"
+  },
+  {
+   "file": "NMR_Probe_Main-F_Cu.gtl",
+   "function": "Copper,L1,Top",
+   "what": "L1 top copper",
+   "layer": "F.Cu",
+   "zones": [
+    "GND_AFE"
+   ]
+  },
+  {
+   "file": "NMR_Probe_Main-In1_Cu.g1",
+   "function": "Copper,L2,Inr",
+   "what": "L2 inner copper",
+   "layer": "In1.Cu",
+   "zones": [
+    "GND_AFE"
+   ]
+  },
+  {
+   "file": "NMR_Probe_Main-In2_Cu.g2",
+   "function": "Copper,L3,Inr",
+   "what": "L3 inner copper",
+   "layer": "In2.Cu",
+   "zones": [
+    "+12V_AFE",
+    "-12V_AFE"
+   ]
+  },
+  {
+   "file": "NMR_Probe_Main-B_Cu.gbl",
+   "function": "Copper,L4,Bot",
+   "what": "L4 bottom copper",
+   "layer": "B.Cu",
+   "zones": [
+    "+5V_AFE"
+   ]
+  },
+  {
+   "file": "NMR_Probe_Main-B_Mask.gbs",
+   "function": "SolderMask,Bot",
+   "what": "bottom solder mask"
+  },
+  {
+   "file": "NMR_Probe_Main-B_Silkscreen.gbo",
+   "function": "Legend,Bot",
+   "what": "bottom silkscreen"
+  },
+  {
+   "file": "NMR_Probe_Main-B_Paste.gbp",
+   "function": "SolderPaste,Bot",
+   "what": "bottom paste (SMT stencil only)"
+  },
+  {
+   "file": "NMR_Probe_Main-Edge_Cuts.gm1",
+   "function": "Profile",
+   "what": "board outline"
+  }
+ ],
+ "drill_counts": {
+  "NMR_Probe_Main-PTH.drl": 164,
+  "NMR_Probe_Main-NPTH.drl": 0
+ },
+ "drills": {
+  "NMR_Probe_Main-PTH.drl": {
+   "plated": true,
+   "holes": 164,
+   "slots": 0,
+   "by_diameter": [
+    {
+     "diameter_mm": 0.2,
+     "function": "ViaDrill",
+     "count": 10
+    },
+    {
+     "diameter_mm": 0.25,
+     "function": "ViaDrill",
+     "count": 7
+    },
+    {
+     "diameter_mm": 0.3,
+     "function": "ViaDrill",
+     "count": 69
+    },
+    {
+     "diameter_mm": 0.4,
+     "function": "ComponentDrill",
+     "count": 32
+    },
+    {
+     "diameter_mm": 0.4,
+     "function": "ViaDrill",
+     "count": 2
+    },
+    {
+     "diameter_mm": 0.5,
+     "function": "ViaDrill",
+     "count": 5
+    },
+    {
+     "diameter_mm": 0.7,
+     "function": "ComponentDrill",
+     "count": 6
+    },
+    {
+     "diameter_mm": 1.0,
+     "function": "ComponentDrill",
+     "count": 12
+    },
+    {
+     "diameter_mm": 1.3,
+     "function": "ComponentDrill",
+     "count": 2
+    },
+    {
+     "diameter_mm": 1.5,
+     "function": "ComponentDrill",
+     "count": 3
+    },
+    {
+     "diameter_mm": 1.7,
+     "function": "ComponentDrill",
+     "count": 12
+    },
+    {
+     "diameter_mm": 2.2,
+     "function": "ComponentDrill",
+     "count": 4
+    }
+   ],
+   "positions_checked": 164
+  },
+  "NMR_Probe_Main-NPTH.drl": {
+   "plated": false,
+   "holes": 0,
+   "slots": 0,
+   "by_diameter": [],
+   "positions_checked": 0
+  }
+ },
+ "outline_check": {
+  "board_vertices": 32,
+  "found": 32,
+  "extent_mm": {
+   "x": [
+    86.0,
+    182.0
+   ],
+   "y": [
+    -118.0,
+    -81.999995
+   ]
+  }
+ },
+ "checks": {
+  "erc_errors": 0,
+  "erc_warnings": 0,
+  "drc_errors": 0,
+  "drc_warnings": 0,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_drc_checks": 0,
+  "ignored_erc_checks": 0,
+  "sch_layout": 0
+ },
+ "checks_from": "the build that wrote this board",
+ "drc": {
+  "errors": 0,
+  "warnings": 0,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_checks": 0
+ },
+ "zip": "NMR_Probe_Main_Gerber_Drill.zip",
+ "problems": [],
+ "ready_files": true,
+ "files": {
+  "NMR_Probe_Main-F_Paste.gtp": "3934277e087a4437a66211959d824c503386c9ca0af04443b5c88676156c21d9",
+  "NMR_Probe_Main-F_Silkscreen.gto": "08248d054ce0b9f489898f8215bc7f43a41108faffb2b364688de522f48961e9",
+  "NMR_Probe_Main-F_Mask.gts": "a02618f7ae2fc0063722a3cd0421f3219bca411b24328c9b0e4a317d9cf32d43",
+  "NMR_Probe_Main-F_Cu.gtl": "938087f4ca3028039a22259bfcaebbf488abc6fefbf6c94538ca8518faa3c22c",
+  "NMR_Probe_Main-In1_Cu.g1": "6f7b9e4ce21fcebfe8e5400a79a96dc42d5348a30461603cad29287fa85c50f4",
+  "NMR_Probe_Main-In2_Cu.g2": "f0d33ddafce27e6764d3bb4feb66fdbde859137106c093b9ce7153fc60fbbb31",
+  "NMR_Probe_Main-B_Cu.gbl": "75e9fdc38624f6eebefd87e12066632bc6b3374f6f36655e2c178e086eac2018",
+  "NMR_Probe_Main-B_Mask.gbs": "6bb8cfee2f7a5fcf7b423582518b6c829310507badc520e028d2a7e96870b757",
+  "NMR_Probe_Main-B_Silkscreen.gbo": "966ff32510202268677ac2a54cb5cb98642c372d6d118eb3456f2835b5e57b7f",
+  "NMR_Probe_Main-B_Paste.gbp": "26812a07478a82e0e2b704f00e4bca70254b4dabfad038a48abbe688400d52fa",
+  "NMR_Probe_Main-Edge_Cuts.gm1": "44af6a39d54de19dac83ebe6403ffe439c8e26375eebd8cda2d99fa829172c30",
+  "NMR_Probe_Main-job.gbrjob": "92ff52c5cb750c9c184ca76b2a1d23dcf93113f6ab17365d6ebacfb4e604483b",
+  "NMR_Probe_Main-NPTH.drl": "46977f501f7045d8799b0f023321fd9fe3918fed420e42a45a73b33f94e4c0ce",
+  "NMR_Probe_Main-PTH.drl": "206d7575850da1fafbfe6c951cbf9dbcd9207cfaaa956d3bfbae030cf2a3040c",
+  "drill-report.txt": "dc451fda412a9b236f5f34d2fccb422fd6a7305661adebf3b9864e6d89805ad3",
+  "FABRICATION-README.txt": "591f6b260e1eaff189548aa30593683be771e08e83c67f305f7af96bcb77bd78"
+ }
+}

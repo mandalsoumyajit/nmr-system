@@ -1,0 +1,2 @@
+# fabrication packages: committed byte for byte, so export-manifest.json's sha256s hold on any checkout
+kicad/*/fabrication/** -text

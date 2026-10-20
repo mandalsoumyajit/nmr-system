@@ -46,6 +46,7 @@ from pcbgen import afe_board, custom_parts, netlist, probe_boards  # noqa: E402
 from pcbgen.timing import stage, summary  # noqa: E402
 from pcbgen import gate  # noqa: E402
 from pcbgen import fab  # noqa: E402
+from pcbgen import fabrication  # noqa: E402
 from pcbgen import board as pcb_board  # noqa: E402
 from pcbgen.project import DATE, DESIGN_RULES, NETCLASS_PATTERNS, NETCLASSES, REV, write_dru, write_project  # noqa: E402
 
@@ -2468,6 +2469,12 @@ def main() -> None:
               f"{c['bom_groups']} BOM rows, {c['hand_solder']} hand-solder, {len(rec['open_items'])} open items")
         for m in rec["problems"]:
             print(f"   [assembly] PROBLEM {m}")
+        # the bare-board files (Gerber X2, Excellon, ZIP) in the CPL's frame: kicad/<project>/fabrication/
+        with stage(f"fabrication: {p['name']}"):
+            man = fabrication.export_fabrication(p["dir"], p["name"], {k: res.get(k) for k in gate.CHECK_KEYS})
+        print(f"   [{p['name']}] fabrication: {fabrication.summary(man)}")
+        for m in man["problems"]:
+            print(f"   [fabrication] PROBLEM {m}")
     print("   [time] totals: " + summary())
     ok = sorted(probe_boards.Router.OK_EXPANDED)
     if ok:

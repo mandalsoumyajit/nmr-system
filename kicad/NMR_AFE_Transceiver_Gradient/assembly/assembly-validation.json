@@ -1,6 +1,6 @@
 {
  "board": "NMR_AFE_Transceiver_Gradient",
- "board_sha256": "bac4fa9e0b6486d2ff28a558e8e4a80c00d6e11fb54e27c63fc4a5d3531d4e14",
+ "board_sha256": "5c95b6309ec4506479cf37135f8f645091f939623ac32a09dc1572995fa3d813",
  "vendor": "JLCPCB",
  "smt_sides": "Both",
  "counts": {
