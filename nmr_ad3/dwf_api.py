@@ -183,6 +183,7 @@ PROTOTYPES: dict[str, tuple[Any, ...]] = {
     "FDwfDigitalOutDividerSet": (c_int, c_int, c_uint),
     "FDwfDigitalOutDataInfo": (c_int, c_int, P_UINT),
     "FDwfDigitalOutDataSet": (c_int, c_int, c_void_p, c_uint),
+    "FDwfDigitalOutRepetitionSet": (c_int, c_int, c_uint),
 }
 
 

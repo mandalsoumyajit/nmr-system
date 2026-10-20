@@ -69,6 +69,13 @@ docs/Preparation_Acquisition_Sequences.md).  Each cycle step's receiver phase is
 coherence pathway's (``pathways``), and ``CPMGSequence.cycle_check`` checks the cycle against
 every pathway that refocuses at the first echoes.
 
+**PGSE.**  ``gradient`` (``GradientLobes``) puts two gradient lobes in the Hahn delay: W2 holds the
+current set-point for the scan (0.90 A/V), and GRAD_EN and IDLE_CLAMP (DIO8/9) are each one
+tau1-long DigitalOut pattern played twice on its own divider, so lobe 2 is exactly tau1 after
+lobe 1 and the lobes are identical.  ``check`` keeps the driver's rules (current cap, bootstrap
+precharge, discharge and settling clear of the RF and the echo, duty) and computes b;
+``run_pgse`` sweeps the current and fits D (docs/Preparation_Acquisition_Sequences.md section 11).
+
 **Processing.**  Each echo is integrated over a window centred on it (``box``: the mean; or
 ``matched``: projected on the averaged echo's own shape); the average is phased so its echoes lie
 on +real (``phase_deg`` says by how much), and its real part is fitted with A exp(-t / T2) (+ C) by
@@ -102,6 +109,8 @@ from .fit import ExpFit, FitError, fit_exponential
 
 TR_LINES = ("AD3_SPI_CS", "AD3_SPI_SCLK", "AD3_SPI_SDI", "AD3_TR_GATE")
 TR_MASK = sum(1 << hw.DIO_BY_NAME[n].dio for n in TR_LINES)
+GRAD_LINES = ("AD3_GRAD_EN", "AD3_IDLE_CLAMP")
+GRAD_MASK = sum(1 << hw.DIO_BY_NAME[n].dio for n in GRAD_LINES)
 CELL_MARGIN_S = 2e-6            # every pulse this far from a gate-cell edge
 T_ON_MARGIN_S = 100e-9
 # DigitalOut's frames reach the pins this long after the PC trigger point DigitalIn records, every
@@ -164,6 +173,20 @@ def read_limits(ad3: Any) -> HardwareLimits:
 
 
 @dataclass(frozen=True)
+class GradientLobes:
+    """PGSE's two gradient lobes, one on each side of the Hahn delay's 180 (hahn_periods >= 1).
+    GRAD_EN goes high ``start_s`` after the run starts, for ``delta_s``, and again exactly tau1
+    later, so the lobes sit symmetrically about the 180 and are identical by construction.
+    IDLE_CLAMP precharges the bootstrap from the run's start to lobe 1 and again between the
+    lobes; ``settle_s`` is kept clear after each lobe's 350 us discharge before the next RF pulse
+    or echo window (eddy currents: not measured yet)."""
+    current_a: float
+    delta_s: float = 1.0e-3
+    start_s: float = 0.6e-3
+    settle_s: float = 0.3e-3
+
+
+@dataclass(frozen=True)
 class CPMGParams:
     # the pulses
     f0_hz: float = 18.292e6
@@ -178,7 +201,9 @@ class CPMGParams:
     echo_spacing_s: float = 130e-6          # tE = 2 tau
     n_echoes: int = 200
     hahn_periods: int = 0                   # m > 0: the first 180 comes m periods late, a Hahn-echo delay
-                                            # tau1 = (m + 1/2) tE before the train (PGSE's timing, no lobes)
+                                            # tau1 = (m + 1/2) tE before the train (PGSE's timing)
+    gradient: GradientLobes | None = None   # PGSE lobes in the Hahn delay (W2 and DIO8/9)
+    max_gradient_duty: float = 0.01         # lobe time / repetition_s (provisional: no thermal measurement)
     # scans
     n_scans: int = 2
     phase_cycle: str = "pap"                # none | pap | cyclops | pap_cyclops
@@ -208,6 +233,7 @@ class CPMGParams:
     synthetic_echo: float = 0.0             # > 0: W1 plays echoes of this fraction of the 90 (use >= 0.3:
                                             # W1's AM is not linear near 0, bench: 1.4e-3 of full scale at 0.05)
     synthetic_t2_s: float = 20e-3
+    synthetic_diffusion_m2_s: float = 0.0   # > 0: the synthetic echoes also fall by exp(-b D), b from the lobes
     # provisional limits
     max_tx_duty: float = 0.10               # pulse time / train time (no thermal measurement yet)
     keep_trace: bool = True                 # keep the scan-averaged IQ trace in the result
@@ -256,6 +282,26 @@ class TRFrames:
     clamp_off_s: float
     tx_frame_start_s: float
     rx_frame_start_s: float
+
+
+@dataclass(frozen=True)
+class GradientProgram:
+    """The PGSE lobes as compiled: GRAD_EN and IDLE_CLAMP as one tau1-long DigitalOut pattern each,
+    played twice on their own divider, W2's set-point, and what the lobes do to the spins."""
+    divider: int
+    bits_per_period: int
+    lines: dict[str, np.ndarray] = field(repr=False)
+    repetition: int
+    w2_v: float
+    current_a: float
+    g_t_per_m: float
+    delta_s: float                  # GRAD_EN high, as quantised to the pattern's bits
+    delta_eff_s: float              # the current trapezoid's area / I
+    big_delta_s: float              # lobe 1 to lobe 2 (= tau1)
+    ramp_up_s: float
+    ramp_down_s: float
+    b_s_per_m2: float
+    lobes_s: tuple[tuple[float, float], ...]    # (GRAD_EN rise, current back to zero) of each lobe, from the run's start
 
 
 @dataclass(frozen=True)
@@ -337,6 +383,7 @@ class CPMGSequence:
     warnings: tuple[str, ...] = ()
     program: tuple[SlotPulse, ...] = ()
     echo_periods: tuple[int, ...] = ()
+    grad: GradientProgram | None = None
 
     @property
     def fs(self) -> float:
@@ -435,6 +482,11 @@ class CPMGSequence:
             "tx_edge_before_180_s": self.p180[0] / self.fs - self.tr.tx_edge_s - DO_LATENCY_S,
             "rx_edge_after_180_s": self.tr.rx_edge_s + DO_LATENCY_S - (self.p180[0] + self.p180[1]) / self.fs,
             "phase_cycle": p.phase_cycle, "steps": len(self.steps), "warnings": list(self.warnings),
+            "gradient": None if self.grad is None else {
+                "current_a": self.grad.current_a, "g_t_per_m": self.grad.g_t_per_m, "delta_s": self.grad.delta_s,
+                "delta_eff_s": self.grad.delta_eff_s, "big_delta_s": self.grad.big_delta_s,
+                "b_s_per_m2": self.grad.b_s_per_m2, "w2_v": self.grad.w2_v, "do_divider": self.grad.divider,
+                "lobes_s": [list(x) for x in self.grad.lobes_s]},
         }
 
 
@@ -451,6 +503,83 @@ def _fir_half_s(p: CPMGParams, fs_ai: float) -> float:
     """Half the demodulator's FIR as ``record.demod_for`` designs it."""
     ntaps = int(8 * fs_ai / (1.2 * p.bandwidth_hz)) | 1
     return ntaps / 2 / fs_ai
+
+
+def stejskal_tanner_b(g_t_per_m: float, delta_s: float, big_delta_s: float) -> float:
+    """b = gamma^2 G^2 delta^2 (Delta - delta / 3), s/m^2, for rectangular lobes of area G delta."""
+    return (hw.GAMMA_1H * g_t_per_m * delta_s) ** 2 * (big_delta_s - delta_s / 3)
+
+
+def _gradient(p: CPMGParams, fs: float, m: int, period: float, p90: tuple[int, int], p180: tuple[int, int],
+              window: float, do_bits: int) -> tuple[list[str], list[str], GradientProgram | None]:
+    """The PGSE lobes' rules and their DigitalOut patterns.  Every time is from the run's start."""
+    g = p.gradient
+    probs: list[str] = []
+    warns: list[str] = []
+    mh = p.hahn_periods
+    if mh < 1:
+        return ["gradient lobes need a Hahn delay (hahn_periods >= 1) to sit in"], warns, None
+    if not 0 < g.current_a <= hw.GRAD_MAX_A:
+        probs.append(f"gradient current {g.current_a} A is outside (0, {hw.GRAD_MAX_A}] A (the set-point's cap)")
+    if g.delta_s <= 0 or g.start_s < 0 or g.settle_s < 0:
+        probs.append("gradient delta_s must be positive, start_s and settle_s not negative")
+        return probs, warns, None
+    # one tau1 of pattern, on a divider that divides tau1 exactly, so lobe 2 is exactly tau1 after lobe 1
+    tau1_ticks = (2 * mh + 1) * m // 2
+    div = max(1, math.ceil(tau1_ticks / do_bits))
+    while tau1_ticks % div:
+        div += 1
+    n = tau1_ticks // div
+    bit = div / fs
+    tau1 = tau1_ticks / fs
+    on = int(round(g.start_s / bit))
+    width = max(1, int(round(g.delta_s / bit)))
+    dis = math.ceil(hw.GRAD_DISCHARGE_S / bit - 1e-9)
+    if on + width + dis > n:
+        probs.append(f"lobe 1 ({(on + width) * bit * 1e3:.2f} ms with its discharge) does not end inside tau1 = {tau1 * 1e3:.2f} ms")
+    en = np.zeros(n, np.uint8)
+    en[on:on + width] = 1
+    clamp = np.ones(n, np.uint8)
+    clamp[on:on + width + dis] = 0
+    t_on, t_off = on * bit, (on + width) * bit
+    i = g.current_a
+    up = i * hw.GRAD_INDUCTANCE_H / hw.GRAD_SUPPLY_V
+    down = i * hw.GRAD_INDUCTANCE_H / hw.GRAD_DISCHARGE_V
+    delta_eff = t_off - t_on - up / 2 + down / 2
+    gt = i * hw.GRAD_T_PER_M_PER_A
+    b = stejskal_tanner_b(gt, delta_eff, tau1)
+    clear = hw.GRAD_DISCHARGE_S + g.settle_s
+    s90, n90 = p90
+    s180, n180 = p180
+    t90_end = (s90 + n90) / fs
+    t180 = mh * period + s180 / fs
+    t180_end = mh * period + (s180 + n180) / fs
+    echo1 = (s90 + n90 / 2) / fs + (2 * mh + 1) * period
+    if t_on < hw.GRAD_PRECHARGE_S:
+        probs.append(f"lobe 1 starts {t_on * 1e3:.3f} ms into the run: IDLE_CLAMP needs {hw.GRAD_PRECHARGE_S * 1e3:.1f} ms "
+                     "to precharge the bootstrap before it")
+    if t_on < t90_end + g.settle_s:
+        probs.append("lobe 1 starts during or too soon after the 90")
+    if t_off + clear > t180:
+        probs.append(f"lobe 1's current is not discharged and settled ({(t_off + clear) * 1e3:.3f} ms) before the "
+                     f"180 starts ({t180 * 1e3:.3f} ms): lengthen hahn_periods or shorten the lobe")
+    if tau1 + t_on < t180_end + g.settle_s:
+        probs.append("lobe 2 starts during or too soon after the 180")
+    if tau1 + t_off + clear > echo1 - window / 2:
+        probs.append(f"lobe 2's current is not discharged and settled ({(tau1 + t_off + clear) * 1e3:.3f} ms) before "
+                     f"the PGSE echo's window ({(echo1 - window / 2) * 1e3:.3f} ms)")
+    if tau1 - (t_off + bit * dis) + t_on < hw.GRAD_PRECHARGE_S:
+        probs.append("IDLE_CLAMP has less than its 0.5 ms to precharge between the lobes")
+    if t_off - t_on < 2 * up:
+        warns.append(f"the lobe ({(t_off - t_on) * 1e6:.0f} us) is barely longer than its {up * 1e6:.0f} us ramp: "
+                     "it has almost no flat top, and b depends on the ramp model")
+    if 2 * (t_off - t_on) > p.max_gradient_duty * p.repetition_s:
+        probs.append(f"gradient duty {2 * (t_off - t_on) / p.repetition_s * 100:.2f} % per repetition exceeds "
+                     f"max_gradient_duty {p.max_gradient_duty * 100:.1f} %")
+    lines = {"AD3_GRAD_EN": en, "AD3_IDLE_CLAMP": clamp}
+    prog = GradientProgram(div, n, lines, 2, i / hw.GRAD_A_PER_V, i, gt, t_off - t_on, delta_eff, tau1, up, down, b,
+                           ((t_on, t_off + down), (tau1 + t_on, tau1 + t_off + down)))
+    return probs, warns, prog
 
 
 def check(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> tuple[list[str], list[str], dict]:
@@ -586,6 +715,15 @@ def check(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> tuple[lis
         warns.append(f"the echo window starts {(w_lo + period - clamp_open) * 1e6:.1f} us after the clamp opens, "
                      f"inside the demodulator's {fir * 1e6:.1f} us half-length: the 180's tail leaks in")
 
+    # the PGSE lobes
+    if p.gradient is not None:
+        gp, gw, grad = _gradient(p, fs, m, period, (s90, n90), (s180, n180), w, limits.do_bits)
+        probs += gp
+        warns += gw
+        d.update(grad=grad)
+    elif p.synthetic_diffusion_m2_s:
+        warns.append("synthetic_diffusion_m2_s does nothing without gradient lobes")
+
     # acquisition
     nch = len(p.record_channels)
     if nch > 1 and p.divider < 22:
@@ -628,6 +766,8 @@ def compile_cpmg(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> CP
     if p.synthetic_echo > 0:                        # the 90 slot replays the excitation where each echo is
         j = np.asarray(d["echo_periods"])
         gate[2 * j] = p.synthetic_echo * np.exp(-j * d["period"] / p.synthetic_t2_s)
+        if d.get("grad") is not None and p.synthetic_diffusion_m2_s:
+            gate[2 * j] *= math.exp(-d["grad"].b_s_per_m2 * p.synthetic_diffusion_m2_s)
 
     # one period of the T/R lines
     cs, sclk, sdi, tg = np.ones(mdo, np.uint8), np.zeros(mdo, np.uint8), np.zeros(mdo, np.uint8), np.zeros(mdo, np.uint8)
@@ -643,7 +783,8 @@ def compile_cpmg(p: CPMGParams, limits: HardwareLimits = HardwareLimits()) -> CP
     tr = TRFrames(div, mdo, {"AD3_SPI_CS": cs, "AD3_SPI_SCLK": sclk, "AD3_SPI_SDI": sdi, "AD3_TR_GATE": tg}, pre,
                   d["r_tx"] / fdo, d["r_rx"] / fdo, d["clamp_off"] / fdo, (d["r_tx"] - nf) / fdo, (d["r_rx"] - nf) / fdo)
     seq = CPMGSequence(p, limits, m, d["period"], d["f_tx"], d["cycles"], n_periods, d["run"], d["run"] + p.tail_s,
-                       d["p90"], d["p180"], gate, tr, cycle_steps(p), tuple(warns), d["program"], d["echo_periods"])
+                       d["p90"], d["p180"], gate, tr, cycle_steps(p), tuple(warns), d["program"], d["echo_periods"],
+                       d.get("grad"))
     # the phase cycle against the first echoes' coherence pathways: losing signal is a problem, keeping
     # an offset or W1's AM leak a warning (a cycle with no PAP step keeps the leak)
     lost, kept = [], {}
@@ -693,8 +834,28 @@ def program_w1(ad3: Any, seq: CPMGSequence, step: CycleStep) -> None:
     chk(dwf.FDwfAnalogOutConfigure(h, ch, c_int(1)), "FDwfAnalogOutConfigure (arm)")
 
 
+def program_w2(ad3: Any, seq: CPMGSequence) -> None:
+    """W2 at the lobes' current set-point for the whole scan: GRAD_EN alone gates the current, so the
+    set-point needs no timing (the scan's safe state puts W2 back to 0 V)."""
+    if seq.grad is None:
+        return
+    dwf, h, ch = ad3.dwf, ad3.hdwf, c_int(hw.W2)
+    node = c_int(api.ANALOG_OUT_NODE_CARRIER)
+    chk = lambda rc, what: api.check(dwf, rc, what)
+    chk(dwf.FDwfAnalogOutReset(h, ch), "FDwfAnalogOutReset(W2)")
+    chk(dwf.FDwfAnalogOutIdleSet(h, ch, c_int(api.ANALOG_OUT_IDLE_OFFSET)), "W2 idle")
+    chk(dwf.FDwfAnalogOutNodeEnableSet(h, ch, node, c_int(1)), "W2 enable")
+    chk(dwf.FDwfAnalogOutNodeFunctionSet(h, ch, node, c_ubyte(api.FUNC_DC)), "W2 function")
+    chk(dwf.FDwfAnalogOutNodeAmplitudeSet(h, ch, node, c_double(0.0)), "W2 amplitude")
+    chk(dwf.FDwfAnalogOutNodeOffsetSet(h, ch, node, c_double(seq.grad.w2_v)), "W2 set-point")
+    chk(dwf.FDwfAnalogOutConfigure(h, ch, c_int(1)), "FDwfAnalogOutConfigure(W2)")
+
+
 def _digital_out(ad3: Any, lines: dict[str, np.ndarray], divider: int, run_s: float, trigger: int,
-                 start: bool = True) -> None:
+                 start: bool = True, own: dict[str, tuple[int, int]] | None = None) -> None:
+    """One DigitalOut run: each line a custom channel at ``divider`` and looping, or, for the lines
+    in ``own``, at its own (divider, repetitions) and then its idle level."""
+    own = own or {}
     dwf, h = ad3.dwf, ad3.hdwf
     chk = lambda rc, what: api.check(dwf, rc, what)
     chk(dwf.FDwfDigitalOutReset(h), "FDwfDigitalOutReset")
@@ -705,8 +866,11 @@ def _digital_out(ad3: Any, lines: dict[str, np.ndarray], divider: int, run_s: fl
         c = c_int(hw.DIO_BY_NAME[name].dio)
         chk(dwf.FDwfDigitalOutEnableSet(h, c, c_int(1)), f"FDwfDigitalOutEnableSet({name})")
         chk(dwf.FDwfDigitalOutTypeSet(h, c, c_int(api.DIGITAL_OUT_TYPE_CUSTOM)), f"FDwfDigitalOutTypeSet({name})")
-        chk(dwf.FDwfDigitalOutDividerSet(h, c, c_uint(divider)), f"FDwfDigitalOutDividerSet({name})")
+        dv, reps = own.get(name, (divider, 0))
+        chk(dwf.FDwfDigitalOutDividerSet(h, c, c_uint(dv)), f"FDwfDigitalOutDividerSet({name})")
         chk(dwf.FDwfDigitalOutDataSet(h, c, _pack(bits), c_uint(len(bits))), f"FDwfDigitalOutDataSet({name})")
+        if reps:
+            chk(dwf.FDwfDigitalOutRepetitionSet(h, c, c_uint(reps)), f"FDwfDigitalOutRepetitionSet({name})")
     chk(dwf.FDwfDigitalOutRunSet(h, c_double(run_s)), "FDwfDigitalOutRunSet")
     chk(dwf.FDwfDigitalOutRepeatSet(h, c_uint(1)), "FDwfDigitalOutRepeatSet")
     chk(dwf.FDwfDigitalOutTriggerSourceSet(h, c_ubyte(trigger)), "FDwfDigitalOutTriggerSourceSet")
@@ -731,14 +895,18 @@ def program_tr(ad3: Any, seq: CPMGSequence) -> None:
     tr = seq.tr
     fdo = seq.fs / tr.divider
     npre = len(tr.preframe["AD3_SPI_CS"])
-    # 1. DigitalOut takes the four lines, stopped: an AD3 DigitalOut idle level drives only a channel
-    #    that is enabled, so the pre-frame's channels are set up first and hold their safe idle levels
-    _digital_out(ad3, tr.preframe, tr.divider, npre / fdo, api.TRIGSRC_NONE, start=False)
+    release = TR_MASK | (GRAD_MASK if seq.grad is not None else 0)
+    pre = dict(tr.preframe)
+    if seq.grad is not None:                        # the gradient lines too, held low through the pre-frame
+        pre.update({name: np.zeros(npre, np.uint8) for name in GRAD_LINES})
+    # 1. DigitalOut takes the lines, stopped: an AD3 DigitalOut idle level drives only a channel that
+    #    is enabled, so the pre-frame's channels are set up first and hold their safe idle levels
+    _digital_out(ad3, pre, tr.divider, npre / fdo, api.TRIGSRC_NONE, start=False)
     # 2. DigitalIO lets go of them: output enable AND output value cleared, in one configure.  On the
     #    AD3 a line DigitalIO no longer enables but whose DigitalIO value is still 1 is held off, not
     #    given to DigitalOut (bench, 2026-10-20: enable 0 + value 1 reads 0 whatever DigitalOut plays)
-    chk(dwf.FDwfDigitalIOOutputSet(h, c_uint(hw.DIO_SAFE_VALUE & ~TR_MASK)), "FDwfDigitalIOOutputSet (release T/R)")
-    chk(dwf.FDwfDigitalIOOutputEnableSet(h, c_uint(hw.DIO_MASK & ~TR_MASK)), "FDwfDigitalIOOutputEnableSet (release T/R)")
+    chk(dwf.FDwfDigitalIOOutputSet(h, c_uint(hw.DIO_SAFE_VALUE & ~release)), "FDwfDigitalIOOutputSet (release)")
+    chk(dwf.FDwfDigitalIOOutputEnableSet(h, c_uint(hw.DIO_MASK & ~release)), "FDwfDigitalIOOutputEnableSet (release)")
     chk(dwf.FDwfDigitalIOConfigure(h), "FDwfDigitalIOConfigure")
     # 3. the switch to TX, once
     chk(dwf.FDwfDigitalOutConfigure(h, c_int(1)), "FDwfDigitalOutConfigure (pre-frame)")
@@ -749,7 +917,11 @@ def program_tr(ad3: Any, seq: CPMGSequence) -> None:
         return sts.value
 
     _wait_state(ad3, do_state, api.DWF_STATE_DONE, "the TX pre-frame")
-    _digital_out(ad3, tr.lines, tr.divider, seq.run_s, api.TRIGSRC_PC)
+    lines, own = dict(tr.lines), {}
+    if seq.grad is not None:                        # one tau1 pattern each, twice, on their own divider
+        lines.update(seq.grad.lines)
+        own = {name: (seq.grad.divider, seq.grad.repetition) for name in GRAD_LINES}
+    _digital_out(ad3, lines, tr.divider, seq.run_s, api.TRIGSRC_PC, own=own)
 
 
 # ------------------------------------------------------------------ one scan
@@ -805,6 +977,7 @@ def acquire_scan(ad3: Any, seq: CPMGSequence, step: CycleStep, recorder: rec.Rec
             st = r.configure(seconds=seq.record_s, divider=p.divider, channels=p.record_channels, range_v=p.range_v,
                              trigger_source=api.TRIGSRC_PC)
             dm = rec.demod_for(st, seq.f_tx_hz, p.bandwidth_hz, channel=p.signal_channel)
+            program_w2(ad3, seq)
             program_w1(ad3, seq, step)
             program_tr(ad3, seq)
             r.start(st, dm)
@@ -1036,6 +1209,61 @@ def process(seq: CPMGSequence, scans: list[ScanData]) -> CPMGResult:
     return CPMGResult(p, seq.summary(), tk, echoes, per_scan, math.degrees(phase), noise, fit, err,
                       np.degrees([s.reference_rad for s in scans]), [s.attempts for s in scans],
                       [s.report for s in scans], checks, trace_t, trace, template)
+
+
+@dataclass
+class PGSEResult:
+    """A PGSE-CPMG sweep: one CPMG experiment per gradient current, the mean of each train's first
+    ``n_sum`` phased echoes against b, and D from S(b) = S0 exp(-b D).  Every point has the same echo
+    times, so the T2 decay over them is a common factor that the fit's S0 absorbs; nothing is
+    extrapolated (a per-point T2 fit's A at t = 0 would carry each point's T2 error, worst at high b
+    where the signal is smallest)."""
+    currents_a: np.ndarray
+    b_s_per_m2: np.ndarray
+    signal_v: np.ndarray
+    signal_err_v: np.ndarray
+    d_m2_s: float
+    d_err_m2_s: float
+    s0_v: float
+    fit_error: str
+    points: list[CPMGResult]
+
+    def describe(self) -> str:
+        head = (f"PGSE-CPMG: {len(self.points)} gradient settings, b up to {self.b_s_per_m2.max():.3g} s/m^2; "
+                f"Delta {self.points[-1].sequence['gradient']['big_delta_s'] * 1e3:.2f} ms" if self.points[-1].sequence["gradient"] else
+                f"PGSE-CPMG: {len(self.points)} points")
+        fit = (f"D = {self.d_m2_s:.4g} +- {self.d_err_m2_s:.2g} m^2/s, S0 = {self.s0_v * 1e3:.2f} mV" if not self.fit_error
+               else f"D fit failed: {self.fit_error}")
+        return head + "\n" + fit
+
+
+def run_pgse(ad3: Any, params: CPMGParams, currents_a: list[float], n_sum: int = 10,
+             progress: Callable[[int, CPMGResult], Any] | None = None) -> PGSEResult:
+    """One CPMG experiment per lobe current (0 for none, with the same Hahn delay), then D.
+    ``params.gradient`` gives the lobes' timing; its current is replaced point by point."""
+    if params.gradient is None:
+        raise SequenceError(["run_pgse needs params.gradient for the lobes' timing"])
+    pts, bs, ss, es = [], [], [], []
+    for k, i in enumerate(currents_a):
+        p = replace(params, gradient=replace(params.gradient, current_a=i) if i > 0 else None)
+        res = run_cpmg(ad3, p)
+        b = res.sequence["gradient"]["b_s_per_m2"] if res.sequence["gradient"] else 0.0
+        pts.append(res)
+        bs.append(b)
+        k_sum = min(n_sum, len(res.echoes))
+        ss.append(float(res.echoes.real[:k_sum].mean()))
+        es.append(res.noise_v / math.sqrt(k_sum))
+        if progress is not None:
+            progress(k, res)
+    b_arr, s_arr, e_arr = np.array(bs), np.array(ss), np.array(es)
+    d = d_err = s0 = float("nan")
+    err = ""
+    try:
+        f = fit_exponential(b_arr, s_arr, sigma=e_arr if np.all(e_arr > 0) else None)
+        d, d_err, s0 = 1.0 / f.t_s, f.t_err_s / f.t_s ** 2, f.amplitude
+    except (FitError, np.linalg.LinAlgError, ValueError) as exc:
+        err = str(exc)
+    return PGSEResult(np.asarray(currents_a, float), b_arr, s_arr, e_arr, d, d_err, s0, err, pts)
 
 
 def run_cpmg(ad3: Any, params: CPMGParams, progress: Callable[[int, ScanData], Any] | None = None) -> CPMGResult:

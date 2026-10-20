@@ -31,7 +31,8 @@ What is modelled:
   record (the bench AD3's record start phase is random in whole 8 ns ticks, WP4); CH1 sees W1
   times ``ai_loop_gain`` (an attenuator in the loopback), channel 4 sees W1 itself; DigitalOut
   custom channels (bits LSB first, one bit per divider count of the 125 MHz clock, the data
-  looping over the run, the idle level outside it), with every run kept in ``do_runs`` and
+  looping over the run, or played ``FDwfDigitalOutRepetitionSet`` times and then held at its last
+  bit until the run ends, as the bench AD3 does; the idle level outside the run), with every run kept in ``do_runs`` and
   rendered by ``digital_out_levels``.
 
 The DIO pins follow the bench AD3's rules (S1, measured 2026-10-20; ``pin_levels``): a pin DigitalIO
@@ -916,6 +917,13 @@ class MockDWF:
         c["data"] = np.unpackbits(raw, bitorder="little")[:k].copy()
         return True
 
+    def _FDwfDigitalOutRepetitionSet(self, hdwf: Any, ch: Any, v: Any) -> bool:
+        c = self._do_chan(hdwf, ch)
+        if c is None:
+            return self._error(0x11, "invalid channel")
+        c["repetition"] = int(_val(v))
+        return True
+
     def _FDwfDigitalOutRunSet(self, hdwf: Any, v: Any) -> bool:
         h = self._h(hdwf)
         if h is None:
@@ -976,8 +984,9 @@ class MockDWF:
 
     def digital_out_levels(self, t: np.ndarray, lines: tuple[int, ...]) -> dict[int, np.ndarray]:
         """The level each DigitalOut line drives at absolute mock times ``t`` (s), from the runs in
-        ``do_runs``: inside a run a custom channel plays its bits, looping; outside every run, and on a
-        channel the run does not enable, the run's idle level (high = 1, else 0)."""
+        ``do_runs``: inside a run a custom channel plays its bits, looping (or its repetition count of
+        times, then holding its last bit: bench AD3, 2026-10-20); outside every run, and on a channel the
+        run does not enable, the run's idle level (high = 1, else 0)."""
         t = np.asarray(t, dtype=np.float64)
         clk = self._sysclk()
         out = {}
@@ -991,8 +1000,12 @@ class MockDWF:
                 if c.get("enable") and c.get("type") == api.DIGITAL_OUT_TYPE_CUSTOM and "data" in c:
                     dt = t - run["start"]
                     inside = (dt >= 0) & ((dt < run["run_s"]) if run["run_s"] else True)
-                    k = _index(dt[inside] * clk / c.get("divider", 1)) % len(c["data"])
-                    v[inside] = c["data"][k]
+                    raw = _index(dt[inside] * clk / c.get("divider", 1))
+                    rep = c.get("repetition", 0)
+                    playing = raw < rep * len(c["data"]) if rep else np.ones(len(raw), bool)
+                    idx = np.flatnonzero(inside)
+                    v[idx[playing]] = c["data"][raw[playing] % len(c["data"])]
+                    v[idx[~playing]] = c["data"][-1]
             out[line] = v
         return out
 

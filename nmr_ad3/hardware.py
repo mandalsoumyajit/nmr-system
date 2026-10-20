@@ -72,3 +72,20 @@ V_PLUS_TOLERANCE = 0.25          # readback must be within this of V_PLUS (and o
 # and 4.995 V at 0.2 s.  The readbacks are polled until both are in tolerance, or V_PLUS_TIMEOUT_S.
 V_PLUS_POLL_S = 0.02
 V_PLUS_TIMEOUT_S = 1.0
+
+# The gradient driver (RF doc section 11.6, Software scope F2): W2 sets the bang-bang controller's
+# current, 0.90 A per volt, capped at 4.49 A by its divider; it conducts one way only.  GRAD_EN
+# high ramps the current at the full battery voltage over the 100 uH ballast (L_EXT, Murata
+# 1410460C) and holds it within the 18 mA hysteresis band; GRAD_EN low discharges it through the
+# FETs' third quadrant at about -15.3 V, and it is back to 0.3 mA 350 us later.  IDLE_CLAMP must
+# be high for about 0.5 ms before a pulse (it precharges the bootstrap), low through the pulse and
+# its discharge, then high again.  The coil gives 89.42 mT/m/A at the 5.2 mm paddle (RF doc 12.2).
+GRAD_A_PER_V = 0.90
+GRAD_MAX_A = 4.49
+GRAD_T_PER_M_PER_A = 89.42e-3
+GRAD_PRECHARGE_S = 0.5e-3
+GRAD_DISCHARGE_S = 350e-6
+GRAD_SUPPLY_V = 12.0
+GRAD_DISCHARGE_V = 15.3
+GRAD_INDUCTANCE_H = 100e-6
+GAMMA_1H = 2.6752218744e8           # rad / s / T

@@ -13,6 +13,7 @@ import pytest
 from nmr_ad3 import AD3
 from nmr_ad3 import cpmg
 from nmr_ad3 import pathways as pw
+from dataclasses import replace
 from nmr_ad3 import dwf_api as api
 from nmr_ad3 import hardware as hw
 from nmr_ad3 import record as rec
@@ -345,4 +346,82 @@ def test_cpmg_after_a_hahn_delay_end_to_end():
     assert res.echo_times_s[0] == pytest.approx(81 * res.sequence["echo_spacing_s"])
     assert res.fit.t_s == pytest.approx(20e-3, abs=max(4 * res.fit.t_err_s, 1e-4))
     assert all(c.ok for c in res.pulse_checks), [c.problems for c in res.pulse_checks]
+    ad3.close()
+
+
+# --- PGSE: the gradient lobes in the Hahn delay ------------------------------------------------
+LOBES = cpmg.GradientLobes(current_a=4.0, delta_s=2e-3, start_s=0.6e-3)
+
+
+def test_pgse_lobes_are_identical_and_symmetric_about_the_180():
+    seq = cpmg.compile_cpmg(cpmg.CPMGParams(n_echoes=200, hahn_periods=160, gradient=LOBES))
+    g = seq.grad
+    en, clamp = g.lines["AD3_GRAD_EN"], g.lines["AD3_IDLE_CLAMP"]
+    assert len(en) == len(clamp) == g.bits_per_period <= 2048 and g.repetition == 2
+    tau1 = (2 * 160 + 1) * seq.samples_per_period / 2 / seq.fs
+    assert g.bits_per_period * g.divider / seq.fs == pytest.approx(tau1, abs=1e-12)          # exactly tau1 of pattern
+    hi = np.flatnonzero(en)
+    assert np.all(np.diff(hi) == 1) and len(hi) * g.divider / seq.fs == pytest.approx(g.delta_s)
+    assert not clamp[hi].any() and clamp[: hi[0]].all()                  # precharged before, released for the lobe
+    pulses = seq.pulses(seq.steps[0])
+    p90, p180 = pulses[0], pulses[1]
+    (a1, _), (a2, _) = g.lobes_s
+    assert a1 - p90.centre_s == pytest.approx(a2 - p180.centre_s, abs=10e-9)       # the same offset from each pulse
+    assert a2 - a1 == pytest.approx(g.big_delta_s) == pytest.approx(tau1)
+    assert g.b_s_per_m2 == pytest.approx(cpmg.stejskal_tanner_b(4.0 * hw.GRAD_T_PER_M_PER_A, g.delta_eff_s, tau1))
+    gamma, G, d, D = 2.6752218744e8, 4.0 * 89.42e-3, g.delta_eff_s, tau1
+    assert g.b_s_per_m2 == pytest.approx(gamma ** 2 * G ** 2 * d ** 2 * (D - d / 3), rel=1e-12)
+    assert g.w2_v == pytest.approx(4.0 / 0.90)
+
+
+def test_pgse_validator_refuses_what_the_driver_cannot_do():
+    for lobes, hahn, needle in ((replace(LOBES, current_a=5.0), 160, "set-point's cap"),
+                                (replace(LOBES, start_s=0.2e-3), 160, "precharge the bootstrap"),
+                                (LOBES, 20, "before the 180 starts"),
+                                (LOBES, 0, "need a Hahn delay")):
+        with pytest.raises(cpmg.SequenceError, match=needle):
+            cpmg.compile_cpmg(cpmg.CPMGParams(n_echoes=200, hahn_periods=hahn, gradient=lobes))
+    with pytest.raises(cpmg.SequenceError, match="gradient duty"):
+        cpmg.compile_cpmg(cpmg.CPMGParams(n_echoes=200, hahn_periods=160, gradient=LOBES, repetition_s=0.3))
+
+
+def test_the_mock_plays_the_lobes_once_each_and_w2_holds_the_set_point():
+    ad3, dwf = open_mock(config=0)
+    seq = cpmg.compile_cpmg(cpmg.CPMGParams(n_echoes=50, hahn_periods=160, gradient=LOBES), cpmg.read_limits(ad3))
+    cpmg.program_w2(ad3, seq)
+    cpmg.program_w1(ad3, seq, seq.steps[0])
+    cpmg.program_tr(ad3, seq)
+    assert dwf.analog_out_v(ad3.hdwf.value, hw.W2) == pytest.approx(seq.grad.w2_v)
+    st = ad3.status()
+    assert st.dio_levels["AD3_GRAD_EN"] == 0 and st.dio_levels["AD3_SPI_CS"] == 1
+    assert ad3.dwf.FDwfDeviceTriggerPC(ad3.hdwf)
+    t0 = dwf._ao_started_at[0]
+    t = t0 + (np.arange(int(seq.run_s / 2e-6)) + 0.5) * 2e-6
+    lv = dwf.digital_out_levels(t, (8, 9))
+    en, clamp = lv[8].astype(np.int8), lv[9].astype(np.int8)
+    rises = (t[1:][np.diff(en) == 1] - t0)
+    falls = (t[1:][np.diff(en) == -1] - t0)
+    (a1, _), (a2, _) = seq.grad.lobes_s
+    assert rises == pytest.approx([a1, a2], abs=2e-6) and len(falls) == 2
+    assert falls - rises == pytest.approx([seq.grad.delta_s] * 2, abs=4e-6)
+    assert not en[t - t0 > 2 * seq.grad.big_delta_s].any()                # nothing after the two periods
+    assert clamp[(t - t0 > 0.01e-3) & (t - t0 < 0.5e-3)].all()            # precharging before lobe 1
+    # after its two repetitions a channel holds its last bit until the run ends (the bench AD3 does):
+    # IDLE_CLAMP stays asserted through the train, GRAD_EN low
+    late = (t - t0 > 2 * seq.grad.big_delta_s + 1e-4) & (t - t0 < seq.run_s - 1e-4)
+    assert clamp[late].all() and not en[late].any()
+    ad3.safe_state()
+    assert dwf.analog_out_v(ad3.hdwf.value, hw.W2) == 0.0
+    ad3.close()
+
+
+def test_pgse_sweep_recovers_the_synthetic_diffusion_coefficient():
+    ad3, dwf = open_mock(config=0, ai_noise_v=2e-3, ai_loop_gain=0.5, ai_start_jitter_ticks=7)
+    p = cpmg.CPMGParams(tx_amplitude_v=0.4, n_echoes=200, n_scans=2, phase_cycle="pap", hahn_periods=160,
+                        gradient=LOBES, synthetic_echo=0.5, synthetic_t2_s=50e-3, synthetic_diffusion_m2_s=2.3e-9,
+                        ramp_s=0.8e-6)
+    res = cpmg.run_pgse(ad3, p, [0.0, 2.0, 3.0, 4.0])
+    assert res.b_s_per_m2[0] == 0 and np.all(np.diff(res.b_s_per_m2) > 0)
+    assert res.d_m2_s == pytest.approx(2.3e-9, rel=0.03), res.describe()
+    assert all(c.ok for pt in res.points for c in pt.pulse_checks)
     ad3.close()
