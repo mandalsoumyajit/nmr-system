@@ -113,7 +113,7 @@ The holder is a parametric model.  [geometry.py](../magnet_holder/geometry.py) h
 | File | What it is |
 | :--- | :--- |
 | [halbach_holder.step](../magnet_holder/out/halbach_holder.step), [halbach_holder.stl](../magnet_holder/out/halbach_holder.stl) | the holder, ready to print |
-| [magnet_holder_views.png](../results/magnet_holder_views.png) | 3D views, the z = 0 section and the engraved insertion face |
+| [magnet_holder_views.png](../results/magnet_holder_views.png) | 3D views, the z = 0 section and the engraved far face |
 | [magnet_holder_b0.png](../results/magnet_holder_b0.png), [magnet_holder_b0.json](../results/magnet_holder_b0.json) | B0 re-simulation, forces, tolerances, layout trade-off |
 
 ```
@@ -126,16 +126,18 @@ Frame: x horizontal (across the probe boards), y up, z along the bore with +z to
 
 ### 5.1 Material at the bore and between the pockets
 
-In the rev-2 geometry ($R_c = 8.675$ mm, $D_\text{bore} = 11.0$ mm) each bar's inner face was tangent to the bore circle: **zero wall** in front of every magnet.  The probe stack does not need the full circle: the boards reach only $|y| \le 4.48$ mm and the coil body $|x| \le 3.745$ mm, and the circle is tight only at the stack's corners (about $60^\circ$ off horizontal).  The printed bore is therefore the 11.0 mm circle **with flats** above and below the boards ($|y| = 4.78$) and beside the coil ($|x| = 4.145$), and the wall in front of each bar stands on a flat:
+In the rev-2 geometry ($R_c = 8.675$ mm, $D_\text{bore} = 11.0$ mm) each bar's inner face was tangent to the bore circle: **zero wall** in front of every magnet.  The probe stack does not need the full circle: the boards reach only $|y| \le 4.48$ mm and the coil body $|x| \le 3.745$ mm, and the circle is tight only at the stack's corners (about $60^\circ$ off horizontal).  The printed bore is therefore the 11.0 mm circle **with flats** above and below the boards ($|y| = 4.88$) and beside the coil ($|x| = 4.245$), and the wall in front of each bar stands on a flat:
 
 | Where | Rev 3 | Load it carries |
 | :--- | :---: | :--- |
-| Bore-side wall, top/bottom bars | **1.00 mm** | set-screw preload only: these bars are pushed **outward** by 14.8 N |
-| Bore-side wall, side bars | **1.64 mm** | the side bars are pulled **inward** by 12.9 N each (bending stress about 1 MPa) |
+| Bore-side wall, top/bottom bars | **0.90 mm** | set-screw preload only: these bars are pushed **outward** by 14.8 N |
+| Bore-side wall, side bars | **1.54 mm** | the side bars are pulled **inward** by 12.9 N each (bending stress about 1 MPa) |
 | Web between adjacent pockets | **3.19 mm** | |
 | Outer wall (set screws) | 3.5 mm | |
 | Closed far end of the pockets | 3.2 mm | |
-| Board face to flat / coil side to flat | 0.30 / 0.40 mm | board corner to bore 0.32 mm, coil corner 0.29 mm (as in the bore-fit check) |
+| Board face to flat / coil side to flat | 0.40 / 0.50 mm | board corner to bore 0.32 mm, coil corner 0.29 mm (as in the bore-fit check) |
+
+The holder is printed in MJF nylon (JLC3DP PA12-HP, section 5.7), which holds about $\pm 0.3$ mm and prints holes small.  The flats were first 0.30 / 0.40 mm from the boards and the coil, with 1.00 / 1.64 mm walls; each flat has since moved 0.1 mm away from the stack and each wall is 0.1 mm thinner, so the pocket floors, and every bar, are exactly where they were and the field results below stand.  0.90 mm is still above JLC3DP's 0.8 mm minimum wall for nylon.
 
 Magnetic forces (equivalent surface charge on each bar's two magnetised faces, in the field of the other three; no torque on any bar, no axial force).
 
@@ -163,7 +165,7 @@ The user chose the four-fold symmetric layout, so the field over the sample stay
 
 **Magnet size tolerance** (bars of another width seat at another radius and carry more or less flux): 6.10 mm bars give 415.9 mT (17.71 MHz), 6.60 mm bars 442.8 mT (18.85 MHz).
 
-**The layout trade-off** (top/bottom bars at the minimum radius their 1.0 mm wall allows): moving the side bars in toward the coil raises B0 but breaks the symmetry.
+**The layout trade-off** (top/bottom bars at the minimum radius their bore-side wall allows): moving the side bars in toward the coil raises B0 but breaks the symmetry.
 
 | Side-bar radius | $B_0$ | $f_0$ | Spread over the sample |
 | :---: | :---: | :---: | :---: |
@@ -184,15 +186,15 @@ The probe boards' gradient is $\partial B_x / \partial x$ with the wires across 
 * **Set screws**: two M3 tap holes (2.5 mm) per bar on the outer surface, 13 mm apart along the bar, pushing it onto its seat.  The top/bottom bars' two screws carry 7.4 N each against the magnetic push.  **Use non-magnetic screws** (nylon or brass; not steel, which is pulled toward the N52 bars and shifts the field).  Tap after printing; an M3 x 6 screw sits below the surface.
 * **Paddle slots**: the end wall takes the tips of both probe paddles (the main board below the coil, the aux board above), 5.5 x 1.1 mm slots 1.6 mm deep, so the tips are held in the bore at the far end; the probe's base is held by its standoffs.
 * **Tube path**: a 5.3 mm hole with an entry chamfer on the axis of the end wall, between the two slots: the 5 mm NMR tube slides in from the far end, between the boards and through the coil.
-* **Orientation markings**, engraved 0.5 mm on the insertion face: an arrow beside each pocket in its magnetisation direction (arrows point S -> N), and B0.
+* **Orientation markings**, engraved 1.0 mm deep in Arial Black, each bar's on its own outer face: on the top and bottom faces (bars magnetised along x) an arrow pointing S → N, i.e. $-x$; on the side faces (bars magnetised through the face) the pole that faces out, **N** on the right ($+x$) face and **S** on the left.  B0 and an arrow along $+x$ are on the far face, above the tube hole.  JLC3DP flagged the first markings (0.5 mm deep, 0.16 mm strokes in the 1.6 mm "arrows: S->N" legend, and arrowheads 0.05 mm from the pocket lead-ins on the insertion face, whose 2.1 mm strips leave no room for a printable mark): every stroke, every wall between strokes and every letter's counter is now at least 0.8 mm, and every mark has at least 0.94 mm of material to the nearest pocket, hole, slot, chamfer or edge (`check_fit.py`, section 5.6).
 * **Feet**: two flanges under the ends put the bore axis **19.48 mm above the base plate**, the coil centre of a main probe board on **15 mm M2 standoffs** (15 + 0.8 board + 0.06 solder + 3.62 half coil).  M3 clearance holes outside the body screw it down.  `STANDOFF_H` in `geometry.py` changes it for other standoffs (the build refuses one too short for the body).
 
 ### 5.6 Fit checks on the built solid
 
-`check_fit.py` intersects the holder with each part that goes into it and requires zero overlap: every bar seated at 6.10, 6.35 and 6.60 mm width, and 0.3 mm long; both probe boards with their tips in the slots; the coil; the NMR tube along the whole holder; and every set-screw hole open into its pocket.  It also requires that a bar 0.02 mm past its seat **does** touch the bevels (the seat holds it), and, so that the checks can fail, that a too-wide bar and a paddle pushed past its slot bottom do overlap.  All pass.
+`check_fit.py` intersects the holder with each part that goes into it and requires zero overlap: every bar seated at 6.10, 6.35 and 6.60 mm width, and 0.3 mm long; both probe boards with their tips in the slots; the coil; the NMR tube along the whole holder; and every set-screw hole open into its pocket.  It also requires that a bar 0.02 mm past its seat **does** touch the bevels (the seat holds it), and, so that the checks can fail, that a too-wide bar and a paddle pushed past its slot bottom do overlap.  Each engraved mark must have 0.8 mm of material between it and any cavity, chamfer or edge below its face (measured solid to solid against the unengraved body; a letter moved onto the body's rounded corner must fail, and does at 0.32 mm), and its strokes, the walls between them and its counters must be 0.8 mm or more ([tools/engraving.py](../tools/engraving.py)).  All pass.
 
 ### 5.7 Printing and assembly
 
-* **Material** PETG or ASA (not PLA, which creeps under a constant 13–15 N); 4 perimeters, 40 % infill or more.
-* **Orientation**: far end down on the bed, insertion face up: the pockets, bevels, slots and tube hole are then vertical walls, and the engraving is on top.
-* **Insert the bars one at a time** with a non-magnetic push rod, each in its arrow's direction (find the N face with a compass or a marked magnet); tighten its two set screws before the next.  The side bars are drawn in and the top/bottom bars pushed out as the array fills.
+* **Material**: MJF nylon, JLC3DP **PA12-HP** (tough enough for the set screws' preload without cracking, and it does not creep under a constant 13–15 N the way PLA does).  Fully dense, so no infill settings.  Natural grey is fine; dyeing adds cost and nothing else.  An FDM print still works (PETG or ASA, 4 perimeters, 40 % infill or more, far end down on the bed).
+* **Tolerance**: MJF holds about $\pm 0.3$ mm and prints holes small, which is why the bore's flats stand 0.4 / 0.5 mm off the stack (section 5.1).  If the probe still binds, ease the flats with a file; the pockets have 0.35 mm a side and the bevel seat takes up the rest.
+* **Insert the bars one at a time** with a non-magnetic push rod, each as the mark on its outer face says: the top and bottom bars with their N face toward the arrowhead, the right bar N face out, the left bar S face out (find the N face with a compass or a marked magnet); tighten its two set screws before the next.  The side bars are drawn in and the top/bottom bars pushed out as the array fills.

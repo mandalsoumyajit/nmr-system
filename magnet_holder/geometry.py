@@ -40,13 +40,16 @@ TUBE_OD = 4.95                               # standard 5 mm NMR tube
 # --- bore: the 11.0 mm circle, with flats where the stack does not need the circle (above
 # and below the boards, beside the coil), so the wall in front of each bar can sit inside
 # the circle instead of pushing the bars outward by its full thickness
-CLEAR_Y = 0.30                  # board face to top/bottom flat (board/coil tolerances RSS 0.15, worst 0.21)
-CLEAR_X = 0.40                  # coil side to side flat (coil width tolerance +-0.25 -> +-0.13 a side)
-Y_FLAT = STACK_Y + CLEAR_Y      # 4.90
-X_FLAT = COIL_X + CLEAR_X       # 4.295
+# Printed in MJF nylon (JLC3DP PA12-HP), which holds about +-0.3 mm and prints holes small, so
+# each flat has 0.1 mm more than the board and coil tolerances need; the walls below are 0.1 mm
+# thinner to match, which leaves every bar where the B0 simulation put it (FLOOR_R unchanged).
+CLEAR_Y = 0.40                  # board face to top/bottom flat (board/coil tolerances RSS 0.15, worst 0.21)
+CLEAR_X = 0.50                  # coil side to side flat (coil width tolerance +-0.25 -> +-0.13 a side)
+Y_FLAT = STACK_Y + CLEAR_Y      # 4.88
+X_FLAT = COIL_X + CLEAR_X       # 4.245
 
-# --- printed walls (0.4 mm nozzle)
-WALL_IN = 1.0                   # thinnest bore-side wall (in front of the top/bottom bars)
+# --- printed walls (JLC3DP's minimum for nylon is 0.8 mm)
+WALL_IN = 0.90                  # thinnest bore-side wall (in front of the top/bottom bars)
 # Pockets are oversized: sintered NdFeB bars are often off their nominal size by more than the
 # catalogue +-0.10 mm.  A bar is held by two inward set screws against a SEAT: the pocket's two
 # bore-side corners are 30-degree bevels, which the bar's two inner edges land on, so it is

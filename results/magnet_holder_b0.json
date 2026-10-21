@@ -2,20 +2,20 @@
  "geometry": {
   "R_bar_nominal_mm": 9.099337567297408,
   "R_bar_range_mm": [
-   8.902168783648703,
+   8.902168783648705,
    9.29650635094611
   ],
   "pocket_mm": 7.05,
   "seat_gap_nominal_mm": 0.14433756729740638,
-  "bore_flat_y_mm": 4.78,
-  "bore_flat_x_mm": 4.1450000000000005,
-  "wall_in_top_bottom_mm": 0.9999999999999991,
-  "wall_in_sides_mm": 1.634999999999999,
-  "web_between_pockets_mm": 3.189051583151328,
+  "bore_flat_y_mm": 4.880000000000001,
+  "bore_flat_x_mm": 4.245,
+  "wall_in_top_bottom_mm": 0.9000000000000004,
+  "wall_in_sides_mm": 1.535000000000001,
+  "web_between_pockets_mm": 3.189051583151331,
   "wall_out_mm": 3.5,
   "end_wall_mm": 3.2,
-  "stack_to_flat_y_mm": 0.2999999999999998,
-  "coil_to_flat_x_mm": 0.40000000000000036,
+  "stack_to_flat_y_mm": 0.40000000000000036,
+  "coil_to_flat_x_mm": 0.5,
   "board_corner_to_bore_mm": 0.32019305379051755,
   "coil_corner_to_bore_mm": 0.2914085397297663
  },

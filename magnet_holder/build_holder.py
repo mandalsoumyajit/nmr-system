@@ -15,8 +15,14 @@ Features (holder frame: x horizontal, y up, z along the bore, +z toward the prob
 * two M3 set-screw holes (tap drill) per bar on the outer surface, pushing it onto its seat;
 * in the end wall: two slots that take the tips of the main and aux probe paddles, and a
   hole for the 5 mm NMR tube to slide in along the axis between them;
-* engraved arrows on the insertion face showing each bar's magnetisation and B0;
+* each bar's magnetisation engraved on its own outer face (an arrow S -> N on the top and
+  bottom faces, whose bars are magnetised along x; on the side faces, whose bars are magnetised
+  through the face, the pole that faces out), and B0 on the far face beside the tube hole: 1.0 mm
+  deep, Arial Black, every stroke and wall >= 0.8 mm (JLC3DP's minimum for nylon).  The
+  insertion face has no room: its pocket lead-ins leave only 2.1 mm strips;
 * two feet that put the bore axis at the coil centre of a main probe board on 15 mm standoffs.
+
+Printed in MJF nylon (JLC3DP PA12-HP), which takes the set screws' load without cracking.
 """
 
 from __future__ import annotations
@@ -26,11 +32,12 @@ import sys
 from pathlib import Path
 
 from build123d import (Align, Axis, Box, Circle, Cylinder, Plane, Polygon, Pos, Rectangle, RectangleRounded, Rot,
-                       Text, export_step, export_stl, extrude, loft)
+                       export_step, export_stl, extrude, loft)
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from magnet_holder import geometry as g  # noqa: E402
+from tools.engraving import text_sketch  # noqa: E402
 
 OUT = HERE / "out"
 
@@ -39,7 +46,8 @@ S = g.HOLDER_S                                    # half-size of the square body
 OUT_RADIUS = 7.0                                  # body corner radius (the pockets sit on the axes)
 Z_FLOOR, Z_OPEN, Z_FAR = g.Z_FLOOR, g.Z_OPEN, g.Z_FAR
 LEAD_IN = 0.6                                     # pocket and tube entry chamfers
-ENGRAVE = 0.5
+ENGRAVE = 1.0
+EDGE_CHAMFER = 0.8                                # the body's edges round both end faces
 FOOT_T, FOOT_HALF_W, FOOT_HOLE_D = g.FOOT_T, g.FOOT_HALF_W, g.FOOT_HOLE_D
 Y_BASE = -g.AXIS_HEIGHT
 
@@ -71,8 +79,8 @@ def pocket_outline(b: g.Bar, grow: float = 0.0, arc_n: int = 8) -> list[tuple[fl
     return ccw([(t * tx + r * ux, t * ty + r * uy) for (t, r) in loc])
 
 
-def arrow(cx: float, cy: float, direction: float, length: float, shaft: float = 0.8, head_w: float = 2.2,
-          head_l: float = 1.8) -> Polygon:
+def arrow(cx: float, cy: float, direction: float, length: float, shaft: float = 1.2, head_w: float = 3.2,
+          head_l: float = 2.6) -> Polygon:
     """Arrow outline centred at (cx, cy), pointing along +x (direction = +1) or -x (-1)."""
     d = direction
     x0, x1 = cx - d * length / 2, cx + d * length / 2
@@ -82,10 +90,45 @@ def arrow(cx: float, cy: float, direction: float, length: float, shaft: float = 
     return Polygon(*ccw(pts), align=None)
 
 
-def build():
+# Each outer face as a plane: origin on the face at z = 0 (between the two set screws), normal
+# outward, local x the reader's right with local y up (so text reads the right way round).
+FACE_PLANES = {
+    (0, 1): Plane(origin=(0, S, 0), x_dir=(1, 0, 0), z_dir=(0, 1, 0)),
+    (0, -1): Plane(origin=(0, -S, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)),
+    (1, 0): Plane(origin=(S, 0, 0), x_dir=(0, 0, -1), z_dir=(1, 0, 0)),
+    (-1, 0): Plane(origin=(-S, 0, 0), x_dir=(0, 0, 1), z_dir=(-1, 0, 0)),
+}
+# the far face, read from outside (from -z): the reader's right is -x
+FAR_PLANE = Plane(origin=(0, 0, Z_FAR), x_dir=(-1, 0, 0), z_dir=(0, 0, -1))
+B0_ARROW_Y, B0_TEXT_Y = 7.0, 12.0                 # above the tube hole and clear of the paddle slots
+
+
+def marks() -> list[tuple[str, Plane, object]]:
+    """(name, plane, 2-D sketch in the plane) of every engraved mark."""
+    out = []
+    for b in g.bars():
+        ux, uy, _, _ = g.pocket_frame(b)
+        plane = FACE_PLANES[(round(ux), round(uy))]
+        through = b.mx * ux + b.my * uy             # magnetisation along the outward normal
+        if abs(through) > 0.5:
+            sk = text_sketch("N" if through > 0 else "S")
+        else:                                        # along the face: local x is +x on the top and bottom faces
+            sk = arrow(0.0, 0.0, 1.0 if b.mx > 0 else -1.0, 12.0)
+        out.append((f"{b.name} bar", plane, sk))
+    out.append(("B0 arrow", FAR_PLANE, arrow(0.0, B0_ARROW_Y, -1.0, 10.0)))      # B0 along +x = the reader's left
+    out.append(("B0 text", FAR_PLANE, Pos(0, B0_TEXT_Y) * text_sketch("B0")))
+    return out
+
+
+def engraving(plane: Plane, sk):
+    """The cut that engraves ``sk`` ENGRAVE deep into the face ``plane`` lies on."""
+    return extrude(plane.offset(0.01) * sk, amount=-(ENGRAVE + 0.01))
+
+
+def build(engraved: bool = True):
     assert Y_BASE < -S, "standoffs too short: the holder body would sit below the base plate"
     body = Pos(0, 0, Z_FAR) * extrude(RectangleRounded(2 * S, 2 * S, OUT_RADIUS), Z_OPEN - Z_FAR)
-    body = body.chamfer(0.8, None, body.edges().filter_by(Axis.Z, reverse=True).group_by(Axis.Z)[0]
+    body = body.chamfer(EDGE_CHAMFER, None, body.edges().filter_by(Axis.Z, reverse=True).group_by(Axis.Z)[0]
                         + body.edges().filter_by(Axis.Z, reverse=True).group_by(Axis.Z)[-1])
 
     # feet: flanges under both ends, M3 clearance holes outside the body
@@ -133,22 +176,10 @@ def build():
             # entry chamfer for the tap
             body -= Pos(ux * S, uy * S, z) * rot * Cylinder(g.SET_SCREW_TAP_D / 2 + 0.5, 1.0)
 
-    # markings on the insertion face: each bar's magnetisation, and B0
-    marks = []
-    y_strip = (g.FLOOR_R + 2 * g.POCKET_H + S) / 2
-    for b in g.bars():
-        d = 1.0 if b.mx > 0 else -1.0
-        if b.name in ("top", "bottom"):
-            marks.append(arrow(0.0, math.copysign(y_strip, b.cy), d, 7.0))
-        else:
-            marks.append(arrow(math.copysign(10.6, b.cx), 5.3, d, 6.0))
-    marks.append(arrow(-10.6, -6.6, 1.0, 6.0, shaft=1.0, head_w=2.6, head_l=2.0))
-    for m in marks:
-        body -= Pos(0, 0, Z_OPEN) * extrude(m, -ENGRAVE)
-    label = Pos(-10.6, -10.2, Z_OPEN) * extrude(Text("B0", font_size=3.2), -ENGRAVE)
-    body -= label
-    label = Pos(10.6, -9.0, Z_OPEN) * extrude(Text("arrows: S->N", font_size=1.6), -ENGRAVE)
-    body -= label
+    # markings: each bar's magnetisation on its outer face, and B0 on the far face
+    if engraved:
+        for _, plane, sk in marks():
+            body -= engraving(plane, sk)
     return body
 
 

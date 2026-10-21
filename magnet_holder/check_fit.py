@@ -6,6 +6,9 @@
   length tolerance, pushed against the blind end);
 * the two probe boards (paddle width, tip in its slot) and the 2929SQ coil, at nominal size;
 * the 5 mm NMR tube along the whole holder, through the tube hole;
+* every engraved mark: 0.8 mm of material all round it and under it (to the pockets, holes,
+  slots, chamfers and the face's edges), and its strokes, the walls between them and its
+  counters >= 0.8 mm (JLC3DP's minimum for nylon);
 * and, as a check that the checks can fail, a bar 0.2 mm wider than the seat allows.
 Exits non-zero if anything overlaps.
 """
@@ -21,9 +24,19 @@ from build123d import Box, Cylinder, Pos
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from magnet_holder import geometry as g  # noqa: E402
-from magnet_holder.build_holder import Z_FAR, Z_FLOOR, Z_OPEN, build  # noqa: E402
+from magnet_holder.build_holder import Z_FAR, Z_FLOOR, Z_OPEN, build, engraving as cut, marks  # noqa: E402
+from tools import engraving  # noqa: E402
 
 TOL = 1e-3          # mm^3: tessellation-free boolean, so overlaps are exact up to OCC fuzz
+
+
+def mark_clearance(plain, plane, sk) -> float:
+    """Material (mm) between an engraved mark and the nearest cavity, chamfer or edge below its
+    face: the distance from the cut to the air round the unengraved body, on the inward side of
+    the face's plane (the open air above the face is where the mark is meant to be open)."""
+    inward = plane * Pos(0, 0, -50) * Box(200, 200, 100)
+    air = (Pos(0, 0, 0) * Box(100, 100, 100) - plain) & inward
+    return (cut(plane, sk) & inward).distance_to(air)
 
 
 def overlap(a, b) -> float:
@@ -91,8 +104,29 @@ def main() -> int:
     tip_deep = Pos(0, g.STACK_Y - g.BOARD_T / 2, tip - 0.5 + 1.0) * Box(2 * g.PADDLE_HALF, g.BOARD_T, 2.0)
     check("paddle 0.5 mm past slot bottom must overlap", tip_deep, expect_zero=False)
 
+    # engraved marks: solid all round (against the unengraved body), and printable strokes
+    plain = build(engraved=False)
+    for name, plane, sk in marks():
+        d = mark_clearance(plain, plane, sk)
+        ok = d >= engraving.MIN_W
+        rows.append((f"mark '{name}': {d:.2f} mm of material round it", 0.0, ok))
+        if not ok:
+            bad.append(name)
+        r = engraving.report(sk.faces())
+        rows.append((f"mark '{name}': strokes/gaps/counters >= 0.8 mm", 0.0, r["ok"]))
+        print(f"      {name:10s} stroke blob {r['stroke_blob_mm2']:.3f} mm2, gap {r['face_gap_mm']:.2f} mm, counter {r['counter_mm']:.2f} mm")
+        if not r["ok"]:
+            bad.append(name + " strokes")
+    # the clearance check must be able to fail: the side bar's letter moved 6.5 mm up its face, its
+    # top 0.3 mm short of where the flat turns into the body's rounded corner
+    _, plane, sk = marks()[0]
+    d = mark_clearance(plain, plane, Pos(0, 6.5) * sk)
+    rows.append((f"letter moved onto the corner MUST be < 0.8 mm ({d:.2f})", 0.0, d < engraving.MIN_W))
+    if d >= engraving.MIN_W:
+        bad.append("clearance check")
+
     for name, v, ok in rows:
-        print(f"{'ok  ' if ok else 'FAIL'}  {name:42s} overlap {v:8.4f} mm3")
+        print(f"{'ok  ' if ok else 'FAIL'}  {name:58s} overlap {v:8.4f} mm3")
     if bad:
         print("FAILED:", bad)
         return 1

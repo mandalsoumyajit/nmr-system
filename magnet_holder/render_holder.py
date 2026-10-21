@@ -23,8 +23,8 @@ def dump_section() -> None:
     from magnet_holder.build_holder import build
     body = build()
     loops = []
-    from magnet_holder.build_holder import Z_OPEN
-    for z, name in ((0.0, "z0"), (Z_OPEN - 0.25, "face")):
+    from magnet_holder.build_holder import ENGRAVE, Z_FAR
+    for z, name in ((0.0, "z0"), (Z_FAR + ENGRAVE / 2, "far")):
         slab = body & (Pos(0, 0, z) * Box(200, 200, 0.02))
         for f in slab.faces():
             if abs(f.normal_at().Z) < 0.99 or f.center().Z < z:
@@ -61,8 +61,8 @@ def draw() -> None:
     fig = plt.figure(figsize=(17, 9.6), dpi=130)
     # (x, y, z) -> (x, -z, y): a rotation, so the picture is not mirrored, with y up
     rot = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)
-    for k, (elev, azim, title) in enumerate(((24, -58, "insertion face (+z): pockets, arrows, B0"),
-                                            (22, 128, "far face (-z): tube hole (paddle slots are inside)"))):
+    for k, (elev, azim, title) in enumerate(((24, -58, "insertion face (+z), top and right faces: arrow and N on their bars"),
+                                            (22, 128, "far face (-z): tube hole and B0; left face: S"))):
         ax = fig.add_subplot(2, 2, k + 1, projection="3d")
         t = tri @ rot.T
         light = np.array([0.4, -0.6, 0.7])
@@ -78,11 +78,12 @@ def draw() -> None:
     loops = json.loads((OUT / "holder_section.json").read_text())
     ax = fig.add_subplot(2, 2, 4)
     for lp in loops:
-        if lp["cut"] == "face":
-            ax.add_patch(MPoly(np.array(lp["pts"]), closed=True, fc="none", ec="k", lw=0.8))
+        if lp["cut"] == "far":
+            pts = np.array(lp["pts"]) * [-1, 1]          # seen from -z: +x is to the left
+            ax.add_patch(MPoly(pts, closed=True, fc="none", ec="k", lw=0.8))
     ax.set_aspect("equal"); ax.set_xlim(-24, 24); ax.set_ylim(-21, 18); ax.grid(alpha=0.2)
-    ax.set_title("insertion face, seen from +z (cut 0.25 mm into the 0.5 mm engraving)", fontsize=10)
-    ax.set_xlabel("x (mm)"); ax.set_ylabel("y (mm)")
+    ax.set_title("far face, seen from -z (cut 0.5 mm into the 1.0 mm engraving): B0 along +x", fontsize=10)
+    ax.set_xlabel("-x (mm)"); ax.set_ylabel("y (mm)")
     ax = fig.add_subplot(2, 2, 3)
     for lp in loops:
         if lp["cut"] != "z0":

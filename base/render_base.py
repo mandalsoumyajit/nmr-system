@@ -1,12 +1,15 @@
-"""Plan view and side elevation of the base with everything on it -> results/base_layout.png.
+"""Plan view, side elevation and underside of the base with everything on it -> results/base_layout.png.
 
-    python base/render_base.py
+    python base\\render_base.py section   # cuts the built tiles through the ribs
+    python base/render_base.py                                                 # draws
 
-Drawn from ``geometry.py`` (system Python with matplotlib; no CAD kernel needed).
+The plan and elevation are drawn from ``geometry.py`` (no CAD kernel needed); the underside panel
+from the section the first step writes, if it is there.
 """
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import sys
@@ -53,10 +56,11 @@ def plan(ax):
     for _, (x0, y0, x1, y1) in g.WINDOWS:
         rbox(ax, x0, y0, x1, y1, fc="white", ec="0.5", lw=0.6, r=g.WINDOW_R)
     xs = g.X_SPLIT
-    ax.axvspan(xs - g.LAP / 2, xs + g.LAP / 2, color="0.6", alpha=0.25, lw=0)
-    ax.text(xs, g.ZONE1[3] + 2, "half-lap joint (3 x M3)", ha="center", fontsize=7)
-    for y in g.LAP_SCREW_Y:
-        ax.add_patch(Circle((xs, y), 1.7, fc="0.2"))
+    ax.axvspan(xs - g.JOINT_WALL, xs + g.JOINT_WALL, color="0.6", alpha=0.25, lw=0)
+    ax.axvline(xs, color="0.3", lw=0.8)
+    ax.text(xs, g.ZONE1[3] + 2, "butt joint (4 x M3 + nut, 2 keys)", ha="center", fontsize=7)
+    for y in g.JOINT_BOLT_Y:
+        ax.plot([xs - g.JOINT_WALL, xs + g.JOINT_WALL], [y, y], color="0.2", lw=2)
     ax.text((g.X_START + xs) / 2, g.ZONE1[1] - 6, "tile A", ha="center", fontsize=9, weight="bold")
     ax.text((xs + g.X_END) / 2, g.ZONE1[1] - 6, "tile B", ha="center", fontsize=9, weight="bold")
     # AD3 cradle
@@ -91,9 +95,14 @@ def plan(ax):
         rbox(ax, x0, g.Y_BORE - mh.FOOT_HALF_W, x1, g.Y_BORE + mh.FOOT_HALF_W, fc=C["holder"], alpha=0.35, ec="none")
     ax.text(g.X_C, g.Y_BORE + mh.FOOT_HALF_W + 3, "magnet", ha="center", fontsize=7, color=C["holder"])
     ax.plot([g.X_PROBE_REAR - 5, g.X_END], [g.Y_BORE] * 2, ls="-.", color=C["holder"], lw=0.7)
-    # holes
+    # holes, and the 14 x 14 mm flat round each M3 insert
     for h in g.holes():
-        ax.add_patch(Circle((h.x, h.y), g.INSERT[h.kind][0] / 2, fc="white", ec="k", lw=0.7))
+        if h.kind == "m3_insert":
+            ax.add_patch(Rectangle((h.x - g.INSERT_FLAT / 2, h.y - g.INSERT_FLAT / 2), g.INSERT_FLAT, g.INSERT_FLAT,
+                                   fc="none", ec="0.5", lw=0.5, ls=":"))
+            ax.add_patch(Circle((h.x, h.y), g.INSERT[h.kind][0] / 2, fc="#c9a227", ec="k", lw=0.7))
+        else:
+            ax.add_patch(Circle((h.x, h.y), g.M2_SCREW["clear_d"] / 2, fc="white", ec="k", lw=0.7))
     # cables
     for c in g.cable_report():
         (xa, ya), (xp, yp) = c["afe_xy"], c["probe_xy"]
@@ -152,10 +161,52 @@ def elevation(ax):
     ax.set_title("Side elevation: heights above the plate")
 
 
+SECTION = HERE / "out" / "base_section.json"
+
+
+def dump_section() -> None:
+    """Cut both built tiles 1 mm above their underside (through the ribs) -> out/base_section.json."""
+    from build123d import Box, Pos
+    from base.build_base import build
+    tiles, _ = build()
+    z = -g.PLATE_T + 1.0
+    loops = []
+    for t, body in tiles.items():
+        slab = body & (Pos(0, 0, z) * Box(1000, 400, 0.02))
+        for f in slab.faces():
+            if abs(f.normal_at().Z) < 0.99 or f.center().Z < z:
+                continue
+            for w in f.wires():
+                loops.append({"tile": t, "pts": [[p.X, p.Y] for p in w.positions([i / 400 for i in range(401)])]})
+    SECTION.write_text(json.dumps(loops))
+    print("section loops:", len(loops))
+
+
+def underside(ax) -> None:
+    from matplotlib.patches import Polygon as MPoly
+    for lp in json.loads(SECTION.read_text()):
+        pts = [(x, -y) for x, y in lp["pts"]]          # seen from below: mirrored in Y
+        ax.add_patch(MPoly(pts, closed=True, fc="none", ec="k", lw=0.5))
+    for h in g.holes():
+        ax.text(h.x, -h.y - 7, "M3 insert" if h.kind == "m3_insert" else "M2 c'bore", ha="center", fontsize=5, color="0.3")
+    ax.set_aspect("equal")
+    ax.set_xlim(g.X_START - 12, g.X_END + 6)
+    ax.set_ylim(-g.ZONE1[3] - 6, -g.ZONE1[1] + 6)
+    ax.set_xlabel("X (mm)")
+    ax.set_ylabel("-Y (mm)")
+    ax.set_title(f"Underside, cut 1 mm above it: {g.SKIN:.0f} mm skin on {g.RIB:.0f} mm ribs, {g.PLATE_T:.0f} mm deep; "
+                 f"the joint's end walls, bolts and keys at X = {g.X_SPLIT:.1f}")
+
+
 def main() -> None:
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(16, 10.5), dpi=130, gridspec_kw={"height_ratios": [1.9, 1]})
-    plan(a1)
-    elevation(a2)
+    have = SECTION.exists()
+    rows = 3 if have else 2
+    fig, axes = plt.subplots(rows, 1, figsize=(16, 10.5 + (5.5 if have else 0)), dpi=130,
+                             gridspec_kw={"height_ratios": [1.9, 1, 1.9][:rows]})
+    plan(axes[0])
+    elevation(axes[1])
+    if have:
+        underside(axes[2])
     fig.tight_layout()
     out = HERE.parent / "results" / "base_layout.png"
     fig.savefig(out)
@@ -163,4 +214,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["section"]:
+        dump_section()
+    else:
+        main()

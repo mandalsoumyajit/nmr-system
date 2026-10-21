@@ -14,6 +14,8 @@ adapter's feet stand on it, the AFE stands on it on M3 x 8 mm standoffs, the pro
 M2 x 15 mm standoffs and the magnet holder on its feet (which put the bore axis at the probe
 coil's centre for exactly that 15 mm, ``magnet_holder/geometry.py``).
 
+Printed in SLA resin (JLC3DP 9600), with JLC3DP's brass insert service for the M3 holes.
+
 Base frame: X along the line, origin at the AFE's left edge (the AD3 socket edge); Y = -(the AFE's
 KiCad y), so Y = 0 is the AFE's top edge (its W1/W2 and RF-to-probe side) and the AFE spans
 Y = -92 .. 0; Z up from the plate's top face.
@@ -203,7 +205,7 @@ class Hole:
     name: str
     x: float
     y: float
-    kind: str           # "m3_insert" | "m2_insert"
+    kind: str           # "m3_insert" | "m2_screw"
 
 
 def holes() -> list[Hole]:
@@ -213,46 +215,89 @@ def holes() -> list[Hole]:
         out.append(Hole(f"AFE {ref}", x, y, "m3_insert"))
     for ref in ("H1", "H2", "H3", "H4"):
         x, y = probe_xy(PROBE[ref].x, PROBE[ref].y)
-        out.append(Hole(f"probe {ref}", x, y, "m2_insert"))
+        out.append(Hole(f"probe {ref}", x, y, "m2_screw"))
     for i, (x, y) in enumerate(holder_holes()):
         out.append(Hole(f"holder foot {i + 1}", x, y, "m3_insert"))
     return out
 
 
-# heat-set inserts (brass, so nothing near the magnet is magnetic): hole diameter, depth
-INSERT = {"m3_insert": (4.0, 5.8), "m2_insert": (3.2, 4.2)}
-INSERT_CLEAR = {"m3_insert": 3.4, "m2_insert": 2.4}     # on through the plate below the insert
+# M3: brass inserts that JLC3DP installs (https://jlc3dp.com/help/article/threaded-insert-service),
+# type M3*4*5 (4.0 mm OD, 5.0 mm long): a 3.6 mm hole 7.0 mm deep, a 3.0 mm wall round it and a
+# 14 x 14 mm flat with nothing engraved.  Brass, so nothing near the magnet is magnetic.
+JLC_INSERT = "M3*4*5"
+INSERT = {"m3_insert": (3.6, 7.0)}                      # hole diameter, depth
+INSERT_CLEAR = {"m3_insert": 3.4}                       # on through the plate below the insert
+INSERT_WALL = 3.0
+INSERT_FLAT = 14.0
+# M2: JLC has no M2 insert, so the probe board's female-female M2 x 15 standoffs take brass M2 x 12
+# pan-head screws from a counterbore in the underside (9 mm of plate, 3 mm into the standoff)
+M2_SCREW = {"clear_d": 2.4, "cbore_d": 4.6, "cbore_h": 3.0}
+BOSS_D = {"m3_insert": INSERT["m3_insert"][0] + 2 * INSERT_WALL + 0.4, "m2_screw": 9.0}
 
 # ============================================================================ the plate
-PLATE_T = 7.0
+# SLA resin warps where a section is thick or changes thickness, so the plate is a 3 mm skin on
+# 3 mm ribs, open underneath: every wall about the same thickness.  12 mm deep, one 27.5 mm bay
+# (skin and one rib) has I = 976 mm^4 against 786 mm^4 for the same width of the 7 mm solid plate
+# it replaces (10 mm deep it would be 566).  The top face is still Z = 0.
+PLATE_T = 12.0
+SKIN = 3.0
+RIB = 3.0                       # ribs, the rim round the edge and round the windows
+RIB_PITCH = 28.0                # cross ribs (constant X) from the joint outward
+POCKET_R = 1.5                  # pockets narrower than 2 x this are left solid; it rounds their corners
 MARGIN = 3.0
-CORNER_R = 4.0
+CORNER_R = 5.0                  # every corner of the outline, the inside one included
 X_START = POST_FRONT_X - POST_T - MARGIN
-X_END = HOLDER_X[1] + MARGIN + 2.0
+# past the holder's far feet: their inserts' 14 x 14 mm flats clear of the rounded corners
+X_END = HOLDER_X[1] + MARGIN + 2.0 + CORNER_R
 _ad3_y = (AD3_Y - AD3_W / 2 - AD3_CLEAR_Y - WALL_T, AD3_Y + AD3_W / 2 + AD3_CLEAR_Y + WALL_T)
-# zone 1: AD3, adapter and AFE; zone 2: the probe and the magnet (narrower)
-ZONE1 = (X_START, min(_ad3_y[0], -AFE_H) - MARGIN, AFE_W + MARGIN, max(_ad3_y[1], 0.0) + MARGIN)
-ZONE2 = (AFE_W, Y_BORE - HOLDER_FOOT_W / 2 - MARGIN - 1.0, X_END, Y_BORE + HOLDER_FOOT_W / 2 + MARGIN + 1.0)
+# zone 1: AD3, adapter and AFE; zone 2: the probe and the magnet (narrower).  Both are wide enough
+# for a full 14 x 14 mm flat round the AFE's and the holder's inserts (AFE H4 is 6.5 mm from the
+# AFE's edge, the holder's feet 7.0 mm from theirs).
+ZONE1 = (X_START, min(_ad3_y[0], -AFE_H) - MARGIN - 1.0, AFE_W + MARGIN, max(_ad3_y[1], 0.0) + MARGIN)
+ZONE2 = (AFE_W, Y_BORE - HOLDER_FOOT_W / 2 - MARGIN - 1.5, X_END, Y_BORE + HOLDER_FOOT_W / 2 + MARGIN + 1.5)
 
-# Two tiles, half-lapped: no common printer takes 420 mm.  The joint falls under the AFE, between
-# its two pairs of holes, so the AFE board bridges it as well as the screws do.
-BED = (250.0, 210.0)            # Prusa MK4 / Core One class; 256 x 256 printers take it too
-LAP = 20.0
+# Ribs along X (constant Y): zone 1 in four equal bays, zone 2 in two (one rib on the bore axis)
+def _bays(y0: float, y1: float, n: int) -> list[float]:
+    """n + 1 rib centres from rim to rim (the first and last are the rims' inner edges)."""
+    return [y0 + RIB + k * (y1 - y0 - 2 * RIB) / n for k in range(n + 1)]
+
+
+RIBS_Y = {"zone1": _bays(ZONE1[1], ZONE1[3], 4)[1:-1], "zone2": _bays(ZONE2[1], ZONE2[3], 2)[1:-1]}
+
+# Two tiles: the plate is 429 mm long.  A butt joint under the AFE, between its two pairs of holes,
+# so the AFE board bridges it too: each tile ends in a 5 mm wall, the two walls are bolted together
+# by an M3 x 16 screw and nut in each zone-1 bay (reached from the open underside), and two printed
+# keys on tile A, in sockets in tile B, set the top faces flush.
+BED = (250.0, 210.0)            # still fits a Prusa MK4 / Core One class bed, if printed in FDM
 X_SPLIT = (X_START + X_END) / 2
-LAP_SCREW_Y = (ZONE1[1] + 8.0, (ZONE1[1] + ZONE1[3]) / 2, ZONE1[3] - 8.0)
-LAP_SCREW = {"clear_d": 3.4, "csk_d": 6.4, "nut_af": 5.7, "nut_t": 2.6}   # M3 countersunk + hex nut
+JOINT_WALL = 5.0
+JOINT_GAP = 0.1                 # between the two end walls
+_b = _bays(ZONE1[1], ZONE1[3], 4)
+JOINT_BOLT_Y = tuple((a + b) / 2 for a, b in zip(_b, _b[1:]))    # one per bay
+JOINT_BOLT_Z = -6.5             # a nut's corners clear the skin (-3.0) and the plate's underside
+JOINT_BOLT = {"clear_d": 3.4, "head_d": 5.5}                     # M3 x 16 socket head + nut
+JOINT_KEY_Y = (RIBS_Y["zone1"][0], RIBS_Y["zone1"][2])           # where a rib backs each
+JOINT_KEY = {"w": 8.0, "h": 3.0, "l": 3.0, "clear": 0.15}        # across Y, Z, X; socket clearance per side
 
-# lightening windows where nothing stands (checked against every hole and the lap)
+# lightening windows where nothing stands (checked against every hole and the joint)
 WINDOWS = [
     # inside the AD3's footprint over its whole travel, clear of its corner feet
     ("under the AD3", (AD3_FRONT_RANGE[1] - AD3_L + 15.0, AD3_Y - 35.0, AD3_FRONT_RANGE[0] - 15.0, AD3_Y + 35.0)),
-    ("under the AFE", (X_SPLIT + LAP / 2 + 8.0, -AFE_H + 14.0, AFE_W - 16.0, -14.0)),
+    # its rim 10 mm clear of tile B's end wall: room for the joint nuts
+    ("under the AFE", (X_SPLIT + JOINT_WALL + 10.0 + RIB, -AFE_H + 14.0, AFE_W - 16.0, -14.0)),
 ]
-WINDOW_R = 5.0
+WINDOW_R = 8.0
+
+# cross ribs: from each tile's end wall outward, every RIB_PITCH
+RIBS_X = sorted([X_SPLIT - JOINT_WALL - RIB / 2 - k * RIB_PITCH for k in range(1, 8)
+                 if X_SPLIT - JOINT_WALL - k * RIB_PITCH > X_START + MARGIN + RIB]
+                + [X_SPLIT + JOINT_WALL + RIB / 2 + k * RIB_PITCH for k in range(1, 9)
+                   if X_SPLIT + JOINT_WALL + k * RIB_PITCH < X_END - MARGIN - RIB]
+                + [ZONE2[0] + RIB / 2])          # where zone 1 narrows to zone 2
 
 
 def tile_ranges() -> dict[str, tuple[float, float]]:
-    return {"A": (X_START, X_SPLIT + LAP / 2), "B": (X_SPLIT - LAP / 2, X_END)}
+    return {"A": (X_START, X_SPLIT + JOINT_KEY["l"]), "B": (X_SPLIT, X_END)}
 
 
 # ============================================================================ cables
