@@ -4,12 +4,14 @@
 
 For each board, ``kicad/<project>/assembly/`` gets:
 
-* ``<project>_BOM-JLCPCB.csv`` and ``<project>_CPL-JLCPCB.csv``: JLCPCB's SMT upload files, with
-  JLCPCB's exact headers (Comment, Designator, Footprint, JLCPCB Part #; Designator, Mid X, Mid Y,
-  Layer, Rotation), both holding the same references: every SMD part on either side.  Through-hole
-  parts are left for hand soldering, as are mounting holes and the board-only copper "footprints"
-  (the gradient coil's turns), which are on no list;
-* ``<project>_JLCPCB_Assembly.zip``: those two and the README, to upload;
+* ``<project>_BOM-JLCPCB-<side>.csv`` and ``<project>_CPL-JLCPCB-<side>.csv``: JLCPCB's SMT
+  upload files, with JLCPCB's exact headers (Comment, Designator, Footprint, JLCPCB Part #;
+  Designator, Mid X, Mid Y, Layer, Rotation), each pair holding the same references, for each
+  ``<side>``: ``top`` (the SMD parts on the top: a top-side-only order, much the cheaper), ``bottom``
+  and, on a board with SMD parts on both sides, ``both``.  A side with no SMD parts gets no files.
+  Through-hole parts are left for hand soldering, as are mounting holes and the board-only copper
+  "footprints" (the gradient coil's turns), which are on no list;
+* ``<project>_JLCPCB_Assembly-<side>.zip``: each pair and the README, to upload;
 * ``<project>_BOM-full.csv``: the procurement list, every part on the board, SMD and through-hole;
 * ``<project>-pos-native.csv``: KiCad's own position file (``kicad-cli pcb export pos``), the
   source of every coordinate and rotation in the CPL;
@@ -18,6 +20,12 @@ For each board, ``kicad/<project>/assembly/`` gets:
 
 What each part IS comes from ``kicad/parts_catalog.json``: every footprint must match exactly one
 catalog part by its footprint name and its schematic value, or the export lists it as a problem.
+Which JLCPCB/LCSC part is bought for it comes from ``kicad/lcsc_choices.json``, written by
+``tools/jlc_parts.py`` from JLCPCB's library (reviewed in ``kicad/lcsc_choices.md``): its LCSC
+number goes in the JLCPCB BOM's "JLCPCB Part #" column, the only thing JLCPCB matches reliably, and
+its part number in the Comment.  A part with no choice keeps its catalog comment, written without
+the ohm sign (``470k``, ``4.99R``): JLCPCB's search finds nothing for a text containing one, which is
+why every resistor of the first BOMs came back unmatched.
 The schematic values carry their role (``100nF_VDD``, ``100nF_VSS``), so the catalog is what lets
 the BOM group identical parts; it also records the ratings the schematic does not state, as
 assumptions, and the parts not yet chosen, as open items.
@@ -48,6 +56,7 @@ from dataclasses import asdict, dataclass, field
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "kicad" / "parts_catalog.json"
+CHOICES = ROOT / "kicad" / "lcsc_choices.json"
 KICAD_CLI = pathlib.Path(__import__("os").environ.get("ProgramFiles", "/")) / "KiCad/10.0/bin/kicad-cli.exe"
 PROJECTS = {"main": "NMR_Probe_Main", "aux": "NMR_Probe_Aux_Top", "afe": "NMR_AFE_Transceiver_Gradient"}
 TITLES = {"NMR_Probe_Main": "NMR probe, main board", "NMR_Probe_Aux_Top": "NMR probe, aux top board",
@@ -57,6 +66,7 @@ JLC_CPL_HEADER = ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]
 FULL_BOM_HEADER = ["Item", "Qty", "Designators", "Comment", "Manufacturer", "MPN", "LCSC", "Footprint", "Mount",
                    "Assembly", "Schematic values", "Assumed", "Open item", "Note"]
 POS_TOL_MM = 0.001
+SIDES = (("top", ("Top",)), ("bottom", ("Bottom",)), ("both", ("Top", "Bottom")))
 ORIGIN_AUDIT_MM = 0.05
 
 
@@ -184,11 +194,37 @@ class Part:
     unresolved: str = ""
     note: str = ""
     refs: list[Footprint] = field(default_factory=list)
+    choice: dict = field(default_factory=dict)      # the JLCPCB/LCSC part chosen (lcsc_choices.json)
 
 
-def load_catalog(path: pathlib.Path = CATALOG) -> list[Part]:
+def choice_key(p: "Part") -> str:
+    """A catalog part's key in lcsc_choices.json: its footprint and schematic values (not its
+    comment, which may be rewritten)."""
+    return f"{p.footprint}|{','.join(sorted(p.values))}"
+
+
+def load_catalog(path: pathlib.Path = CATALOG, choices: pathlib.Path | None = CHOICES) -> list[Part]:
+    """The catalog, each part with its chosen LCSC part (an "auto" or "confirmed" choice) where the
+    catalog itself names none."""
     raw = json.loads(path.read_text(encoding="utf-8"))
-    return [Part(**{k: v for k, v in p.items()}) for p in raw["parts"]]
+    parts = [Part(**{k: v for k, v in p.items()}) for p in raw["parts"]]
+    chosen = json.loads(choices.read_text(encoding="utf-8")) if choices is not None and choices.exists() else {}
+    for p in parts:
+        c = chosen.get(choice_key(p))
+        if c and c.get("status") in ("auto", "confirmed") and c.get("choice"):
+            p.choice = dict(c["choice"], status=c["status"], checked=c.get("checked", ""))
+            if not p.lcsc:
+                p.lcsc = c["choice"]["lcsc"]
+    return parts
+
+
+def jlc_comment(p: Part) -> str:
+    """The JLCPCB BOM's Comment: the chosen part's number, else the catalog comment without the ohm
+    sign (470k, 4.99R, 50mR)."""
+    if p.choice.get("mpn"):
+        return p.choice["mpn"]
+    return re.sub(r"(\d)(m|k|M)?\u03a9", lambda m: m.group(1) + {"m": "mR", None: "R"}.get(m.group(2), m.group(2)),
+                  p.comment)
 
 
 def match(parts: list[Part], fp: Footprint) -> list[Part]:
@@ -277,37 +313,55 @@ def export_assembly(proj_dir: pathlib.Path, name: str, checks: dict | None = Non
     else:
         problems.append("kicad-cli is not installed: no position file (the CPL needs KiCad's rotations)")
 
-    # the JLCPCB pair, or nothing if the board has no SMT parts
-    jlc_files = []
+    # the JLCPCB pairs, one per side and both together, or nothing if the board has no SMT parts
+    jlc_sets: dict[str, dict] = {}
     bom_groups = 0
-    for stale in (f"{name}_BOM-JLCPCB.csv", f"{name}_CPL-JLCPCB.csv", f"{name}_JLCPCB_Assembly.zip"):
-        (out / stale).unlink(missing_ok=True)
+    for stale in list(out.glob(f"{name}_BOM-JLCPCB*.csv")) + list(out.glob(f"{name}_CPL-JLCPCB*.csv")) \
+            + list(out.glob(f"{name}_JLCPCB_Assembly*.zip")):
+        stale.unlink()
     if smt and native is not None:
-        rows = [JLC_BOM_HEADER]
-        for p in sorted(used, key=lambda p: natural(sorted((f.ref for f in p.refs), key=natural)[0])):
-            refs = sorted((f.ref for f in p.refs if f.smd), key=natural)
-            if refs:
-                rows.append([p.comment, ",".join(refs), p.footprint, p.lcsc])
-        bom_groups = len(rows) - 1
-        cpl = [JLC_CPL_HEADER] + [[f.ref, f"{pos[f.ref][0]:.6f}mm", f"{pos[f.ref][1]:.6f}mm", pos[f.ref][3], _deg(pos[f.ref][2])]
-                                  for f in smt if f.ref in pos]
-        _write(out / f"{name}_BOM-JLCPCB.csv", _csv(rows))
-        _write(out / f"{name}_CPL-JLCPCB.csv", _csv(cpl))
-        jlc_files = [out / f"{name}_BOM-JLCPCB.csv", out / f"{name}_CPL-JLCPCB.csv"]
-        # the two files must name the same parts, once each
-        bom_refs = [r for row in rows[1:] for r in row[1].split(",")]
-        cpl_refs = [row[0] for row in cpl[1:]]
-        if sorted(bom_refs) != sorted(cpl_refs) or len(set(bom_refs)) != len(bom_refs):
-            problems.append("the JLCPCB BOM and CPL do not hold the same references once each")
+        on = {s: [f for f in smt if f.ref in pos and pos[f.ref][3] == s] for s in ("Top", "Bottom")}
+        for tag, sides in SIDES:
+            sel = [f for s in sides for f in on[s]]
+            if not sel or (tag == "both" and not (on["Top"] and on["Bottom"])):
+                continue
+            refset = {f.ref for f in sel}
+            rows = [JLC_BOM_HEADER]
+            for p in sorted(used, key=lambda p: natural(sorted((f.ref for f in p.refs), key=natural)[0])):
+                refs = sorted((f.ref for f in p.refs if f.smd and f.ref in refset), key=natural)
+                if refs:
+                    rows.append([jlc_comment(p), ",".join(refs), p.footprint, p.lcsc])
+            cpl = [JLC_CPL_HEADER] + [[f.ref, f"{pos[f.ref][0]:.6f}mm", f"{pos[f.ref][1]:.6f}mm", pos[f.ref][3],
+                                       _deg(pos[f.ref][2])] for f in smt if f.ref in refset]
+            bom_f, cpl_f = out / f"{name}_BOM-JLCPCB-{tag}.csv", out / f"{name}_CPL-JLCPCB-{tag}.csv"
+            _write(bom_f, _csv(rows))
+            _write(cpl_f, _csv(cpl))
+            jlc_sets[tag] = {"bom": bom_f.name, "cpl": cpl_f.name, "zip": f"{name}_JLCPCB_Assembly-{tag}.zip",
+                             "bom_rows": len(rows) - 1, "parts": len(cpl) - 1,
+                             "without_lcsc": sorted({f.ref for p in used if not p.lcsc for f in p.refs
+                                                     if f.ref in refset}, key=natural)}
+            # each pair must name the same parts, once each
+            bom_refs = [r for row in rows[1:] for r in row[1].split(",")]
+            cpl_refs = [row[0] for row in cpl[1:]]
+            if sorted(bom_refs) != sorted(cpl_refs) or len(set(bom_refs)) != len(bom_refs):
+                problems.append(f"the {tag} JLCPCB BOM and CPL do not hold the same references once each")
+        bom_groups = jlc_sets.get("both", jlc_sets.get("top", jlc_sets.get("bottom", {}))).get("bom_rows", 0)
 
     # the full procurement BOM
     full = [FULL_BOM_HEADER]
     for i, p in enumerate(sorted(used, key=lambda p: natural(sorted((f.ref for f in p.refs), key=natural)[0])), 1):
         refs = sorted(p.refs, key=lambda f: natural(f.ref))
         mount = "/".join(sorted({"SMD" if f.smd else "THT" for f in refs}))
-        assembly = "/".join(sorted({"JLCPCB SMT" if f.smd else "hand solder" for f in refs}))
-        full.append([str(i), str(len(refs)), ",".join(f.ref for f in refs), p.comment, p.manufacturer, p.mpn, p.lcsc,
-                     p.footprint, mount, assembly, "; ".join(sorted({f.value for f in refs})), p.assumed, p.unresolved, p.note])
+        assembly = "/".join(sorted({f"JLCPCB SMT {f.side.lower()}" if f.smd else "hand solder" for f in refs}))
+        c = p.choice
+        note = p.note
+        if c:
+            note = "; ".join(x for x in (note, f"LCSC {c['lcsc']} {c.get('mpn', '')} ({c.get('brand', '')}), "
+                                               f"{c.get('library', '')} library, {c.get('stock', '?')} in stock on "
+                                               f"{c.get('checked', '?')} ({c.get('status')})") if x)
+        full.append([str(i), str(len(refs)), ",".join(f.ref for f in refs), p.comment, p.manufacturer or c.get("brand", ""),
+                     p.mpn or c.get("mpn", ""), p.lcsc, p.footprint, mount, assembly,
+                     "; ".join(sorted({f.value for f in refs})), p.assumed, p.unresolved, note])
     _write(out / f"{name}_BOM-full.csv", _csv(full))
 
     # what is still open before ordering
@@ -336,6 +390,7 @@ def export_assembly(proj_dir: pathlib.Path, name: str, checks: dict | None = Non
         "counts": {"smt_top": top, "smt_bottom": len(smt) - top, "smt_total": len(smt), "bom_groups": bom_groups,
                    "hand_solder": len(hand), "not_listed": len(unlisted), "catalog_parts": len(used)},
         "headers": {"BOM": JLC_BOM_HEADER, "CPL": JLC_CPL_HEADER},
+        "jlc_sets": jlc_sets,
         "files": sorted(p.name for p in out.iterdir() if p.is_file() and p.suffix in (".csv", ".zip")) if smt else [],
         "coordinate_system": "KiCad absolute origin, mm, +X right, +Y up (Y negative); the Gerbers' frame when "
                              "plotted without the drill/place file origin. Bottom placements are not mirrored.",
@@ -358,8 +413,8 @@ def export_assembly(proj_dir: pathlib.Path, name: str, checks: dict | None = Non
              for f in sorted(fps, key=lambda f: natural(f.ref))]
     _write(out / "placement-audit.json", json.dumps(audit, indent=1, ensure_ascii=False) + "\n")
     _write(out / "ASSEMBLY-README.txt", readme(rec, smt))
-    if jlc_files:
-        _zip(out / f"{name}_JLCPCB_Assembly.zip", jlc_files + [out / "ASSEMBLY-README.txt"])
+    for s in jlc_sets.values():
+        _zip(out / s["zip"], [out / s["bom"], out / s["cpl"], out / "ASSEMBLY-README.txt"])
     return rec
 
 
@@ -367,11 +422,22 @@ def readme(rec: dict, smt: list[Footprint]) -> str:
     c, name = rec["counts"], rec["board"]
     L = [f"{TITLES.get(name, name)} ({name}): assembly files", ""]
     if smt:
-        L += [f"JLCPCB SMT assembly, {rec['smt_sides'].upper()} side{'s' if rec['smt_sides'] == 'Both' else ''}.",
-              f"Upload {name}_JLCPCB_Assembly.zip, or the two files in it:",
-              f"  BOM: {name}_BOM-JLCPCB.csv   ({c['bom_groups']} rows)",
-              f"  CPL: {name}_CPL-JLCPCB.csv   ({c['smt_total']} parts: {c['smt_top']} top, {c['smt_bottom']} bottom)",
-              "Both name the same references, once each: every SMD part on the board.", ""]
+        sets = rec["jlc_sets"]
+        L += [f"JLCPCB SMT assembly: {c['smt_total']} SMD parts, {c['smt_top']} on the top and {c['smt_bottom']} on the bottom.",
+              "One upload set per side, and both together; upload the zip, or the BOM and CPL in it.  Each pair",
+              "names the same references, once each.", ""]
+        what = {"top": "TOP side only (the cheaper order)", "bottom": "BOTTOM side only", "both": "BOTH sides"}
+        for tag in ("top", "bottom", "both"):
+            s = sets.get(tag)
+            if s:
+                L += [f"  {what[tag]}: {s['zip']}",
+                      f"    BOM: {s['bom']}   ({s['bom_rows']} rows)",
+                      f"    CPL: {s['cpl']}   ({s['parts']} parts)"]
+        if sets.get("top") and c["smt_bottom"]:
+            bottom = [f.ref for f in smt if f.side == "Bottom"]
+            L += ["", f"With a top-side-only order, the {len(bottom)} bottom-side SMD parts are left to solder by hand",
+                  "(or to a second, bottom-side order): " + ", ".join(bottom)]
+        L += [""]
     else:
         L += ["No SMD parts: nothing for SMT assembly. The board needs only hand soldering.", ""]
     if rec["hand_solder"]:
@@ -400,9 +466,12 @@ def readme(rec: dict, smt: list[Footprint]) -> str:
     if rec["problems"]:
         L += ["PROBLEMS: these files are NOT ready to upload:"] + [f"  - {p}" for p in rec["problems"]] + [""]
     L += ["Before ordering:"]
+    L += ["  - the LCSC parts in the BOM were chosen by tools/jlc_parts.py from JLCPCB's library: check them in",
+          "    kicad/lcsc_choices.md (stock changes; a choice fixed by hand is marked confirmed there)"]
     if rec["smt_without_lcsc_part"]:
-        L += [f"  - choose a JLCPCB/LCSC part for each BOM row: {len(rec['smt_without_lcsc_part'])} SMD parts have none yet;",
-              "    JLCPCB matches the rest by Comment and Footprint, which it may get wrong"]
+        L += [f"  - choose a JLCPCB/LCSC part for each BOM row still without one: {len(rec['smt_without_lcsc_part'])} SMD parts "
+              f"({', '.join(rec['smt_without_lcsc_part'])}); JLCPCB matches those by Comment and Footprint, which it may get "
+              "wrong, or they are consigned or hand-soldered"]
     L += [f"  - {o['refs']}: {o['item']}" for o in rec["open_items"]]
     if rec["assumed_ratings"]:
         L += ["  - review the ratings assumed where the schematic does not state them:"]

@@ -2296,7 +2296,7 @@
   "name": "SOT-23-6",
   "smd": true,
   "listed": true,
-  "catalog": "74LVC2G04 SOT-23-6"
+  "catalog": "SN74LVC2G04DBVR"
  },
  {
   "ref": "U_ISO",
@@ -2398,7 +2398,7 @@
   "name": "SSOP-8_2.95x2.8mm_P0.65mm",
   "smd": true,
   "listed": true,
-  "catalog": "74LVC2G32 SSOP-8 2.95x2.8mm"
+  "catalog": "SN74LVC2G32DCTR"
  },
  {
   "ref": "U_REG_3V3",

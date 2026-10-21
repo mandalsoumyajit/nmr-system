@@ -1,6 +1,6 @@
 {
  "board": "NMR_Probe_Main",
- "board_sha256": "98c5cfc9223cfa7cde6b23ca7a33cbab16dd781741e3f92aaa96eb44fbc4acd5",
+ "board_sha256": "bddab6088217eb76dddd445ad82c19a88ac1674dc78123ae510944ee619a5f0e",
  "vendor": "JLCPCB",
  "smt_sides": "Both",
  "counts": {
@@ -27,11 +27,55 @@
    "Rotation"
   ]
  },
+ "jlc_sets": {
+  "top": {
+   "bom": "NMR_Probe_Main_BOM-JLCPCB-top.csv",
+   "cpl": "NMR_Probe_Main_CPL-JLCPCB-top.csv",
+   "zip": "NMR_Probe_Main_JLCPCB_Assembly-top.zip",
+   "bom_rows": 9,
+   "parts": 10,
+   "without_lcsc": [
+    "C1",
+    "C2A",
+    "C2B",
+    "C_TRIM",
+    "L1",
+    "T_RX"
+   ]
+  },
+  "bottom": {
+   "bom": "NMR_Probe_Main_BOM-JLCPCB-bottom.csv",
+   "cpl": "NMR_Probe_Main_CPL-JLCPCB-bottom.csv",
+   "zip": "NMR_Probe_Main_JLCPCB_Assembly-bottom.zip",
+   "bom_rows": 5,
+   "parts": 12,
+   "without_lcsc": []
+  },
+  "both": {
+   "bom": "NMR_Probe_Main_BOM-JLCPCB-both.csv",
+   "cpl": "NMR_Probe_Main_CPL-JLCPCB-both.csv",
+   "zip": "NMR_Probe_Main_JLCPCB_Assembly-both.zip",
+   "bom_rows": 13,
+   "parts": 22,
+   "without_lcsc": [
+    "C1",
+    "C2A",
+    "C2B",
+    "C_TRIM",
+    "L1",
+    "T_RX"
+   ]
+  }
+ },
  "files": [
   "NMR_Probe_Main-pos-native.csv",
-  "NMR_Probe_Main_BOM-JLCPCB.csv",
+  "NMR_Probe_Main_BOM-JLCPCB-both.csv",
+  "NMR_Probe_Main_BOM-JLCPCB-bottom.csv",
+  "NMR_Probe_Main_BOM-JLCPCB-top.csv",
   "NMR_Probe_Main_BOM-full.csv",
-  "NMR_Probe_Main_CPL-JLCPCB.csv"
+  "NMR_Probe_Main_CPL-JLCPCB-both.csv",
+  "NMR_Probe_Main_CPL-JLCPCB-bottom.csv",
+  "NMR_Probe_Main_CPL-JLCPCB-top.csv"
  ],
  "coordinate_system": "KiCad absolute origin, mm, +X right, +Y up (Y negative); the Gerbers' frame when plotted without the drill/place file origin. Bottom placements are not mirrored.",
  "rotation": "KiCad's position-file rotation normalised to [0, 360); no vendor-library offsets applied.",
@@ -73,25 +117,9 @@
   "C1",
   "C2A",
   "C2B",
-  "C3",
-  "C4",
-  "C5",
-  "C6",
-  "C7",
-  "C8",
-  "C_CLAMP_DEC",
   "C_TRIM",
-  "FB1",
-  "FB2",
-  "FB3",
-  "FB4",
   "L1",
-  "R_BLEED_N",
-  "R_BLEED_P",
-  "R_SDO",
-  "T_RX",
-  "U1",
-  "U_CLAMP"
+  "T_RX"
  ],
  "assumed_ratings": [
   {

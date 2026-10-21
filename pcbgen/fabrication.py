@@ -19,7 +19,7 @@ For each board, ``kicad/<project>/fabrication/`` gets:
 
 Every coordinate is in KiCad's absolute origin, mm (+Y up in the Gerber and Excellon files, as
 in the assembly CPL), NOT the drill/place file origin: the Gerbers, the drill files and
-``assembly/<project>_CPL-JLCPCB.csv`` share one frame.  The export checks that: every hole in the
+``assembly/<project>_CPL-JLCPCB-<side>.csv`` share one frame.  The export checks that: every hole in the
 drill files is a via or pad hole of the board at (x, -y), every corner of the board's outline is
 a vertex of the Edge.Cuts Gerber at (x, -y), and the drill counts by diameter are the board's.
 
@@ -346,7 +346,7 @@ def export_fabrication(proj_dir: pathlib.Path, name: str, checks: dict | None = 
                              "silkscreen clipped against solder-mask openings",
                    "drill": "Excellon, metric (mm), decimal, absolute, unmirrored, PTH and NPTH in separate files"},
         "origin": "KiCad absolute origin, +Y up (Y negative), NOT the drill/place file origin: the frame of "
-                  "assembly/" + f"{name}_CPL-JLCPCB.csv",
+                  "assembly/" + f"{name}_CPL-JLCPCB-<side>.csv",
         "creation_date": f"KiCad's export-time stamps set to {STAMP} (pcbgen.project.DATE, the board revision date) "
                          "so a rebuild of the same board writes the same bytes",
         "layers": layers,

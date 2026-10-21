@@ -27,7 +27,7 @@ Hole diameters are finished-hole design targets; the fab applies its plating/too
 
 Formats: Gerber X2, metric (mm), format 4.6, absolute, leading zeros omitted; silkscreen clipped against solder-mask openings.
          Excellon, metric (mm), decimal, absolute, unmirrored, PTH and NPTH in separate files.
-Origin: KiCad absolute origin, +Y up (Y negative), NOT the drill/place file origin: the frame of assembly/NMR_Probe_Main_CPL-JLCPCB.csv; the Gerbers and drill files share it.
+Origin: KiCad absolute origin, +Y up (Y negative), NOT the drill/place file origin: the frame of assembly/NMR_Probe_Main_CPL-JLCPCB-<side>.csv; the Gerbers and drill files share it.
 Checked: every board hole is in the drill files at (x, -y), the drill counts by diameter are the board's,
 and all 32 outline vertices are in the Edge.Cuts Gerber.
 Dates: KiCad's export-time stamps set to 2026-10-19T00:00:00+00:00 (pcbgen.project.DATE, the board revision date) so a rebuild of the same board writes the same bytes.
@@ -37,5 +37,5 @@ zones refilled -- 0 errors, 0 warnings, 0 unconnected, 0 schematic-parity issues
 The paste layers are for JLCPCB's SMT stencil; a bare-board order ignores them.
 This package is bare-PCB fabrication data; the assembly files are in ../assembly/.
 
-Board file sha256 (line endings normalised): 98c5cfc9223cfa7cde6b23ca7a33cbab16dd781741e3f92aaa96eb44fbc4acd5
+Board file sha256 (line endings normalised): bddab6088217eb76dddd445ad82c19a88ac1674dc78123ae510944ee619a5f0e
 export-manifest.json holds each file's sha256.

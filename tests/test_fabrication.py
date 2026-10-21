@@ -98,8 +98,10 @@ def _smd_pad_centres(fp: list) -> list[tuple[float, float]]:
 @pytest.mark.parametrize("name", BOARDS)
 def test_gerbers_and_drills_are_in_the_cpl_frame(name, exported):
     man, out = exported[name]
-    cpl = ROOT / "kicad" / name / "assembly" / f"{name}_CPL-JLCPCB.csv"
-    rows = list(csv.DictReader(io.StringIO(cpl.read_text(encoding="utf-8")))) if cpl.exists() else []
+    rows = []                                              # the per-side CPLs: every SMD part once
+    for side in ("top", "bottom"):
+        cpl = ROOT / "kicad" / name / "assembly" / f"{name}_CPL-JLCPCB-{side}.csv"
+        rows += list(csv.DictReader(io.StringIO(cpl.read_text(encoding="utf-8")))) if cpl.exists() else []
     tree = fab.sexp(pcb(name).read_text(encoding="utf-8"))
     fps = {{p[1]: p[2] for p in fab._items(f, "property")}.get("Reference"): f for f in fab._items(tree, "footprint")}
     copper = {side: set(fabrication.read_gerber_points((out / f"{name}-{cu}.{ext}").read_text(encoding="ascii")))
