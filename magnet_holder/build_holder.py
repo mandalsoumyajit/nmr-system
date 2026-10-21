@@ -15,9 +15,10 @@ Features (holder frame: x horizontal, y up, z along the bore, +z toward the prob
 * two M3 set-screw holes (tap drill) per bar on the outer surface, pushing it onto its seat;
 * in the end wall: two slots that take the tips of the main and aux probe paddles, and a
   hole for the 5 mm NMR tube to slide in along the axis between them;
-* each bar's magnetisation engraved on its own outer face (an arrow S -> N on the top and
-  bottom faces, whose bars are magnetised along x; on the side faces, whose bars are magnetised
-  through the face, the pole that faces out), and B0 on the far face beside the tube hole: 1.0 mm
+* each bar's poles engraved on its own outer face, as letters only, each letter over the side of
+  the bar that pole is on: on the side faces (bars magnetised through the face) the pole that
+  faces out; on the top and bottom faces (bars magnetised along x) an N and an S at the two ends.
+  B0 and an arrow along it on the far face beside the tube hole: 1.0 mm
   deep, Arial Black, every stroke and wall >= 0.8 mm (JLC3DP's minimum for nylon).  The
   insertion face has no room: its pocket lead-ins leave only 2.1 mm strips;
 * two feet that put the bore axis at the coil centre of a main probe board on 15 mm standoffs.
@@ -101,6 +102,7 @@ FACE_PLANES = {
 # the far face, read from outside (from -z): the reader's right is -x
 FAR_PLANE = Plane(origin=(0, 0, Z_FAR), x_dir=(-1, 0, 0), z_dir=(0, 0, -1))
 B0_ARROW_Y, B0_TEXT_Y = 7.0, 12.0                 # above the tube hole and clear of the paddle slots
+POLE_X = 5.0                                      # N and S either side of the set screws' line on the top/bottom faces
 
 
 def marks() -> list[tuple[str, Plane, object]]:
@@ -110,10 +112,12 @@ def marks() -> list[tuple[str, Plane, object]]:
         ux, uy, _, _ = g.pocket_frame(b)
         plane = FACE_PLANES[(round(ux), round(uy))]
         through = b.mx * ux + b.my * uy             # magnetisation along the outward normal
-        if abs(through) > 0.5:
+        if abs(through) > 0.5:                       # through the face: the pole that faces out
             sk = text_sketch("N" if through > 0 else "S")
-        else:                                        # along the face: local x is +x on the top and bottom faces
-            sk = arrow(0.0, 0.0, 1.0 if b.mx > 0 else -1.0, 12.0)
+        else:                                        # along x: N over the end the magnetisation points to
+            # (local x is +x on the top and bottom faces)
+            sk = Pos(POLE_X if b.mx > 0 else -POLE_X, 0) * text_sketch("N") + \
+                Pos(-POLE_X if b.mx > 0 else POLE_X, 0) * text_sketch("S")
         out.append((f"{b.name} bar", plane, sk))
     out.append(("B0 arrow", FAR_PLANE, arrow(0.0, B0_ARROW_Y, -1.0, 10.0)))      # B0 along +x = the reader's left
     out.append(("B0 text", FAR_PLANE, Pos(0, B0_TEXT_Y) * text_sketch("B0")))

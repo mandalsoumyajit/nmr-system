@@ -61,7 +61,7 @@ def draw() -> None:
     fig = plt.figure(figsize=(17, 9.6), dpi=130)
     # (x, y, z) -> (x, -z, y): a rotation, so the picture is not mirrored, with y up
     rot = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)
-    for k, (elev, azim, title) in enumerate(((24, -58, "insertion face (+z), top and right faces: arrow and N on their bars"),
+    for k, (elev, azim, title) in enumerate(((24, -58, "insertion face (+z); top face: N and S over its bar's poles; right face: N"),
                                             (22, 128, "far face (-z): tube hole and B0; left face: S"))):
         ax = fig.add_subplot(2, 2, k + 1, projection="3d")
         t = tri @ rot.T
@@ -92,8 +92,10 @@ def draw() -> None:
         ax.add_patch(MPoly(pts, closed=True, fc="none", ec="k", lw=1.0))
     for b in g.bars():
         ax.add_patch(Rectangle((b.cx - b.w / 2, b.cy - b.w / 2), b.w, b.w, fc="0.75", ec="0.3", lw=0.8))
-        ax.annotate("", xy=(b.cx + 2.2 * b.mx, b.cy + 2.2 * b.my), xytext=(b.cx - 2.2 * b.mx, b.cy - 2.2 * b.my),
-                    arrowprops=dict(arrowstyle="-|>", color="tab:red", lw=1.6))
+        # its poles, as the holder marks them: N on the face the magnetisation points to
+        for s, pole, col in ((+1, "N", "tab:red"), (-1, "S", "tab:blue")):
+            ax.text(b.cx + s * 2.0 * b.mx, b.cy + s * 2.0 * b.my, pole, color=col, fontsize=9, weight="bold",
+                    ha="center", va="center")
     for sy in (+1, -1):
         y0 = sy * (g.COIL_H / 2 + g.SOLDER)
         ax.add_patch(Rectangle((-g.PADDLE_HALF, min(y0, y0 + sy * g.BOARD_T)), 2 * g.PADDLE_HALF, g.BOARD_T, fc="tab:green", alpha=0.8))
