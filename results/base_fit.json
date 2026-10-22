@@ -62,7 +62,7 @@
   },
   {
    "check": "holder feet 0.05 mm low MUST touch the plate",
-   "overlap_mm3": 58.0196,
+   "overlap_mm3": 58.01,
    "ok": true
   },
   {

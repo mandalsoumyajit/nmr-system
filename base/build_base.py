@@ -20,9 +20,9 @@ thickness.  Features (base frame: X along the line, Y across, Z up from the plat
   underside (JLC has no M2 insert);
 * a butt joint under the AFE: the tiles' 5 mm end walls bolted together by four M3 screws and
   nuts reached from the underside, and two printed keys that set the top faces flush;
-* engraved outlines and labels, 1.0 mm wide and deep (labels in Arial Black, 7 mm), every stroke
-  and every wall between strokes >= 0.8 mm (JLC3DP's minimum); lightening windows where nothing
-  stands.
+* engraved outlines and labels, 1.0 mm wide and deep (labels in Verdana Bold, 7 mm), every
+  inside corner rounded, every stroke and every wall between or inside strokes >= 0.8 mm (JLC3DP's
+  minimum); lightening windows where nothing stands.
 """
 
 from __future__ import annotations
@@ -191,6 +191,9 @@ def marks() -> tuple[Sketch, dict]:
         sk += t
     for m in insert_flats():
         sk -= m
+    # round the inside corners where grooves meet or cross at a sharp angle (the probe's outline),
+    # as the labels' already are: no wedge of material between two grooves ends in a point
+    sk = engraving.closed(sk)
 
     # checks: each label's strokes, gaps and counters; labels 0.8 mm off the grooves; the marks
     # 0.8 mm inside the plate's edge and off every window and hole
@@ -207,8 +210,12 @@ def marks() -> tuple[Sketch, dict]:
             forbidden += Pos(h.x, h.y) * Circle(g.M2_SCREW["clear_d"] / 2)
     rep["to_edges_mm"] = sk.distance_to(forbidden)
     rep["between_marks_mm"] = engraving.face_gap(sk.faces())
+    # every wall inside the marks (where grooves meet, cross, or end at an insert's flat), by the
+    # same closing test as the labels', face by face
+    rep["gap_blob_mm2"] = max(engraving.blobs([f], px=0.04)[1] for f in sk.faces())
     rep["ok"] = (all(r["ok"] and r["to_grooves_mm"] >= engraving.MIN_W for r in rep["labels"].values())
-                 and rep["to_edges_mm"] >= engraving.MIN_W and rep["between_marks_mm"] >= engraving.MIN_W)
+                 and rep["to_edges_mm"] >= engraving.MIN_W and rep["between_marks_mm"] >= engraving.MIN_W
+                 and rep["gap_blob_mm2"] <= 4 * engraving.GAP_MM2)      # 4x: at 0.04 mm pixels
     return sk, rep
 
 
@@ -315,10 +322,10 @@ def main() -> int:
     OUT.mkdir(exist_ok=True)
     tiles, rep = build()
     for name, r in rep["labels"].items():
-        print(f"label {name:8s} stroke blob {r['stroke_blob_mm2']:.3f} mm2, letter gap {r['face_gap_mm']:.2f}, "
-              f"counter {r['counter_mm']:.2f}, to grooves {r['to_grooves_mm']:.2f} mm: {'ok' if r['ok'] else 'FAIL'}")
-    print(f"marks to edges/windows/holes {rep['to_edges_mm']:.2f} mm, between marks {rep['between_marks_mm']:.2f} mm: "
-          f"{'ok' if rep['ok'] else 'FAIL'}")
+        print(f"label {name:8s} stroke blob {r['stroke_blob_mm2']:.3f} mm2, closing fills {r['gap_blob_mm2']:.3f} mm2, "
+              f"letter gap {r['face_gap_mm']:.2f}, to grooves {r['to_grooves_mm']:.2f} mm: {'ok' if r['ok'] else 'FAIL'}")
+    print(f"marks to edges/windows/holes {rep['to_edges_mm']:.2f} mm, between marks {rep['between_marks_mm']:.2f} mm, "
+          f"closing fills {rep['gap_blob_mm2']:.3f} mm2: {'ok' if rep['ok'] else 'FAIL'}")
     for t, body in tiles.items():
         bb = body.bounding_box()
         print(f"tile {t}: valid {body.is_valid}, volume {body.volume / 1000:.1f} cm3 (~{body.volume / 1000 * 1.15:.0f} g resin), "

@@ -19,7 +19,7 @@ Features (holder frame: x horizontal, y up, z along the bore, +z toward the prob
   the bar that pole is on: on the side faces (bars magnetised through the face) the pole that
   faces out; on the top and bottom faces (bars magnetised along x) an N and an S at the two ends.
   B0 and an arrow along it on the far face beside the tube hole: 1.0 mm
-  deep, Arial Black, every stroke and wall >= 0.8 mm (JLC3DP's minimum for nylon).  The
+  deep, Verdana Bold, inside corners rounded, every stroke and wall >= 0.8 mm (JLC3DP's minimum).  The
   insertion face has no room: its pocket lead-ins leave only 2.1 mm strips;
 * two feet that put the bore axis at the coil centre of a main probe board on 15 mm standoffs.
 
@@ -38,7 +38,7 @@ from build123d import (Align, Axis, Box, Circle, Cylinder, Plane, Polygon, Pos, 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from magnet_holder import geometry as g  # noqa: E402
-from tools.engraving import text_sketch  # noqa: E402
+from tools.engraving import closed, text_sketch  # noqa: E402
 
 OUT = HERE / "out"
 
@@ -61,10 +61,11 @@ def ccw(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:
 
 def pocket_outline(b: g.Bar, grow: float = 0.0, arc_n: int = 8) -> list[tuple[float, float]]:
     """The pocket's cross-section in board (x, y) coordinates: 2h square, 30-deg bevel seats in the
-    two bore-side corners, rounded outer corners; ``grow`` enlarges it (for the lead-in)."""
+    two bore-side corners, rounded outer corners; ``grow`` enlarges it (for the lead-in) on every
+    side but the floor, whose 0.9 mm wall to the bore a lead-in would thin to 0.3 mm at the face."""
     ux, uy, tx, ty = g.pocket_frame(b)
     h = g.POCKET_H + grow
-    r0 = g.FLOOR_R - grow                         # floor, radial
+    r0 = g.FLOOR_R                                # floor, radial
     r1 = g.FLOOR_R + 2 * g.POCKET_H + grow        # outer face
     sw = g.SEAT_W
     sr = sw * math.tan(math.radians(g.SEAT_ANGLE_DEG))
@@ -119,7 +120,7 @@ def marks() -> list[tuple[str, Plane, object]]:
             sk = Pos(POLE_X if b.mx > 0 else -POLE_X, 0) * text_sketch("N") + \
                 Pos(-POLE_X if b.mx > 0 else POLE_X, 0) * text_sketch("S")
         out.append((f"{b.name} bar", plane, sk))
-    out.append(("B0 arrow", FAR_PLANE, arrow(0.0, B0_ARROW_Y, -1.0, 10.0)))      # B0 along +x = the reader's left
+    out.append(("B0 arrow", FAR_PLANE, closed(arrow(0.0, B0_ARROW_Y, -1.0, 10.0))))   # B0 along +x = the reader's left
     out.append(("B0 text", FAR_PLANE, Pos(0, B0_TEXT_Y) * text_sketch("B0")))
     return out
 

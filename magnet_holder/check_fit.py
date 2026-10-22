@@ -114,7 +114,8 @@ def main() -> int:
             bad.append(name)
         r = engraving.report(sk.faces())
         rows.append((f"mark '{name}': strokes/gaps/counters >= 0.8 mm", 0.0, r["ok"]))
-        print(f"      {name:10s} stroke blob {r['stroke_blob_mm2']:.3f} mm2, gap {r['face_gap_mm']:.2f} mm, counter {r['counter_mm']:.2f} mm")
+        print(f"      {name:10s} stroke blob {r['stroke_blob_mm2']:.3f} mm2, closing fills {r['gap_blob_mm2']:.3f} mm2, "
+              f"letter gap {r['face_gap_mm']:.2f} mm")
         if not r["ok"]:
             bad.append(name + " strokes")
     # the clearance check must be able to fail: the side bar's letter moved 6.5 mm up its face, its
