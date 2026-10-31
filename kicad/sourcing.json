@@ -102,18 +102,19 @@
   },
   "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal|ScrewTerm_Bat_+12V_Grad,ScrewTerm_Grad_From_AFE,ScrewTerm_To_Probe_Grad": {
    "manufacturer": "Phoenix Contact",
-   "mpn": "1715721",
-   "lcsc": "C480516",
-   "digikey_pn": "277-1263-ND",
-   "digikey_url": "https://www.digikey.com/en/products/detail/phoenix-contact/1715721/260631",
-   "digikey_price_usd": 1.16,
-   "mouser_pn": "651-1715721",
+   "mpn": "1729128",
+   "lcsc": "",
+   "digikey_pn": "277-1247-ND",
+   "digikey_url": "https://www.digikey.com/en/products/result?keywords=1729128",
+   "digikey_price_usd": 0.777,
+   "mouser_pn": "",
    "mouser_url": "",
    "mouser_price_usd": "",
-   "evidence": "Digi-Key: product page (0 in stock, 250 due 30 Nov 2026); Mouser: part number from an old catalog only; LCSC: JLCPCB's library (4,870 in stock)",
-   "notes": "OUT OF STOCK at Digi-Key: buy from LCSC or Mouser, or backorder",
+   "evidence": "Phoenix datasheets (1715721: MKDS 5.08 mm, 1.3 mm drill; 1729128: MKDSN 5.08 mm, pins 0.5 x 1.0 mm, 1.3 mm hole); Digi-Key: product page (23,171 in stock, $0.777 @10)",
+   "notes": "SUBSTITUTE: the listed 1715721 is out of stock at Digi-Key until 30 Nov 2026 (277-1263-ND; LCSC C480516 has it). 1729128 has the same pitch and 1.3 mm hole and a smaller body (8.1 mm deep) inside the MKDS outline; its contacts are nickel-underplated and screw terminals carry steel screws, so keep them away from the bore",
    "catalog_comment": "Terminal block 2-pos 5.08mm Phoenix MKDS 1,5/2-5,08",
-   "researched": "2026-10-31"
+   "researched": "2026-10-31",
+   "description": "Phoenix MKDSN 1,5/2-5,08 (substitute for MKDS 1,5/2-5,08, 1715721)"
   },
   "TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal|ScrewTerm_+-12V_AFE": {
    "manufacturer": "Phoenix Contact",
@@ -171,7 +172,8 @@
    "evidence": "Coilcraft datasheet (suffixes); Mouser: snippet (554 in stock); Coilcraft direct: snippet ($2.46 @1); not at Digi-Key or LCSC",
    "notes": "Coilcraft direct (coilcraft.com, buy or free samples) is cheaper; its terminations have a nickel underlayer, fine where the balun sits, beyond 45 mm of the magnet",
    "catalog_comment": "1:2 balun transformer Coilcraft PWB-2-BLC",
-   "researched": "2026-10-31"
+   "researched": "2026-10-31",
+   "buy_from": "coilcraft"
   },
   "Coilcraft_PWB|PWB2010-1L_1:1_CT": {
    "manufacturer": "Coilcraft",
@@ -183,9 +185,10 @@
    "mouser_url": "https://www.mouser.com/ProductDetail/Coilcraft/PWB2010-1LC?qs=ZYnrCdKdyec4ZG%252BBGs8LDw%3D%3D",
    "mouser_price_usd": 3.61,
    "evidence": "Coilcraft datasheet (Type B, L and C codes); Mouser: snippet (about 1,710 in stock); Coilcraft direct: snippet ($2.63 @1); not at Digi-Key; LCSC lists only a placeholder",
-   "notes": "order PWB2010-1LC (C = cut tape); PWB2010LC without the -1 is a different part",
+   "notes": "buy from Coilcraft direct with the other Coilcraft parts (one order; free samples may cover it); order PWB2010-1LC (C = cut tape); PWB2010LC without the -1 is a different part",
    "catalog_comment": "1:1 CT wideband transformer Coilcraft PWB2010-1L",
-   "researched": "2026-10-31"
+   "researched": "2026-10-31",
+   "buy_from": "coilcraft"
   },
   "Coilcraft_2929SQ|2929SQ-331_330nH_Q114": {
    "manufacturer": "Coilcraft",
@@ -200,13 +203,14 @@
    "evidence": "Coilcraft datasheet Doc 720 (suffixes: J 5%, E tin-silver over copper, C cut tape); Coilcraft direct: in stock (price not verified); LCSC: JLCPCB's library, 0 in stock; Mouser 994-2929SQ-331JEC seen only in a snippet",
    "notes": "buy from Coilcraft direct; J (5%) is enough since the probe is tuned with capacitors, and E terminations have no nickel barrier, as the bore needs (2929SQ-331GEC for 2%)",
    "catalog_comment": "330nH air-core inductor Coilcraft 2929SQ-331",
-   "researched": "2026-10-31"
+   "researched": "2026-10-31",
+   "buy_from": "coilcraft"
   },
   "C_0805_2012Metric|180pF_C0G_250V_NonMag": {
    "manufacturer": "Knowles Syfer",
    "mpn": "050523000181GQTAF9LM",
    "order_qty": 3,
-   "description": "180 pF 2% 300 V C0G, NON-MAGNETIC (sintered silver, copper barrier, no nickel), 0505 (1.4 x 1.4 mm)",
+   "description": "180 pF 2% 300 V, High-Q C0G/NP0 MLCC with precious-metal electrodes (Knowles 'Q' range, High Q High Power RF), NON-MAGNETIC (sintered silver, copper barrier, mu_r 1.0000), 0505",
    "digikey_pn": "1608-050523000181GQTAF9LMCT-ND",
    "digikey_url": "https://www.digikey.com/en/products/detail/knowles-syfer/050523000181GQTAF9LM/22594299",
    "digikey_price_usd": 1.13,
@@ -214,7 +218,7 @@
    "mouser_url": "https://www.mouser.com/c/?q=050523000181GQTAF9LM",
    "mouser_price_usd": "",
    "evidence": "Digi-Key: product page (2,152 in stock, 'Non-Magnetic' feature); Knowles non-magnetic catalogue (termination code 2); not in JLCPCB's library",
-   "notes": "DECISION: 0505, not 0805 (no stocked non-magnetic 0805 at 180 pF / >= 250 V); hand-solder it across the 0805 pads (inner pad edges 0.85 mm apart, body 1.4 mm). A true 0805 is a factory order: Vishay VJ HIFREQ, termination C (MOQ 3,000, 12 weeks). 1% version: 050523000181FQTAF9LM ($1.86)",
+   "notes": "Q >= ~1,500 at 1 MHz guaranteed (tan d <= 0.00067); no figure published at 18 MHz. The tank's loaded Q (~50-60) is set by the coil and the match, so the capacitors' loss is a few percent of it. DECISION: 0505, not 0805 (no stocked non-magnetic 0805 at 180 pF / >= 250 V); hand-solder it across the 0805 pads (inner pad edges 0.85 mm apart, body 1.4 mm). A true 0805 is a factory order: Vishay VJ HIFREQ, termination C (MOQ 3,000, 12 weeks). 1% version: 050523000181FQTAF9LM ($1.86)",
    "catalog_comment": "180pF 250V C0G non-magnetic 0805",
    "researched": "2026-10-31"
   },
@@ -222,7 +226,7 @@
    "manufacturer": "Knowles Syfer",
    "mpn": "050525000470GQTAF9LM",
    "order_qty": 4,
-   "description": "47 pF 2% 500 V C0G, NON-MAGNETIC (sintered silver, copper barrier), 0505 (1.4 x 1.4 mm)",
+   "description": "47 pF 2% 500 V, High-Q C0G/NP0 MLCC with precious-metal electrodes (Knowles 'Q' range), NON-MAGNETIC (copper barrier), 0505",
    "digikey_pn": "1608-050525000470GQTAF9LMCT-ND",
    "digikey_url": "https://www.digikey.com/en/products/detail/knowles-syfer/050525000470GQTAF9LM/22594286",
    "digikey_price_usd": 0.87,
@@ -230,7 +234,7 @@
    "mouser_url": "https://www.mouser.com/c/?q=050525000470GQTAF9LM",
    "mouser_price_usd": "",
    "evidence": "Digi-Key: product page (1,875 in stock, 'Non-Magnetic' feature); Knowles non-magnetic catalogue",
-   "notes": "DECISION: 0505 on the 0805 pads, as for C1. A true 0805 non-magnetic part: Johanson QGCT102Q470J1GU002B (47 pF 1 kV, ramping down, no distributor stock)",
+   "notes": "Q >= ~1,500 at 1 MHz guaranteed. A non-magnetic mica alternative exists only for this value: Cornell Dubilier MCN08FA470J (0805, 100 V, factory order). DECISION: 0505 on the 0805 pads, as for C1. A true 0805 non-magnetic part: Johanson QGCT102Q470J1GU002B (47 pF 1 kV, ramping down, no distributor stock)",
    "catalog_comment": "47pF 100V C0G 0805",
    "researched": "2026-10-31"
   },
@@ -280,7 +284,21 @@
    "evidence": "Digi-Key: product pages (15,047 and 7,242 in stock, phosphor bronze); Mouser: snippets",
    "notes": "one board takes the header, the other the socket (the stack is then ~11 mm): one of each, not two of either; gold is usually over a thin nickel underplate (unverified), so keep it clear of the bore. Socket alternative: Sullins PPPC022LFBN-RC (Digi-Key S7105-ND, $0.53)",
    "catalog_comment": "Pin header 2x2 2.54mm vertical",
-   "researched": "2026-10-31"
+   "researched": "2026-10-31",
+   "cart": [
+    {
+     "mpn": "TSW-102-07-G-D",
+     "digikey_pn": "612-TSW-102-07-G-D-ND",
+     "mouser_pn": "200-TSW10207GD",
+     "qty": 1
+    },
+    {
+     "mpn": "SSW-102-01-G-D",
+     "digikey_pn": "612-SSW-102-01-G-D-ND",
+     "mouser_pn": "200-SSW10201GD",
+     "qty": 1
+    }
+   ]
   },
   "IDC-Header_2x04_P2.54mm_Vertical|Header_To_Probe_IsoSPI,IDC_2x04_IsoSPI_Pwr": {
    "manufacturer": "Wurth Elektronik",

@@ -79,7 +79,7 @@ def collect() -> list[dict]:
         qty = sum(len(v) for v in g["refs"].values())
         lcsc = s.get("lcsc") or p.lcsc
         rows.append({
-            "Qty": qty, "Order qty": s.get("order_qty", order_qty(p, qty)),
+            "_key": k, "Qty": qty, "Order qty": s.get("order_qty", order_qty(p, qty)),
             "Board: refs": "; ".join(f"{b}: {','.join(sorted(r, key=fab.natural))}" for b, r in g["refs"].items()),
             "Mount / side": "/".join(sorted(g["mount"])), "Why JLCPCB does not place it": why,
             "Part": s.get("description") or p.comment,
@@ -99,15 +99,75 @@ def collect() -> list[dict]:
     return rows
 
 
+def _ref(r: dict, limit: int) -> str:
+    """The customer reference a distributor prints on each bag: the board and its designators."""
+    s = "NMR " + r["Board: refs"].replace("probe main", "main").replace("probe aux", "aux").replace(" ", "")
+    return s if len(s) <= limit else s[:limit - 3] + "..."
+
+
+def cart_lines(rows: list[dict]) -> dict[str, list[dict]]:
+    """Each part in exactly one cart: its sourcing entry's "buy_from" (digikey, mouser or a direct
+    source such as coilcraft or lcsc), else Digi-Key when it has a Digi-Key number, else Mouser.  An
+    entry's "cart" list, if any, gives its lines instead (a header and its mating socket)."""
+    src = json.loads(SOURCING.read_text(encoding="utf-8"))["parts"]
+    carts: dict[str, list[dict]] = {"digikey": [], "mouser": [], "direct": []}
+    for r in rows:
+        e = src.get(r["_key"], {})
+        lines = e.get("cart") or [{"digikey_pn": r["Digi-Key PN"], "mouser_pn": r["Mouser PN"], "qty": r["Order qty"],
+                                   "mpn": r["MPN to order"]}]
+        for ln in lines:
+            where = e.get("buy_from") or ("digikey" if ln.get("digikey_pn") else "mouser" if ln.get("mouser_pn") else "direct")
+            if where in ("digikey", "mouser"):
+                pn = ln[f"{where}_pn"]
+                carts[where].append({"pn": pn, "qty": ln["qty"], "mpn": ln.get("mpn", r["MPN to order"]),
+                                     "ref": _ref(r, 48 if where == "digikey" else 30), "item": r["Item"]})
+            else:
+                carts["direct"].append({"source": where, "mpn": ln.get("mpn", r["MPN to order"]), "qty": ln["qty"],
+                                        "ref": _ref(r, 60), "item": r["Item"], "notes": r["Notes"]})
+    return carts
+
+
+def _write_csv(path: pathlib.Path, header: list[str], rows: list[list]) -> None:
+    buf = io.StringIO()
+    w = csv.writer(buf, quoting=csv.QUOTE_MINIMAL, lineterminator="\r\n")
+    w.writerow(header)
+    w.writerows(rows)
+    path.write_text(buf.getvalue(), encoding="utf-8")
+
+
+def write_carts(rows: list[dict]) -> dict[str, list[dict]]:
+    """kicad/carts/: digikey_cart.csv and digikey_quickadd.txt (Digi-Key's cart upload and its
+    paste-in "quick add" lines), mouser_cart.csv (Mouser's BOM tool upload), and direct_orders.csv
+    (what neither sells: buy it from the maker or LCSC)."""
+    carts = cart_lines(rows)
+    d = OUT.parent / "carts"
+    d.mkdir(exist_ok=True)
+    _write_csv(d / "digikey_cart.csv", ["Digi-Key Part Number", "Quantity", "Customer Reference", "Manufacturer Part Number"],
+               [[c["pn"], c["qty"], c["ref"], c["mpn"]] for c in carts["digikey"]])
+    (d / "digikey_quickadd.txt").write_text("".join(f"{c['qty']}, {c['pn']}, {c['ref']}\r\n" for c in carts["digikey"]),
+                                            encoding="utf-8")
+    if carts["mouser"]:
+        _write_csv(d / "mouser_cart.csv", ["Mouser Part Number", "Quantity", "Customer Part Number", "Manufacturer Part Number"],
+                   [[c["pn"], c["qty"], c["ref"], c["mpn"]] for c in carts["mouser"]])
+    else:                                               # everything is at Digi-Key or bought direct: no Mouser order
+        (d / "mouser_cart.csv").unlink(missing_ok=True)
+    _write_csv(d / "direct_orders.csv", ["Source", "Manufacturer Part Number", "Quantity", "Reference", "Notes"],
+               [[c["source"], c["mpn"], c["qty"], c["ref"], c["notes"]] for c in carts["direct"]])
+    return carts
+
+
 def main() -> int:
     rows = collect()
     buf = io.StringIO()
-    w = csv.DictWriter(buf, fieldnames=HEADER, quoting=csv.QUOTE_ALL, lineterminator="\r\n")
+    w = csv.DictWriter(buf, fieldnames=HEADER, quoting=csv.QUOTE_ALL, lineterminator="\r\n", extrasaction="ignore")
     w.writeheader()
     w.writerows(rows)
     OUT.write_text(buf.getvalue(), encoding="utf-8-sig")       # Excel reads UTF-8 with the BOM
     n = sum(r["Qty"] for r in rows)
     print(f"{len(rows)} lines, {n} parts not placed by JLCPCB -> {OUT.relative_to(ROOT)}")
+    carts = write_carts(rows)
+    print(f"carts: Digi-Key {len(carts['digikey'])} lines, Mouser {len(carts['mouser'])}, direct {len(carts['direct'])} "
+          f"-> {(OUT.parent / 'carts').relative_to(ROOT)}")
     return 0
 
 
