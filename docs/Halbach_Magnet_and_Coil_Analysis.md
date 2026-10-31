@@ -7,6 +7,9 @@ To modernize the EECS 397 pulsed NMR spectrometer alongside the Digilent Analog 
 > [!IMPORTANT]
 > **Revision 3 (2026-10-19):** the printed holder (section 5) puts a wall in front of every bar, so the bars sit at $R_c = 9.099$ mm instead of 8.675 mm: **$B_0 = 429.6$ mT, $f_0 = 18.29$ MHz** (horizontal, same homogeneity).  The figures below are the rev-2 design point; the RF chain must be retuned for the new $f_0$ (section 5.3).
 
+> [!NOTE]
+> **Revision 4 candidate (2026-10-31, modelled only):** an eight-bar Halbach dipole of ten 1/4" x 1/4" x 2" N45 bars in hand, about 1,250 ppm over the water sample at 20.3 MHz (rev 3: 28,460 ppm), in the same bore: [Magnet_Rev4_Eight_Bar_Halbach.md](Magnet_Rev4_Eight_Bar_Halbach.md).
+
 ### Selected Baseline Configuration
 - **Magnet**: 4-bar Halbach dipole using four **K&J Magnetics `BX044-N52`** square neodymium bars ($1^{\prime\prime} \times 1/4^{\prime\prime} \times 1/4^{\prime\prime} = 25.4\text{ mm} \times 6.35\text{ mm} \times 6.35\text{ mm}$, Grade N52, $B_r = 1.48\text{ T}$, magnetized through thickness, $\$3.30\text{ each} = \mathbf{\$13.20\text{ total}}$).
   - Square pockets in the 3D-printed holder mechanically lock all 4 bars against Halbach magnetic torque (eliminating the rotational slip of cylindrical rods) and increase the bore field by **$\sim 24\text{--}26\%$** ($\frac{4}{\pi} = 1.273\times$ cross-sectional area).
