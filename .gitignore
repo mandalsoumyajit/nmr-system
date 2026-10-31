@@ -35,3 +35,4 @@ nmr_ad3/native/*.dll
 nmr_ad3/native/*.obj
 nmr_ad3/native/*.exp
 nmr_ad3/native/*.lib
+magnet_holder/out/rev4_sections.json

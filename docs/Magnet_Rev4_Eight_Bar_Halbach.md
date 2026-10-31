@@ -1,7 +1,8 @@
 # Revision 4 candidate: an eight-bar Halbach dipole of 2" N45 bars
 
-**Status: modelled only (2026-10-31).**  No holder has been drawn, and the bars' magnetisation
-direction is not yet confirmed (see below).  This compares the magnets in hand against rev 3
+**Status: modelled, holder drafted (2026-10-31).**  The aluminium holder exists as CAD and passes its
+checks (section 12), but nothing has been made, and the bars' magnetisation direction is not yet
+confirmed (see below).  This compares the magnets in hand against rev 3
 ([Halbach_Magnet_and_Coil_Analysis.md](Halbach_Magnet_and_Coil_Analysis.md) section 5).  The goal is a
 field uniform enough for frequency-encoded imaging instead of pure phase encoding.
 
@@ -30,6 +31,12 @@ The forces are four times rev 3's: 69-71 N on the axial bars, and 30 N plus a 26
 the diagonal bars.  Each bar should seat on the side the field pushes it, the diagonal bars must be
 clamped or bonded against the twist, and the thin bore wall favours aluminium (section 7).
 
+In aluminium the bars stay within 0.2 K of each other per watt of heat from the bore, against 20 K
+in PA12.  The magnet as a whole drifts 25 kHz/K, and each average watt in the bore warms it 9 K.
+Rigid set screws lose about 10 N of preload per kelvin, so the clamps must be compliant
+(section 11).  The drafted holder is a wire-EDM aluminium body with printed end plates; it
+passes 149 fit, web and clamp checks (section 12).
+
 The field figures are from MRSpinDynamics' point-dipole lattice (`finite_magnet_array_b0`).  For
 square bars the 9 x 81 lattice agrees with 13 x 161 to 0.01 %.  The forces (section 7) use an exact
 face-to-face charge sum instead.
@@ -52,6 +59,10 @@ x 4.49 A = 0.40 T/m, which spreads 85 kHz across 5 mm.
 | `magnet_holder/model_octet_tolerance.py` | `results/magnet_octet_tolerance.json` | One bar off, against the recommended ring |
 | `magnet_holder/plot_long_rods.py` | `results/magnet_long_rods_maps.png` | Field maps, four bars against eight |
 | `magnet_holder/model_octet_forces.py` | `results/magnet_octet_forces.json` | Forces and torques on each bar: full ring, while filling, sliding in, split halves |
+| `magnet_holder/model_octet_thermal.py` | `results/magnet_octet_thermal.json` | Thermal expansion, heat from the bore (aluminium against PA12), clamp and bond mismatch |
+| `magnet_holder/geometry_rev4.py`, `build_holder_rev4.py` | `magnet_holder/out/rev4_*.step`, `.stl` | The rev-4 holder: aluminium body, two PA12 end plates |
+| `magnet_holder/check_fit_rev4.py` | (exit status) | 149 checks on the rev-4 holder |
+| `magnet_holder/render_holder_rev4.py` | `results/magnet_holder_rev4_views.png` | Views and sections of the rev-4 holder |
 
 ## 1. Four 2" bars in the rev-3 holder: longer bars fix the axis, not the cross-section
 
@@ -227,8 +238,11 @@ radial and +3,637 ppm for 1 degree (`results/magnet_long_rods.json`).
   f0 tracker follows slow drift.  A temperature difference between bars adds about 45 ppm per bar
   per K, so an aluminium holder's thermal uniformity helps.
 * **An aluminium holder** brings two problems:
-  * **Eddy currents.** Gradient pulses induce them in a closed metal ring.  Slit the holder
-    lengthwise so it is not a closed loop.
+  * **Eddy currents.** A closed metal ring round the bore is a shorted turn for the RF solenoid,
+    whose axis is the bore's.  Slit the holder lengthwise so it is not a closed loop (section 12).
+    The z gradient (dBx/dz) puts no net flux through that ring, so the slit does not stop the
+    gradient's own eddy currents.  Those flow in local loops in the bore wall, and are to be
+    measured once the holder exists.
   * **Coil loading.** At 20 MHz aluminium's skin depth is about 18 um, so a metal bore wall near the
     coil acts as a shield and lowers the coil's inductance and Q.  Keep the metal several mm from
     the coil, or line the bore with plastic.
@@ -295,12 +309,15 @@ spacer between the halves stays in compression and needs no end stop.
   * each diagonal bar in the corner between its shared wall and its outer wall.
 
   Rev 3's scheme (every bar seated on the bore side, screws pushing in) would make the +-y bars'
-  screws hold 71 N.
+  screws hold 71 N.  In aluminium the threads would carry it, but a rigid screw loses about 10 N of
+  preload per kelvin (section 11), so the bar would leave its seat as the holder warms.
 * **The diagonal bars need clamping against torque, not just force.**  Pushed into their corner
   they resist only (20.9 + 21.7) N x 3.18 mm = 135 N mm of the 263.  Unclamped they rock until a
   corner meets the pocket wall: up to 6.7 degrees in rev 3's 0.35 mm-oversize pockets, where
   1 degree already costs 1,480 ppm.  Options:
-  * about 120 N of extra screw clamping per bar (two or three screws along the bar);
+  * 104-131 N of clamping per bar at a safety factor of 2 (three M5 clamps, 35-44 N each, in the
+    rev-4 design: section 12).  The clamps must be compliant, such as spring plungers or a set screw
+    on an elastomer pad; section 11 shows why;
   * a close-fitting machined pocket plus adhesive (low-viscosity epoxy, wicked in after shimming),
     as Halbach arrays are usually built.
 * **The bore-side wall under the +-x bars.**  It carries 69 N over a 7.05 mm span: 5.9 MPa in a
@@ -313,6 +330,8 @@ spacer between the halves stays in compression and needs no end stop.
   section 6.  The 1.5 mm walls between pockets see 20.9 N: 0.6 MPa.
 * **Set screws** in aluminium can be 316 stainless (non-magnetic) or brass.  In PA12 a tapped M3
   would carry the 70 N loads poorly; with self-seating it only needs to hold the transients.
+  A rigid screw's preload also changes about 10 N per kelvin (section 11), so no position or
+  clamp may depend on one.
 
 ## 8. Assumptions and limits of the model
 
@@ -347,6 +366,11 @@ python magnet_holder/model_octet_split.py        # reads magnet_octet_axial.json
 python magnet_holder/model_octet_tolerance.py    # reads magnet_octet_axial.json
 python magnet_holder/plot_long_rods.py           # reads magnet_octet_axial.json
 python magnet_holder/model_octet_forces.py       # reads magnet_octet_axial.json
+python magnet_holder/model_octet_thermal.py      # reads geometry_rev4.py
+python magnet_holder/build_holder_rev4.py
+python magnet_holder/check_fit_rev4.py      # reads the axial and forces JSON
+python magnet_holder/render_holder_rev4.py section
+python magnet_holder/render_holder_rev4.py
 ```
 
 `RECOMMENDED` in `model_octet_axial.py` names the ring the last four use ("20.0": the 20.3 MHz
@@ -358,13 +382,14 @@ ring).  The two optimisation scripts take tens of minutes each; the others take 
    length.  Everything above depends on it.
 2. **Measure the ten bars**: field at a fixed distance in a jig (Br), and the direction of that field
    (magnetisation angle).  Use the best-matched eight, with equal bars opposite each other.
-3. **Holder design** (rev 4), from sections 3, 6 and 7:
-   * machined aluminium, slit lengthwise;
-   * bars seated on the side the field pushes them;
-   * diagonal bars clamped or bonded against their twist;
-   * radial adjustment or shims for at least the diagonal pair radius;
-   * non-magnetic screws;
-   * an assembly jig.
+3. **Holder (rev 4): drafted, section 12.**  Still open:
+   * a quote for the wire-EDM body;
+   * the clamps (non-magnetic heavy spring plungers, or set screws on elastomer pads);
+   * shims for the diagonal pair radius;
+   * the assembly jig;
+   * the base plate's new mounting holes (`base/` still describes rev 3);
+   * the slit ring's deflection under the 70 N loads (not computed; the loads sit next to the
+     pocket walls that carry them).
 4. **RF retune to about 20.3 MHz.**  Rev 2's coil and match were designed for 20.17 MHz and rev 3
    retuned them to 18.29 MHz.
 5. **x and y gradient coils** for 3D imaging: whether they fit between the 5.5 mm bore and the bars
@@ -372,6 +397,164 @@ ring).  The two optimisation scripts take tens of minutes each; the others take 
 6. **Split halves (optional)**: 16 one-inch N45 bars would allow the 0.08 mm-gap axial shim
    (340 ppm).  Buy them rather than cutting 2" bars; NdFeB machining dust is flammable and the
    cut face is unplated.
-7. **Thermal**: the whole magnet drifts 24 kHz/K, and a temperature difference between bars costs
-   about 45 ppm per bar per K.  An enclosure, or the aluminium holder's thermal mass, keeps the
-   bars together, and the WP6 f0 tracker follows the rest.
+7. **Thermal (section 11)**:
+   * The whole magnet drifts 25 kHz/K.
+   * Each average watt dissipated in the bore warms it about 9 K, with a 28-minute time constant.
+   * Gradient duty is therefore an f0 budget: plan sequences with the tracker on, or limit the
+     average gradient power.
+   * Aluminium keeps the bars within 0.2 K of each other per watt.
+
+## 11. Thermal effects with an aluminium holder
+
+`model_octet_thermal.py` covers three effects on the rev-4 holder's geometry (section 12).
+
+### Uniform temperature change
+
+The holder's datum faces move with its expansion: aluminium 23.6 ppm/K, PA12 about 100 for
+comparison.  The bars grow with NdFeB's own expansion: +5.2 ppm/K along the magnetisation and
+-0.8 across it.  Br falls 0.12 %/K.  Each effect alone, for +10 K:
+
+| Effect | Delta f0 | In ppm/K | Water spread |
+|---|---|---|---|
+| Aluminium expansion | -0.88 kHz/K | -44 | +2.6 ppm per 10 K |
+| PA12 expansion (comparison) | -4.03 kHz/K | -199 | +11.3 ppm per 10 K |
+| Br | -24.36 kHz/K | -1,200 | 0 |
+| **Aluminium, all together** | **-25.23 kHz/K** | **-1,243** | **+2.6 ppm per 10 K** |
+
+The aluminium's expansion adds 3.6 % to the Br drift.  It does not change the uniformity, because
+it scales the whole ring.
+
+### Heat from inside the bore
+
+The gradient traces on the probe boards are the heat source: 485 mOhm, 9.8 W at the 4.49 A cap
+while on.  Average power is 0.485 I^2 x duty: for example 0.39 W for a 4 A readout of 5 ms every
+100 ms.
+
+The model is a steady 2-D conduction solve on the z = 0 section at a 0.1 mm grid:
+
+* aluminium 167 W/m K or PA12 0.2, NdFeB 9, air in the pocket clearances;
+* heat in at the bore;
+* heat out by 10 W/m^2 K convection from the four outer faces.
+
+Per watt:
+
+| Holder, where the heat enters | Bars' mean rise | Spread between bars | Delta f0 | Water spread |
+|---|---|---|---|---|
+| Aluminium, uniformly round the bore | 12.6 K | 0.02 K | -318 kHz | +3 ppm |
+| Aluminium, through the two board flats | 12.6 K | 0.01 K | -318 kHz | +3 ppm |
+| Aluminium, through the top flat only | 12.6 K | 0.19 K | -318 kHz | +15 ppm |
+| PA12, uniformly | 20.0 K | 0.78 K | -575 kHz | +35 ppm |
+| PA12, through the two flats | 20.0 K | 3.7 K | -578 kHz | +384 ppm |
+| PA12, through the top flat only | 20.0 K | 19.6 K | -578 kHz | **+5,543 ppm** |
+
+Two conclusions:
+
+* **The magnet's mean temperature is set by convection, whatever the holder.**  The 2-D model
+  leaves out the end faces.  Counting them, the lumped model gives **9.1 K per watt (about
+  -230 kHz) with a 28-minute time constant** (187 J/K, 0.11 W/K).  Average gradient power is
+  therefore an f0 budget.  The WP6 tracker follows the drift, and a fan or a heat path to the base
+  plate would lower the 9.1 K/W.
+* **Aluminium keeps the bars together.**  Per watt they differ by at most 0.19 K and 15 ppm.
+  A nylon holder would let one-sided heating spread them by 20 K and 5,500 ppm.
+
+### Where aluminium holds NdFeB
+
+* **Rigid set screws let go as the aluminium warms.**  Over a bar's width plus the screw's thread,
+  the aluminium grows 0.19 um/K more than the NdFeB and the stainless screw.  A rigid set screw
+  on NdFeB is stiff, about 50 N/um (an ESTIMATE), so it loses about **10 N of preload per kelvin**.
+  A 44 N clamp is gone after about 5 K.
+  * A spring plunger giving 40 N over 1 mm of stroke changes by 0.008 N/K.
+  * Hence the rev-4 rules: every position is set by the field pushing a bar onto its datum
+    faces, and every clamp that matters (the diagonal bars') is compliant.
+* **A rigid bond along the bar fails.**  A 50 um epoxy line the full length of the bar shears
+  1.2 % per kelvin: 25 % over a 20 K swing.  If the bars are bonded, use a flexible adhesive or a
+  short central bond.
+* **Along z:** the bars grow 1.24 um/K less than the body.  The 0.1 mm of room at each end
+  covers 161 K.
+
+## 12. The rev-4 holder
+
+![Rev-4 holder: exploded view, sections and the far plate](../results/magnet_holder_rev4_views.png)
+
+*Top left: the body and the two end plates, exploded.  Top right: the section, with the seated
+bars (red: magnetisation), the probe stack and the tube.  Bottom left: the screws that push each
+bar onto its datum faces.  Bottom right: the far plate's engraving.*
+
+`geometry_rev4.py` holds every dimension.  `build_holder_rev4.py` writes STEP and STL files for
+three parts, and `check_fit_rev4.py` runs 149 checks.
+
+### The body
+
+Machined 6061-T6 aluminium, 38.96 x 38.96 x 51.0 mm with 4 mm edge fillets; about 142 g.
+
+* **Construction.**  Every cavity runs the full length, so the profile is one wire-EDM job, which
+  holds positions to a few um (the field needs about 10 um).  The holes are drilled and tapped
+  afterwards.
+* **Mounting.**  The bottom face sits on the base plate at the rev-3 axis height (19.48 mm), held
+  by four M3 screws from below.  The rev-3 base plate's holes do not match; `base/` still describes
+  rev 3.
+* **The rev-3 bore, unchanged.**  The 11.0 mm circle with the coil/board flats; the probe boards
+  and the 2929SQ coil fit as before.
+
+### The pockets
+
+There are eight pockets, each 6.65 mm square: 0.15 mm per side over a nominal bar, taking bars of
+6.25-6.45 mm.  Each bar seats on the side the field pushes it (section 7), so the magnets hold
+themselves on their datum faces at any temperature:
+
+| Bars | Field pushes them | Seat | Held by |
+|---|---|---|---|
+| +-x (pulled in 3-69 N) | in | 30-degree bevels at the bore side (centre them sideways) | the field; 2 M3 set screws (4 M2.5 either side of the slit) for the transients while the ring fills |
+| +-y (pushed out 11-71 N) | out | 30-degree bevels at the outer side | the field alone: no screws |
+| diagonal (20.9 N in along x, 21.7 N out along y) | into a corner | the corner of its inner-x and outer-y walls, with a 0.35 mm relief for the bar's edge chamfer | the field, plus 3 M5 compliant clamps against the 263 N mm twist |
+
+Each bar position is checked against the field model: R_AX = 11.688 mm and R_DG = 12.283 mm, equal
+to `model_octet_axial.py`'s ring.
+
+### The clamps
+
+The diagonal clamps push along x onto each bar's x datum, 2.6 mm from its inner-y edge.  That
+gives them the longest lever about the corner the bar would pivot on.
+
+`check_fit_rev4.py` takes the full-ring force and every stage of filling from the force model,
+with a safety factor of 2 on the torque.  The clamps need **104-131 N per bar, 35-44 N per clamp**.
+In line with the pivot corner they could not hold at all, which the check confirms it detects.
+
+### Walls and webs (as checked)
+
+| Between | Minimum |
+|---|---|
+| Neighbouring pockets | 1.84 mm (limit 1.5) |
+| Pocket and bore | 2.08 mm |
+| Bars and the outer surface | 4.34-4.44 mm (thread length for the screws) |
+| Every screw hole and any other cavity | at least 0.80 mm (the M2.5 holes either side of the slit) |
+
+### The slit
+
+A 0.3 mm slit along y = 0 runs from the bore through the +x pocket to the outside.  A section at
+z = 6 has seven closed pockets: the bore and the +x pocket are open to the outside, so no
+aluminium ring encircles the RF coil.
+
+### End plates
+
+Printed PA12 (JLC3DP, as rev 3), 3 mm thick, each held by four M2 screws.
+
+* **Retention.**  They retain the bars along z with 0.1 mm of room each, and close no conducting
+  ring.
+* **Markings.**  Each carries an engraved arrow over each pocket showing that bar's magnetisation
+  (0.6 mm deep, 0.9 mm strokes).
+* **Far plate (-z).**  It has the tube hole, and a long B0 arrow below the -y pocket.
+* **Near plate (+z).**  It has the bore opening the probe boards go through.
+* **Paddle tips.**  The probe paddle tips (14 mm beyond the coil centre) now sit inside the 51 mm
+  body, so no slot holds them.  The bore flats guide the boards along their length.
+
+### Checks (`check_fit_rev4.py`, all 149 pass)
+
+* **Placement:** bar positions against the field model.
+* **Bars:** every bar at three widths, seated without overlap.  Each also touches its seat
+  0.02 mm further in, so the seat really holds it.
+* **Fit:** the boards, coil and tube clear the body and both plates.
+* **Webs and the slit:** every web, as tabulated above, and the slit's break.
+* **Clamps:** their sense and force.
+* **Checks that must fail, and do:** a bar 0.2 mm too wide, a coil 0.6 mm too wide, and clamps in
+  line with the pivot.
