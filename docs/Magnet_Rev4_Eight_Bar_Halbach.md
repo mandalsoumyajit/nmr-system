@@ -37,13 +37,15 @@ Rigid set screws lose about 10 N of preload per kelvin, so the clamps must be co
 (section 11).  The drafted holder is a wire-EDM aluminium body with printed end plates; it
 passes 149 fit, web and clamp checks (section 12).
 
-A thermostat makes gradient heating a fixed budget instead of a drift (section 13).  It holds the
-body 5 K above the room with film heaters on the two x faces, read by a sensor in a hole beside the
--y pocket, and runs through the AD3.  The loop gives the heater back each scan's average gradient
-power in advance.  With that, a 0.39 W imaging run moves f0 by 0.1-0.2 kHz instead of 89 kHz, and a
-2 K room change by 0.5-1 kHz instead of 47 kHz.  A slow outer loop on f0 itself removes what is
-left in steady state.  The 0.54 W of headroom at a 5 K set point is the limit: a sequence averaging
-more than that needs a higher set point (about 9 K per watt).
+A thermostat makes gradient heating a fixed budget instead of a drift (section 13).  Film heaters
+on the two x faces hold the body 8 K above the room, a small fan across it sets what that costs
+(2.65 W, enough to give back a 1.6 W CPMG run and a 2 K room rise), a sensor in a hole beside the
+-y wall reads it, and the AD3 closes the loop.  The heater gives back each scan's average gradient
+power in advance, scaled by how much of the coil's heat reaches the holder, which an 8-hour
+commissioning run identifies from f0.  With that, a PI loop (option A) holds f0 within 0.1 kHz
+through imaging and 0.25 kHz through the CPMG run; model-predictive control on the same identified
+model (option B) within 0.06 and 0.18 kHz.  A 2 K room change moves f0 1.3-1.6 kHz while it ramps,
+and a slow loop on f0 itself removes what is left.
 
 The field figures are from MRSpinDynamics' point-dipole lattice (`finite_magnet_array_b0`).  For
 square bars the 9 x 81 lattice agrees with 13 x 161 to 0.01 %.  The forces (section 7) use an exact
@@ -68,7 +70,7 @@ x 4.49 A = 0.40 T/m, which spreads 85 kHz across 5 mm.
 | `magnet_holder/plot_long_rods.py` | `results/magnet_long_rods_maps.png` | Field maps, four bars against eight |
 | `magnet_holder/model_octet_forces.py` | `results/magnet_octet_forces.json` | Forces and torques on each bar: full ring, while filling, sliding in, split halves |
 | `magnet_holder/model_octet_thermal.py` | `results/magnet_octet_thermal.json` | Thermal expansion, heat from the bore (aluminium against PA12), clamp and bond mismatch |
-| `magnet_holder/model_octet_thermostat.py` | `results/magnet_octet_thermostat.json`, `.png` | Thermostat: heater layout, sensor site, four sensors, the loop over a day |
+| `magnet_holder/model_octet_thermostat.py` | `results/magnet_octet_thermostat.json`, `.png` | Thermostat: cooling and headroom, heater layout, sensor site, four sensors, PI and MPC on an identified model over a day |
 | `magnet_holder/geometry_rev4.py`, `build_holder_rev4.py` | `magnet_holder/out/rev4_*.step`, `.stl` | The rev-4 holder: aluminium body, two PA12 end plates |
 | `magnet_holder/check_fit_rev4.py` | (exit status) | 149 checks on the rev-4 holder |
 | `magnet_holder/render_holder_rev4.py` | `results/magnet_holder_rev4_views.png` | Views and sections of the rev-4 holder |
@@ -415,9 +417,11 @@ ring).  The two optimisation scripts take tens of minutes each; the others take 
      * the sensor hole in the body and its lead's hole through the near end plate (not yet in
        the CAD);
      * the heater films (bifilar, about 72 ohm each);
+     * the fan (40-60 mm, about 2 m/s): its film coefficient and its motor's stray field, measured;
      * the converter board and the MOSFET;
+     * the commissioning run and the ARX fit in the host software; option A first, B after;
      * the heater's stray field, measured as f0 with the heater on and off;
-     * the sequence validator's check of average gradient power against the headroom;
+     * the sequence validator's check of average gradient power against the headroom (1.6 W);
      * the water sample's own temperature, which the magnet's thermostat does not hold.
 
 ## 11. Thermal effects with an aluminium holder
@@ -577,45 +581,68 @@ Printed PA12 (JLC3DP, as rev 3), 3 mm thick, each held by four M2 screws.
 
 ## 13. A thermostat against gradient heating
 
-![Thermostat: sensor maps, the day's inputs and f0 under each loop](../results/magnet_octet_thermostat.png)
+![Thermostat: sensor maps, the day's inputs, options A and B, sensors compared](../results/magnet_octet_thermostat.png)
 
 *Top left and centre: how far the bars' f0 moves when a sensor at each point is held fixed, per watt
-of gradient and per kelvin of room (black outline: where a sensor hole fits; red: the heaters).  Top
-right: the day's gradient power, room and heater power.  Bottom: f0 under each loop, then zoomed,
-then the sensors compared.*
+of gradient and per kelvin of room, with the fan (black outline: where a sensor hole fits; red: the
+heaters).  Top right: the day's gradient power, room and heater power.  Bottom left: options A and B
+when the coil's heat share is unknown, on the physics model and on the identified one.  Bottom
+centre: the identified models against exact ones, zoomed.  Bottom right: the sensors compared.*
 
 `model_octet_thermostat.py` uses section 11's conduction section, with the end faces' loss added so
-that it matches the lumped model (9.2 K/W).  The body is held a few kelvin above the room.  Whatever
-the gradient adds, the heater gives back, so the magnet sees the same total power every time.
+that it matches the lumped model.  The body is held a few kelvin above the room.  Whatever the
+gradient adds, the heater gives back, so the magnet sees the same total power every time.
 
 ### The hardware, through the AD3
 
 * **Heater.**  Two 30 x 50 mm polyimide film heaters, one on each x face, about 72 ohm each,
-  wired in parallel from their own 12 V supply.  That gives 4 W at full power, enough to warm the
-  magnet 5 K in minutes rather than an hour.
+  wired in parallel from their own 12 V supply: 4 W at full power.
   * A free DIO line (DIO11) drives a logic-level MOSFET.
   * The heater is time-proportioned over about 10 s, and its state changes only between scans, so
     no switching edge lands in an acquisition.
   * The films' pattern is bifilar (non-inductive), so their current makes no net field at the sample.
   * They are not powered from V+, which feeds the AFE.
+* **Fan.**  A 40-60 mm DC fan blowing across the body at about 2 m/s, at a fixed speed.  The model
+  ASSUMES 30 W/m^2 K over the outer faces (about 24 forced, laminar flat plate, plus 6 radiated)
+  against 10 in still air.  Its brushless motor carries magnets: mount it off the magnet's frame
+  and far enough away that f0 does not move when it is switched on.
 * **Sensor.**  A converter on SPI on the free DIO3-6, read by the host between scans: the AD3's
   DIO0-2, 8-10 are already taken (`docs/Software_Interface_Scope.md`).
-* **Loop.**  Runs in the host software, every 5 s:
-  * a PI loop on the sensor;
-  * feedforward: the heater gives up each scan's average gradient power, 0.485 I^2 x duty, which
-    the sequence knows before it runs;
-  * a slow outer loop (900 s) that trims the sensor's set point from f0, which the WP6 tracker
-    measures once a minute.  It pauses while the heater sits at a limit.
+* **Loop.**  Runs in the host software (option A every 5 s, option B every 30 s), with a slow f0
+  trim (900 s) from the f0 the WP6 tracker measures once a minute.  The trim pauses while the
+  heater sits at a limit.
+
+### Headroom, and why a fan
+
+The heater can only add heat.  It must hold the magnet with enough power to spare to give back the
+largest average gradient power (1.6 W, CPMG reading out in every echo), the room's swing (2 K) and
+a 0.4 W margin.  The set point is that power times the heater-to-sensor resistance.  With the NTC,
+PI + feedforward + f0 trim, and the physics model exact:
+
+| Cooling | Film coefficient | Heater to sensor | Time constant | Heater at hold | Set point over the room | Imaging / room / CPMG, worst |
+|---|---|---|---|---|---|---|
+| Still air | 10 W/m^2 K | 9.2 K/W | 29 min | 2.2 W | 20 K | 0.11 / 0.54 / 0.44 kHz |
+| **Fan** | **30 W/m^2 K** | **3.1 K/W** | **10 min** | **2.65 W** | **8.1 K** | **0.12 / 1.6 / 0.44 kHz** |
+| Strong fan | 60 W/m^2 K | 1.5 K/W | 5 min | 3.3 W | 5.1 K | 0.13 / 2.2 / 0.50 kHz |
+
+* A first version held the body 5 K over still air.  That left 0.54 W to give back, so the 1.6 W
+  CPMG run drove the heater to zero and f0 moved 147 kHz.  Headroom, not the controller, was the
+  limit.
+* All three hold the CPMG run.  The fan buys the same headroom with the magnet, and the sample, 8 K
+  over the room instead of 20 K, and settles three times faster.
+* Its cost is that the room reaches the magnet harder: 1.6 kHz while a 2 K change ramps, against
+  0.5 kHz in still air.  The strong fan costs more heater power and more room coupling for little
+  more.
 
 ### Where the heater goes
 
-At the 0.54 W that holds the body 5 K over the room:
+At the 2.65 W that holds the body with the fan:
 
 | Heater films on | Spread between bars | Water spread, against uniform warming |
 |---|---|---|
-| Top face only | 0.113 K | +6.6 ppm |
-| Top and bottom faces | 0.011 K | +0.3 ppm |
-| **Both x faces** | **0.012 K** | **0.0 ppm** |
+| Top face only | 0.54 K | +47 ppm |
+| Top and bottom faces | 0.053 K | +1.3 ppm |
+| **Both x faces** | **0.057 K** | **-0.1 ppm** |
 
 One-sided heating tilts the ring.  The x faces were chosen over top and bottom because the bottom
 face sits on the base plate, which would take part of the heat.  The x films cover the set-screw
@@ -626,16 +653,16 @@ and clamp holes, so they go on after the clamps are set, or are cut around them.
 With the sensor held fixed, the bars still move by the difference between how the heater and the
 gradient reach the sensor and how they reach the bars (map above).  The sensor is in a 3 mm blind
 hole, 10 mm deep from an end face, clear of the pockets, the slit, the end plates' tapped holes and
-the diagonal clamps.  With the x-face heaters:
+the diagonal clamps.  With the x-face heaters and the fan:
 
 | Sensor site | f0 per W of gradient | f0 per K of room |
 |---|---|---|
-| **Hole beside the -y pocket, (5.6, -14.1) mm** (best that fits) | -0.21 kHz | -0.013 kHz |
-| On the top face, centre (a surface sensor) | -0.31 kHz | -0.004 kHz |
-| Hole in the +x+y corner, (12.8, 16.2) mm | -0.62 kHz | -0.025 kHz |
+| **Hole beside the -y wall, (3.0, -17.2) mm** (best that fits) | -0.27 kHz | -0.018 kHz |
+| On the top face, centre (a surface sensor) | -0.31 kHz | -0.010 kHz |
+| Hole in the +x+y corner, (12.8, 16.2) mm | -0.62 kHz | -0.075 kHz |
 
-Unregulated, the same watt moves f0 by 233 kHz.  With symmetric heaters the site matters little.
-With the top-face heater alone, the corner hole would leave 3.6 kHz per W.
+Unregulated, the same watt moves f0 by 78 kHz.  With symmetric heaters the site matters little.
+(In still air the best hole was (5.6, -14.1) mm, beside the -y pocket, at -0.21 kHz per W.)
 
 ### Which sensor
 
@@ -652,48 +679,99 @@ option: they are the NMR receiver, and a 0.3 mV step is 7 K of thermocouple.
 
 ### Over a day
 
-The plant from heater to sensor is 9.2 K/W with a 29-minute time constant and about 5 s of delay,
-and the PI is set for a 2-minute closed loop (kp 1.5 W/K, ti 500 s).
+With the fan, the plant from heater to sensor is 3.1 K/W with a 10-minute time constant and about
+5 s of delay, and the PI is set for a 2-minute closed loop (kp 1.5 W/K, ti 500 s).
 
 The day: 0.39 W imaging from 1 h to 3 h; the room rising 2 K from 4 h to 4.5 h; 1.6 W of CPMG
-readout from 5.5 h for 20 min.  f0 change, sensor in the best hole:
+readout from 5.5 h for 20 min.  f0 change, sensor in the best hole, the physics model exact:
 
-| Loop | Imaging, worst | Imaging, after 2 h | Room, worst | Room, after 1 h | Noise, quiet |
-|---|---|---|---|---|---|
-| No thermostat | 89 kHz | -89 kHz | 47 kHz | -47 kHz | 0 |
-| NTC, PI | 4.6 kHz | -0.08 kHz | 1.0 kHz | -0.01 kHz | 1 Hz rms |
-| **NTC, PI + feedforward** | **0.11 kHz** | **-0.08 kHz** | **1.0 kHz** | **-0.01 kHz** | **1 Hz rms** |
-| NTC, PI + feedforward + f0 | 0.11 kHz | 0.00 kHz | 0.54 kHz | +0.03 kHz | 4 Hz rms |
-| Thermocouple, PI + feedforward | 0.18 kHz | -0.11 kHz | 1.5 kHz | **+1.46 kHz** | 39 Hz rms |
-| Thermocouple, PI + feedforward + f0 | 0.18 kHz | +0.03 kHz | 0.78 kHz | 0.00 kHz | 39 Hz rms |
-| PT1000, PI + feedforward | 0.25 kHz | -0.25 kHz | 1.1 kHz | -0.14 kHz | 0 |
-| PT1000, PI + feedforward + f0 | 0.38 kHz | +0.24 kHz | 0.53 kHz | +0.16 kHz | 37 Hz rms |
+| Loop | Imaging, worst | Imaging, after 2 h | Room, worst | Room, after 1 h | CPMG, worst | Noise, quiet |
+|---|---|---|---|---|---|---|
+| No thermostat | 30 kHz | -30 kHz | 50 kHz | -50 kHz | 159 kHz | 0 |
+| NTC, PI | 4.3 kHz | -0.11 kHz | 2.9 kHz | -0.02 kHz | 17.6 kHz | 1 Hz rms |
+| NTC, PI + feedforward | 0.13 kHz | -0.11 kHz | 2.9 kHz | -0.02 kHz | 0.54 kHz | 1 Hz rms |
+| **NTC, PI + feedforward + f0** | **0.12 kHz** | **0.00 kHz** | **1.6 kHz** | **+0.09 kHz** | **0.44 kHz** | **4 Hz rms** |
+| Thermocouple, PI + feedforward | 0.22 kHz | -0.13 kHz | 1.8 kHz | **+1.45 kHz** | 1.6 kHz | 35 Hz rms |
+| Thermocouple, PI + feedforward + f0 | 0.20 kHz | +0.03 kHz | 1.6 kHz | +0.05 kHz | 0.49 kHz | 37 Hz rms |
+| PT1000, PI + feedforward | 0.25 kHz | -0.25 kHz | 2.7 kHz | -0.16 kHz | 0.67 kHz | 0 |
+| PT1000, PI + feedforward + f0 | 0.32 kHz | +0.15 kHz | 1.3 kHz | -0.24 kHz | 0.73 kHz | 21 Hz rms |
 
 * **Feedforward does most of the work.**  Without it, the PI sees the gradient's heat only after it
-  has reached the sensor, and f0 dips 4.6 kHz.
+  has reached the sensor, and f0 dips 4.3 kHz in imaging and 17.6 kHz in the CPMG run.
 * **The room is the harder disturbance.**  It reaches the bars and the sensor along different paths,
-  so f0 moves about 1 kHz while the room ramps, and comes back.
-* **Thermocouple.**  Its cold junction follows the room, a lasting 1.5 kHz for 2 K, and its noise
-  shows as 39 Hz rms.  The f0 loop removes the first but not the second.
+  so f0 moves 1.3-2.9 kHz while the room ramps, and comes back.
+* **Thermocouple.**  Its cold junction follows the room, a lasting 1.45 kHz for 2 K, and its noise
+  shows as 35 Hz rms.  The f0 trim removes the first but not the second.
 * **PT1000.**  The MAX31865's 0.031 K step is 0.8 kHz of f0.  Alone it settles anywhere inside one
-  step; with the f0 loop it hunts between steps.
-* **NTC.**  It wins on every line.  With the f0 loop its absolute accuracy and ageing stop
+  step; with the f0 trim it hunts between steps.
+* **NTC.**  It wins on every line.  With the f0 trim its absolute accuracy and ageing stop
   mattering.
-* **Headroom.**  The CPMG run, 1.6 W against 0.54 W of headroom, drives the heater to zero and f0
-  still drops 147 kHz, whatever the sensor.  The set point must exceed the largest average gradient
-  power times 9.2 K/W, plus the room's swing.  For that run it would be about 17 K over the room,
-  costing about 1.8 W of heater power standing.  The sequence validator should refuse a sequence
-  whose average gradient power exceeds the headroom.  A fan, which raises the 0.11 W/K, is the other
-  way to buy headroom.
+
+### The coil's heat share is not known: identify it, then control
+
+Every table above assumes the controller knows how much of the coil's power reaches the holder.
+The physics model says all of it.  In the hardware some leaves through the leads and the air, and
+how much is not known.  The script tests that: its plant takes 75 % (an ASSUMED figure, for the
+test), which the physics model does not know.
+
+**Commissioning.**  An 8-hour run, logged as the system logs anyway:
+* the heater stepped +-0.4 W, each level held 2-20 min;
+* gradient pulses of 0.2-1.6 W lasting 5-20 min, every 20-60 min;
+* the room left to drift, unmeasured;
+* f0 (as the bars' temperature) and the sensor read once a minute.
+
+ARX models (third order) fitted by least squares to the first differences, so the room's drift
+drops out, give heater and gradient to bars and to sensor.  Every response comes out within 0.3 %
+of the plant's, at 10 minutes and at the end.  The feedforward gain (gradient over heater, at the
+bars) comes out 0.756, the plant's own; the physics model says 1.008.
+
+**Two controllers**, each run on the physics model and on the identified one (NTC, fan, f0 trim):
+* **A.  PI + feedforward + f0 trim.**  The feedforward gives up the gradient's power times the
+  model's gain.  The model enters as one number.
+* **B.  Model-predictive control** (dynamic matrix control).  Every 30 s:
+  * the model's step responses predict the bars an hour ahead, with the gradient schedule known
+    in advance and the feedforward built in;
+  * the sensor's disagreement with the model's sensor (filtered over 60 s) and the f0 trim correct
+    the prediction;
+  * heater levels over eight blocks (30 s up to 8 min, then the rest of the hour), bounded to
+    0-4 W, are chosen by least squares with a small penalty on moves, and the first is applied.
+
+| Option | Model | Imaging, worst | Room, worst | CPMG, worst | Noise, quiet |
+|---|---|---|---|---|---|
+| A: PI + FF + f0 | physics | 0.92 kHz | 1.55 kHz | 4.84 kHz | 4 Hz rms |
+| **A: PI + FF + f0** | **identified** | **0.08 kHz** | **1.57 kHz** | **0.25 kHz** | **4 Hz rms** |
+| A: PI + FF + f0 | exact | 0.08 kHz | 1.57 kHz | 0.25 kHz | 4 Hz rms |
+| B: MPC + f0 | physics | 0.78 kHz | 1.26 kHz | 3.30 kHz | 4 Hz rms |
+| **B: MPC + f0** | **identified** | **0.06 kHz** | **1.27 kHz** | **0.18 kHz** | **4 Hz rms** |
+| B: MPC + f0 | exact | 0.04 kHz | 1.26 kHz | 0.19 kHz | 11 Hz rms |
+
+* **The identification does the work.**  On the physics model either controller is 3-5 kHz off
+  through the CPMG run, because it gives back a third more power than the coil put in.  On the
+  identified model both match the exact model's result to within 0.02 kHz.
+* **B is somewhat better than A**: 0.18 against 0.25 kHz through the CPMG run, and 1.3 against
+  1.6 kHz while the room ramps.  It plans the heater against the whole schedule, where A reacts.
+* **B leans on more of the model.**  A needs one gain from it.  B uses the model's timing as well,
+  so a model that has the gains right and the dynamics wrong hurts B more than A.  Identified from
+  the system's own log, the model has both.
+* **Both are options.**  A is a few lines of host code and one number from commissioning; it is the
+  one to build first.  B needs the identified step responses and a bounded least-squares solve
+  every 30 s (trivial on the host), and is the upgrade once commissioning logs exist.  The model can
+  be refitted from ordinary operating logs, since f0 is measured on every scan.
 
 ### Limits of this model
 
 * **Geometry.**  2-D: the gradient heat is spread along the body.  The sensor's 10 mm-deep hole
   reads near the end, where the end loss is larger than the section's average.
-* **Gradient heat path.**  It all enters the body at the board flats.  Heat that goes into the tube
-  and the water instead is not counted, and the water's own temperature is not modelled.  Water's
-  diffusion coefficient moves 2.4 %/K, so diffusion measurements need the sample's temperature
-  separately.
+* **The fan.**  Its 30 W/m^2 K is an estimate, not a measurement, and is taken as steady.  Turbulent
+  flow makes the heat loss fluctuate, which the loop sees as noise; that is not modelled.
+* **Gradient heat path.**  It enters the body at the board flats.  How much of it does is the
+  unknown the identification finds; the 75 % used to test it is ASSUMED.  The water's own
+  temperature is not modelled.  Water's diffusion coefficient moves 2.4 %/K, so diffusion
+  measurements need the sample's temperature separately.
+* **Identification.**  The test is optimistic: the plant is linear and of the form being fitted,
+  and does not change.  The real one will (fan, radiation, the coil's heat share with the sequence),
+  so the model should be refitted from operating logs; that is not simulated.  Whether a run
+  shorter than 8 hours suffices was not tested.
 * **Linearity.**  Exact for this linear plant.  The heater limits are applied in the loop.
 * **Sensor and f0 noise.**  Assumed: f0 at 20 Hz rms once a minute.  Sensor ageing and the heater's
   own stray field are not modelled.
