@@ -15,7 +15,7 @@ across 5 mm.
 
 | Layout | Water spread | In kHz | Readout distortion | Imaging |
 |---|---|---|---|---|
-| Rev 3 | 28,460 ppm | 520 kHz | — | Phase encoding only |
+| Rev 3 | 28,460 ppm | 520 kHz | 30 mm | Phase encoding only |
 | Four 2" bars in the rev-3 holder | 17,630 ppm | 307 kHz | 18 mm | Frequency encoding impossible |
 | **Eight 2" bars on two radii, 20.3 MHz, same bore** | **1,251 ppm** | **25 kHz** | **1.5 mm** | About 3 pixels across 5 mm |
 | Eight positions of two 1" halves, 0.08 mm gap | 340 ppm | 7 kHz | 0.4 mm | About 12 pixels (needs shorter bars) |
@@ -30,8 +30,9 @@ The forces are four times rev 3's: 69-71 N on the axial bars, and 30 N plus a 26
 the diagonal bars.  Each bar should seat on the side the field pushes it, the diagonal bars must be
 clamped or bonded against the twist, and the thin bore wall favours aluminium (section 7).
 
-Every figure is from MRSpinDynamics' point-dipole lattice (`finite_magnet_array_b0`).  For square
-bars the 9 x 81 lattice agrees with 13 x 161 to 0.01 %.
+The field figures are from MRSpinDynamics' point-dipole lattice (`finite_magnet_array_b0`).  For
+square bars the 9 x 81 lattice agrees with 13 x 161 to 0.01 %.  The forces (section 7) use an exact
+face-to-face charge sum instead.
 
 The two volumes are:
 
@@ -70,8 +71,8 @@ Shrinking the sample shows the r^4 term: 17,632 ppm at r <= 2.1 mm, 4,898 at 1.5
 
 Changing the radius does not fix it either.  From 7.5 to 12 mm the water spread goes 18,121 ->
 19,624 -> 19,243 -> 17,632 -> 16,288 -> 14,581 -> 11,538 -> 9,220 ppm while B0 falls from
-590 to 236 mT.  The square bars' own shape partly offsets the four-element term, so the spread is
-lower and flatter in radius than the R^-4 law round rods follow.
+590 to 236 mT.  The square bars' own shape partly offsets the four-element term, so the spread barely
+changes between 7.5 and 9.1 mm.
 
 ## 2. Eight bars: the four-element term cancels, the bars' squareness brings part of it back
 
@@ -80,8 +81,9 @@ An eight-element k = 2 dipole puts a bar every 45 degrees and magnetises the bar
 
 With eight elements every magnetisation lies along +-x or +-y, so **every square bar sits square to
 the axes and is magnetised through a face**.  The four axial bars face the bore with a flat; the
-four diagonal bars point a corner at it.  Square pockets also lock the bars against rotation,
-which matters: a 1-degree error costs more than a 0.05 mm shift (section 5).
+four diagonal bars point a corner at it.  Square pockets limit rotation, which matters: a 1-degree error costs more than a 0.05 mm shift
+(section 5).  The diagonal bars also carry a torque that an oversize pocket does not resist
+(section 7).
 
 Because the axial and diagonal bars differ in shape, the ring is only four-fold symmetric, and the
 transverse term partly returns.
@@ -112,13 +114,16 @@ A smaller ring has the better ratio of length to radius, so it is more uniform i
 The rev-3 bore does not change: the 11.0 mm circle with flats for the coil and boards
 (`magnet_holder/geometry.py`).  The holder's limits are:
 
-* **Axial bars** seat on 30-degree bevels as in rev 3, behind the 0.90 mm bore wall.  All four share
+* **Axial bars** sit behind the 0.90 mm bore wall, at rev 3's radius or further out.  All four share
   one radius to keep the ring's symmetry, so the top/bottom flat sets the limit: **r_ax >= 9.10 mm**.
-* **Diagonal bars** nest their inner corner in the pocket's 90-degree corner, pushed by a set screw
-  along the diagonal, which centres them in both x and y.
+* **Diagonal bars** point a corner at the bore.
   * The pocket corner keeps 0.90 mm from the 5.5 mm bore circle.
   * The pocket keeps **1.5 mm of holder between it and each neighbouring pocket**.  I chose 1.5 mm
     for strength along a 2" pocket, and it is the limit that binds: **r_dg >= 11.60 mm**.
+
+These limits assume the diagonal pocket's inner corner meets the bar's.  Where each bar should
+actually seat is set by the forces (section 7).  At the recommended radii the wall between pockets
+is 1.99 mm, so a 0.35 mm pocket clearance on the inner sides still leaves 1.6 mm.
 
 The frequency is free above rev 3's 18.29 MHz, up to the receiver band's 22.3 MHz edge (15.1-22.3
 MHz: the passband and band-pass sampling at 25 MS/s).  Each ring is re-tuned within those limits:
@@ -137,6 +142,14 @@ margin, not uniformity.
 **Recommended: the 20.3 MHz ring.**  It sits mid-band, close to rev 2's 20.17 MHz RF design
 point, and both radii clear the holder limits by about 0.7 mm.  22.27 MHz gains 13 % in ppm, but
 sits on the band edge.
+
+![|B| over the coil interior: four bars in the rev-3 holder against the recommended eight-bar ring](../results/magnet_long_rods_maps.png)
+
+*|B| in ppm from the centre over the 2929SQ coil interior.  Left: four 2" bars at 9.10 mm.  Right:
+the recommended eight-bar ring.  Top: the z = 0 plane.  Bottom: the y = 0 plane.  The black contours
+are +-100 and +-1000 ppm; the white outline is the water sample.  The colour scales differ by
+30-fold.  Left, the four-element term fills the sample.  Right, the axial fall-off (bottom) is what
+remains.*
 
 ## 4. Sliding bars along z
 
@@ -202,14 +215,14 @@ radial and +3,637 ppm for 1 degree (`results/magnet_long_rods.json`).
 ## 6. What this means for the holder and the rest of the system
 
 * **Positioning at the 10 um level, or adjustable.**  One bar 0.05 mm off adds 800-1,100 ppm
-  to the 1,251.  Pockets that seat each bar against datum faces (bevels for the axial bars, the
-  corner for the diagonal ones), with set screws, are the minimum.  Radial adjustment per bar,
+  to the 1,251.  Pockets that seat each bar against datum faces on the side the field pushes it
+  (section 7) are the minimum.  Radial adjustment per bar,
   or per diagonal group, makes r_dg a shim knob.
 * **Matched bars.**  One bar with 1 % less Br costs about 600 ppm.  Measure all ten bars with
   a Hall probe in a fixed jig, use the eight closest, and put equal pairs opposite each other
   (phi and phi + 180, magnetised the same way).
-* **Rotation locked.**  Square pockets prevent rotation; a 1-degree error costs about 1,500 ppm, so magnetisation-angle
-  spread among the ten bars is worth measuring too.
+* **Rotation.**  A 1-degree error costs about 1,500 ppm.  The diagonal bars' torque needs clamping or
+  bonding (section 7).  The ten bars' magnetisation-angle spread is worth measuring too.
 * **Temperature.**  Br falls 0.12 %/K, so the whole magnet drifts 24 kHz/K at 20.3 MHz.  The WP6
   f0 tracker follows slow drift.  A temperature difference between bars adds about 45 ppm per bar
   per K, so an aluminium holder's thermal uniformity helps.
@@ -300,3 +313,65 @@ spacer between the halves stays in compression and needs no end stop.
   section 6.  The 1.5 mm walls between pockets see 20.9 N: 0.6 MPa.
 * **Set screws** in aluminium can be 316 stainless (non-magnetic) or brass.  In PA12 a tapped M3
   would carry the 70 N loads poorly; with self-seating it only needs to hold the transients.
+
+## 8. Assumptions and limits of the model
+
+* **Br.**  1.35 T for every bar, uniform through the bar, with mu_r = 1.  Real NdFeB has mu_r about
+  1.05, which shifts B0 by a few percent and the ppm figures less.  Real grades vary by a few
+  percent, which section 5 prices.
+* **Magnetisation.**  Through a 1/4" face, exactly along a face normal.  Not yet confirmed for the
+  bars in hand.
+* **Geometry.**  The bars are perfect 6.35 x 6.35 x 50.8 mm cuboids at their nominal positions.
+  Pocket clearance and seating appear in the field figures only through the tolerance cases.
+* **Holder.**  The holder is not magnetic, and no metal near the bars is modelled: not the set screws
+  or anything nearby.
+* **Water sample.**  r <= 2.1 mm, |z| <= 2.5 mm: a 5 mm tube's water inside the 2929SQ coil.
+* **Spread.**  "Spread" is peak to peak, a conservative measure.  The rms figures in the result
+  files are about a quarter of it.
+* **Gradient.**  0.40 T/m, the probe's z gradient at its 4.49 A cap.  It is used only to translate
+  ppm into readout distortion.
+* **Split halves.**  The halves are perfect cuboids.  At a 0.08 mm gap, real chamfers and end-face
+  flatness matter as much as the gap itself (section 4).
+
+## 9. Reproducing the results
+
+The project's usual Python with MRSpinDynamics on the path, from the repository root.  Run them in
+this order, because each later script reads an earlier script's JSON:
+
+```
+python magnet_holder/model_long_rods.py          # four bars vs rev 3; lattice convergence
+python magnet_holder/model_rod_octet.py          # four bars over smaller samples; eight bars on one radius
+python magnet_holder/model_octet_radii.py        # eight bars on two radii         -> magnet_octet_radii.json
+python magnet_holder/model_octet_axial.py        # holder limits, z shifts, f0     -> magnet_octet_axial.json
+python magnet_holder/model_octet_split.py        # reads magnet_octet_axial.json (RECOMMENDED ring)
+python magnet_holder/model_octet_tolerance.py    # reads magnet_octet_axial.json
+python magnet_holder/plot_long_rods.py           # reads magnet_octet_axial.json
+python magnet_holder/model_octet_forces.py       # reads magnet_octet_axial.json
+```
+
+`RECOMMENDED` in `model_octet_axial.py` names the ring the last four use ("20.0": the 20.3 MHz
+ring).  The two optimisation scripts take tens of minutes each; the others take minutes.
+
+## 10. Open items
+
+1. **Confirm the magnetisation direction** of the bars in hand: through a face, not along the 2"
+   length.  Everything above depends on it.
+2. **Measure the ten bars**: field at a fixed distance in a jig (Br), and the direction of that field
+   (magnetisation angle).  Use the best-matched eight, with equal bars opposite each other.
+3. **Holder design** (rev 4), from sections 3, 6 and 7:
+   * machined aluminium, slit lengthwise;
+   * bars seated on the side the field pushes them;
+   * diagonal bars clamped or bonded against their twist;
+   * radial adjustment or shims for at least the diagonal pair radius;
+   * non-magnetic screws;
+   * an assembly jig.
+4. **RF retune to about 20.3 MHz.**  Rev 2's coil and match were designed for 20.17 MHz and rev 3
+   retuned them to 18.29 MHz.
+5. **x and y gradient coils** for 3D imaging: whether they fit between the 5.5 mm bore and the bars
+   (7.8-8.5 mm from the axis), or need a larger bore.
+6. **Split halves (optional)**: 16 one-inch N45 bars would allow the 0.08 mm-gap axial shim
+   (340 ppm).  Buy them rather than cutting 2" bars; NdFeB machining dust is flammable and the
+   cut face is unplated.
+7. **Thermal**: the whole magnet drifts 24 kHz/K, and a temperature difference between bars costs
+   about 45 ppm per bar per K.  An enclosure, or the aluminium holder's thermal mass, keeps the
+   bars together, and the WP6 f0 tracker follows the rest.
