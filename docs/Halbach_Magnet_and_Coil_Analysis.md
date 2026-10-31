@@ -133,8 +133,8 @@ In the rev-2 geometry ($R_c = 8.675$ mm, $D_\text{bore} = 11.0$ mm) each bar's i
 
 | Where | Rev 3 | Load it carries |
 | :--- | :---: | :--- |
-| Bore-side wall, top/bottom bars | **0.90 mm** | set-screw preload only: these bars are pushed **outward** by 14.8 N |
-| Bore-side wall, side bars | **1.54 mm** | the side bars are pulled **inward** by 12.9 N each (bending stress about 1 MPa) |
+| Bore-side wall, top/bottom bars | **0.90 mm** | set-screw preload only: these bars are pushed **outward** by 16.6 N |
+| Bore-side wall, side bars | **1.54 mm** | the side bars are pulled **inward** by 13.9 N each (bending stress about 1 MPa) |
 | Web between adjacent pockets | **3.19 mm** | |
 | Outer wall (set screws) | 3.5 mm | |
 | Closed far end of the pockets | 3.2 mm | |
@@ -142,7 +142,7 @@ In the rev-2 geometry ($R_c = 8.675$ mm, $D_\text{bore} = 11.0$ mm) each bar's i
 
 The holder is printed in MJF nylon (JLC3DP PA12-HP, section 5.7), which holds about $\pm 0.3$ mm and prints holes small.  The flats were first 0.30 / 0.40 mm from the boards and the coil, with 1.00 / 1.64 mm walls; each flat has since moved 0.1 mm away from the stack and each wall is 0.1 mm thinner, so the pocket floors, and every bar, are exactly where they were and the field results below stand.  0.90 mm is still above JLC3DP's 0.8 mm minimum wall for nylon.
 
-Magnetic forces (equivalent surface charge on each bar's two magnetised faces, in the field of the other three; no torque on any bar, no axial force).
+Magnetic forces (equivalent surface charge on each bar's two magnetised faces, in the field of the other three; no torque on any bar, no axial force).  Corrected 2026-10-31: the first version sampled 90 % of each face and gave 12.9 / 14.8 N; the whole-face figures agree with an exact face-to-face calculation (`magnet_holder/model_octet_forces.py`).
 
 ### 5.2 Oversized pockets and the self-centring seat
 
@@ -186,7 +186,7 @@ The probe boards' gradient is $\partial B_x / \partial x$ with the wires across 
 ### 5.5 Features
 
 * **Blind pockets**, open at +z (the insertion face), closed at -z: the end wall is every bar's axial stop, so the four bars line up by pushing them home.  Lead-in chamfers at the openings, on every side but the bore-side floor: there a 0.6 mm lead-in would thin the 0.9 mm wall to the bore to a 0.3 mm lip at the face (the wall scan below found it).
-* **Set screws**: two M3 tap holes (2.5 mm) per bar on the outer surface, 13 mm apart along the bar, pushing it onto its seat.  The top/bottom bars' two screws carry 7.4 N each against the magnetic push.  **Use non-magnetic screws** (nylon or brass; not steel, which is pulled toward the N52 bars and shifts the field).  Tap after printing; an M3 x 6 screw sits below the surface.
+* **Set screws**: two M3 tap holes (2.5 mm) per bar on the outer surface, 13 mm apart along the bar, pushing it onto its seat.  The top/bottom bars' two screws carry 8.3 N each against the magnetic push.  **Use non-magnetic screws** (nylon or brass; not steel, which is pulled toward the N52 bars and shifts the field).  Tap after printing; an M3 x 6 screw sits below the surface.
 * **Paddle slots**: the end wall takes the tips of both probe paddles (the main board below the coil, the aux board above), 5.5 x 1.1 mm slots 1.6 mm deep, so the tips are held in the bore at the far end; the probe's base is held by its standoffs.
 * **Tube path**: a 5.3 mm hole with an entry chamfer on the axis of the end wall, between the two slots: the 5 mm NMR tube slides in from the far end, between the boards and through the coil.
 * **Orientation markings**, engraved 1.0 mm deep in Verdana Bold with every inside corner rounded by 0.45 mm (as the base's labels, RF doc section 13.2), each bar's on its own outer face and **all as pole letters** (no arrows, whose N → S or S → N reading is a convention): each letter sits over the side of its bar where that pole is.  On the side faces (bars magnetised through the face) the pole that faces out, **N** on the right ($+x$) face and **S** on the left; on the top and bottom faces (bars magnetised along x) an **N** at the $-x$ end and an **S** at the $+x$ end, either side of the set screws.  The only arrow is on the far face, above the tube hole: **B0**, along $+x$.  JLC3DP flagged the first markings (0.5 mm deep, 0.16 mm strokes in the 1.6 mm "arrows: S->N" legend, and arrowheads 0.05 mm from the pocket lead-ins on the insertion face, whose 2.1 mm strips leave no room for a printable mark): every stroke and every wall of material between or inside strokes is now at least 0.8 mm, and every mark has at least 0.88 mm of material to the nearest pocket, hole, slot, chamfer or edge (`check_fit.py`, section 5.6).
@@ -198,6 +198,6 @@ The probe boards' gradient is $\partial B_x / \partial x$ with the wires across 
 
 ### 5.7 Printing and assembly
 
-* **Material**: MJF nylon, JLC3DP **PA12-HP** (tough enough for the set screws' preload without cracking, and it does not creep under a constant 13–15 N the way PLA does).  Fully dense, so no infill settings.  Natural grey is fine; dyeing adds cost and nothing else.  An FDM print still works (PETG or ASA, 4 perimeters, 40 % infill or more, far end down on the bed).
+* **Material**: MJF nylon, JLC3DP **PA12-HP** (tough enough for the set screws' preload without cracking, and it does not creep under a constant 14–17 N the way PLA does).  Fully dense, so no infill settings.  Natural grey is fine; dyeing adds cost and nothing else.  An FDM print still works (PETG or ASA, 4 perimeters, 40 % infill or more, far end down on the bed).
 * **Tolerance**: MJF holds about $\pm 0.3$ mm and prints holes small, which is why the bore's flats stand 0.4 / 0.5 mm off the stack (section 5.1).  If the probe still binds, ease the flats with a file; the pockets have 0.35 mm a side and the bevel seat takes up the rest.
 * **Insert the bars one at a time** with a non-magnetic push rod, each with its poles where the letters on its outer face say: the top and bottom bars N face toward $-x$ (under the engraved N), the right bar N face out, the left bar S face out (find the N face with a compass or a marked magnet); tighten its two set screws before the next.  The side bars are drawn in and the top/bottom bars pushed out as the array fills.

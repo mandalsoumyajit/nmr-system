@@ -26,6 +26,10 @@ Sliding whole 2" bars along z makes things worse.  The holder must place bars to
 the axis, lock their rotation, and hold them at a uniform temperature.  The bars should be matched
 in Br.
 
+The forces are four times rev 3's: 69-71 N on the axial bars, and 30 N plus a 263 N mm twist on
+the diagonal bars.  Each bar should seat on the side the field pushes it, the diagonal bars must be
+clamped or bonded against the twist, and the thin bore wall favours aluminium (section 7).
+
 Every figure is from MRSpinDynamics' point-dipole lattice (`finite_magnet_array_b0`).  For square
 bars the 9 x 81 lattice agrees with 13 x 161 to 0.01 %.
 
@@ -46,6 +50,7 @@ x 4.49 A = 0.40 T/m, which spreads 85 kHz across 5 mm.
 | `magnet_holder/model_octet_split.py` | `results/magnet_octet_split.json` | Why shifting whole bars fails, and what split bars would do |
 | `magnet_holder/model_octet_tolerance.py` | `results/magnet_octet_tolerance.json` | One bar off, against the recommended ring |
 | `magnet_holder/plot_long_rods.py` | `results/magnet_long_rods_maps.png` | Field maps, four bars against eight |
+| `magnet_holder/model_octet_forces.py` | `results/magnet_octet_forces.json` | Forces and torques on each bar: full ring, while filling, sliding in, split halves |
 
 ## 1. Four 2" bars in the rev-3 holder: longer bars fix the axis, not the cross-section
 
@@ -218,5 +223,80 @@ radial and +3,637 ppm for 1 degree (`results/magnet_long_rods.json`).
   diagonal bars' corners 7.8 mm, against rev 3's 5.9 mm.  3D imaging needs x and y gradient coils as well
   as the z one, and the bore stays the rev-3 one.  Whether they fit in the bore wall or need a
   bigger bore is the next trade.
-* **Not yet modelled:** the magnetic forces on each bar (rev 3's were 14-16 N), which size the set
-  screws and the walls between pockets.
+
+## 7. Forces: four times rev 3, and the diagonal bars twist
+
+### Method
+
+Each bar's field source is two sheets of magnetic surface charge, +-Br/mu0, on the faces its
+magnetisation crosses.  The force between two bars is the Coulomb sum over the sheets' patches;
+the torque about a bar's own axis is the sum of (r - centre) x dF.  It is exact up to the patch
+size, so it also covers faces that nearly touch.
+
+It is checked three ways:
+
+* **Against rev 3.**  The rev-3 forces are 13.96 / 16.57 N here and 13.94 / 16.60 N from
+  `simulate_b0.py`.
+* **Against the dipole limit.**  Two bars 200 mm apart give 0.00014 N, equal to the dipole formula.
+* **Convergence.**  Going from 8 x 64 to 16 x 160 patches changes the forces by 0.1 %.
+
+The rev-3 check also found a flaw in `simulate_b0.py`: it had sampled only 90 % of each face.  Its
+forces were 10 % low (12.9 / 14.8 N, now 13.9 / 16.6 N); the rev-3 document is corrected.
+
+### On each bar, recommended 20.3 MHz ring
+
+| Bar | Full ring | Direction | While the ring fills | Torque about its own axis |
+|---|---|---|---|---|
+| +-x (axial, on B0) | **69.4 N** | pulled **in** at every stage (3 to 69 N) | up to 35 N sideways | 0 in the full ring; up to 182 N mm while filling |
+| +-y (axial, across B0) | **70.7 N** | pushed **out** at every stage (11 to 71 N) | up to 35 N sideways | 0 in the full ring; up to 147 N mm while filling |
+| Diagonal | **30.1 N** | sideways toward the +-y neighbour (see below) | 19 to 30 N | **263 N mm** (up to 287 while filling) |
+
+A diagonal bar's force has two parts:
+
+* 20.9 N into the wall shared with the neighbouring axial pocket;
+* 21.7 N away from the wall on its other side.
+
+Order used: +x, -x, +y, -y, then the diagonal pairs.
+
+### Inserting the last bar along z
+
+A bar inserted last, sliding in along z, feels at most 3.3 N along z.  An axial bar is drawn in;
+a diagonal bar is pushed back out by 0.4 N.
+
+The sideways forces build as the bar enters: for a +-y bar, 40 N at half depth.  So the bar drags
+on its seat with friction, and needs a non-magnetic push rod and a jig.  Bars at 70 N pinch
+fingers and chip.
+
+### Split halves
+
+Two 1" halves 0.08 mm apart **attract** with 13.5 N.  This bar shape, four times longer than it is
+wide, attracts end to end, even though far apart the same pair repels as two dipoles.  So a shim
+spacer between the halves stays in compression and needs no end stop.
+
+### What this means for the holder
+
+* **Seat each bar on the side the field pushes it.**  Every force keeps its direction while the
+  ring fills, so the magnets seat themselves and the set screws only take the transients:
+  * the +-x bars on bore-side datum faces;
+  * the +-y bars on outer-side datum faces;
+  * each diagonal bar in the corner between its shared wall and its outer wall.
+
+  Rev 3's scheme (every bar seated on the bore side, screws pushing in) would make the +-y bars'
+  screws hold 71 N.
+* **The diagonal bars need clamping against torque, not just force.**  Pushed into their corner
+  they resist only (20.9 + 21.7) N x 3.18 mm = 135 N mm of the 263.  Unclamped they rock until a
+  corner meets the pocket wall: up to 6.7 degrees in rev 3's 0.35 mm-oversize pockets, where
+  1 degree already costs 1,480 ppm.  Options:
+  * about 120 N of extra screw clamping per bar (two or three screws along the bar);
+  * a close-fitting machined pocket plus adhesive (low-viscosity epoxy, wicked in after shimming),
+    as Halbach arrays are usually built.
+* **The bore-side wall under the +-x bars.**  It carries 69 N over a 7.05 mm span: 5.9 MPa in a
+  0.90 mm wall, clamped at both ends.
+  * In PA12 (E about 1.7 GPa) the wall deflects about 12 um before it creeps, which is the same
+    size as the position tolerance.
+  * In aluminium (E 69 GPa) it deflects 0.3 um.
+
+  This and the torque are the strongest arguments for a machined aluminium holder, slit as in
+  section 6.  The 1.5 mm walls between pockets see 20.9 N: 0.6 MPa.
+* **Set screws** in aluminium can be 316 stainless (non-magnetic) or brass.  In PA12 a tapped M3
+  would carry the 70 N loads poorly; with self-seating it only needs to hold the transients.

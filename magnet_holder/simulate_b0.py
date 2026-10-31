@@ -84,9 +84,12 @@ def forces(bars) -> list[dict]:
     rs = rods(bars)
     out = []
     h = bars[0].w / 2
-    ys = np.linspace(-h, h, 14)[1:-1]
-    zs = np.linspace(-g.BAR_L / 2, g.BAR_L / 2, 42)[1:-1]
-    dA = (ys[1] - ys[0]) * (zs[1] - zs[0]) * 1e-6
+    # midpoint rule over the WHOLE face (the first version sampled interior points of a 14 x 42
+    # linspace with the point spacing as the cell: 90 % of the face, forces 10 % low)
+    ye = np.linspace(-h, h, 13)
+    ze = np.linspace(-g.BAR_L / 2, g.BAR_L / 2, 41)
+    ys, zs = 0.5 * (ye[1:] + ye[:-1]), 0.5 * (ze[1:] + ze[:-1])
+    dA = (ye[1] - ye[0]) * (ze[1] - ze[0]) * 1e-6
     for i, b in enumerate(bars):
         others = [r for j, r in enumerate(rs) if j != i]
         F = np.zeros(3)
