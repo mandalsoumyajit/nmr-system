@@ -102,6 +102,7 @@ def collect() -> list[dict]:
 def _ref(r: dict, limit: int) -> str:
     """The customer reference a distributor prints on each bag: the board and its designators."""
     s = "NMR " + r["Board: refs"].replace("probe main", "main").replace("probe aux", "aux").replace(" ", "")
+    s = s.replace(",", " ").replace(";", " / ")         # Digi-Key's bulk add splits its lines on commas
     return s if len(s) <= limit else s[:limit - 3] + "..."
 
 
