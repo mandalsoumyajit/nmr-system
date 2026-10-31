@@ -95,8 +95,11 @@ def field_case(m, rs) -> dict:
 
 
 # ------------------------------------------------------------------ 2-D conduction
-def solve(holder_k: float, source: str, h: float = 0.1, p_per_len: float = 1.0 / (g.BODY_L * 1e-3)):
-    """Steady temperature rise (K) on the z = 0 section for p_per_len W/m in at the bore."""
+def assemble(holder_k: float, h: float = 0.1, ends: bool = False) -> dict:
+    """The z = 0 section's conduction matrix (W/m K per unit length) and its boundaries.  ends:
+    also lose heat through the two end faces (each cell to ambient at H_CONV over its share of the
+    end area, 2 h^2 / BODY_L per unit length), which makes the section's total conductance the
+    lumped model's."""
     n = int(round(2 * g.S / h))
     xs = -g.S + h * (np.arange(n) + 0.5)
     X, Y = np.meshgrid(xs, xs, indexing="xy")              # row i is y, column j is x
@@ -109,11 +112,9 @@ def solve(holder_k: float, source: str, h: float = 0.1, p_per_len: float = 1.0 /
     idx[solid] = np.arange(solid.sum())
     N = int(solid.sum())
     rows, cols, vals = [], [], []
-    diag = np.zeros(N)
-    rhs = np.zeros(N)
+    g_amb = np.zeros(N)                                     # conductance to ambient, per cell
     hm = h * 1e-3
-    # the bore's boundary cells and how the source is shared between them
-    edge_cells = []
+    edge_cells, outer_cells = [], []                        # (p, x, y) at the bore; (p, x, y, di, dj) outside
     for i, j in zip(*np.nonzero(solid)):
         p = idx[i, j]
         for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -123,13 +124,24 @@ def solve(holder_k: float, source: str, h: float = 0.1, p_per_len: float = 1.0 /
                 rows.append(p)
                 cols.append(idx[ii, jj])
                 vals.append(-kk)
-                diag[p] += kk
             elif 0 <= ii < n and 0 <= jj < n and bore[ii, jj]:
                 edge_cells.append((p, X[i, j], Y[i, j]))
             else:                                                       # outer face: convection
-                g_conv = H_CONV * hm
-                diag[p] += g_conv
-    edge = np.array([(p, x, y) for p, x, y in edge_cells])
+                g_amb[p] += H_CONV * hm
+                outer_cells.append((p, X[i, j], Y[i, j], di, dj))
+    if ends:
+        g_amb += H_CONV * 2 * hm * hm / (g.BODY_L * 1e-3)
+    vals = np.asarray(vals)
+    diag = g_amb + np.bincount(np.asarray(rows), weights=-vals, minlength=N)
+    A = sp.csr_matrix((np.concatenate([vals, diag]), (np.concatenate([rows, np.arange(N)]), np.concatenate([cols, np.arange(N)]))),
+                      shape=(N, N))
+    return {"A": A, "g_amb": g_amb, "n": n, "h": h, "X": X, "Y": Y, "mat": mat, "solid": solid, "idx": idx,
+            "edge": np.array(edge_cells), "outer": np.array(outer_cells)}
+
+
+def bore_source(sys_: dict, source: str) -> np.ndarray:
+    """Per-cell share (sums to 1) of heat put in at the bore wall."""
+    edge, h = sys_["edge"], sys_["h"]
     if source == "uniform":
         w = np.ones(len(edge))
     elif source == "flats":
@@ -138,11 +150,16 @@ def solve(holder_k: float, source: str, h: float = 0.1, p_per_len: float = 1.0 /
         w = (edge[:, 2] >= g.Y_FLAT - 2 * h).astype(float)
     else:
         raise ValueError(source)
-    for (p, _, _), wi in zip(edge_cells, w / w.sum()):
-        rhs[int(p)] += p_per_len * wi
-    A = sp.csr_matrix((np.concatenate([vals, diag]), (np.concatenate([rows, np.arange(N)]), np.concatenate([cols, np.arange(N)]))),
-                      shape=(N, N))
-    T = spla.spsolve(A, rhs)
+    b = np.zeros(sys_["A"].shape[0])
+    np.add.at(b, edge[:, 0].astype(int), w / w.sum())
+    return b
+
+
+def solve(holder_k: float, source: str, h: float = 0.1, p_per_len: float = 1.0 / (g.BODY_L * 1e-3)):
+    """Steady temperature rise (K) on the z = 0 section for p_per_len W/m in at the bore."""
+    s = assemble(holder_k, h)
+    n, X, Y, mat, solid = s["n"], s["X"], s["Y"], s["mat"], s["solid"]
+    T = spla.spsolve(s["A"].tocsc(), p_per_len * bore_source(s, source))
     field = np.full(mat.shape, np.nan)
     field[solid] = T
     out = {"bars_K": [float(np.nanmean(field[mat == 2 + kk])) for kk in range(8)],

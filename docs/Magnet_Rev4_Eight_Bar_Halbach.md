@@ -37,6 +37,14 @@ Rigid set screws lose about 10 N of preload per kelvin, so the clamps must be co
 (section 11).  The drafted holder is a wire-EDM aluminium body with printed end plates; it
 passes 149 fit, web and clamp checks (section 12).
 
+A thermostat makes gradient heating a fixed budget instead of a drift (section 13).  It holds the
+body 5 K above the room with film heaters on the two x faces, read by a sensor in a hole beside the
+-y pocket, and runs through the AD3.  The loop gives the heater back each scan's average gradient
+power in advance.  With that, a 0.39 W imaging run moves f0 by 0.1-0.2 kHz instead of 89 kHz, and a
+2 K room change by 0.5-1 kHz instead of 47 kHz.  A slow outer loop on f0 itself removes what is
+left in steady state.  The 0.54 W of headroom at a 5 K set point is the limit: a sequence averaging
+more than that needs a higher set point (about 9 K per watt).
+
 The field figures are from MRSpinDynamics' point-dipole lattice (`finite_magnet_array_b0`).  For
 square bars the 9 x 81 lattice agrees with 13 x 161 to 0.01 %.  The forces (section 7) use an exact
 face-to-face charge sum instead.
@@ -60,6 +68,7 @@ x 4.49 A = 0.40 T/m, which spreads 85 kHz across 5 mm.
 | `magnet_holder/plot_long_rods.py` | `results/magnet_long_rods_maps.png` | Field maps, four bars against eight |
 | `magnet_holder/model_octet_forces.py` | `results/magnet_octet_forces.json` | Forces and torques on each bar: full ring, while filling, sliding in, split halves |
 | `magnet_holder/model_octet_thermal.py` | `results/magnet_octet_thermal.json` | Thermal expansion, heat from the bore (aluminium against PA12), clamp and bond mismatch |
+| `magnet_holder/model_octet_thermostat.py` | `results/magnet_octet_thermostat.json`, `.png` | Thermostat: heater layout, sensor site, four sensors, the loop over a day |
 | `magnet_holder/geometry_rev4.py`, `build_holder_rev4.py` | `magnet_holder/out/rev4_*.step`, `.stl` | The rev-4 holder: aluminium body, two PA12 end plates |
 | `magnet_holder/check_fit_rev4.py` | (exit status) | 149 checks on the rev-4 holder |
 | `magnet_holder/render_holder_rev4.py` | `results/magnet_holder_rev4_views.png` | Views and sections of the rev-4 holder |
@@ -367,6 +376,7 @@ python magnet_holder/model_octet_tolerance.py    # reads magnet_octet_axial.json
 python magnet_holder/plot_long_rods.py           # reads magnet_octet_axial.json
 python magnet_holder/model_octet_forces.py       # reads magnet_octet_axial.json
 python magnet_holder/model_octet_thermal.py      # reads geometry_rev4.py
+python magnet_holder/model_octet_thermostat.py   # reads magnet_octet_thermal.json (f0 per kelvin)
 python magnet_holder/build_holder_rev4.py
 python magnet_holder/check_fit_rev4.py      # reads the axial and forces JSON
 python magnet_holder/render_holder_rev4.py section
@@ -397,12 +407,18 @@ ring).  The two optimisation scripts take tens of minutes each; the others take 
 6. **Split halves (optional)**: 16 one-inch N45 bars would allow the 0.08 mm-gap axial shim
    (340 ppm).  Buy them rather than cutting 2" bars; NdFeB machining dust is flammable and the
    cut face is unplated.
-7. **Thermal (section 11)**:
+7. **Thermal (sections 11 and 13)**:
    * The whole magnet drifts 25 kHz/K.
    * Each average watt dissipated in the bore warms it about 9 K, with a 28-minute time constant.
-   * Gradient duty is therefore an f0 budget: plan sequences with the tracker on, or limit the
-     average gradient power.
    * Aluminium keeps the bars within 0.2 K of each other per watt.
+   * The thermostat (section 13) is modelled, not built.  Still open:
+     * the sensor hole in the body and its lead's hole through the near end plate (not yet in
+       the CAD);
+     * the heater films (bifilar, about 72 ohm each);
+     * the converter board and the MOSFET;
+     * the heater's stray field, measured as f0 with the heater on and off;
+     * the sequence validator's check of average gradient power against the headroom;
+     * the water sample's own temperature, which the magnet's thermostat does not hold.
 
 ## 11. Thermal effects with an aluminium holder
 
@@ -558,3 +574,126 @@ Printed PA12 (JLC3DP, as rev 3), 3 mm thick, each held by four M2 screws.
 * **Clamps:** their sense and force.
 * **Checks that must fail, and do:** a bar 0.2 mm too wide, a coil 0.6 mm too wide, and clamps in
   line with the pivot.
+
+## 13. A thermostat against gradient heating
+
+![Thermostat: sensor maps, the day's inputs and f0 under each loop](../results/magnet_octet_thermostat.png)
+
+*Top left and centre: how far the bars' f0 moves when a sensor at each point is held fixed, per watt
+of gradient and per kelvin of room (black outline: where a sensor hole fits; red: the heaters).  Top
+right: the day's gradient power, room and heater power.  Bottom: f0 under each loop, then zoomed,
+then the sensors compared.*
+
+`model_octet_thermostat.py` uses section 11's conduction section, with the end faces' loss added so
+that it matches the lumped model (9.2 K/W).  The body is held a few kelvin above the room.  Whatever
+the gradient adds, the heater gives back, so the magnet sees the same total power every time.
+
+### The hardware, through the AD3
+
+* **Heater.**  Two 30 x 50 mm polyimide film heaters, one on each x face, about 72 ohm each,
+  wired in parallel from their own 12 V supply.  That gives 4 W at full power, enough to warm the
+  magnet 5 K in minutes rather than an hour.
+  * A free DIO line (DIO11) drives a logic-level MOSFET.
+  * The heater is time-proportioned over about 10 s, and its state changes only between scans, so
+    no switching edge lands in an acquisition.
+  * The films' pattern is bifilar (non-inductive), so their current makes no net field at the sample.
+  * They are not powered from V+, which feeds the AFE.
+* **Sensor.**  A converter on SPI on the free DIO3-6, read by the host between scans: the AD3's
+  DIO0-2, 8-10 are already taken (`docs/Software_Interface_Scope.md`).
+* **Loop.**  Runs in the host software, every 5 s:
+  * a PI loop on the sensor;
+  * feedforward: the heater gives up each scan's average gradient power, 0.485 I^2 x duty, which
+    the sequence knows before it runs;
+  * a slow outer loop (900 s) that trims the sensor's set point from f0, which the WP6 tracker
+    measures once a minute.  It pauses while the heater sits at a limit.
+
+### Where the heater goes
+
+At the 0.54 W that holds the body 5 K over the room:
+
+| Heater films on | Spread between bars | Water spread, against uniform warming |
+|---|---|---|
+| Top face only | 0.113 K | +6.6 ppm |
+| Top and bottom faces | 0.011 K | +0.3 ppm |
+| **Both x faces** | **0.012 K** | **0.0 ppm** |
+
+One-sided heating tilts the ring.  The x faces were chosen over top and bottom because the bottom
+face sits on the base plate, which would take part of the heat.  The x films cover the set-screw
+and clamp holes, so they go on after the clamps are set, or are cut around them.
+
+### Where the sensor goes
+
+With the sensor held fixed, the bars still move by the difference between how the heater and the
+gradient reach the sensor and how they reach the bars (map above).  The sensor is in a 3 mm blind
+hole, 10 mm deep from an end face, clear of the pockets, the slit, the end plates' tapped holes and
+the diagonal clamps.  With the x-face heaters:
+
+| Sensor site | f0 per W of gradient | f0 per K of room |
+|---|---|---|
+| **Hole beside the -y pocket, (5.6, -14.1) mm** (best that fits) | -0.21 kHz | -0.013 kHz |
+| On the top face, centre (a surface sensor) | -0.31 kHz | -0.004 kHz |
+| Hole in the +x+y corner, (12.8, 16.2) mm | -0.62 kHz | -0.025 kHz |
+
+Unregulated, the same watt moves f0 by 233 kHz.  With symmetric heaters the site matters little.
+With the top-face heater alone, the corner hole would leave 3.6 kHz per W.
+
+### Which sensor
+
+The figures per reading are ASSUMED from typical datasheet values:
+
+| Sensor and converter | Noise per 1 s reading | Step | Error per K of room at the converter |
+|---|---|---|---|
+| Type-T thermocouple + MAX31856 | 0.02 K | 0.008 K | 0.03 K (cold-junction compensation) |
+| PT1000 + MAX31865 | 0.005 K | 0.031 K | 0.0026 K (10 ppm/K reference) |
+| 10 k NTC thermistor + ADS1220 (24-bit, ratiometric) | 0.0005 K | none | 0.0003 K |
+
+Use type T, not type K: K's alumel leg is ferromagnetic.  The AD3's own scope inputs are not an
+option: they are the NMR receiver, and a 0.3 mV step is 7 K of thermocouple.
+
+### Over a day
+
+The plant from heater to sensor is 9.2 K/W with a 29-minute time constant and about 5 s of delay,
+and the PI is set for a 2-minute closed loop (kp 1.5 W/K, ti 500 s).
+
+The day: 0.39 W imaging from 1 h to 3 h; the room rising 2 K from 4 h to 4.5 h; 1.6 W of CPMG
+readout from 5.5 h for 20 min.  f0 change, sensor in the best hole:
+
+| Loop | Imaging, worst | Imaging, after 2 h | Room, worst | Room, after 1 h | Noise, quiet |
+|---|---|---|---|---|---|
+| No thermostat | 89 kHz | -89 kHz | 47 kHz | -47 kHz | 0 |
+| NTC, PI | 4.6 kHz | -0.08 kHz | 1.0 kHz | -0.01 kHz | 1 Hz rms |
+| **NTC, PI + feedforward** | **0.11 kHz** | **-0.08 kHz** | **1.0 kHz** | **-0.01 kHz** | **1 Hz rms** |
+| NTC, PI + feedforward + f0 | 0.11 kHz | 0.00 kHz | 0.54 kHz | +0.03 kHz | 4 Hz rms |
+| Thermocouple, PI + feedforward | 0.18 kHz | -0.11 kHz | 1.5 kHz | **+1.46 kHz** | 39 Hz rms |
+| Thermocouple, PI + feedforward + f0 | 0.18 kHz | +0.03 kHz | 0.78 kHz | 0.00 kHz | 39 Hz rms |
+| PT1000, PI + feedforward | 0.25 kHz | -0.25 kHz | 1.1 kHz | -0.14 kHz | 0 |
+| PT1000, PI + feedforward + f0 | 0.38 kHz | +0.24 kHz | 0.53 kHz | +0.16 kHz | 37 Hz rms |
+
+* **Feedforward does most of the work.**  Without it, the PI sees the gradient's heat only after it
+  has reached the sensor, and f0 dips 4.6 kHz.
+* **The room is the harder disturbance.**  It reaches the bars and the sensor along different paths,
+  so f0 moves about 1 kHz while the room ramps, and comes back.
+* **Thermocouple.**  Its cold junction follows the room, a lasting 1.5 kHz for 2 K, and its noise
+  shows as 39 Hz rms.  The f0 loop removes the first but not the second.
+* **PT1000.**  The MAX31865's 0.031 K step is 0.8 kHz of f0.  Alone it settles anywhere inside one
+  step; with the f0 loop it hunts between steps.
+* **NTC.**  It wins on every line.  With the f0 loop its absolute accuracy and ageing stop
+  mattering.
+* **Headroom.**  The CPMG run, 1.6 W against 0.54 W of headroom, drives the heater to zero and f0
+  still drops 147 kHz, whatever the sensor.  The set point must exceed the largest average gradient
+  power times 9.2 K/W, plus the room's swing.  For that run it would be about 17 K over the room,
+  costing about 1.8 W of heater power standing.  The sequence validator should refuse a sequence
+  whose average gradient power exceeds the headroom.  A fan, which raises the 0.11 W/K, is the other
+  way to buy headroom.
+
+### Limits of this model
+
+* **Geometry.**  2-D: the gradient heat is spread along the body.  The sensor's 10 mm-deep hole
+  reads near the end, where the end loss is larger than the section's average.
+* **Gradient heat path.**  It all enters the body at the board flats.  Heat that goes into the tube
+  and the water instead is not counted, and the water's own temperature is not modelled.  Water's
+  diffusion coefficient moves 2.4 %/K, so diffusion measurements need the sample's temperature
+  separately.
+* **Linearity.**  Exact for this linear plant.  The heater limits are applied in the loop.
+* **Sensor and f0 noise.**  Assumed: f0 at 20 Hz rms once a minute.  Sensor ageing and the heater's
+  own stray field are not modelled.
