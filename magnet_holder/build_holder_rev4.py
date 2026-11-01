@@ -16,17 +16,16 @@ contour set plus drilled-and-tapped holes):
 * set-screw holes into the +-x pockets (M3; M2.5 either side of the slit; the +-y bars, pushed
   onto their outer seats by the field, have none) and M5 clamp holes into the diagonal pockets
   (for spring plungers: see geometry_rev4.py);
-* two feet, as rev 3's: a flange across the bottom at each end, 8 mm along z and 4 mm high,
-  7 mm past each x face, with an M3 clearance hole each side for a screw from above into the base
-  plate's brass inserts (milled after the profile is cut; the feet are the only part of the body
-  that is not one through profile);
 * four M2 tapped holes in each end face for the end plates;
 * the thermostat's NTC hole: 3 mm, 10 mm deep from the near end face, below the -y pocket.  The
   heater films stick on the x faces and need no feature.
 End plates (PA12, printed): they retain the bars along z and carry each bar's magnetisation as an
 engraved arrow over its pocket; the far plate (-z) has the tube hole and a long B0 arrow below the
 -y pocket, the near plate (+z) the bore opening the probe boards go through and a slot from the
-NTC hole to its bottom edge (the far plate's B0 arrow is where the hole would be).
+NTC hole to its bottom edge (the far plate's B0 arrow is where the hole would be).  Each plate
+carries the feet: a lug past each x face, 4 mm high, running 5 mm back along the body's side, with
+an M3 clearance hole for a screw from above into the base plate's brass inserts.  The plates and
+lugs stop 0.2 mm above the body's bottom face, so only the aluminium sets the axis height.
 """
 
 from __future__ import annotations
@@ -76,8 +75,6 @@ def hole(x: float, y: float, z: float, dx: float, dy: float, dz: float, d: float
 
 def build_body():
     body = Pos(0, 0, g.Z0) * extrude(RectangleRounded(2 * g.S, 2 * g.S, g.BODY_FILLET), g.BODY_L)
-    for z0 in g.FOOT_Z:
-        body += Pos(0, -g.S + g.FOOT_H / 2, z0 + g.FOOT_T / 2) * Box(2 * g.FOOT_HALF_W, g.FOOT_H, g.FOOT_T)
     body -= _through(bore_profile())
     for k in range(8):
         body -= _through(Polygon(*g.pocket(k), align=None))
@@ -91,9 +88,6 @@ def build_body():
         reach = abs(s.x) if abs(s.dx) > 0.5 else abs(s.y)       # contact point's distance from the axis along the screw
         length = (g.S + 1.0) - reach + 0.5
         body -= hole(s.x, s.y, s.z, s.dx, s.dy, 0.0, s.tap_d, length, start_out=(g.S + 1.0) - reach)
-    # base: M3 clearance down through the feet
-    for x, z in g.foot_holes():
-        body -= hole(x, -g.S, z, 0.0, 1.0, 0.0, g.FOOT_HOLE_D, g.FOOT_H + 2.0, start_out=1.0)
     # end plates: M2 tapped into both end faces
     a, _ = g.PLATE_SCREW
     for sx in (1, -1):
@@ -127,7 +121,21 @@ def build_plate(far: bool, engraved: bool = True):
     z_in = g.Z0 if far else g.Z1
     out_dir = -1.0 if far else 1.0
     z_lo = z_in - g.PLATE_T if far else z_in
-    plate = Pos(0, 0, z_lo) * extrude(RectangleRounded(2 * g.S, 2 * g.S, g.BODY_FILLET), g.PLATE_T)
+    lift = g.FOOT_LIFT
+    plate = Pos(0, lift / 2, z_lo) * extrude(RectangleRounded(2 * g.S, 2 * g.S - lift, g.BODY_FILLET), g.PLATE_T)
+    # feet: a lug past each x face, through the plate's thickness and back along the body's side
+    za, zb = g.foot_span()
+    y0 = -g.S + lift
+    x_in, x_out = g.S + g.FOOT_GAP, g.S + g.FOOT_W
+    for sx in (1, -1):
+        plate += Pos(sx * (x_in + x_out) / 2, y0 + g.FOOT_H / 2, out_dir * (za + zb) / 2) * \
+            Box(x_out - x_in, g.FOOT_H, zb - za)
+        x_web = g.S - g.BODY_FILLET                           # from inside the plate's rounded corner
+        plate += Pos(sx * (x_web + x_out) / 2, y0 + g.FOOT_H / 2, z_lo + g.PLATE_T / 2) * \
+            Box(x_out - x_web, g.FOOT_H, g.PLATE_T)
+        for hx, hz in g.foot_holes():
+            if hx * sx > 0 and hz * out_dir > 0:
+                plate -= hole(hx, y0, hz, 0.0, 1.0, 0.0, g.FOOT_HOLE_D, g.FOOT_H + 2.0, start_out=1.0)
     a, r = g.PLATE_SCREW
     for sx in (1, -1):
         for sy in (1, -1):

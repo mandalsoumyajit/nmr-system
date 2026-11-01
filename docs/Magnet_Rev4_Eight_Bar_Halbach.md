@@ -503,30 +503,21 @@ bars (red: magnetisation), the probe stack and the tube.  Bottom left: the screw
 bar onto its datum faces.  Bottom right: the far plate's engraving.*
 
 `geometry_rev4.py` holds every dimension.  `build_holder_rev4.py` writes STEP and STL files for
-three parts, and `check_fit_rev4.py` runs 181 checks.
+three parts, and `check_fit_rev4.py` runs 182 checks.
 
 ### The body
 
-Machined 6061-T6 aluminium, 38.96 x 38.96 x 51.0 mm with 4 mm edge fillets, 52.96 mm wide across
-the feet; about 145 g.
+Machined 6061-T6 aluminium, 38.96 x 38.96 x 51.0 mm with 4 mm edge fillets; about 143 g.
 
 * **Construction.**  Every cavity runs the full length, so the profile is one wire-EDM job, which
-  holds positions to a few um (the field needs about 10 um).  The feet are milled from the same
-  block (a full-width bottom, cut back between them), and the holes are drilled and tapped
-  afterwards.
-* **Mounting: two feet, as rev 3's.**  The bottom face sits on the base plate at the rev-3 axis
-  height (19.48 mm).  At each end a flange across the bottom, 8 mm along z and 4 mm high, reaches
-  7 mm past each x face.  Each foot takes two M3 screws from above, at x = +-22.98 mm and
-  z = +-21.5 mm, into brass inserts in the base plate, as rev 3's did.  So the holder comes off
-  without lifting the plate, and the screws need no access from underneath.
-  * The feet stay below the heater films (top at y = -15.48 mm, the films' lower edge at -15) and
-    inside the body's length, so the end plates sit on the end faces as before.
-  * An M3 socket head clears the x face by 0.75 mm.
-  * The rev-3 base plate's inserts do not match (rev 3's were at x = +-19.33 mm, inside this
-    body); `base/` still describes rev 3.
-  * The thermal model's section has no feet.  They add about 5 % to the outer area, so the real
-    heater-to-sensor resistance is a few percent lower than modelled: well inside the uncertainty
-    of the fan's ASSUMED film coefficient.
+  holds positions to a few um (the field needs about 10 um).  The outside is a plain rounded
+  square, and the holes are drilled and tapped afterwards.  The feet are on the printed end plates
+  so that the aluminium stays this simple: feet milled into the body would have needed a wider
+  block, extra setups, inside-corner radii that run under the heater films, and bottom fillets
+  stopping against them.
+* **Mounting: feet on the printed end plates, as rev 3's printed feet.**  The aluminium's bottom
+  face sits on the base plate at the rev-3 axis height (19.48 mm) and is the only thing that
+  touches it.  The feet are on the end plates (below).  The body has no holes in its bottom face.
 * **The rev-3 bore, unchanged.**  The 11.0 mm circle with the coil/board flats; the probe boards
   and the 2929SQ coil fit as before.
 
@@ -597,10 +588,28 @@ Printed PA12 (JLC3DP, as rev 3), 3 mm thick, each held by four M2 screws.
 * **Far plate (-z).**  It has the tube hole, and a long B0 arrow below the -y pocket.
 * **Near plate (+z).**  It has the bore opening the probe boards go through, and the slot to the
   NTC hole.
+* **Feet.**  Each plate grows a lug past each x face, 4 mm high and 6.8 mm wide, through the
+  plate's thickness and 5 mm back along the body's side (0.2 mm clear of it).  An M3 screw from
+  above through each lug, at x = +-22.98 mm and z = +-24.5 mm, goes into a brass insert in the base
+  plate, as rev 3's did.  The holder comes off without lifting the base plate, and nothing needs
+  reaching from underneath.
+  * The plates and their lugs stop 0.2 mm above the body's bottom face, more than the print
+    tolerance, so the aluminium alone sets the axis height and cannot be lifted by a plate.
+    Tightening each screw closes that gap by bending its lug, which preloads the body onto the
+    base plate through the plate's M2 screws.  Snug, not tight: PA12 creeps under a high preload,
+    so use a washer.
+  * The lugs stay below the heater films (top at y = -15.28 mm, the films' lower edge at -15) and
+    within the plates' outer faces, so the holder is no longer than before.  The nearest probe
+    standoff is about 6 mm beyond the near plate.
+  * An M3 socket head clears the x face by 0.75 mm.
+  * Plastic feet add almost no outer area to the aluminium and conduct little heat to the base
+    plate, so the thermal model (which has none) still holds.
+  * The rev-3 base plate's inserts do not match (rev 3's were at x = +-19.33 mm, inside this
+    body); `base/` still describes rev 3.
 * **Paddle tips.**  The probe paddle tips (14 mm beyond the coil centre) now sit inside the 51 mm
   body, so no slot holds them.  The bore flats guide the boards along their length.
 
-### Checks (`check_fit_rev4.py`, all 181 pass)
+### Checks (`check_fit_rev4.py`, all 182 pass)
 
 * **Placement:** bar positions against the field model.
 * **Bars:** every bar at three widths, seated without overlap.  Each also touches its seat
@@ -608,8 +617,9 @@ Printed PA12 (JLC3DP, as rev 3), 3 mm thick, each held by four M2 screws.
 * **Fit:** the boards, coil and tube clear the body and both plates.
 * **Webs and the slit:** every web, as tabulated above, and the slit's break.
 * **Clamps:** their sense and force.
-* **Feet:** the bottom at the axis height, within the body's length, below the heater films; metal
-  round each screw hole, and each socket head clear of the body.
+* **Feet:** the body's bottom at the axis height and nothing else as low (plates and lugs 0.2 mm
+  above it); the lugs clear of the body and below the heater films; plastic round each screw hole
+  (at least 1.6 mm), and each socket head clear of every part.
 * **Thermostat:** the NTC hole at the thermal model's site, its webs, an NTC through the slot,
   the plates still retaining every bar, the films on the flats.
 * **Checks that must fail, and do:** a foot screw 1 mm closer to the body, an NTC hole 0.1 mm

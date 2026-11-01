@@ -7,7 +7,7 @@ Two steps, because the CAD kernel and matplotlib live in different Pythons:
 
 Panels: the body and the two plates, exploded along z; the section at z = 0 with the seated bars,
 their magnetisation, the probe stack and the tube; the section through the screw rows (z = -12
-for the axial bars' set screws, z = -15 for the diagonal clamps, and through a foot); and the far
+for the axial bars' set screws, z = -15 for the diagonal clamps, and through the near plate's feet); and the far
 plate's outer face.
 """
 
@@ -28,9 +28,9 @@ def dump_section() -> None:
     from build123d import Box, Pos
     from magnet_holder import geometry_rev4 as g
     from magnet_holder.build_holder_rev4 import ENGRAVE, build_body, build_plate
-    body, far = build_body(), build_plate(True)
+    body, far, near = build_body(), build_plate(True), build_plate(False)
     loops = []
-    for solid, z, name in ((body, 6.0, "z6"), (body, -12.0, "z-12"), (body, -15.0, "z-15"), (body, g.Z0 + 1.0, "foot"),
+    for solid, z, name in ((body, 6.0, "z6"), (body, -12.0, "z-12"), (body, -15.0, "z-15"), (near, g.Z1 - g.FOOT_IN / 2, "foot"),
                            (far, g.Z0 - g.PLATE_T + ENGRAVE / 2, "far")):
         slab = solid & (Pos(0, 0, z) * Box(200, 200, 0.02))
         for f in slab.faces():
@@ -136,10 +136,10 @@ def draw() -> None:
             "(diagonal clamps, M5)", fontsize=8)
     outline(ax, "foot", ec="0.55", lw=0.8)
     for x, z in g.foot_holes():
-        if z < 0:
-            ax.plot([x, x], [-g.S - 1.5, -g.S + g.FOOT_H + g.M3_HEAD[1]], color="0.4", lw=2.5)
-    ax.text(-26.5, -21.3, f"grey: a foot (z = {g.Z0:.1f} .. {g.Z0 + g.FOOT_T:.1f}) and its M3 screws down into the "
-            "base plate's inserts", fontsize=8)
+        if z > 0:
+            ax.plot([x, x], [-g.S - 1.5, -g.S + g.FOOT_LIFT + g.FOOT_H + g.M3_HEAD[1]], color="0.4", lw=2.5)
+    ax.text(-26.5, -21.3, f"grey: the near plate's feet (cut at z = {g.Z1 - g.FOOT_IN / 2:.1f}) and their M3 screws "
+            "into the base plate's inserts", fontsize=8)
     ax.set_aspect("equal"); ax.set_xlim(-27, 27); ax.set_ylim(-22, 19); ax.grid(alpha=0.2)
     ax.set_title("screws: what pushes each bar onto its datum faces", fontsize=10)
     ax.set_xlabel("x (mm)"); ax.set_ylabel("y (mm)")

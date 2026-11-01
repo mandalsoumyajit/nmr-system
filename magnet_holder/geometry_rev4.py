@@ -34,6 +34,8 @@ How each bar is held (docs/Magnet_Rev4_Eight_Bar_Halbach.md section 7, results/m
 * A 0.3 mm slit along y = 0 from the bore through the +x pocket to the outside breaks the
   aluminium ring around the RF coil (a closed ring is a shorted turn).  The end plates are
   plastic so they close no ring either.
+* Feet are lugs on the printed end plates (rev 3's were printed too), with M3 screws from above
+  into the base plate's inserts; only the aluminium's bottom face touches the base plate.
 * The thermostat (section 13): an NTC in a 3 mm blind hole from the near end face, where
   model_octet_thermostat.py found it reads the bars best, under a slot in the near plate; and a
   film heater on each x face, which needs no feature in the body.
@@ -92,14 +94,19 @@ SLIT_BAR_SCREW_Y = 2.2          # the +x bar's four M2.5 screws sit either side 
 DG_CLAMP_Z = (-15.0, 0.0, 15.0)  # three M5 clamps per diagonal bar
 DG_CLAMP_INSET = 2.6            # clamp axis from the bar's inner-y edge (its centre of contact)
 
-# --- feet: a flange across the bottom at each end, as rev 3's, with an M3 screw from above through
-# each side into the base plate's brass inserts (base/), so the holder comes off without lifting the plate
-FOOT_T = 8.0                    # along z, flush with each end face (an M3 head, 5.5 mm, sits on it whole)
-FOOT_H = 4.0                    # up from the bottom face: below the heater films' lower edge (y = -15)
-FOOT_HALF_W = S + 7.0           # 7 mm past each x face
+# --- feet: printed on the end plates, as rev 3's whole holder was, so the aluminium stays one through
+# profile.  Each plate grows a lug past each x face that runs back along the body's side, and an M3
+# screw from above through each lug goes into the base plate's brass inserts (base/), so the holder
+# comes off without lifting the plate.  Only the aluminium's bottom face touches the base plate: the
+# plates and lugs stop FOOT_LIFT above it, and tightening the screw takes up that gap by bending the
+# lug, which preloads the body onto the plate through the plate's M2 screws.
+FOOT_W = 7.0                    # past each x face
+FOOT_H = 4.0                    # lug height: its top below the heater films' lower edge (y = -15)
+FOOT_IN = 5.0                   # back along the body's side from its end face (the plate adds PLATE_T)
+FOOT_GAP = 0.2                  # lug to the body's x face
+FOOT_LIFT = 0.2                 # plates and lugs above the body's bottom face (PA12 prints to about +-0.1)
 FOOT_HOLE_D = 3.4               # M3 clearance
 FOOT_HOLE_X = S + 3.5           # an M3 socket head (5.5 mm) clears the x face by 0.75 mm
-FOOT_Z = (Z0, Z1 - FOOT_T)      # each foot spans z0 .. z0 + FOOT_T
 M3_HEAD = (5.5, 3.0)            # socket head: diameter, height
 
 # --- thermostat (docs/Magnet_Rev4_Eight_Bar_Halbach.md section 13, model_octet_thermostat.py)
@@ -245,9 +252,15 @@ def screws() -> list[Screw]:
     return out
 
 
+def foot_span() -> tuple[float, float]:
+    """|z| range of a lug: from FOOT_IN inside the body's end face to the plate's outer face."""
+    return Z1 - FOOT_IN, Z1 + PLATE_T
+
+
 def foot_holes() -> list[tuple[float, float]]:
-    """(x, z) of the four base-screw holes through the feet (rev 3's foot_holes(), for base/)."""
-    return [(sx * FOOT_HOLE_X, z0 + FOOT_T / 2) for z0 in FOOT_Z for sx in (+1, -1)]
+    """(x, z) of the four base-screw holes through the plates' lugs (rev 3's foot_holes(), for base/)."""
+    zc = sum(foot_span()) / 2
+    return [(sx * FOOT_HOLE_X, sz * zc) for sz in (-1, 1) for sx in (+1, -1)]
 
 
 def sensor_slot() -> tuple[float, float, float, float]:
