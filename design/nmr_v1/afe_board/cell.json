@@ -1,0 +1,463 @@
+{
+ "bom": [
+  "nmr_v1/board_generator",
+  "nmr_v1/kicad_libraries"
+ ],
+ "bound": {
+  "assembly": "assembly",
+  "checks": "checks",
+  "drawing": "drawing",
+  "fabrication": "fabrication",
+  "kicad": "kicad"
+ },
+ "cell": "afe_board",
+ "library": "nmr_v1",
+ "note": "AFE rev 3: THS3092 transmitter, GALI-74 / AD8045 receiver band-pass (15.1-22.3 MHz), LT3042 and ISO7740, the EPC2152 H-bridge and bang-bang current controller for the four-wire gradient, AD3 matched 50 ohm interfaces.",
+ "pending": [],
+ "views": {
+  "assembly": {
+   "files": [
+    {
+     "bytes": 5791,
+     "commit": "1e33500 2026-10-21",
+     "md5": "4a47e3dce6fd2add89e7e5b4d86fa218",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/ASSEMBLY-README.txt",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/ASSEMBLY-README.txt"
+    },
+    {
+     "bytes": 12992,
+     "commit": "632fe61 2026-10-20",
+     "md5": "ca115fb42ae11b0f6e036a8464863ce2",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient-pos-native.csv",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient-pos-native.csv"
+    },
+    {
+     "bytes": 3734,
+     "commit": "1e33500 2026-10-21",
+     "md5": "7e07576aa6614d18cd2eb22fbc813e62",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_BOM-JLCPCB-both.csv",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_BOM-JLCPCB-both.csv"
+    },
+    {
+     "bytes": 211,
+     "commit": "1e33500 2026-10-21",
+     "md5": "3d15f4c69494921dad92a26cfff29309",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_BOM-JLCPCB-bottom.csv",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_BOM-JLCPCB-bottom.csv"
+    },
+    {
+     "bytes": 3687,
+     "commit": "1e33500 2026-10-21",
+     "md5": "4395cb1d5b7e72ee2cdce0407e62c562",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_BOM-JLCPCB-top.csv",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_BOM-JLCPCB-top.csv"
+    },
+    {
+     "bytes": 16699,
+     "commit": "1e33500 2026-10-21",
+     "md5": "c6558bf4ce5a061e72b1caf7fe5c61d9",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_BOM-full.csv",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_BOM-full.csv"
+    },
+    {
+     "bytes": 6660,
+     "commit": "1e33500 2026-10-21",
+     "md5": "b1c39130d5d9568a403d38244671f163",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_CPL-JLCPCB-both.csv",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_CPL-JLCPCB-both.csv"
+    },
+    {
+     "bytes": 383,
+     "commit": "1e33500 2026-10-21",
+     "md5": "d1d5adfa5d06a3bce6b197fcd7c6d2ef",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_CPL-JLCPCB-bottom.csv",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_CPL-JLCPCB-bottom.csv"
+    },
+    {
+     "bytes": 6325,
+     "commit": "1e33500 2026-10-21",
+     "md5": "84d5bef5e9db09cdd3dc3c9f07e7a5cb",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_CPL-JLCPCB-top.csv",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_CPL-JLCPCB-top.csv"
+    },
+    {
+     "bytes": 5789,
+     "commit": "1e33500 2026-10-21",
+     "md5": "2f95af7d271c80136b52b5b130fa5fd2",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_JLCPCB_Assembly-both.zip",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_JLCPCB_Assembly-both.zip"
+    },
+    {
+     "bytes": 3267,
+     "commit": "1e33500 2026-10-21",
+     "md5": "86979ee6333d427c23b2296ba5a7ad70",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_JLCPCB_Assembly-bottom.zip",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_JLCPCB_Assembly-bottom.zip"
+    },
+    {
+     "bytes": 5697,
+     "commit": "1e33500 2026-10-21",
+     "md5": "aa336a1734783668fa78ca84e95467a6",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_JLCPCB_Assembly-top.zip",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/NMR_AFE_Transceiver_Gradient_JLCPCB_Assembly-top.zip"
+    },
+    {
+     "bytes": 9256,
+     "commit": "1e33500 2026-10-21",
+     "md5": "8a0fcbb6eb45e5d180dad06398bf4638",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/assembly-validation.json",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/assembly-validation.json"
+    },
+    {
+     "bytes": 46780,
+     "commit": "1e33500 2026-10-21",
+     "md5": "f2df2b031725a216ae65693c0ca5fc0a",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/assembly/placement-audit.json",
+     "path": "nmr_v1/afe_board/assembly/kicad/NMR_AFE_Transceiver_Gradient/assembly/placement-audit.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "JLCPCB BOM and CPL (top, bottom, both) and the full BOM"
+   },
+   "type": "assembly"
+  },
+  "checks": {
+   "files": [
+    {
+     "bytes": 11073,
+     "commit": "1e33500 2026-10-21",
+     "md5": "35def8fd590b319a35c652c42d947738",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.gate.json",
+     "path": "nmr_v1/afe_board/checks/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.gate.json"
+    },
+    {
+     "bytes": 408,
+     "commit": "1e33500 2026-10-21",
+     "md5": "cc85d2f740b471745fe16cbf2c5930e8",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient_drc.json",
+     "path": "nmr_v1/afe_board/checks/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient_drc.json"
+    },
+    {
+     "bytes": 1797,
+     "commit": "1e33500 2026-10-21",
+     "md5": "de4af3760837ebee59955ff792953669",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient_erc.json",
+     "path": "nmr_v1/afe_board/checks/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient_erc.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "KiCad DRC and ERC reports and the build gate's verdict for this board"
+   },
+   "type": "checks"
+  },
+  "drawing": {
+   "files": [
+    {
+     "bytes": 547586,
+     "commit": "1e33500 2026-10-21",
+     "md5": "8d94a234b88482f956964265a624851f",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient-1_Isolated_THS3092_BTL_RF_Transmitter.svg",
+     "path": "nmr_v1/afe_board/drawing/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient-1_Isolated_THS3092_BTL_RF_Transmitter.svg"
+    },
+    {
+     "bytes": 992653,
+     "commit": "1e33500 2026-10-21",
+     "md5": "a90d1439a9ef526bc8aa4360ca694a20",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient-2_Case5_RF_Receiver_GALI74_And_AD8045_MFB.svg",
+     "path": "nmr_v1/afe_board/drawing/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient-2_Case5_RF_Receiver_GALI74_And_AD8045_MFB.svg"
+    },
+    {
+     "bytes": 866555,
+     "commit": "1e33500 2026-10-21",
+     "md5": "5ffb3f4f93742f6d9503a56d4c96c25f",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient-3_LT3042_LDO_And_ISO7740_SPI_Isolator.svg",
+     "path": "nmr_v1/afe_board/drawing/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient-3_LT3042_LDO_And_ISO7740_SPI_Isolator.svg"
+    },
+    {
+     "bytes": 750398,
+     "commit": "1e33500 2026-10-21",
+     "md5": "d5eb4ebffeba8724d41e72360feff370",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient-4_Dual_EPC2152_HBridge_And_Murata_1410460C.svg",
+     "path": "nmr_v1/afe_board/drawing/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient-4_Dual_EPC2152_HBridge_And_Murata_1410460C.svg"
+    },
+    {
+     "bytes": 1131836,
+     "commit": "1e33500 2026-10-21",
+     "md5": "60c700532b7f06277420ff8426e2f2e2",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient-5_BangBang_Current_Controller_And_AD3_IO.svg",
+     "path": "nmr_v1/afe_board/drawing/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient-5_BangBang_Current_Controller_And_AD3_IO.svg"
+    },
+    {
+     "bytes": 630213,
+     "commit": "1e33500 2026-10-21",
+     "md5": "889464ac72bfdcf3652230eb061bc965",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient-6_AD3_Analog_Interface_Matched_50R.svg",
+     "path": "nmr_v1/afe_board/drawing/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient-6_AD3_Analog_Interface_Matched_50R.svg"
+    },
+    {
+     "bytes": 554594,
+     "commit": "1e33500 2026-10-21",
+     "md5": "152ead3ca5c4452673cddbe5e0be94a9",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.svg",
+     "path": "nmr_v1/afe_board/drawing/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.svg"
+    },
+    {
+     "bytes": 755094,
+     "commit": "1e33500 2026-10-21",
+     "md5": "91e53e472d70df924c275fe491186568",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient_pcb.pdf",
+     "path": "nmr_v1/afe_board/drawing/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient_pcb.pdf"
+    },
+    {
+     "bytes": 3179073,
+     "commit": "1e33500 2026-10-21",
+     "md5": "9a9012b6ee3e3aefc47c58687bf6ef57",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient_pcb.svg",
+     "path": "nmr_v1/afe_board/drawing/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient_pcb.svg"
+    },
+    {
+     "bytes": 675543,
+     "commit": "1e33500 2026-10-21",
+     "md5": "8f8805fb8829df77ceef6f27ab286e67",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient_schematic.pdf",
+     "path": "nmr_v1/afe_board/drawing/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient_schematic.pdf"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "schematic and layout plots"
+   },
+   "type": "drawing"
+  },
+  "fabrication": {
+   "files": [
+    {
+     "bytes": 3285,
+     "commit": "1e33500 2026-10-21",
+     "md5": "f98345f7609b248d499577f56cdf7b59",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/FABRICATION-README.txt",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/FABRICATION-README.txt"
+    },
+    {
+     "bytes": 445924,
+     "commit": "1e33500 2026-10-21",
+     "md5": "e89a94936da4c96d2e9c6ec90c63792c",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-B_Cu.gbl",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-B_Cu.gbl"
+    },
+    {
+     "bytes": 6152,
+     "commit": "1e33500 2026-10-21",
+     "md5": "5f916c282d4cc8ab6092b2d6f1283bac",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-B_Mask.gbs",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-B_Mask.gbs"
+    },
+    {
+     "bytes": 1760,
+     "commit": "1e33500 2026-10-21",
+     "md5": "ef83b43ffbaf75e6099410f2ac921557",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-B_Paste.gbp",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-B_Paste.gbp"
+    },
+    {
+     "bytes": 23632,
+     "commit": "1e33500 2026-10-21",
+     "md5": "3abcb4bd835300f9b1ae56d44599a06c",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-B_Silkscreen.gbo",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-B_Silkscreen.gbo"
+    },
+    {
+     "bytes": 1067,
+     "commit": "d03d315 2026-10-20",
+     "md5": "d6a98c853024d742474ce4e436f1ffea",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-Edge_Cuts.gm1",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-Edge_Cuts.gm1"
+    },
+    {
+     "bytes": 483473,
+     "commit": "1e33500 2026-10-21",
+     "md5": "01bb344d904a41a446f39503c149a203",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-F_Cu.gtl",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-F_Cu.gtl"
+    },
+    {
+     "bytes": 22733,
+     "commit": "1e33500 2026-10-21",
+     "md5": "dd8ec9502412dafe4656cfba540eb881",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-F_Mask.gts",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-F_Mask.gts"
+    },
+    {
+     "bytes": 18876,
+     "commit": "1e33500 2026-10-21",
+     "md5": "4f32952bf77f7ccbb2be90262a42ae05",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-F_Paste.gtp",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-F_Paste.gtp"
+    },
+    {
+     "bytes": 513365,
+     "commit": "1e33500 2026-10-21",
+     "md5": "3c1890a65489723a4738903d184a5e1f",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-F_Silkscreen.gto",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-F_Silkscreen.gto"
+    },
+    {
+     "bytes": 341313,
+     "commit": "1e33500 2026-10-21",
+     "md5": "b63fe28df554da74f308ec52a86f30d0",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-In1_Cu.g1",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-In1_Cu.g1"
+    },
+    {
+     "bytes": 700959,
+     "commit": "1e33500 2026-10-21",
+     "md5": "ccd8fb7dc280e305adc173d33fb45c8a",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-In2_Cu.g2",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-In2_Cu.g2"
+    },
+    {
+     "bytes": 276,
+     "commit": "d03d315 2026-10-20",
+     "md5": "a5941751c315678de96899d56b7b07db",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-NPTH.drl",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-NPTH.drl"
+    },
+    {
+     "bytes": 9756,
+     "commit": "d03d315 2026-10-20",
+     "md5": "bbde6a97cdbbac9e4040b5be73e6a964",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-PTH.drl",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-PTH.drl"
+    },
+    {
+     "bytes": 4055,
+     "commit": "d03d315 2026-10-20",
+     "md5": "2906e9507bb81ae17b5abefd9a9faee6",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-job.gbrjob",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient-job.gbrjob"
+    },
+    {
+     "bytes": 523542,
+     "commit": "1e33500 2026-10-21",
+     "md5": "015163ba2fcba635cb82f593d0cb887c",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient_Gerber_Drill.zip",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/NMR_AFE_Transceiver_Gradient_Gerber_Drill.zip"
+    },
+    {
+     "bytes": 1132,
+     "commit": "d03d315 2026-10-20",
+     "md5": "3cc774d8413f180841905251bc0aeb6c",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/drill-report.txt",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/drill-report.txt"
+    },
+    {
+     "bytes": 6562,
+     "commit": "1e33500 2026-10-21",
+     "md5": "024193c7643e55a487b0f5c9008b19b1",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fabrication/export-manifest.json",
+     "path": "nmr_v1/afe_board/fabrication/kicad/NMR_AFE_Transceiver_Gradient/fabrication/export-manifest.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "Gerber X2 and Excellon, as zipped for the board house"
+   },
+   "type": "fabrication"
+  },
+  "kicad": {
+   "files": [
+    {
+     "bytes": 733,
+     "commit": "4f17992 2026-10-19",
+     "md5": "70b0408b164b4d98d0a8908449446bfe",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.kicad_dru",
+     "path": "nmr_v1/afe_board/kicad/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.kicad_dru"
+    },
+    {
+     "bytes": 2697969,
+     "commit": "1e33500 2026-10-21",
+     "md5": "5f6f263bf0887e7d0143a73b497cf90b",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.kicad_pcb",
+     "path": "nmr_v1/afe_board/kicad/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.kicad_pcb"
+    },
+    {
+     "bytes": 11250,
+     "commit": "4f17992 2026-10-19",
+     "md5": "f3797c1af7dc3936330cb6c4f75af272",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.kicad_pro",
+     "path": "nmr_v1/afe_board/kicad/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.kicad_pro"
+    },
+    {
+     "bytes": 19340,
+     "commit": "abaac99 2026-10-20",
+     "md5": "8ba515447ba75e33ba8278e8eca94fd7",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.kicad_sch",
+     "path": "nmr_v1/afe_board/kicad/kicad/NMR_AFE_Transceiver_Gradient/NMR_AFE_Transceiver_Gradient.kicad_sch"
+    },
+    {
+     "bytes": 81592,
+     "commit": "abaac99 2026-10-20",
+     "md5": "00d0123426cfa9c6721496690df92a68",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/afe_ad3_analog_interface.kicad_sch",
+     "path": "nmr_v1/afe_board/kicad/kicad/NMR_AFE_Transceiver_Gradient/afe_ad3_analog_interface.kicad_sch"
+    },
+    {
+     "bytes": 121541,
+     "commit": "abaac99 2026-10-20",
+     "md5": "f787e321f45f4f0ff35c1cb7f57e8eaa",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/afe_gradient_bangbang_ctrl.kicad_sch",
+     "path": "nmr_v1/afe_board/kicad/kicad/NMR_AFE_Transceiver_Gradient/afe_gradient_bangbang_ctrl.kicad_sch"
+    },
+    {
+     "bytes": 79113,
+     "commit": "4e24440 2026-10-19",
+     "md5": "840c05c39e7604a12727cdd49b751158",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/afe_gradient_hbridge_stage.kicad_sch",
+     "path": "nmr_v1/afe_board/kicad/kicad/NMR_AFE_Transceiver_Gradient/afe_gradient_hbridge_stage.kicad_sch"
+    },
+    {
+     "bytes": 105016,
+     "commit": "4e24440 2026-10-19",
+     "md5": "b6e0ba832635ca4e88cf76296925ed64",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/afe_power_and_isolation.kicad_sch",
+     "path": "nmr_v1/afe_board/kicad/kicad/NMR_AFE_Transceiver_Gradient/afe_power_and_isolation.kicad_sch"
+    },
+    {
+     "bytes": 101894,
+     "commit": "abaac99 2026-10-20",
+     "md5": "30a2a4526a9c95431412033cfe3523a3",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/afe_rf_receiver_case5.kicad_sch",
+     "path": "nmr_v1/afe_board/kicad/kicad/NMR_AFE_Transceiver_Gradient/afe_rf_receiver_case5.kicad_sch"
+    },
+    {
+     "bytes": 66706,
+     "commit": "abaac99 2026-10-20",
+     "md5": "10a6fd0cfb7d2991f30ee820fa610987",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/afe_rf_transmitter.kicad_sch",
+     "path": "nmr_v1/afe_board/kicad/kicad/NMR_AFE_Transceiver_Gradient/afe_rf_transmitter.kicad_sch"
+    },
+    {
+     "bytes": 198,
+     "commit": "4f17992 2026-10-19",
+     "md5": "4534c5c87baa125361ab9908b325e0de",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/fp-lib-table",
+     "path": "nmr_v1/afe_board/kicad/kicad/NMR_AFE_Transceiver_Gradient/fp-lib-table"
+    },
+    {
+     "bytes": 161,
+     "commit": "4f17992 2026-10-19",
+     "md5": "3960af7466371d6e278695bff5d13c23",
+     "origin": "kicad/NMR_AFE_Transceiver_Gradient/sym-lib-table",
+     "path": "nmr_v1/afe_board/kicad/kicad/NMR_AFE_Transceiver_Gradient/sym-lib-table"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the KiCad project as generated by generate_kicad_projects.py (nmr_v1/board_generator); fp-lib-table points at kicad/libraries by absolute path (nmr_v1/kicad_libraries)"
+   },
+   "type": "kicad"
+  }
+ }
+}

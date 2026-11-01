@@ -1,0 +1,208 @@
+{
+ "assumptions": {
+  "bars": "1/4 x 1/4 x 2 in NdFeB N45 squares, magnetised through a 1/4 in face (needed for a Halbach dipole)",
+  "Br_N45_T": 1.35,
+  "Br_rev3_N52_T": 1.48,
+  "r_c_mm": 9.099337567297408,
+  "water": "r <= 2.1 mm, |z| <= 2.5 mm",
+  "coil": "|x| <= 3.0, |y| <= 2.9, |z| <= 3.65 mm (2929SQ interior)"
+ },
+ "convergence": {
+  "9x81": {
+   "B0_mT": 408.52861255415615,
+   "water_pp_ppm": 17629.62325068379,
+   "coil_pp_ppm": 176698.94523119673,
+   "axial_100ppm_mm": 2.655
+  },
+  "13x161": {
+   "B0_mT": 408.5279702331079,
+   "water_pp_ppm": 17630.467679790687,
+   "coil_pp_ppm": 176702.43804097592,
+   "axial_100ppm_mm": 2.655
+  },
+  "17x241": {
+   "B0_mT": 408.52794660882194,
+   "water_pp_ppm": 17630.58240689196,
+   "coil_pp_ppm": 176703.01892873607,
+   "axial_100ppm_mm": 2.655
+  }
+ },
+ "designs": {
+  "rev3: 1in N52 square bars": {
+   "B0_mT": 429.6035401038652,
+   "f0_MHz": 18.291436358728635,
+   "B0_angle_deg": -4.381241344429811e-14,
+   "axial_100ppm_mm": 0.5674999999999999,
+   "axial_1000ppm_mm": 1.8159999999999998,
+   "water_pp_ppm": 28460.48202384212,
+   "water_rms_ppm": 4549.184398127538,
+   "water_axial_pp_ppm": 8655.613991291535,
+   "water_transverse_pp_ppm": 20671.37584299443,
+   "water_pp_kHz": 520.5830956778485,
+   "coil_pp_ppm": 195455.3490922429,
+   "coil_rms_ppm": 38540.294568326426,
+   "coil_axial_pp_ppm": 19399.41091044178,
+   "coil_transverse_pp_ppm": 183683.23144894076,
+   "coil_pp_kHz": 3575.1590788938497,
+   "imaging": {
+    "gradient_T_per_m": 0.4014958,
+    "gradient_spread_over_5mm_kHz": 85.47339801042257,
+    "B0_spread_over_water_kHz": 520.5830956778485,
+    "ratio_B0_to_gradient_spread": 6.090586168276228,
+    "readout_distortion_mm": 30.45293084138114,
+    "pixels_across_5mm_at_1px_distortion": 0.16418780924710608
+   }
+  },
+  "1in N45 square bars (same radius)": {
+   "B0_mT": 391.8680940136546,
+   "f0_MHz": 16.684756138029236,
+   "B0_angle_deg": -5.308489838160004e-15,
+   "axial_100ppm_mm": 0.5674999999999999,
+   "axial_1000ppm_mm": 1.8159999999999998,
+   "water_pp_ppm": 28460.482023849672,
+   "water_rms_ppm": 4549.184398127699,
+   "water_axial_pp_ppm": 8655.613991259512,
+   "water_transverse_pp_ppm": 20671.3758430147,
+   "water_pp_kHz": 474.8562021386965,
+   "coil_pp_ppm": 195455.34909225954,
+   "coil_rms_ppm": 38540.29456832649,
+   "coil_axial_pp_ppm": 19399.41091040636,
+   "coil_transverse_pp_ppm": 183683.2314489206,
+   "coil_pp_kHz": 3261.124835477724,
+   "imaging": {
+    "gradient_T_per_m": 0.4014958,
+    "gradient_spread_over_5mm_kHz": 85.47339801042257,
+    "B0_spread_over_water_kHz": 474.8562021386965,
+    "ratio_B0_to_gradient_spread": 5.555602248091188,
+    "readout_distortion_mm": 27.778011240455942,
+    "pixels_across_5mm_at_1px_distortion": 0.17999848717456027
+   }
+  },
+  "2in N45 square bars (the bars in hand)": {
+   "B0_mT": 408.5279702331079,
+   "f0_MHz": 17.394091693175618,
+   "B0_angle_deg": -8.97471538011388e-15,
+   "axial_100ppm_mm": 2.655,
+   "axial_1000ppm_mm": 7.965,
+   "water_pp_ppm": 17630.467679790687,
+   "water_rms_ppm": 2936.3628437729153,
+   "water_axial_pp_ppm": 379.761077342686,
+   "water_transverse_pp_ppm": 17269.90079137103,
+   "water_pp_kHz": 306.66597141584833,
+   "coil_pp_ppm": 176702.43804097592,
+   "coil_rms_ppm": 38424.861967458695,
+   "coil_axial_pp_ppm": 831.8188642686079,
+   "coil_transverse_pp_ppm": 176036.46872568483,
+   "coil_pp_kHz": 3073.5784096924185,
+   "imaging": {
+    "gradient_T_per_m": 0.4014958,
+    "gradient_spread_over_5mm_kHz": 85.47339801042257,
+    "B0_spread_over_water_kHz": 306.66597141584833,
+    "ratio_B0_to_gradient_spread": 3.5878528121516085,
+    "readout_distortion_mm": 17.93926406075805,
+    "pixels_across_5mm_at_1px_distortion": 0.27871823409620505
+   }
+  }
+ },
+ "radius_sweep": {
+  "7.500": {
+   "B0_mT": 590.1031761538231,
+   "f0_MHz": 25.125106485602203,
+   "water_pp_ppm": 18120.769470243213,
+   "coil_pp_ppm": 231610.12407381728,
+   "water_axial_pp_ppm": 202.24682040898722,
+   "water_transverse_pp_ppm": 17929.641255520928
+  },
+  "8.000": {
+   "B0_mT": 522.92982805235,
+   "f0_MHz": 22.265034565562257,
+   "water_pp_ppm": 19623.93374316093,
+   "coil_pp_ppm": 221813.69384928333,
+   "water_axial_pp_ppm": 250.31179679855046,
+   "water_transverse_pp_ppm": 19387.046427850575
+  },
+  "8.500": {
+   "B0_mT": 465.93990009258977,
+   "f0_MHz": 19.838547018200664,
+   "water_pp_ppm": 19242.761870397684,
+   "coil_pp_ppm": 202788.8012001357,
+   "water_axial_pp_ppm": 305.1065760994658,
+   "water_transverse_pp_ppm": 18953.596009942325
+  },
+  "9.099": {
+   "B0_mT": 408.55741091837547,
+   "f0_MHz": 17.395345203378998,
+   "water_pp_ppm": 17631.55073251477,
+   "coil_pp_ppm": 176717.18316967873,
+   "water_axial_pp_ppm": 379.71627805635944,
+   "water_transverse_pp_ppm": 17271.026747838092
+  },
+  "9.500": {
+   "B0_mT": 375.6084014371863,
+   "f0_MHz": 15.992459394145195,
+   "water_pp_ppm": 16288.191582003281,
+   "coil_pp_ppm": 159539.74529755468,
+   "water_axial_pp_ppm": 435.101835515226,
+   "water_transverse_pp_ppm": 15874.576135272087
+  },
+  "10.000": {
+   "B0_mT": 339.6040655260929,
+   "f0_MHz": 14.459485483369622,
+   "water_pp_ppm": 14581.414669143649,
+   "coil_pp_ppm": 139585.99604224382,
+   "water_axial_pp_ppm": 510.1540716834622,
+   "water_transverse_pp_ppm": 14095.70505091477
+  },
+  "11.000": {
+   "B0_mT": 281.0660895029944,
+   "f0_MHz": 11.967085949752148,
+   "water_pp_ppm": 11537.587664504237,
+   "coil_pp_ppm": 106055.69337377168,
+   "water_axial_pp_ppm": 679.2775881240688,
+   "water_transverse_pp_ppm": 10888.839108217722
+  },
+  "12.000": {
+   "B0_mT": 236.0068819580604,
+   "f0_MHz": 10.048578418404434,
+   "water_pp_ppm": 9220.30314794165,
+   "coil_pp_ppm": 80839.31798824323,
+   "water_axial_pp_ppm": 871.3302849712782,
+   "water_transverse_pp_ppm": 8385.529917005917
+  }
+ },
+ "tolerances": {
+  "radial_+0.1mm": {
+   "df0_kHz": -92.30180714710556,
+   "water_pp_ppm": 22046.000366180153,
+   "dwater_pp_ppm": 4415.532686389466,
+   "B0_angle_deg": -9.022593805044028e-15
+  },
+  "sideways_+0.1mm": {
+   "df0_kHz": -1.1685574294340029,
+   "water_pp_ppm": 24497.771557058666,
+   "dwater_pp_ppm": 6867.303877267979,
+   "B0_angle_deg": 0.3029004372906617
+  },
+  "axial_+0.5mm": {
+   "df0_kHz": 0.10999389530041981,
+   "water_pp_ppm": 17728.388715657766,
+   "dwater_pp_ppm": 97.9210358670789,
+   "B0_angle_deg": -8.974659732267127e-15
+  },
+  "magnetisation_1deg": {
+   "df0_kHz": -0.5502004761517298,
+   "water_pp_ppm": 21267.09935475947,
+   "dwater_pp_ppm": 3636.631674968783,
+   "B0_angle_deg": -0.2364179534229437
+  },
+  "1K_warmer": {
+   "df0_kHz": -5.501643905162723,
+   "water_pp_ppm": 17823.43833630643,
+   "dwater_pp_ppm": 192.97065651574303,
+   "B0_angle_deg": -8.977554925357724e-15
+  },
+  "all_1K_warmer": {
+   "df0_kHz": -20.872910030902858
+  }
+ }
+}

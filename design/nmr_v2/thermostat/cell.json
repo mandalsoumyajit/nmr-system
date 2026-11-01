@@ -1,0 +1,73 @@
+{
+ "bom": [],
+ "bound": {
+  "model": "model",
+  "results": "results"
+ },
+ "cell": "thermostat",
+ "library": "nmr_v2",
+ "note": "Modelled, not built: two film heaters on the x faces, a fan, an NTC in the body, PI or MPC in the host.",
+ "pending": [],
+ "views": {
+  "model": {
+   "files": [
+    {
+     "bytes": 15476,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "29dbaa6a4e4ef018d3fb666a9f8900ec",
+     "origin": "magnet_holder/model_octet_thermal.py",
+     "path": "nmr_v2/thermostat/model/magnet_holder/model_octet_thermal.py"
+    },
+    {
+     "bytes": 37030,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "327f637bc256fc7ad7433db104572503",
+     "origin": "magnet_holder/model_octet_thermostat.py",
+     "path": "nmr_v2/thermostat/model/magnet_holder/model_octet_thermostat.py"
+    },
+    {
+     "bytes": 17143,
+     "commit": "90c58a2 2026-11-01",
+     "md5": "dac9a17eb94b88399bd1fbabe1cde55c",
+     "origin": "magnet_holder/geometry_rev4.py",
+     "path": "nmr_v2/thermostat/model/magnet_holder/geometry_rev4.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "thermal expansion, heat from the slot, the thermostat's cooling, heaters, sensor site and loop"
+   },
+   "type": "model"
+  },
+  "results": {
+   "files": [
+    {
+     "bytes": 7909,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "0ddefd23a4b4e2cb2b5e451b3f43591a",
+     "origin": "results/magnet_octet_thermal.json",
+     "path": "nmr_v2/thermostat/results/results/magnet_octet_thermal.json"
+    },
+    {
+     "bytes": 15935,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "3642845fdeae15de80a7516b4d45ebd2",
+     "origin": "results/magnet_octet_thermostat.json",
+     "path": "nmr_v2/thermostat/results/results/magnet_octet_thermostat.json"
+    },
+    {
+     "bytes": 371971,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "0e5887a7a67b002081b94d262846a3d0",
+     "origin": "results/magnet_octet_thermostat.png",
+     "path": "nmr_v2/thermostat/results/results/magnet_octet_thermostat.png"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "section 13 of the magnet doc"
+   },
+   "type": "results"
+  }
+ }
+}

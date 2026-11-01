@@ -1,0 +1,330 @@
+{
+ "bom": [
+  "nmr_v1/board_generator",
+  "nmr_v1/kicad_libraries"
+ ],
+ "bound": {
+  "assembly": "assembly",
+  "checks": "checks",
+  "drawing": "drawing",
+  "fabrication": "fabrication",
+  "kicad": "kicad"
+ },
+ "cell": "probe_aux_top",
+ "library": "nmr_v1",
+ "note": "The probe's top auxiliary board, mirrored across the bore axis.",
+ "pending": [],
+ "views": {
+  "assembly": {
+   "files": [
+    {
+     "bytes": 1693,
+     "commit": "1e33500 2026-10-21",
+     "md5": "53d7fe91e63c33718e41d3330dbce598",
+     "origin": "kicad/NMR_Probe_Aux_Top/assembly/ASSEMBLY-README.txt",
+     "path": "nmr_v1/probe_aux_top/assembly/kicad/NMR_Probe_Aux_Top/assembly/ASSEMBLY-README.txt"
+    },
+    {
+     "bytes": 161,
+     "commit": "632fe61 2026-10-20",
+     "md5": "369fa6cbe069571751fb513fc9c5eb4d",
+     "origin": "kicad/NMR_Probe_Aux_Top/assembly/NMR_Probe_Aux_Top-pos-native.csv",
+     "path": "nmr_v1/probe_aux_top/assembly/kicad/NMR_Probe_Aux_Top/assembly/NMR_Probe_Aux_Top-pos-native.csv"
+    },
+    {
+     "bytes": 465,
+     "commit": "632fe61 2026-10-20",
+     "md5": "e0cf3a387edf77d6bc8c65f27005c840",
+     "origin": "kicad/NMR_Probe_Aux_Top/assembly/NMR_Probe_Aux_Top_BOM-full.csv",
+     "path": "nmr_v1/probe_aux_top/assembly/kicad/NMR_Probe_Aux_Top/assembly/NMR_Probe_Aux_Top_BOM-full.csv"
+    },
+    {
+     "bytes": 2411,
+     "commit": "1e33500 2026-10-21",
+     "md5": "655f37eb79826cd050a78049ba4a97b6",
+     "origin": "kicad/NMR_Probe_Aux_Top/assembly/assembly-validation.json",
+     "path": "nmr_v1/probe_aux_top/assembly/kicad/NMR_Probe_Aux_Top/assembly/assembly-validation.json"
+    },
+    {
+     "bytes": 1582,
+     "commit": "632fe61 2026-10-20",
+     "md5": "b97bac9858495297832f79d23f0d58d1",
+     "origin": "kicad/NMR_Probe_Aux_Top/assembly/placement-audit.json",
+     "path": "nmr_v1/probe_aux_top/assembly/kicad/NMR_Probe_Aux_Top/assembly/placement-audit.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "JLCPCB BOM and CPL (top, bottom, both) and the full BOM"
+   },
+   "type": "assembly"
+  },
+  "checks": {
+   "files": [
+    {
+     "bytes": 11073,
+     "commit": "1e33500 2026-10-21",
+     "md5": "4f689aacd47876c08a6685df6977058b",
+     "origin": "kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.gate.json",
+     "path": "nmr_v1/probe_aux_top/checks/kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.gate.json"
+    },
+    {
+     "bytes": 397,
+     "commit": "1e33500 2026-10-21",
+     "md5": "e53e17dba2e306e2ed6219330224e457",
+     "origin": "kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top_drc.json",
+     "path": "nmr_v1/probe_aux_top/checks/kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top_drc.json"
+    },
+    {
+     "bytes": 697,
+     "commit": "1e33500 2026-10-21",
+     "md5": "a61709c4839eff8bb7a1a67ca874c470",
+     "origin": "kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top_erc.json",
+     "path": "nmr_v1/probe_aux_top/checks/kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top_erc.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "KiCad DRC and ERC reports and the build gate's verdict for this board"
+   },
+   "type": "checks"
+  },
+  "drawing": {
+   "files": [
+    {
+     "bytes": 275315,
+     "commit": "1e33500 2026-10-21",
+     "md5": "fe621e602ff9c4bb2bf9fa6fb40d4ead",
+     "origin": "kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top-1_Top_6Wire_zGradient_And_RF_Ferrites.svg",
+     "path": "nmr_v1/probe_aux_top/drawing/kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top-1_Top_6Wire_zGradient_And_RF_Ferrites.svg"
+    },
+    {
+     "bytes": 254652,
+     "commit": "1e33500 2026-10-21",
+     "md5": "ceb3bbd3fda5cad3c5ae13830acceb4f",
+     "origin": "kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.svg",
+     "path": "nmr_v1/probe_aux_top/drawing/kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.svg"
+    },
+    {
+     "bytes": 43400,
+     "commit": "1e33500 2026-10-21",
+     "md5": "67df7ae93046041da76bd8732931f941",
+     "origin": "kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top_pcb.pdf",
+     "path": "nmr_v1/probe_aux_top/drawing/kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top_pcb.pdf"
+    },
+    {
+     "bytes": 135799,
+     "commit": "1e33500 2026-10-21",
+     "md5": "42a866688a4f2dfb38879afa68732698",
+     "origin": "kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top_pcb.svg",
+     "path": "nmr_v1/probe_aux_top/drawing/kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top_pcb.svg"
+    },
+    {
+     "bytes": 125909,
+     "commit": "1e33500 2026-10-21",
+     "md5": "4f6f8ebdb0a170d661ff27f8c677e631",
+     "origin": "kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top_schematic.pdf",
+     "path": "nmr_v1/probe_aux_top/drawing/kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top_schematic.pdf"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "schematic and layout plots"
+   },
+   "type": "drawing"
+  },
+  "fabrication": {
+   "files": [
+    {
+     "bytes": 2721,
+     "commit": "1e33500 2026-10-21",
+     "md5": "3049d7ca4dbc64acedc3203ea51e2afd",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/FABRICATION-README.txt",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/FABRICATION-README.txt"
+    },
+    {
+     "bytes": 3167,
+     "commit": "1e33500 2026-10-21",
+     "md5": "e87571257e13f56812ccf19d21d1dcdc",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-B_Cu.gbl",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-B_Cu.gbl"
+    },
+    {
+     "bytes": 946,
+     "commit": "1e33500 2026-10-21",
+     "md5": "4c3430697442cb7d5f1a583e498e9d0b",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-B_Mask.gbs",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-B_Mask.gbs"
+    },
+    {
+     "bytes": 477,
+     "commit": "d03d315 2026-10-20",
+     "md5": "abe716574ed4c8947bce5f0fe2f0a3e1",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-B_Paste.gbp",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-B_Paste.gbp"
+    },
+    {
+     "bytes": 22595,
+     "commit": "1e33500 2026-10-21",
+     "md5": "5fa44cc688b165c33818c04df06b59db",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-B_Silkscreen.gbo",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-B_Silkscreen.gbo"
+    },
+    {
+     "bytes": 2279,
+     "commit": "d03d315 2026-10-20",
+     "md5": "ab57312799e27f3df8b8387989612039",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-Edge_Cuts.gm1",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-Edge_Cuts.gm1"
+    },
+    {
+     "bytes": 1830,
+     "commit": "1e33500 2026-10-21",
+     "md5": "069cc41189592401ca6d53186e4bd28c",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-F_Cu.gtl",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-F_Cu.gtl"
+    },
+    {
+     "bytes": 946,
+     "commit": "1e33500 2026-10-21",
+     "md5": "1e8d41536e75b24a9fdf8b2fdf7fdc1a",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-F_Mask.gts",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-F_Mask.gts"
+    },
+    {
+     "bytes": 477,
+     "commit": "d03d315 2026-10-20",
+     "md5": "5926653c9028166c4832455b0396ba50",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-F_Paste.gtp",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-F_Paste.gtp"
+    },
+    {
+     "bytes": 6004,
+     "commit": "1e33500 2026-10-21",
+     "md5": "5a1432054efdcf86eeee2db8ce55115e",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-F_Silkscreen.gto",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-F_Silkscreen.gto"
+    },
+    {
+     "bytes": 2776,
+     "commit": "1e33500 2026-10-21",
+     "md5": "ec4036220be10c33dad5f6ff86d6ebae",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-In1_Cu.g1",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-In1_Cu.g1"
+    },
+    {
+     "bytes": 2661,
+     "commit": "1e33500 2026-10-21",
+     "md5": "25c98ca656b969a89df1cc8f19fa2c05",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-In2_Cu.g2",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-In2_Cu.g2"
+    },
+    {
+     "bytes": 276,
+     "commit": "d03d315 2026-10-20",
+     "md5": "a5941751c315678de96899d56b7b07db",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-NPTH.drl",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-NPTH.drl"
+    },
+    {
+     "bytes": 624,
+     "commit": "d03d315 2026-10-20",
+     "md5": "4fc42b4ec00546e6ede3934052154ab6",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-PTH.drl",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-PTH.drl"
+    },
+    {
+     "bytes": 3838,
+     "commit": "d03d315 2026-10-20",
+     "md5": "a58e8b8ba6f9711a5836899de65b0813",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-job.gbrjob",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top-job.gbrjob"
+    },
+    {
+     "bytes": 17196,
+     "commit": "1e33500 2026-10-21",
+     "md5": "613e25a0cca611ea359699a6c04fbfcb",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top_Gerber_Drill.zip",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/NMR_Probe_Aux_Top_Gerber_Drill.zip"
+    },
+    {
+     "bytes": 791,
+     "commit": "d03d315 2026-10-20",
+     "md5": "5332bad1a9e1d23831e0a06276498e21",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/drill-report.txt",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/drill-report.txt"
+    },
+    {
+     "bytes": 5210,
+     "commit": "1e33500 2026-10-21",
+     "md5": "3ca9dc0fc1540548bafb06448521a963",
+     "origin": "kicad/NMR_Probe_Aux_Top/fabrication/export-manifest.json",
+     "path": "nmr_v1/probe_aux_top/fabrication/kicad/NMR_Probe_Aux_Top/fabrication/export-manifest.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "Gerber X2 and Excellon, as zipped for the board house"
+   },
+   "type": "fabrication"
+  },
+  "kicad": {
+   "files": [
+    {
+     "bytes": 12,
+     "commit": "70760b0 2026-10-19",
+     "md5": "5216c74eca829d15426e26e3d31a0d64",
+     "origin": "kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.kicad_dru",
+     "path": "nmr_v1/probe_aux_top/kicad/kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.kicad_dru"
+    },
+    {
+     "bytes": 33322,
+     "commit": "1e33500 2026-10-21",
+     "md5": "db83ab586f01d0e5101fd05c44dffb12",
+     "origin": "kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.kicad_pcb",
+     "path": "nmr_v1/probe_aux_top/kicad/kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.kicad_pcb"
+    },
+    {
+     "bytes": 11239,
+     "commit": "70760b0 2026-10-19",
+     "md5": "7850a790879e617e133c77738cc7021a",
+     "origin": "kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.kicad_pro",
+     "path": "nmr_v1/probe_aux_top/kicad/kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.kicad_pro"
+    },
+    {
+     "bytes": 2789,
+     "commit": "70760b0 2026-10-19",
+     "md5": "bc39a06e18567db46e52afe259206afa",
+     "origin": "kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.kicad_sch",
+     "path": "nmr_v1/probe_aux_top/kicad/kicad/NMR_Probe_Aux_Top/NMR_Probe_Aux_Top.kicad_sch"
+    },
+    {
+     "bytes": 14034,
+     "commit": "4e24440 2026-10-19",
+     "md5": "c196409266ce0e093f26acde0435e2af",
+     "origin": "kicad/NMR_Probe_Aux_Top/aux_top_gradient_coil.kicad_sch",
+     "path": "nmr_v1/probe_aux_top/kicad/kicad/NMR_Probe_Aux_Top/aux_top_gradient_coil.kicad_sch"
+    },
+    {
+     "bytes": 198,
+     "commit": "70760b0 2026-10-19",
+     "md5": "4534c5c87baa125361ab9908b325e0de",
+     "origin": "kicad/NMR_Probe_Aux_Top/fp-lib-table",
+     "path": "nmr_v1/probe_aux_top/kicad/kicad/NMR_Probe_Aux_Top/fp-lib-table"
+    },
+    {
+     "bytes": 161,
+     "commit": "70760b0 2026-10-19",
+     "md5": "3960af7466371d6e278695bff5d13c23",
+     "origin": "kicad/NMR_Probe_Aux_Top/sym-lib-table",
+     "path": "nmr_v1/probe_aux_top/kicad/kicad/NMR_Probe_Aux_Top/sym-lib-table"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the KiCad project as generated by generate_kicad_projects.py (nmr_v1/board_generator); fp-lib-table points at kicad/libraries by absolute path (nmr_v1/kicad_libraries)"
+   },
+   "type": "kicad"
+  }
+ }
+}

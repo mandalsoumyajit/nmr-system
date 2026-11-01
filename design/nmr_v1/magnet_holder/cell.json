@@ -1,0 +1,107 @@
+{
+ "bom": [],
+ "bound": {
+  "cad": "cad",
+  "checks": "checks",
+  "drawing": "drawing",
+  "source": "source"
+ },
+ "cell": "magnet_holder",
+ "library": "nmr_v1",
+ "note": "PA12, printed; the rev-3 holder of docs/Halbach_Magnet_and_Coil_Analysis.md section 5.",
+ "pending": [],
+ "views": {
+  "cad": {
+   "files": [
+    {
+     "bytes": 20463592,
+     "commit": "6e04772 2026-10-22",
+     "md5": "efe80553f87f5459331e8b4e55c5aaae",
+     "origin": "magnet_holder/out/halbach_holder.step",
+     "path": "nmr_v1/magnet_holder/cad/magnet_holder/out/halbach_holder.step"
+    },
+    {
+     "bytes": 1547984,
+     "commit": "6e04772 2026-10-22",
+     "md5": "ffffa5d337edf722a702bb5fd258fb0b",
+     "origin": "magnet_holder/out/halbach_holder.stl",
+     "path": "nmr_v1/magnet_holder/cad/magnet_holder/out/halbach_holder.stl"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the printed holder (JLC3DP), as exported 2026-10-22"
+   },
+   "type": "cad"
+  },
+  "checks": {
+   "files": [
+    {
+     "bytes": 5306,
+     "commit": "generated",
+     "md5": "e3ff824fea262641f5d10a2a779bd007",
+     "origin": "magnet_holder/check_fit.py, run 2026-11-01",
+     "path": "nmr_v1/magnet_holder/checks/check_fit/magnet_holder_check_fit.py.log"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the fit checks on the built solid"
+   },
+   "type": "checks"
+  },
+  "drawing": {
+   "files": [
+    {
+     "bytes": 327749,
+     "commit": "6e04772 2026-10-22",
+     "md5": "dd45374ed44ba698a7a82d5b68991c47",
+     "origin": "results/magnet_holder_views.png",
+     "path": "nmr_v1/magnet_holder/drawing/results/magnet_holder_views.png"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "views, the z = 0 section, the engraved face"
+   },
+   "type": "drawing"
+  },
+  "source": {
+   "files": [
+    {
+     "bytes": 10033,
+     "commit": "ea7b34a 2026-10-21",
+     "md5": "f8999bb827ba61d770fa055a2a22a621",
+     "origin": "magnet_holder/geometry.py",
+     "path": "nmr_v1/magnet_holder/source/magnet_holder/geometry.py"
+    },
+    {
+     "bytes": 10878,
+     "commit": "6e04772 2026-10-22",
+     "md5": "93406c6fd00808b7cd6a6d7f9d18447e",
+     "origin": "magnet_holder/build_holder.py",
+     "path": "nmr_v1/magnet_holder/source/magnet_holder/build_holder.py"
+    },
+    {
+     "bytes": 6248,
+     "commit": "6e04772 2026-10-22",
+     "md5": "5675929a51d277db4c2ef60351cf954e",
+     "origin": "magnet_holder/check_fit.py",
+     "path": "nmr_v1/magnet_holder/source/magnet_holder/check_fit.py"
+    },
+    {
+     "bytes": 5902,
+     "commit": "27ef61f 2026-10-21",
+     "md5": "f2e6a3dc76be302f1646963fd81db64d",
+     "origin": "magnet_holder/render_holder.py",
+     "path": "nmr_v1/magnet_holder/source/magnet_holder/render_holder.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "geometry.py holds every dimension; build_holder.py (build123d) writes the solid"
+   },
+   "type": "source"
+  }
+ }
+}

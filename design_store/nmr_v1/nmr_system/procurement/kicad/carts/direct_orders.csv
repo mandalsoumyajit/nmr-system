@@ -1,0 +1,4 @@
+Source,Manufacturer Part Number,Quantity,Reference,Notes
+coilcraft,PWB2010-1LC,1,NMR AFE:T_TX_ISO,buy from Coilcraft direct with the other Coilcraft parts (one order; free samples may cover it); order PWB2010-1LC (C = cut tape); PWB2010LC without the -1 is a different part
+coilcraft,2929SQ-331JEC,1,NMR main:L1,"buy from Coilcraft direct; J (5%) is enough since the probe is tuned with capacitors, and E terminations have no nickel barrier, as the bore needs (2929SQ-331GEC for 2%); tolerance and termination suffix to choose"
+coilcraft,PWB-2-BLC,1,NMR main:T_RX,"Coilcraft direct (coilcraft.com, buy or free samples) is cheaper; its terminations have a nickel underlayer, fine where the balun sits, beyond 45 mm of the magnet"

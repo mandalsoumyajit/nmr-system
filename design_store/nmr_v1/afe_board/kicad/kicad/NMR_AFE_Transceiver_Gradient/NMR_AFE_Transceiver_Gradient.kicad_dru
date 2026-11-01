@@ -1,0 +1,16 @@
+(version 1)
+(rule "fine pitch U_HBA"
+  (condition "A.intersectsArea('ESC_U_HBA') && B.intersectsArea('ESC_U_HBA')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_HBB"
+  (condition "A.intersectsArea('ESC_U_HBB') && B.intersectsArea('ESC_U_HBB')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_LDO"
+  (condition "A.intersectsArea('ESC_U_LDO') && B.intersectsArea('ESC_U_LDO')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_LDO_5V"
+  (condition "A.intersectsArea('ESC_U_LDO_5V') && B.intersectsArea('ESC_U_LDO_5V')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_CS"
+  (condition "A.intersectsArea('ESC_U_CS') && B.intersectsArea('ESC_U_CS')")
+  (constraint clearance (min 0.15mm)))

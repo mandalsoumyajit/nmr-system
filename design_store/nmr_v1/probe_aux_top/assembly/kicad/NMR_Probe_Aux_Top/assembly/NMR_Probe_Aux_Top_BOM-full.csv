@@ -1,0 +1,2 @@
+"Item","Qty","Designators","Comment","Manufacturer","MPN","LCSC","Footprint","Mount","Assembly","Schematic values","Assumed","Open item","Note"
+"1","1","J_AUX_TOP","Pin header 2x2 2.54mm vertical","","","","PinHeader_2x02_P2.54mm_Vertical","THT","hand solder","Stack_2x2_From_Main","","generic part; one board takes a header and its stacking partner a matching socket or a long-pin header: confirm which","non-magnetic (brass, no steel) if it sits near the magnet"

@@ -1,0 +1,369 @@
+{
+ "bom": [],
+ "bound": {
+  "checks": "checks",
+  "doc": "doc",
+  "firmware": "firmware",
+  "results": "results",
+  "tools": "tools"
+ },
+ "cell": "firmware",
+ "library": "nmr_v2",
+ "note": "v1's host software with the same bytes; v2 runs it at f0 = 16.50 MHz (a parameter).",
+ "pending": [],
+ "views": {
+  "checks": {
+   "files": [
+    {
+     "bytes": 10700,
+     "commit": "a698769 2026-10-20",
+     "md5": "1c92107b7f7dacf31ca86a5e2de1ce2c",
+     "origin": "tests/test_calib.py",
+     "path": "nmr_v2/firmware/checks/tests/test_calib.py"
+    },
+    {
+     "bytes": 23374,
+     "commit": "75e93cc 2026-10-20",
+     "md5": "3a67c0fa5df81074508540a15c075e34",
+     "origin": "tests/test_cpmg.py",
+     "path": "nmr_v2/firmware/checks/tests/test_cpmg.py"
+    },
+    {
+     "bytes": 10382,
+     "commit": "8ea861b 2026-10-20",
+     "md5": "235c9530370ed84cab4bf7b2c7d7897d",
+     "origin": "tests/test_device.py",
+     "path": "nmr_v2/firmware/checks/tests/test_device.py"
+    },
+    {
+     "bytes": 2855,
+     "commit": "2af53ec 2026-10-20",
+     "md5": "0eaca6c9888de54744ddf0f45a0bd9f7",
+     "origin": "tests/test_pathways.py",
+     "path": "nmr_v2/firmware/checks/tests/test_pathways.py"
+    },
+    {
+     "bytes": 15399,
+     "commit": "75e93cc 2026-10-20",
+     "md5": "5fa51bdb25b7976806af3b632cff12fb",
+     "origin": "tests/test_prep.py",
+     "path": "nmr_v2/firmware/checks/tests/test_prep.py"
+    },
+    {
+     "bytes": 7163,
+     "commit": "1e07148 2026-10-20",
+     "md5": "83e466fdab5c702abf48cc7d19888488",
+     "origin": "tests/test_record.py",
+     "path": "nmr_v2/firmware/checks/tests/test_record.py"
+    },
+    {
+     "bytes": 4529,
+     "commit": "78ae433 2026-10-20",
+     "md5": "ef039fe16053f0676c0de8251922244b",
+     "origin": "tests/test_twod.py",
+     "path": "nmr_v2/firmware/checks/tests/test_twod.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the package's tests (python -m pytest tests)"
+   },
+   "type": "checks"
+  },
+  "doc": {
+   "files": [
+    {
+     "bytes": 67063,
+     "commit": "a698769 2026-10-20",
+     "md5": "9a86e17073d4633256361c1713433b07",
+     "origin": "docs/Software_Interface_Scope.md",
+     "path": "nmr_v2/firmware/doc/docs/Software_Interface_Scope.md"
+    },
+    {
+     "bytes": 33372,
+     "commit": "78ae433 2026-10-20",
+     "md5": "f9e6a73c5347618c4776ebbbacaab175",
+     "origin": "docs/Preparation_Acquisition_Sequences.md",
+     "path": "nmr_v2/firmware/doc/docs/Preparation_Acquisition_Sequences.md"
+    },
+    {
+     "bytes": 148649,
+     "commit": "3a71b1f 2026-10-20",
+     "md5": "6555b95a786a8b7b5e0eafe31c4deb12",
+     "origin": "docs/CPMG_Software_Architecture.html",
+     "path": "nmr_v2/firmware/doc/docs/CPMG_Software_Architecture.html"
+    },
+    {
+     "bytes": 59800,
+     "commit": "3a71b1f 2026-10-20",
+     "md5": "5c33cb261ceb222d064a6328e79867e2",
+     "origin": "docs/CPMG_Software_Architecture.template.html",
+     "path": "nmr_v2/firmware/doc/docs/CPMG_Software_Architecture.template.html"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the software's scope, the sequences, and the CPMG architecture report"
+   },
+   "type": "doc"
+  },
+  "firmware": {
+   "files": [
+    {
+     "bytes": 913,
+     "commit": "ffc2883 2026-10-20",
+     "md5": "1695e9277191b95d9c2e85b8e3d02146",
+     "origin": "nmr_ad3/__init__.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/__init__.py"
+    },
+    {
+     "bytes": 54240,
+     "commit": "a698769 2026-10-20",
+     "md5": "8e5346071961a45cb67b9591e0b111ec",
+     "origin": "nmr_ad3/calib.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/calib.py"
+    },
+    {
+     "bytes": 78605,
+     "commit": "78ae433 2026-10-20",
+     "md5": "62ee7549058355fc74d99f1170506718",
+     "origin": "nmr_ad3/cpmg.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/cpmg.py"
+    },
+    {
+     "bytes": 17230,
+     "commit": "8ea861b 2026-10-20",
+     "md5": "9a43164ac20e6f3270aafa062314482e",
+     "origin": "nmr_ad3/device.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/device.py"
+    },
+    {
+     "bytes": 9175,
+     "commit": "75e93cc 2026-10-20",
+     "md5": "0611516585f9534b7687d41d2173e68f",
+     "origin": "nmr_ad3/dwf_api.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/dwf_api.py"
+    },
+    {
+     "bytes": 4853,
+     "commit": "5acbcbd 2026-10-20",
+     "md5": "9d9ffe7c06fe2a24e9b6482a8512644f",
+     "origin": "nmr_ad3/fit.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/fit.py"
+    },
+    {
+     "bytes": 4373,
+     "commit": "cdd9dc5 2026-10-20",
+     "md5": "5dc4f3c6302d1a5ac1a698bd75139025",
+     "origin": "nmr_ad3/hardware.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/hardware.py"
+    },
+    {
+     "bytes": 29626,
+     "commit": "6d2dce0 2026-10-19",
+     "md5": "4afa99aafba7242b47e15ce651ff6e3f",
+     "origin": "nmr_ad3/legacy.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/legacy.py"
+    },
+    {
+     "bytes": 55727,
+     "commit": "8ea861b 2026-10-20",
+     "md5": "b2fa524b14e41e51a5fd33ffd1718187",
+     "origin": "nmr_ad3/mock.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/mock.py"
+    },
+    {
+     "bytes": 723,
+     "commit": "64f3826 2026-10-20",
+     "md5": "b69df2dbbac66071e7b8c2e50e095f84",
+     "origin": "nmr_ad3/native/build.bat",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/native/build.bat"
+    },
+    {
+     "bytes": 16420,
+     "commit": "1e07148 2026-10-20",
+     "md5": "199a82db871dd7c4438616511f63c94a",
+     "origin": "nmr_ad3/native/nmr_record.c",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/native/nmr_record.c"
+    },
+    {
+     "bytes": 6723,
+     "commit": "2af53ec 2026-10-20",
+     "md5": "bb0df43d6671e3ebe2c60f50a00ca9b8",
+     "origin": "nmr_ad3/pathways.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/pathways.py"
+    },
+    {
+     "bytes": 36563,
+     "commit": "75e93cc 2026-10-20",
+     "md5": "5c8de5fea9174b4277f92a1cb84ac1f4",
+     "origin": "nmr_ad3/prep.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/prep.py"
+    },
+    {
+     "bytes": 30682,
+     "commit": "1e07148 2026-10-20",
+     "md5": "3f306bc3a00ffee56210d1bc3bcaf5b1",
+     "origin": "nmr_ad3/record.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/record.py"
+    },
+    {
+     "bytes": 3597,
+     "commit": "f7eab09 2026-10-20",
+     "md5": "73f42c0aadc8d2b4de349a23dde01e27",
+     "origin": "nmr_ad3/tr_switch.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/tr_switch.py"
+    },
+    {
+     "bytes": 19451,
+     "commit": "78ae433 2026-10-20",
+     "md5": "a5cdca67b260fbd9b3e32422a9787a19",
+     "origin": "nmr_ad3/twod.py",
+     "path": "nmr_v2/firmware/firmware/nmr_ad3/twod.py"
+    },
+    {
+     "bytes": 501,
+     "commit": "6d2dce0 2026-10-19",
+     "md5": "bd975b17e1294c683af6e745e913be46",
+     "origin": "pyproject.toml",
+     "path": "nmr_v2/firmware/firmware/pyproject.toml"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the host package that runs the AD3 (device layer and safe state, record and demodulation, CPMG, preparation sequences, 2-D experiments, calibration) and its native record reader (nmr_ad3/native/nmr_record.c); f0 is a parameter, defaulting to v1's 18.292 MHz"
+   },
+   "type": "firmware"
+  },
+  "results": {
+   "files": [
+    {
+     "bytes": 3894,
+     "commit": "a698769 2026-10-20",
+     "md5": "bd6fb8095158986a4b6f64fce0e52e33",
+     "origin": "results/calib2_bench.json",
+     "path": "nmr_v2/firmware/results/results/calib2_bench.json"
+    },
+    {
+     "bytes": 10130,
+     "commit": "ca0a377 2026-10-20",
+     "md5": "8749b605709980dce792f03a003734f2",
+     "origin": "results/calib_bench.json",
+     "path": "nmr_v2/firmware/results/results/calib_bench.json"
+    },
+    {
+     "bytes": 23002,
+     "commit": "f7eab09 2026-10-20",
+     "md5": "414abe862d5cf6b93da7825cc62f2e17",
+     "origin": "results/cpmg_bench.json",
+     "path": "nmr_v2/firmware/results/results/cpmg_bench.json"
+    },
+    {
+     "bytes": 5191,
+     "commit": "41f68f4 2026-10-19",
+     "md5": "b2b55f3f4f6e0452fb020a0e1e10fff9",
+     "origin": "results/cpmg_loopback_report.json",
+     "path": "nmr_v2/firmware/results/results/cpmg_loopback_report.json"
+    },
+    {
+     "bytes": 377986,
+     "commit": "41f68f4 2026-10-19",
+     "md5": "6c4a8d015443f8fad28e74cda5527afe",
+     "origin": "results/cpmg_loopback_verification.png",
+     "path": "nmr_v2/firmware/results/results/cpmg_loopback_verification.png"
+    },
+    {
+     "bytes": 88464,
+     "commit": "3a71b1f 2026-10-20",
+     "md5": "bb5ef0c26382648d41683883763c41ab",
+     "origin": "results/cpmg_report_data.json",
+     "path": "nmr_v2/firmware/results/results/cpmg_report_data.json"
+    },
+    {
+     "bytes": 3883,
+     "commit": "2af53ec 2026-10-20",
+     "md5": "234f6bde85279ff9f16c60110dc9df6c",
+     "origin": "results/hahn_cpmg_bench.json",
+     "path": "nmr_v2/firmware/results/results/hahn_cpmg_bench.json"
+    },
+    {
+     "bytes": 4224,
+     "commit": "cdd9dc5 2026-10-20",
+     "md5": "c76778564e510778376ef2b0a34fa536",
+     "origin": "results/pgse_bench.json",
+     "path": "nmr_v2/firmware/results/results/pgse_bench.json"
+    },
+    {
+     "bytes": 3848,
+     "commit": "75e93cc 2026-10-20",
+     "md5": "c4653f3cef524d35b37b6c3eef437e7a",
+     "origin": "results/pgste_bench.json",
+     "path": "nmr_v2/firmware/results/results/pgste_bench.json"
+    },
+    {
+     "bytes": 4417,
+     "commit": "660be70 2026-10-20",
+     "md5": "135efd54c9377dff1a512243fcbf2ab6",
+     "origin": "results/s3_record_stream_c.json",
+     "path": "nmr_v2/firmware/results/results/s3_record_stream_c.json"
+    },
+    {
+     "bytes": 3302,
+     "commit": "5acbcbd 2026-10-20",
+     "md5": "3ba59163f2adacaf390d440db77dd829",
+     "origin": "results/t1_bench.json",
+     "path": "nmr_v2/firmware/results/results/t1_bench.json"
+    },
+    {
+     "bytes": 1301,
+     "commit": "75e93cc 2026-10-20",
+     "md5": "1efd80f942999265870783d76581dab0",
+     "origin": "results/t2t2_bench.json",
+     "path": "nmr_v2/firmware/results/results/t2t2_bench.json"
+    },
+    {
+     "bytes": 6836,
+     "commit": "78ae433 2026-10-20",
+     "md5": "febc4f96649ba7fd18cdb90b9f5feeb1",
+     "origin": "results/twod_bench.json",
+     "path": "nmr_v2/firmware/results/results/twod_bench.json"
+    },
+    {
+     "bytes": 26710,
+     "commit": "1e07148 2026-10-20",
+     "md5": "35585fb56baecbf96bd13d30573e91b7",
+     "origin": "results/wp4_record_bench.json",
+     "path": "nmr_v2/firmware/results/results/wp4_record_bench.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "bench runs on the AD3: CPMG, calibration, Hahn, PGSE/PGSTE, T1, T2-T2, 2-D, the record stream"
+   },
+   "type": "results"
+  },
+  "tools": {
+   "files": [
+    {
+     "bytes": 5485,
+     "commit": "8ea861b 2026-10-20",
+     "md5": "5d7403c2e4a245ee83172e6c151163b6",
+     "origin": "labs/probe_tuning.py",
+     "path": "nmr_v2/firmware/tools/labs/probe_tuning.py"
+    },
+    {
+     "bytes": 4608,
+     "commit": "a698769 2026-10-20",
+     "md5": "a7ba1036b9f90d1f0704322ac67b41ae",
+     "origin": "labs/receiver_check.py",
+     "path": "nmr_v2/firmware/tools/labs/receiver_check.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "bench utilities: probe tuning, receiver check"
+   },
+   "type": "tools"
+  }
+ }
+}

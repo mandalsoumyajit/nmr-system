@@ -1,2 +1,5 @@
 # fabrication packages: committed byte for byte, so export-manifest.json's sha256s hold on any checkout
 kicad/*/fabrication/** -text
+
+# the design store: the committed bytes, exactly, on every checkout (designdb records their md5)
+design_store/** -text

@@ -1,0 +1,136 @@
+{
+ "four_rods_smaller_samples": {
+  "r<=2.1": 17631.550743853895,
+  "r<=1.5": 4898.372926565441,
+  "r<=1.0": 1286.3109930787277,
+  "r<=0.5": 441.11025115237544
+ },
+ "rings": {
+  "4 rods at 9.099 mm": {
+   "B0_mT": 408.55741091837547,
+   "f0_MHz": 17.395345203378998,
+   "B0_angle_deg": 1.819879520566505e-14,
+   "axial_100ppm_mm": 2.655,
+   "axial_1000ppm_mm": 8.142,
+   "water_pp_ppm": 17631.550732514635,
+   "water_rms_ppm": 2936.5569779443313,
+   "water_axial_pp_ppm": 379.7162780564953,
+   "water_transverse_pp_ppm": 17271.026747838092,
+   "water_pp_kHz": 306.7069114629819,
+   "coil_pp_ppm": 176717.1831696782,
+   "coil_rms_ppm": 38428.04752694421,
+   "coil_axial_pp_ppm": 831.721199050668,
+   "coil_transverse_pp_ppm": 176051.29509178817,
+   "coil_pp_kHz": 3074.056404605309,
+   "imaging": {
+    "gradient_T_per_m": 0.4014958,
+    "gradient_spread_over_5mm_kHz": 85.47339801042257,
+    "B0_spread_over_water_kHz": 306.7069114629819,
+    "ratio_B0_to_gradient_spread": 3.5883317921393774,
+    "readout_distortion_mm": 17.941658960696888,
+    "pixels_across_5mm_at_1px_distortion": 0.27868103005151484
+   }
+  },
+  "8 rods at 10.4 mm": {
+   "B0_mT": 635.9446225970063,
+   "f0_MHz": 27.076919778399617,
+   "B0_angle_deg": -8.13877591483941e-15,
+   "axial_100ppm_mm": 2.1239999999999997,
+   "axial_1000ppm_mm": 6.726,
+   "water_pp_ppm": 5589.368328193304,
+   "water_rms_ppm": 871.3376157870905,
+   "water_axial_pp_ppm": 568.2676387658621,
+   "water_transverse_pp_ppm": 5034.306875679034,
+   "water_pp_kHz": 151.34287783441766,
+   "coil_pp_ppm": 61474.980042594594,
+   "coil_rms_ppm": 13161.039979961128,
+   "coil_axial_pp_ppm": 1242.0118367708112,
+   "coil_transverse_pp_ppm": 60408.813649926335,
+   "coil_pp_kHz": 1664.5531029920512,
+   "imaging": {
+    "gradient_T_per_m": 0.4014958,
+    "gradient_spread_over_5mm_kHz": 85.47339801042257,
+    "B0_spread_over_water_kHz": 151.34287783441766,
+    "ratio_B0_to_gradient_spread": 1.7706430463424774,
+    "readout_distortion_mm": 8.853215231712387,
+    "pixels_across_5mm_at_1px_distortion": 0.5647665700128812
+   }
+  },
+  "8 rods at 11.0 mm": {
+   "B0_mT": 567.4342519670776,
+   "f0_MHz": 24.159920807703806,
+   "B0_angle_deg": 3.970715893868797e-15,
+   "axial_100ppm_mm": 1.9469999999999998,
+   "axial_1000ppm_mm": 6.194999999999999,
+   "water_pp_ppm": 3919.4273037653966,
+   "water_rms_ppm": 594.6445126067408,
+   "water_axial_pp_ppm": 673.0741163810014,
+   "water_transverse_pp_ppm": 3261.3614605707294,
+   "water_pp_kHz": 94.693053270524,
+   "coil_pp_ppm": 38330.476265978694,
+   "coil_rms_ppm": 8180.461113121809,
+   "coil_axial_pp_ppm": 1469.5659543046977,
+   "coil_transverse_pp_ppm": 37061.21517672454,
+   "coil_pp_kHz": 926.0612711076154,
+   "imaging": {
+    "gradient_T_per_m": 0.4014958,
+    "gradient_spread_over_5mm_kHz": 85.47339801042257,
+    "B0_spread_over_water_kHz": 94.693053270524,
+    "ratio_B0_to_gradient_spread": 1.1078657860189107,
+    "readout_distortion_mm": 5.5393289300945545,
+    "pixels_across_5mm_at_1px_distortion": 0.9026364137423866
+   }
+  },
+  "8 rods at 12.605 mm": {
+   "B0_mT": 429.6134720330348,
+   "f0_MHz": 18.291859235249348,
+   "B0_angle_deg": 5.98899210659265e-15,
+   "axial_100ppm_mm": 1.77,
+   "axial_1000ppm_mm": 5.133,
+   "water_pp_ppm": 2201.8389225921037,
+   "water_rms_ppm": 414.24342695156554,
+   "water_axial_pp_ppm": 991.8095285600791,
+   "water_transverse_pp_ppm": 1229.6353576310373,
+   "water_pp_kHz": 40.275727630747845,
+   "coil_pp_ppm": 14725.453096429608,
+   "coil_rms_ppm": 2944.399341947985,
+   "coil_axial_pp_ppm": 2159.5146806507123,
+   "coil_transverse_pp_ppm": 12647.315343423064,
+   "coil_pp_kHz": 269.35591521515704,
+   "imaging": {
+    "gradient_T_per_m": 0.4014958,
+    "gradient_spread_over_5mm_kHz": 85.47339801042257,
+    "B0_spread_over_water_kHz": 40.275727630747845,
+    "ratio_B0_to_gradient_spread": 0.4712077508119737,
+    "readout_distortion_mm": 2.356038754059868,
+    "pixels_across_5mm_at_1px_distortion": 2.1222061782235637
+   }
+  },
+  "8 rods at 13.0 mm": {
+   "B0_mT": 403.2209252687894,
+   "f0_MHz": 17.168131089605467,
+   "B0_angle_deg": 7.995108280454319e-15,
+   "axial_100ppm_mm": 1.593,
+   "axial_1000ppm_mm": 4.9559999999999995,
+   "water_pp_ppm": 2070.3562422973523,
+   "water_rms_ppm": 428.8692039967257,
+   "water_axial_pp_ppm": 1077.4301505386495,
+   "water_transverse_pp_ppm": 1013.5583119095562,
+   "water_pp_kHz": 35.54414736994392,
+   "coil_pp_ppm": 12417.16531459872,
+   "coil_rms_ppm": 2439.617332931799,
+   "coil_axial_pp_ppm": 2344.361890066426,
+   "coil_transverse_pp_ppm": 10158.352275954883,
+   "coil_pp_kHz": 213.17952188233292,
+   "imaging": {
+    "gradient_T_per_m": 0.4014958,
+    "gradient_spread_over_5mm_kHz": 85.47339801042257,
+    "B0_spread_over_water_kHz": 35.54414736994392,
+    "ratio_B0_to_gradient_spread": 0.41585040722974054,
+    "readout_distortion_mm": 2.0792520361487026,
+    "pixels_across_5mm_at_1px_distortion": 2.4047108830833497
+   }
+  }
+ },
+ "r_c_for_18p29MHz_mm": 12.605
+}

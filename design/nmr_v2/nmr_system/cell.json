@@ -1,0 +1,66 @@
+{
+ "bom": [
+  "nmr_v2/halbach_magnet",
+  "nmr_v2/magnet_holder",
+  "nmr_v2/thermostat",
+  "nmr_v2/gradient_stack",
+  "nmr_v2/firmware"
+ ],
+ "bound": {
+  "doc": "doc"
+ },
+ "cell": "nmr_system",
+ "library": "nmr_v2",
+ "note": "Designed, not built.",
+ "pending": [
+  {
+   "what": "the RF coil board (gradient stack board 1) and the probe's match at 16.50 MHz",
+   "why": "v1's probe boards are tuned to 18.29 MHz and do not fit the plus slot; board 1 carries the coil"
+  },
+  {
+   "what": "the gradient stack as KiCad projects (boards 1, 2x, 2y)",
+   "why": "traced and design-rule checked; the lobes' links and leads are not routed (docs/Gradient_Set_3D.md section 8)"
+  },
+  {
+   "what": "three gradient drivers",
+   "why": "v1's AFE drives one gradient (nmr_v1/afe_board); its transmitter and receiver (15.1-22.3 MHz) cover 16.50 MHz"
+  },
+  {
+   "what": "the base plate's inserts for the v2 feet",
+   "why": "nmr_v1/system_base has rev 3's; v2's are at x = +-25.98, z = +-24.5 mm"
+  },
+  {
+   "what": "the thermostat's hardware and its loop in the host software",
+   "why": "modelled only (nmr_v2/thermostat)"
+  },
+  {
+   "what": "the firmware's three gradient channels and its pre-emphasis",
+   "why": "nmr_v1/firmware drives one gradient channel"
+  }
+ ],
+ "views": {
+  "doc": {
+   "files": [
+    {
+     "bytes": 54782,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "0ab4dfea4f1696c6c277b364c70f4c80",
+     "origin": "docs/Magnet_Rev4_Eight_Bar_Halbach.md",
+     "path": "nmr_v2/nmr_system/doc/docs/Magnet_Rev4_Eight_Bar_Halbach.md"
+    },
+    {
+     "bytes": 18745,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "397d442151898206bdfc580777c07990",
+     "origin": "docs/Gradient_Set_3D.md",
+     "path": "nmr_v2/nmr_system/doc/docs/Gradient_Set_3D.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the system's two design write-ups"
+   },
+   "type": "doc"
+  }
+ }
+}

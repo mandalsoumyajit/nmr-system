@@ -1,0 +1,153 @@
+{
+ "bom": [],
+ "bound": {
+  "library": "library"
+ },
+ "cell": "kicad_libraries",
+ "library": "nmr_v1",
+ "pending": [],
+ "views": {
+  "library": {
+   "files": [
+    {
+     "bytes": 1416,
+     "commit": "abaac99 2026-10-20",
+     "md5": "b839c1d777535b6c81bdb2532a7504a7",
+     "origin": "kicad/libraries/NMR_Custom.3dshapes/Coilcraft_1515SQ.wrl",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.3dshapes/Coilcraft_1515SQ.wrl"
+    },
+    {
+     "bytes": 1416,
+     "commit": "70760b0 2026-10-19",
+     "md5": "11cf5514390547511922d9f539fd348c",
+     "origin": "kicad/libraries/NMR_Custom.3dshapes/Coilcraft_2929SQ.wrl",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.3dshapes/Coilcraft_2929SQ.wrl"
+    },
+    {
+     "bytes": 3297,
+     "commit": "70760b0 2026-10-19",
+     "md5": "50678fcb1db028daca2d5bc8e8f3a515",
+     "origin": "kicad/libraries/NMR_Custom.3dshapes/Coilcraft_PWB.wrl",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.3dshapes/Coilcraft_PWB.wrl"
+    },
+    {
+     "bytes": 3296,
+     "commit": "4f17992 2026-10-19",
+     "md5": "d8c9c97fe35e7beff732e0bef5f7afe9",
+     "origin": "kicad/libraries/NMR_Custom.3dshapes/EPC2152.wrl",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.3dshapes/EPC2152.wrl"
+    },
+    {
+     "bytes": 721,
+     "commit": "5777667 2026-10-19",
+     "md5": "6e8b6993ce7b039ef9d68dbe1aaf2fc5",
+     "origin": "kicad/libraries/NMR_Custom.3dshapes/Fuse_Littelfuse-NANO2-451_453.wrl",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.3dshapes/Fuse_Littelfuse-NANO2-451_453.wrl"
+    },
+    {
+     "bytes": 1162,
+     "commit": "4f17992 2026-10-19",
+     "md5": "64125bbb8238634bb4586f201a78b259",
+     "origin": "kicad/libraries/NMR_Custom.3dshapes/Murata_1410460C.wrl",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.3dshapes/Murata_1410460C.wrl"
+    },
+    {
+     "bytes": 1164,
+     "commit": "4f17992 2026-10-19",
+     "md5": "14ef5f44f500915cc0a90cd12c45a037",
+     "origin": "kicad/libraries/NMR_Custom.3dshapes/Murata_1410478C.wrl",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.3dshapes/Murata_1410478C.wrl"
+    },
+    {
+     "bytes": 109140,
+     "commit": "abaac99 2026-10-20",
+     "md5": "ccb25e399793b8b59d68a003e77d6cff",
+     "origin": "kicad/libraries/NMR_Custom.kicad_sym",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.kicad_sym"
+    },
+    {
+     "bytes": 1876,
+     "commit": "abaac99 2026-10-20",
+     "md5": "d3367e50c9f133cee25b8036e378f145",
+     "origin": "kicad/libraries/NMR_Custom.pretty/Coilcraft_1515SQ.kicad_mod",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.pretty/Coilcraft_1515SQ.kicad_mod"
+    },
+    {
+     "bytes": 1604,
+     "commit": "70760b0 2026-10-19",
+     "md5": "9ed02774bfd601cfe8f583ca7b5b8907",
+     "origin": "kicad/libraries/NMR_Custom.pretty/Coilcraft_2929SQ.kicad_mod",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.pretty/Coilcraft_2929SQ.kicad_mod"
+    },
+    {
+     "bytes": 3380,
+     "commit": "70760b0 2026-10-19",
+     "md5": "d7394ecb95041011d62bdac3733b8c14",
+     "origin": "kicad/libraries/NMR_Custom.pretty/Coilcraft_PWB.kicad_mod",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.pretty/Coilcraft_PWB.kicad_mod"
+    },
+    {
+     "bytes": 3770,
+     "commit": "4f17992 2026-10-19",
+     "md5": "06f1ee15d0e9b340dc4d07bfce1550ca",
+     "origin": "kicad/libraries/NMR_Custom.pretty/EPC2152.kicad_mod",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.pretty/EPC2152.kicad_mod"
+    },
+    {
+     "bytes": 3570,
+     "commit": "1e33500 2026-10-21",
+     "md5": "626ab50ee785ca5d7cd303bc84e144b7",
+     "origin": "kicad/libraries/NMR_Custom.pretty/Fuse_Littelfuse-NANO2-451_453.kicad_mod",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.pretty/Fuse_Littelfuse-NANO2-451_453.kicad_mod"
+    },
+    {
+     "bytes": 3986,
+     "commit": "2094436 2026-10-19",
+     "md5": "1085402aa54dc2637adaa3369ff88f82",
+     "origin": "kicad/libraries/NMR_Custom.pretty/Gradient_Turn_L2_In1Cu.kicad_mod",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.pretty/Gradient_Turn_L2_In1Cu.kicad_mod"
+    },
+    {
+     "bytes": 3986,
+     "commit": "2094436 2026-10-19",
+     "md5": "a843d5b80415eefe6ac44906471ca954",
+     "origin": "kicad/libraries/NMR_Custom.pretty/Gradient_Turn_L3_In2Cu.kicad_mod",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.pretty/Gradient_Turn_L3_In2Cu.kicad_mod"
+    },
+    {
+     "bytes": 3980,
+     "commit": "2094436 2026-10-19",
+     "md5": "5aaa87e5eb94bd8936d9674292782329",
+     "origin": "kicad/libraries/NMR_Custom.pretty/Gradient_Turn_L4_BCu.kicad_mod",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.pretty/Gradient_Turn_L4_BCu.kicad_mod"
+    },
+    {
+     "bytes": 11953,
+     "commit": "1e33500 2026-10-21",
+     "md5": "a9aee3131852ad25b5a4fca7a827d267",
+     "origin": "kicad/libraries/NMR_Custom.pretty/LFCSP-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm.kicad_mod",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.pretty/LFCSP-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm.kicad_mod"
+    },
+    {
+     "bytes": 2512,
+     "commit": "4f17992 2026-10-19",
+     "md5": "9c9f1a00e465da2b382cd88d8999e950",
+     "origin": "kicad/libraries/NMR_Custom.pretty/Murata_1410460C.kicad_mod",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.pretty/Murata_1410460C.kicad_mod"
+    },
+    {
+     "bytes": 4648,
+     "commit": "1e33500 2026-10-21",
+     "md5": "c75061b311b2a788dc3e9a78a0e45b13",
+     "origin": "kicad/libraries/NMR_Custom.pretty/SMA_Amphenol_132134_Vertical.kicad_mod",
+     "path": "nmr_v1/kicad_libraries/library/kicad/libraries/NMR_Custom.pretty/SMA_Amphenol_132134_Vertical.kicad_mod"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "NMR_Custom footprints and symbols"
+   },
+   "type": "library"
+  }
+ }
+}

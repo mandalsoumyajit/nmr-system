@@ -1,0 +1,125 @@
+{
+ "bom": [],
+ "bound": {
+  "doc": "doc",
+  "model": "model",
+  "results": "results"
+ },
+ "cell": "gradient_stack",
+ "library": "nmr_v2",
+ "note": "Board 1 (4 layers, with the RF coil) carries Gz; boards 2x and 2y (2 layers each) Gx and Gy.  Traced and checked; not yet a KiCad project: the lobes' links and leads are not routed.",
+ "pending": [],
+ "views": {
+  "doc": {
+   "files": [
+    {
+     "bytes": 18745,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "397d442151898206bdfc580777c07990",
+     "origin": "docs/Gradient_Set_3D.md",
+     "path": "nmr_v2/gradient_stack/doc/docs/Gradient_Set_3D.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the gradient set's write-up"
+   },
+   "type": "doc"
+  },
+  "model": {
+   "files": [
+    {
+     "bytes": 13231,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "421e6905a2b926cddfdffefa6ee13c24",
+     "origin": "gradients/targetfield.py",
+     "path": "nmr_v2/gradient_stack/model/gradients/targetfield.py"
+    },
+    {
+     "bytes": 11482,
+     "commit": "2c5af43 2026-11-01",
+     "md5": "c81fdea330ff916157d61958084f97db",
+     "origin": "gradients/model_gradient_study.py",
+     "path": "nmr_v2/gradient_stack/model/gradients/model_gradient_study.py"
+    },
+    {
+     "bytes": 13760,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "17ade2470dcb5814f4d41532e240c338",
+     "origin": "gradients/model_gradient_stack.py",
+     "path": "nmr_v2/gradient_stack/model/gradients/model_gradient_stack.py"
+    },
+    {
+     "bytes": 36815,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "67254e93fa13770fb79741b9dc008544",
+     "origin": "gradients/cut_stack_traces.py",
+     "path": "nmr_v2/gradient_stack/model/gradients/cut_stack_traces.py"
+    },
+    {
+     "bytes": 8657,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "91137980469dbe1b48910439a9cf4975",
+     "origin": "gradients/draw_plus_slot.py",
+     "path": "nmr_v2/gradient_stack/model/gradients/draw_plus_slot.py"
+    },
+    {
+     "bytes": 17143,
+     "commit": "90c58a2 2026-11-01",
+     "md5": "dac9a17eb94b88399bd1fbabe1cde55c",
+     "origin": "magnet_holder/geometry_rev4.py",
+     "path": "nmr_v2/gradient_stack/model/magnet_holder/geometry_rev4.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "target-field solver, the study, the stack's allocations and eddy currents, the traces and their DRC"
+   },
+   "type": "model"
+  },
+  "results": {
+   "files": [
+    {
+     "bytes": 12823,
+     "commit": "90c58a2 2026-11-01",
+     "md5": "1b35a53793af109494c97508ed5c3d92",
+     "origin": "results/gradient_study.json",
+     "path": "nmr_v2/gradient_stack/results/results/gradient_study.json"
+    },
+    {
+     "bytes": 23305,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "a06276b934bab1400b5fef03c0a338f3",
+     "origin": "results/gradient_stack.json",
+     "path": "nmr_v2/gradient_stack/results/results/gradient_stack.json"
+    },
+    {
+     "bytes": 13902,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "9b5b1728a0d7d97a574319addb871a9d",
+     "origin": "results/gradient_traces.json",
+     "path": "nmr_v2/gradient_stack/results/results/gradient_traces.json"
+    },
+    {
+     "bytes": 478269,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "998a65ae673d6d10579bb16fc2275a06",
+     "origin": "results/gradient_traces.png",
+     "path": "nmr_v2/gradient_stack/results/results/gradient_traces.png"
+    },
+    {
+     "bytes": 153729,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "fc2b0f047189c593ec3e5af0d2f4b377",
+     "origin": "results/gradient_plus_slot.png",
+     "path": "nmr_v2/gradient_stack/results/results/gradient_plus_slot.png"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "allocation T4 cut into traces: Gz 131, Gx 325, Gy 248 mT/m/A, each within 5 %, 0 DRC errors"
+   },
+   "type": "results"
+  }
+ }
+}

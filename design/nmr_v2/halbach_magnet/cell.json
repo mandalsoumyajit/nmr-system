@@ -1,0 +1,174 @@
+{
+ "bom": [],
+ "bound": {
+  "doc": "doc",
+  "model": "model",
+  "results": "results"
+ },
+ "cell": "halbach_magnet",
+ "library": "nmr_v2",
+ "note": "r_ax 13.099 mm, r_dg 13.408 mm: B0 387.5 mT, f0 16.501 MHz, 1,657 ppm over the water.",
+ "pending": [],
+ "views": {
+  "doc": {
+   "files": [
+    {
+     "bytes": 54782,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "0ab4dfea4f1696c6c277b364c70f4c80",
+     "origin": "docs/Magnet_Rev4_Eight_Bar_Halbach.md",
+     "path": "nmr_v2/halbach_magnet/doc/docs/Magnet_Rev4_Eight_Bar_Halbach.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the design write-up (sections 1-10)"
+   },
+   "type": "doc"
+  },
+  "model": {
+   "files": [
+    {
+     "bytes": 11227,
+     "commit": "d260437 2026-10-31",
+     "md5": "8b0ee62ceffa8f4cc51c9498b971adb7",
+     "origin": "magnet_holder/model_long_rods.py",
+     "path": "nmr_v2/halbach_magnet/model/magnet_holder/model_long_rods.py"
+    },
+    {
+     "bytes": 4566,
+     "commit": "d260437 2026-10-31",
+     "md5": "b35ea3f10ac36706213dea66126a54c3",
+     "origin": "magnet_holder/model_rod_octet.py",
+     "path": "nmr_v2/halbach_magnet/model/magnet_holder/model_rod_octet.py"
+    },
+    {
+     "bytes": 5671,
+     "commit": "d260437 2026-10-31",
+     "md5": "31bb8616f41de4f1c28ea12b007288ff",
+     "origin": "magnet_holder/model_octet_radii.py",
+     "path": "nmr_v2/halbach_magnet/model/magnet_holder/model_octet_radii.py"
+    },
+    {
+     "bytes": 9708,
+     "commit": "90c58a2 2026-11-01",
+     "md5": "6462ecb3cba32a6b142abe6c2f5eb442",
+     "origin": "magnet_holder/model_octet_axial.py",
+     "path": "nmr_v2/halbach_magnet/model/magnet_holder/model_octet_axial.py"
+    },
+    {
+     "bytes": 3372,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "48fb22ce3f44db5eaa9702d298f54f4a",
+     "origin": "magnet_holder/model_octet_split.py",
+     "path": "nmr_v2/halbach_magnet/model/magnet_holder/model_octet_split.py"
+    },
+    {
+     "bytes": 3177,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "0a0c813a405d599b733104cd43f9ea73",
+     "origin": "magnet_holder/model_octet_tolerance.py",
+     "path": "nmr_v2/halbach_magnet/model/magnet_holder/model_octet_tolerance.py"
+    },
+    {
+     "bytes": 11718,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "10f751c88267e8a73cc9fbbaf8ccac2f",
+     "origin": "magnet_holder/model_octet_forces.py",
+     "path": "nmr_v2/halbach_magnet/model/magnet_holder/model_octet_forces.py"
+    },
+    {
+     "bytes": 3584,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "158ba67edac9169df220fe207f8bfcf9",
+     "origin": "magnet_holder/plot_long_rods.py",
+     "path": "nmr_v2/halbach_magnet/model/magnet_holder/plot_long_rods.py"
+    },
+    {
+     "bytes": 10033,
+     "commit": "ea7b34a 2026-10-21",
+     "md5": "f8999bb827ba61d770fa055a2a22a621",
+     "origin": "magnet_holder/geometry.py",
+     "path": "nmr_v2/halbach_magnet/model/magnet_holder/geometry.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the four- and eight-bar models, the two-radius ring, the f0 choice, split halves, tolerances, forces; geometry.py (rev 3) supplies the sample and coil volumes"
+   },
+   "type": "model"
+  },
+  "results": {
+   "files": [
+    {
+     "bytes": 6746,
+     "commit": "d260437 2026-10-31",
+     "md5": "fdfb5257e2faa35eca257c75ef13bd6b",
+     "origin": "results/magnet_long_rods.json",
+     "path": "nmr_v2/halbach_magnet/results/results/magnet_long_rods.json"
+    },
+    {
+     "bytes": 4959,
+     "commit": "d260437 2026-10-31",
+     "md5": "8b10434f25520828aefb69913e5cfa60",
+     "origin": "results/magnet_rod_octet.json",
+     "path": "nmr_v2/halbach_magnet/results/results/magnet_rod_octet.json"
+    },
+    {
+     "bytes": 10404,
+     "commit": "d260437 2026-10-31",
+     "md5": "9d3f5ccf0d012f2ff20cde5407c2a48c",
+     "origin": "results/magnet_octet_radii.json",
+     "path": "nmr_v2/halbach_magnet/results/results/magnet_octet_radii.json"
+    },
+    {
+     "bytes": 12693,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "c73796611ec74a94303c4bf1bc474f56",
+     "origin": "results/magnet_octet_axial.json",
+     "path": "nmr_v2/halbach_magnet/results/results/magnet_octet_axial.json"
+    },
+    {
+     "bytes": 3808,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "77c95f58a720e47f259cb4aa8f055583",
+     "origin": "results/magnet_octet_split.json",
+     "path": "nmr_v2/halbach_magnet/results/results/magnet_octet_split.json"
+    },
+    {
+     "bytes": 1370,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "9703edcfb09b60c4718b5fd2d98fae44",
+     "origin": "results/magnet_octet_tolerance.json",
+     "path": "nmr_v2/halbach_magnet/results/results/magnet_octet_tolerance.json"
+    },
+    {
+     "bytes": 27246,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "7dab95df9f6e857a43ee8af51a14fb71",
+     "origin": "results/magnet_octet_forces.json",
+     "path": "nmr_v2/halbach_magnet/results/results/magnet_octet_forces.json"
+    },
+    {
+     "bytes": 509,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "bad53e496584d7d0cb255c7094d54daa",
+     "origin": "results/magnet_long_rods_maps.json",
+     "path": "nmr_v2/halbach_magnet/results/results/magnet_long_rods_maps.json"
+    },
+    {
+     "bytes": 224210,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "66bed47e92fbfaef435caa69e9817747",
+     "origin": "results/magnet_long_rods_maps.png",
+     "path": "nmr_v2/halbach_magnet/results/results/magnet_long_rods_maps.png"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the recommended ring is magnet_octet_axial.json by_f0['16.5']"
+   },
+   "type": "results"
+  }
+ }
+}

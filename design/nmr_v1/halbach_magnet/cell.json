@@ -1,0 +1,76 @@
+{
+ "bom": [],
+ "bound": {
+  "doc": "doc",
+  "model": "model",
+  "results": "results"
+ },
+ "cell": "halbach_magnet",
+ "library": "nmr_v1",
+ "note": "Four K&J BX044-N52 bars (1 x 1/4 x 1/4 in) at Rc 9.099 mm, held by nmr_v1/magnet_holder.",
+ "pending": [],
+ "views": {
+  "doc": {
+   "files": [
+    {
+     "bytes": 26551,
+     "commit": "1e2222c 2026-10-31",
+     "md5": "a54a7cf55ac537b1cc8cca78ce27e3bd",
+     "origin": "docs/Halbach_Magnet_and_Coil_Analysis.md",
+     "path": "nmr_v1/halbach_magnet/doc/docs/Halbach_Magnet_and_Coil_Analysis.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the magnet and RF coil analysis; section 5 is this magnet"
+   },
+   "type": "doc"
+  },
+  "model": {
+   "files": [
+    {
+     "bytes": 10149,
+     "commit": "1e2222c 2026-10-31",
+     "md5": "f4e805137198845f92d68d5832b9eaf3",
+     "origin": "magnet_holder/simulate_b0.py",
+     "path": "nmr_v1/halbach_magnet/model/magnet_holder/simulate_b0.py"
+    },
+    {
+     "bytes": 10033,
+     "commit": "ea7b34a 2026-10-21",
+     "md5": "f8999bb827ba61d770fa055a2a22a621",
+     "origin": "magnet_holder/geometry.py",
+     "path": "nmr_v1/halbach_magnet/model/magnet_holder/geometry.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "B0 from the holder's own pocket positions (MRSpinDynamics), forces, tolerances; the face sampling was corrected 2026-10-31 (forces 10 % higher, field unchanged)"
+   },
+   "type": "model"
+  },
+  "results": {
+   "files": [
+    {
+     "bytes": 3759,
+     "commit": "1e2222c 2026-10-31",
+     "md5": "74647bb7c3a8ba95d5823afbad1897a1",
+     "origin": "results/magnet_holder_b0.json",
+     "path": "nmr_v1/halbach_magnet/results/results/magnet_holder_b0.json"
+    },
+    {
+     "bytes": 126397,
+     "commit": "1e2222c 2026-10-31",
+     "md5": "884122cc0db9384c9c61c0a8c23dfe13",
+     "origin": "results/magnet_holder_b0.png",
+     "path": "nmr_v1/halbach_magnet/results/results/magnet_holder_b0.png"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "B0 429.6 mT, f0 18.29 MHz, the spread over the water sample"
+   },
+   "type": "results"
+  }
+ }
+}

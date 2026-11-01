@@ -1,0 +1,899 @@
+{
+ "date": "2026-10-20 11:41",
+ "base": {
+  "tx_amplitude_v": 0.4,
+  "a90": 1.0,
+  "a180": 1.0,
+  "ramp_s": 8e-07,
+  "synthetic_echo": 0.5,
+  "synthetic_t2_s": 0.02,
+  "repetition_s": 0.25
+ },
+ "limits_config0": {
+  "system_clock_hz": 125000000.0,
+  "carrier_samples": 16384,
+  "am_samples": 2048,
+  "do_bits": 2048,
+  "do_clock_hz": 125000000.0,
+  "w1_max_v": 5.0,
+  "ai_buffer": 16384
+ },
+ "train": {
+  "sequence": {
+   "f0_hz": 18292000.0,
+   "f_tx_hz": 18293245.57086614,
+   "f_tx_offset_hz": 1245.5708661414683,
+   "echo_spacing_s": 0.000130048,
+   "samples_per_period": 16256,
+   "cycles_per_period": 2379,
+   "n_echoes": 500,
+   "run_s": 0.065154048,
+   "t90_s": 3.696e-06,
+   "t180_s": 7.4e-06,
+   "gate_points": 1002,
+   "do_divider": 8,
+   "do_bits_per_period": 2032,
+   "tx_edge_before_180_s": 9.279999999999901e-07,
+   "rx_edge_after_180_s": 6.320000000000034e-07,
+   "phase_cycle": "pap_cyclops",
+   "steps": 8,
+   "warnings": [
+    "tE rounded to 130.0480 us (a whole number of 16-tick DigitalOut bit pairs)",
+    "the AnalogIn buffer holds 2.0 ms at 125/15 MS/s, against host poll gaps of up to 3 ms: expect scans repeated for a stream that was not whole (buffer configuration 0 holds 2.0 ms, 5 holds 1.0 ms)"
+   ]
+  },
+  "describe": "CPMG: 500 echoes at tE 130.048 us, f_TX 18.293246 MHz (+1246 Hz from f0), 8 scans (pap_cyclops)\nfirst echo 109.903 mV, noise 0.2304 mV rms per echo (SNR 477.0), phased by -0.0 deg\nT2 fit: A = 0.1106 +- 3.8e-05, T = 19.9 +- 0.0098 ms (500 points, residual rms 0.000169)\npulse check: 8 of 8 scans as programmed\n1 scans repeated for a stream that was not whole",
+  "t2_fit_s": 0.01989850857348847,
+  "t2_err_s": 9.828413652389067e-06,
+  "t2_programmed_s": 0.02,
+  "amplitude_fit_v": 0.11057479688685823,
+  "noise_v": 0.00023038753858955902,
+  "snr": 477.0338811771226,
+  "phase_deg": -0.011922921023572576,
+  "reference_deg": [
+   128.49835951215678,
+   31.81347073818686,
+   -64.83970278656723,
+   -170.2317780859337,
+   -12.350237716192481,
+   128.2069117491112,
+   128.17453769964834,
+   84.21170879012625
+  ],
+  "attempts": [
+   2,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "streams_ok": true,
+  "pulse_check_ok": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pulse_check_problems": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "muted_90_db": [
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  "pulse_rows_scan0": [
+   {
+    "kind": "90",
+    "period": 0,
+    "centre_s": 3.2512e-05,
+    "centre_err_s": 8.271866514183854e-08,
+    "amplitude_v": 0.20903791511915004,
+    "amplitude_ratio": 1.0,
+    "phase_err_deg": -0.0329173944714765
+   },
+   {
+    "kind": "180",
+    "period": 0,
+    "centre_s": 9.753999999999999e-05,
+    "centre_err_s": 8.225383385401818e-08,
+    "amplitude_v": 0.20998989018526942,
+    "amplitude_ratio": 1.0,
+    "phase_err_deg": 0.038078860958968216
+   },
+   {
+    "kind": "180",
+    "period": 1,
+    "centre_s": 0.00022758799999999998,
+    "centre_err_s": 8.188252971746534e-08,
+    "amplitude_v": 0.21001761609857728,
+    "amplitude_ratio": 1.000132034515011,
+    "phase_err_deg": -0.0747164220395976
+   },
+   {
+    "kind": "180",
+    "period": 2,
+    "centre_s": 0.00035763600000000004,
+    "centre_err_s": 7.374137693961363e-08,
+    "amplitude_v": 0.20985194986516775,
+    "amplitude_ratio": 0.9993431097088533,
+    "phase_err_deg": 0.07127006779274356
+   },
+   {
+    "kind": "180",
+    "period": 3,
+    "centre_s": 0.000487684,
+    "centre_err_s": 7.966078245755671e-08,
+    "amplitude_v": 0.20979790254072705,
+    "amplitude_ratio": 0.9990857291064204,
+    "phase_err_deg": -0.01231817614095438
+   },
+   {
+    "kind": "180",
+    "period": 499,
+    "centre_s": 0.06499149200000001,
+    "centre_err_s": 7.226116979786035e-08,
+    "amplitude_v": 0.2104289531707763,
+    "amplitude_ratio": 1.0020908767803989,
+    "phase_err_deg": -0.016095549309022985
+   }
+  ],
+  "max_phase_err_deg": 0.5138865873308993,
+  "max_centre_err_ns": 91.99033164375425,
+  "echoes_first10_v": [
+   0.10990266170822145,
+   0.10859893744753199,
+   0.10847885718380493,
+   0.10746289962618001,
+   0.10707231845897683,
+   0.10630469652465477,
+   0.10551816084346613,
+   0.10463002421793469,
+   0.10468044530967116,
+   0.1033759524856087
+  ],
+  "residual_rms_over_noise": 0.7318015300835501,
+  "fit_with_offset": {
+   "t2_s": 0.019850162421252964,
+   "t2_err_s": 2.123025737276996e-05,
+   "offset_v": 8.686173360605429e-05,
+   "offset_err_v": 3.382985736605129e-05,
+   "amplitude_v": 0.11054095872434477,
+   "chi2_reduced": 0.525518713113486
+  }
+ },
+ "loopback": {
+  "sequence": {
+   "f0_hz": 18292000.0,
+   "f_tx_hz": 18293245.57086614,
+   "f_tx_offset_hz": 1245.5708661414683,
+   "echo_spacing_s": 0.000130048,
+   "samples_per_period": 16256,
+   "cycles_per_period": 2379,
+   "n_echoes": 500,
+   "run_s": 0.065154048,
+   "t90_s": 3.696e-06,
+   "t180_s": 7.4e-06,
+   "gate_points": 1002,
+   "do_divider": 8,
+   "do_bits_per_period": 2032,
+   "tx_edge_before_180_s": 9.279999999999901e-07,
+   "rx_edge_after_180_s": 6.320000000000034e-07,
+   "phase_cycle": "pap",
+   "steps": 2,
+   "warnings": [
+    "tE rounded to 130.0480 us (a whole number of 16-tick DigitalOut bit pairs)",
+    "the AnalogIn buffer holds 2.9 ms at 125/22 MS/s, against host poll gaps of up to 3 ms: expect scans repeated for a stream that was not whole (buffer configuration 0 holds 2.0 ms, 5 holds 1.0 ms)"
+   ]
+  },
+  "describe": "CPMG: 500 echoes at tE 130.048 us, f_TX 18.293246 MHz (+1246 Hz from f0), 4 scans (pap)\nfirst echo 110.154 mV, noise 0.3046 mV rms per echo (SNR 361.6), phased by -117.8 deg\nT2 fit: A = 0.1109 +- 5e-05, T = 19.91 +- 0.013 ms (500 points, residual rms 0.000263)\npulse check: 4 of 4 scans as programmed",
+  "t2_fit_s": 0.019906223857627383,
+  "t2_err_s": 1.2959398274097456e-05,
+  "t2_programmed_s": 0.02,
+  "amplitude_fit_v": 0.1109069972167862,
+  "noise_v": 0.0003046164418635857,
+  "snr": 361.6169195525087,
+  "phase_deg": -117.7863964457948,
+  "reference_deg": [
+   105.38161435534604,
+   8.77846959069763,
+   122.946204506316,
+   61.4824347941772
+  ],
+  "attempts": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "streams_ok": true,
+  "pulse_check_ok": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "pulse_check_problems": [
+   [],
+   [],
+   [],
+   []
+  ],
+  "muted_90_db": [
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  "pulse_rows_scan0": [
+   {
+    "kind": "180",
+    "period": 0,
+    "centre_s": 9.753999999999999e-05,
+    "centre_err_s": -1.9996860935799312e-08,
+    "amplitude_v": 0.09996129989624196,
+    "amplitude_ratio": 1.0,
+    "phase_err_deg": -0.004828228049280275
+   },
+   {
+    "kind": "180",
+    "period": 1,
+    "centre_s": 0.00022758799999999998,
+    "centre_err_s": -2.0000984924832066e-08,
+    "amplitude_v": 0.09960953394572113,
+    "amplitude_ratio": 0.9964809786298702,
+    "phase_err_deg": -0.01251959296276139
+   },
+   {
+    "kind": "180",
+    "period": 2,
+    "centre_s": 0.00035763600000000004,
+    "centre_err_s": -1.9872953614804515e-08,
+    "amplitude_v": 0.09985058466593597,
+    "amplitude_ratio": 0.9988924190619678,
+    "phase_err_deg": -0.020240052316862326
+   },
+   {
+    "kind": "180",
+    "period": 3,
+    "centre_s": 0.000487684,
+    "centre_err_s": -2.1984055125151905e-08,
+    "amplitude_v": 0.09963808695475433,
+    "amplitude_ratio": 0.9967666192634238,
+    "phase_err_deg": 0.038635152150118805
+   }
+  ],
+  "max_phase_err_deg": 0.08060238633855304,
+  "max_centre_err_ns": 133.27569765777136,
+  "echoes_first10_v": [
+   0.11015445935175572,
+   0.10991602070365498,
+   0.10860013636411747,
+   0.10814984337333677,
+   0.10714290494886684,
+   0.10653032041050443,
+   0.10582124935105937,
+   0.10512139627771915,
+   0.10385792357643461,
+   0.1032928877415435
+  ],
+  "residual_rms_over_noise": 0.8637472089568012,
+  "fit_with_offset": {
+   "t2_s": 0.01987419376664557,
+   "t2_err_s": 2.803836495870442e-05,
+   "offset_v": 5.7702416465996615e-05,
+   "offset_err_v": 4.4808541800641314e-05,
+   "amplitude_v": 0.11088448605811423,
+   "chi2_reduced": 0.7472286247391206
+  }
+ },
+ "long_config0": {
+  "sequence": {
+   "f0_hz": 18292000.0,
+   "f_tx_hz": 18293245.57086614,
+   "f_tx_offset_hz": 1245.5708661414683,
+   "echo_spacing_s": 0.000130048,
+   "samples_per_period": 16256,
+   "cycles_per_period": 2379,
+   "n_echoes": 1023,
+   "run_s": 0.133169152,
+   "t90_s": 3.696e-06,
+   "t180_s": 7.4e-06,
+   "gate_points": 2048,
+   "do_divider": 8,
+   "do_bits_per_period": 2032,
+   "tx_edge_before_180_s": 9.279999999999901e-07,
+   "rx_edge_after_180_s": 6.320000000000034e-07,
+   "phase_cycle": "pap",
+   "steps": 2,
+   "warnings": [
+    "tE rounded to 130.0480 us (a whole number of 16-tick DigitalOut bit pairs)",
+    "the AnalogIn buffer holds 2.0 ms at 125/15 MS/s, against host poll gaps of up to 3 ms: expect scans repeated for a stream that was not whole (buffer configuration 0 holds 2.0 ms, 5 holds 1.0 ms)"
+   ]
+  },
+  "describe": "CPMG: 1023 echoes at tE 130.048 us, f_TX 18.293246 MHz (+1246 Hz from f0), 4 scans (pap)\nfirst echo 110.464 mV, noise 0.2925 mV rms per echo (SNR 377.7), phased by -0.0 deg\nT2 fit: A = 0.1108 +- 2.5e-05, T = 99.49 +- 0.042 ms (1023 points, residual rms 0.000221)\npulse check: 4 of 4 scans as programmed",
+  "t2_fit_s": 0.0994911448633757,
+  "t2_err_s": 4.240782181515202e-05,
+  "t2_programmed_s": 0.1,
+  "amplitude_fit_v": 0.11082207299579534,
+  "noise_v": 0.0002924684795936634,
+  "snr": 377.69688745166286,
+  "phase_deg": -0.033566226175145916,
+  "reference_deg": [
+   -21.089380807172184,
+   31.57311554913691,
+   -29.89997150585318,
+   -170.47818880955333
+  ],
+  "attempts": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "streams_ok": true,
+  "pulse_check_ok": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "pulse_check_problems": [
+   [],
+   [],
+   [],
+   []
+  ],
+  "muted_90_db": [
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  "pulse_rows_scan0": [
+   {
+    "kind": "90",
+    "period": 0,
+    "centre_s": 3.2512e-05,
+    "centre_err_s": 5.252024620942624e-08,
+    "amplitude_v": 0.20975431684631007,
+    "amplitude_ratio": 1.0,
+    "phase_err_deg": -0.3148307124057869
+   },
+   {
+    "kind": "180",
+    "period": 0,
+    "centre_s": 9.753999999999999e-05,
+    "centre_err_s": 4.4331312108771546e-08,
+    "amplitude_v": 0.2095077427950772,
+    "amplitude_ratio": 1.0,
+    "phase_err_deg": -0.01124819906827684
+   },
+   {
+    "kind": "180",
+    "period": 1,
+    "centre_s": 0.00022758799999999998,
+    "centre_err_s": 5.579193944769338e-08,
+    "amplitude_v": 0.2100266023115678,
+    "amplitude_ratio": 1.0024765648732998,
+    "phase_err_deg": 0.15424430755503266
+   },
+   {
+    "kind": "180",
+    "period": 2,
+    "centre_s": 0.00035763600000000004,
+    "centre_err_s": 5.443991687976253e-08,
+    "amplitude_v": 0.20942756912925023,
+    "amplitude_ratio": 0.9996173236141187,
+    "phase_err_deg": -0.07329319953673212
+   },
+   {
+    "kind": "180",
+    "period": 3,
+    "centre_s": 0.000487684,
+    "centre_err_s": 4.4955915790901614e-08,
+    "amplitude_v": 0.21038244854320173,
+    "amplitude_ratio": 1.0041750521315105,
+    "phase_err_deg": 0.07644790587931807
+   },
+   {
+    "kind": "180",
+    "period": 1022,
+    "centre_s": 0.13300659600000003,
+    "centre_err_s": 5.6241663826117616e-08,
+    "amplitude_v": 0.2103944128209894,
+    "amplitude_ratio": 1.0042321587454621,
+    "phase_err_deg": 0.005863485784099124
+   }
+  ],
+  "max_phase_err_deg": 0.5874660979283332,
+  "max_centre_err_ns": 111.28742417351154,
+  "echoes_first10_v": [
+   0.11046443442024684,
+   0.11015671071209537,
+   0.11037906142929826,
+   0.10931603108821542,
+   0.11031214592149945,
+   0.10970387293403285,
+   0.10975310566757462,
+   0.10994103341541517,
+   0.1099148245777959,
+   0.1089429288648876
+  ],
+  "residual_rms_over_noise": 0.7545320781391363,
+  "fit_with_offset": {
+   "t2_s": 0.10049680755356956,
+   "t2_err_s": 0.00024092094542265942,
+   "offset_v": -0.0006200208556286583,
+   "offset_err_v": 0.00014611863469321296,
+   "amplitude_v": 0.11135581366405764,
+   "chi2_reduced": 0.5529963224767476
+  }
+ },
+ "am": {
+  "0.5": {
+   "sequence": {
+    "f0_hz": 18292000.0,
+    "f_tx_hz": 18293245.57086614,
+    "f_tx_offset_hz": 1245.5708661414683,
+    "echo_spacing_s": 0.000130048,
+    "samples_per_period": 16256,
+    "cycles_per_period": 2379,
+    "n_echoes": 500,
+    "run_s": 0.065154048,
+    "t90_s": 3.696e-06,
+    "t180_s": 7.4e-06,
+    "gate_points": 1002,
+    "do_divider": 8,
+    "do_bits_per_period": 2032,
+    "tx_edge_before_180_s": 9.279999999999901e-07,
+    "rx_edge_after_180_s": 6.320000000000034e-07,
+    "phase_cycle": "pap",
+    "steps": 2,
+    "warnings": [
+     "tE rounded to 130.0480 us (a whole number of 16-tick DigitalOut bit pairs)",
+     "the AnalogIn buffer holds 2.0 ms at 125/15 MS/s, against host poll gaps of up to 3 ms: expect scans repeated for a stream that was not whole (buffer configuration 0 holds 2.0 ms, 5 holds 1.0 ms)"
+    ]
+   },
+   "describe": "CPMG: 500 echoes at tE 130.048 us, f_TX 18.293246 MHz (+1246 Hz from f0), 4 scans (pap)\nfirst echo 110.012 mV, noise 0.2778 mV rms per echo (SNR 396.0), phased by -0.1 deg\nT2 fit: A = 0.111 +- 4.6e-05, T = 19.87 +- 0.012 ms (500 points, residual rms 0.000225)\npulse check: 4 of 4 scans as programmed\n1 scans repeated for a stream that was not whole",
+   "t2_fit_s": 0.01987185653408448,
+   "t2_err_s": 1.1790872486554167e-05,
+   "t2_programmed_s": 0.02,
+   "amplitude_fit_v": 0.11103436184360822,
+   "noise_v": 0.0002777808345177464,
+   "snr": 396.03854650032963,
+   "phase_deg": -0.05486706223382349,
+   "reference_deg": [
+    -117.63857129987528,
+    -126.53876658328531,
+    -126.52673071193276,
+    127.95848655019103
+   ],
+   "attempts": [
+    1,
+    1,
+    2,
+    1
+   ],
+   "streams_ok": true,
+   "pulse_check_ok": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "pulse_check_problems": [
+    [],
+    [],
+    [],
+    []
+   ],
+   "muted_90_db": [
+    NaN,
+    NaN,
+    NaN,
+    NaN
+   ],
+   "pulse_rows_scan0": [
+    {
+     "kind": "90",
+     "period": 0,
+     "centre_s": 3.2512e-05,
+     "centre_err_s": 8.727200093182948e-09,
+     "amplitude_v": 0.21075377312813012,
+     "amplitude_ratio": 1.0,
+     "phase_err_deg": 0.21876864983483452
+    },
+    {
+     "kind": "180",
+     "period": 0,
+     "centre_s": 9.753999999999999e-05,
+     "centre_err_s": 1.1049525286782017e-08,
+     "amplitude_v": 0.2107706113295121,
+     "amplitude_ratio": 1.0,
+     "phase_err_deg": -0.1371085880156487
+    },
+    {
+     "kind": "180",
+     "period": 1,
+     "centre_s": 0.00022758799999999998,
+     "centre_err_s": 9.041877602059597e-09,
+     "amplitude_v": 0.20966916951266198,
+     "amplitude_ratio": 0.9947742153903603,
+     "phase_err_deg": 0.05468882194440376
+    },
+    {
+     "kind": "180",
+     "period": 2,
+     "centre_s": 0.00035763600000000004,
+     "centre_err_s": 7.458614939049885e-09,
+     "amplitude_v": 0.21093167391690337,
+     "amplitude_ratio": 1.0007641605552848,
+     "phase_err_deg": 0.010844348796734515
+    },
+    {
+     "kind": "180",
+     "period": 3,
+     "centre_s": 0.000487684,
+     "centre_err_s": 7.923280636082906e-09,
+     "amplitude_v": 0.2102030363949862,
+     "amplitude_ratio": 0.9973071438615387,
+     "phase_err_deg": 0.1741844794789184
+    },
+    {
+     "kind": "180",
+     "period": 499,
+     "centre_s": 0.06499149200000001,
+     "centre_err_s": 1.5602973871264858e-08,
+     "amplitude_v": 0.21021490964022546,
+     "amplitude_ratio": 0.9973634764079234,
+     "phase_err_deg": -0.10914939002552713
+    }
+   ],
+   "max_phase_err_deg": 0.2879169602536169,
+   "max_centre_err_ns": 88.47378568925969,
+   "echoes_first10_v": [
+    0.11001191794805687,
+    0.10937169980802836,
+    0.10894542588776765,
+    0.10782204112777324,
+    0.10739728237898442,
+    0.10630053228296206,
+    0.10625172671791547,
+    0.1051139465287842,
+    0.10474076276480532,
+    0.10374788543618695
+   ],
+   "residual_rms_over_noise": 0.8109484213467751,
+   "fit_with_offset": {
+    "t2_s": 0.019825166469885216,
+    "t2_err_s": 2.5439425242010246e-05,
+    "offset_v": 8.427578557571532e-05,
+    "offset_err_v": 4.071421740606689e-05,
+    "amplitude_v": 0.11100162191529625,
+    "chi2_reduced": 0.652999066567799
+   },
+   "offset_in_gate_units": 0.00037961510886762073
+  },
+  "0.05": {
+   "sequence": {
+    "f0_hz": 18292000.0,
+    "f_tx_hz": 18293245.57086614,
+    "f_tx_offset_hz": 1245.5708661414683,
+    "echo_spacing_s": 0.000130048,
+    "samples_per_period": 16256,
+    "cycles_per_period": 2379,
+    "n_echoes": 500,
+    "run_s": 0.065154048,
+    "t90_s": 3.696e-06,
+    "t180_s": 7.4e-06,
+    "gate_points": 1002,
+    "do_divider": 8,
+    "do_bits_per_period": 2032,
+    "tx_edge_before_180_s": 9.279999999999901e-07,
+    "rx_edge_after_180_s": 6.320000000000034e-07,
+    "phase_cycle": "pap",
+    "steps": 2,
+    "warnings": [
+     "tE rounded to 130.0480 us (a whole number of 16-tick DigitalOut bit pairs)",
+     "the AnalogIn buffer holds 2.0 ms at 125/15 MS/s, against host poll gaps of up to 3 ms: expect scans repeated for a stream that was not whole (buffer configuration 0 holds 2.0 ms, 5 holds 1.0 ms)"
+    ]
+   },
+   "describe": "CPMG: 500 echoes at tE 130.048 us, f_TX 18.293246 MHz (+1246 Hz from f0), 4 scans (pap)\nfirst echo 11.048 mV, noise 0.2448 mV rms per echo (SNR 45.1), phased by -2.4 deg\nT2 fit: A = 0.01063 +- 3.9e-05, T = 21.92 +- 0.12 ms (500 points, residual rms 0.000239)\npulse check: 4 of 4 scans as programmed",
+   "t2_fit_s": 0.021922047060413334,
+   "t2_err_s": 0.00011601580411210803,
+   "t2_programmed_s": 0.02,
+   "amplitude_fit_v": 0.010632182909855379,
+   "noise_v": 0.00024481360834794594,
+   "snr": 45.12669646778159,
+   "phase_deg": -2.427182488113152,
+   "reference_deg": [
+    -126.4919606094109,
+    -170.40973816748277,
+    -179.19811536224472,
+    -170.45194499025607
+   ],
+   "attempts": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "streams_ok": true,
+   "pulse_check_ok": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "pulse_check_problems": [
+    [],
+    [],
+    [],
+    []
+   ],
+   "muted_90_db": [
+    NaN,
+    NaN,
+    NaN,
+    NaN
+   ],
+   "pulse_rows_scan0": [
+    {
+     "kind": "90",
+     "period": 0,
+     "centre_s": 3.2512e-05,
+     "centre_err_s": 6.571735639059138e-08,
+     "amplitude_v": 0.20877720736666933,
+     "amplitude_ratio": 1.0,
+     "phase_err_deg": -0.13886989140992573
+    },
+    {
+     "kind": "180",
+     "period": 0,
+     "centre_s": 9.753999999999999e-05,
+     "centre_err_s": 7.15655180555814e-08,
+     "amplitude_v": 0.210145243731412,
+     "amplitude_ratio": 1.0,
+     "phase_err_deg": 0.04452181138109101
+    },
+    {
+     "kind": "180",
+     "period": 1,
+     "centre_s": 0.00022758799999999998,
+     "centre_err_s": 7.40510954485912e-08,
+     "amplitude_v": 0.20999234806407577,
+     "amplitude_ratio": 0.9992724286087976,
+     "phase_err_deg": -0.03927449158922434
+    },
+    {
+     "kind": "180",
+     "period": 2,
+     "centre_s": 0.00035763600000000004,
+     "centre_err_s": 6.643633081068441e-08,
+     "amplitude_v": 0.2102134531194513,
+     "amplitude_ratio": 1.0003245821167692,
+     "phase_err_deg": -0.05325192131505429
+    },
+    {
+     "kind": "180",
+     "period": 3,
+     "centre_s": 0.000487684,
+     "centre_err_s": 5.823451192999481e-08,
+     "amplitude_v": 0.21056863611394705,
+     "amplitude_ratio": 1.0020147607198582,
+     "phase_err_deg": -0.031650607590072176
+    },
+    {
+     "kind": "180",
+     "period": 499,
+     "centre_s": 0.06499149200000001,
+     "centre_err_s": 7.113697554628207e-08,
+     "amplitude_v": 0.21064652096141465,
+     "amplitude_ratio": 1.0023853846087678,
+     "phase_err_deg": 0.08428035051522206
+    }
+   ],
+   "max_phase_err_deg": 0.39479236931497297,
+   "max_centre_err_ns": 88.03698901371608,
+   "echoes_first10_v": [
+    0.011047629395100117,
+    0.0107583210558247,
+    0.010247963679807105,
+    0.010758971641132667,
+    0.010521729780437153,
+    0.010556854809836723,
+    0.010431890985577369,
+    0.010078584599099688,
+    0.010423466673384528,
+    0.010273047915910957
+   ],
+   "residual_rms_over_noise": 0.9752048991428889,
+   "fit_with_offset": {
+    "t2_s": 0.02057039238873315,
+    "t2_err_s": 0.0002508438605820473,
+    "offset_v": 0.00022324807538135917,
+    "offset_err_v": 3.788845035806335e-05,
+    "amplitude_v": 0.010538698335370406,
+    "chi2_reduced": 0.8939247292073224
+   },
+   "offset_in_gate_units": 0.0010591823974697376
+  }
+ },
+ "tr": {
+  "divider": 7,
+  "bit_rate_hz": 17857142.85714286,
+  "samples": 16384,
+  "span_s": 0.000917504,
+  "state": 2,
+  "dio_before": {
+   "AD3_SPI_CS": 1,
+   "AD3_SPI_SCLK": 0,
+   "AD3_SPI_SDI": 0,
+   "AD3_GRAD_EN": 0,
+   "AD3_IDLE_CLAMP": 0,
+   "AD3_TR_GATE": 1
+  },
+  "dio_armed": {
+   "AD3_SPI_CS": 1,
+   "AD3_SPI_SCLK": 0,
+   "AD3_SPI_SDI": 0,
+   "AD3_GRAD_EN": 0,
+   "AD3_IDLE_CLAMP": 0,
+   "AD3_TR_GATE": 1
+  },
+  "dio_after": {
+   "AD3_SPI_CS": 1,
+   "AD3_SPI_SCLK": 0,
+   "AD3_SPI_SDI": 0,
+   "AD3_GRAD_EN": 0,
+   "AD3_IDLE_CLAMP": 0,
+   "AD3_TR_GATE": 1
+  },
+  "frames_seen": [
+   {
+    "cs_rise_s": 7.0392e-05,
+    "word": 259
+   },
+   {
+    "cs_rise_s": 7.9352e-05,
+    "word": 268
+   },
+   {
+    "cs_rise_s": 0.00017040799999999999,
+    "word": 259
+   },
+   {
+    "cs_rise_s": 0.00017936799999999998,
+    "word": 268
+   },
+   {
+    "cs_rise_s": 0.00027042399999999996,
+    "word": 259
+   },
+   {
+    "cs_rise_s": 0.000279384,
+    "word": 268
+   },
+   {
+    "cs_rise_s": 0.00037044,
+    "word": 259
+   },
+   {
+    "cs_rise_s": 0.00037939999999999995,
+    "word": 268
+   },
+   {
+    "cs_rise_s": 0.00047045599999999996,
+    "word": 259
+   },
+   {
+    "cs_rise_s": 0.000479416,
+    "word": 268
+   },
+   {
+    "cs_rise_s": 0.0005704719999999999,
+    "word": 259
+   },
+   {
+    "cs_rise_s": 0.000579432,
+    "word": 268
+   },
+   {
+    "cs_rise_s": 0.000670488,
+    "word": 259
+   },
+   {
+    "cs_rise_s": 0.0006794479999999999,
+    "word": 268
+   },
+   {
+    "cs_rise_s": 0.000770504,
+    "word": 259
+   },
+   {
+    "cs_rise_s": 0.000779464,
+    "word": 268
+   },
+   {
+    "cs_rise_s": 0.00087052,
+    "word": 259
+   },
+   {
+    "cs_rise_s": 0.00087948,
+    "word": 268
+   }
+  ],
+  "frames_programmed": [
+   {
+    "cs_rise_s": 7.028e-05,
+    "word": 259
+   },
+   {
+    "cs_rise_s": 7.924e-05,
+    "word": 268
+   }
+  ],
+  "tr_gate_edges_s": [
+   1.12e-07,
+   7.0392e-05,
+   8.086399999999999e-05,
+   0.00017040799999999999,
+   0.00018088,
+   0.00027042399999999996,
+   0.000280896,
+   0.00037044,
+   0.00038091199999999996,
+   0.00047045599999999996,
+   0.000480928,
+   0.0005704719999999999,
+   0.000580944,
+   0.000670488,
+   0.00068096,
+   0.000770504,
+   0.000780976,
+   0.00087052,
+   0.0008809919999999999
+  ],
+  "tr_gate_first": 1,
+  "tr_gate_programmed_s": [
+   7.028e-05,
+   8.075199999999999e-05
+  ],
+  "pulse_180_s": [
+   7.1312e-05,
+   7.8712e-05
+  ],
+  "grad_lines_low_throughout": true,
+  "frame_offset_s": [
+   1.1200000000000164e-07,
+   1.1200000000000164e-07
+  ],
+  "frames_match": [
+   true,
+   true
+  ]
+ },
+ "long_config5": {
+  "error": "no whole stream in 9 attempts: stream not whole: 2302 samples reported corrupted; 16384 samples missing without a report (0.25 FIFO pages) (received 4423004 of 4439388)"
+ }
+}

@@ -1,0 +1,163 @@
+{
+ "bom": [],
+ "bound": {
+  "cad": "cad",
+  "checks": "checks",
+  "drawing": "drawing",
+  "source": "source"
+ },
+ "cell": "system_base",
+ "library": "nmr_v1",
+ "note": "Carries the AD3, the AFE board, the probe and the magnet holder (its inserts take the holder's feet).",
+ "pending": [],
+ "views": {
+  "cad": {
+   "files": [
+    {
+     "bytes": 40966612,
+     "commit": "6e04772 2026-10-22",
+     "md5": "facf382764620afa63e3a68ac088159b",
+     "origin": "base/out/base_tile_A.step",
+     "path": "nmr_v1/system_base/cad/base/out/base_tile_A.step"
+    },
+    {
+     "bytes": 2987884,
+     "commit": "6e04772 2026-10-22",
+     "md5": "2fc0c0eb8d132a0f5b33ffff43d39c9f",
+     "origin": "base/out/base_tile_A.stl",
+     "path": "nmr_v1/system_base/cad/base/out/base_tile_A.stl"
+    },
+    {
+     "bytes": 23358258,
+     "commit": "6e04772 2026-10-22",
+     "md5": "40eda6a8ddef998009b486419f2eb95d",
+     "origin": "base/out/base_tile_B.step",
+     "path": "nmr_v1/system_base/cad/base/out/base_tile_B.step"
+    },
+    {
+     "bytes": 2536484,
+     "commit": "6e04772 2026-10-22",
+     "md5": "f7e8f0871cdf142b60021ed5ef960932",
+     "origin": "base/out/base_tile_B.stl",
+     "path": "nmr_v1/system_base/cad/base/out/base_tile_B.stl"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the two SLA tiles (JLC3DP), as exported 2026-10-22"
+   },
+   "type": "cad"
+  },
+  "checks": {
+   "files": [
+    {
+     "bytes": 10280,
+     "commit": "6e04772 2026-10-22",
+     "md5": "9e7ab405b6ec6f2c099d5b6f0473d188",
+     "origin": "results/base_fit.json",
+     "path": "nmr_v1/system_base/checks/results/base_fit.json"
+    },
+    {
+     "bytes": 8649,
+     "commit": "generated",
+     "md5": "e2defea9e55002541845ac2a634f8c7d",
+     "origin": "base/check_fit.py, run 2026-11-01",
+     "path": "nmr_v1/system_base/checks/check_fit/base_check_fit.py.log"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the base's fit checks"
+   },
+   "type": "checks"
+  },
+  "drawing": {
+   "files": [
+    {
+     "bytes": 50102,
+     "commit": "6e04772 2026-10-22",
+     "md5": "3aac1d38734a06f8aa305b8091b91212",
+     "origin": "base/out/base_tile_A_inserts.pdf",
+     "path": "nmr_v1/system_base/drawing/base/out/base_tile_A_inserts.pdf"
+    },
+    {
+     "bytes": 117943,
+     "commit": "6e04772 2026-10-22",
+     "md5": "3e62709687e6d42b28e64fdf6363b145",
+     "origin": "base/out/base_tile_A_inserts.png",
+     "path": "nmr_v1/system_base/drawing/base/out/base_tile_A_inserts.png"
+    },
+    {
+     "bytes": 47818,
+     "commit": "6e04772 2026-10-22",
+     "md5": "25f0d1ce52cbcef7243fb085de01aa9f",
+     "origin": "base/out/base_tile_B_inserts.pdf",
+     "path": "nmr_v1/system_base/drawing/base/out/base_tile_B_inserts.pdf"
+    },
+    {
+     "bytes": 134887,
+     "commit": "ea7b34a 2026-10-21",
+     "md5": "19325f7a3d3e9d88f0a5549b952d1862",
+     "origin": "base/out/base_tile_B_inserts.png",
+     "path": "nmr_v1/system_base/drawing/base/out/base_tile_B_inserts.png"
+    },
+    {
+     "bytes": 240265,
+     "commit": "ea7b34a 2026-10-21",
+     "md5": "bfc9de5d23ad7320c74d17ba5a57feab",
+     "origin": "results/base_layout.png",
+     "path": "nmr_v1/system_base/drawing/results/base_layout.png"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "insert drawings for the print order, layout"
+   },
+   "type": "drawing"
+  },
+  "source": {
+   "files": [
+    {
+     "bytes": 16504,
+     "commit": "6e04772 2026-10-22",
+     "md5": "c7274bd9cb2656f68fc852d1ed5ee172",
+     "origin": "base/build_base.py",
+     "path": "nmr_v1/system_base/source/base/build_base.py"
+    },
+    {
+     "bytes": 10698,
+     "commit": "ea7b34a 2026-10-21",
+     "md5": "33143377c2c12acc8f614f35482adba2",
+     "origin": "base/check_fit.py",
+     "path": "nmr_v1/system_base/source/base/check_fit.py"
+    },
+    {
+     "bytes": 17250,
+     "commit": "ea7b34a 2026-10-21",
+     "md5": "682067e584ba9ea09f3a7fedaf942b31",
+     "origin": "base/geometry.py",
+     "path": "nmr_v1/system_base/source/base/geometry.py"
+    },
+    {
+     "bytes": 6284,
+     "commit": "ea7b34a 2026-10-21",
+     "md5": "41cad7a57b8348b37a97b18bf3167a41",
+     "origin": "base/insert_drawing.py",
+     "path": "nmr_v1/system_base/source/base/insert_drawing.py"
+    },
+    {
+     "bytes": 10899,
+     "commit": "ea7b34a 2026-10-21",
+     "md5": "5a4186fe9a1889885bbefae49a0c50cd",
+     "origin": "base/render_base.py",
+     "path": "nmr_v1/system_base/source/base/render_base.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the two-tile printed base plate"
+   },
+   "type": "source"
+  }
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "bom": [],
+ "bound": {
+  "cad": "cad",
+  "checks": "checks",
+  "drawing": "drawing",
+  "source": "source"
+ },
+ "cell": "magnet_holder",
+ "library": "nmr_v2",
+ "note": "Its pocket radii are asserted equal to the field model's; its NTC hole to the thermostat model's best site.",
+ "pending": [],
+ "views": {
+  "cad": {
+   "files": [
+    {
+     "bytes": 425539,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "c5d23c3e046c16ba3cc20c724f177d5a",
+     "origin": "magnet_holder/out/rev4_body.step",
+     "path": "nmr_v2/magnet_holder/cad/magnet_holder/out/rev4_body.step"
+    },
+    {
+     "bytes": 799684,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "0f7e2806662252d20dadf7bcd1b15df8",
+     "origin": "magnet_holder/out/rev4_body.stl",
+     "path": "nmr_v2/magnet_holder/cad/magnet_holder/out/rev4_body.stl"
+    },
+    {
+     "bytes": 347635,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "0a83f433606877ced82db167b0797b07",
+     "origin": "magnet_holder/out/rev4_plate_far.step",
+     "path": "nmr_v2/magnet_holder/cad/magnet_holder/out/rev4_plate_far.step"
+    },
+    {
+     "bytes": 331484,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "ac249fabb0f3229dfbdac08c8efad854",
+     "origin": "magnet_holder/out/rev4_plate_far.stl",
+     "path": "nmr_v2/magnet_holder/cad/magnet_holder/out/rev4_plate_far.stl"
+    },
+    {
+     "bytes": 379401,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "4d584b717f6f9b226b8f6db7671c7a02",
+     "origin": "magnet_holder/out/rev4_plate_near.step",
+     "path": "nmr_v2/magnet_holder/cad/magnet_holder/out/rev4_plate_near.step"
+    },
+    {
+     "bytes": 295284,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "dbb7c967adf7601e02a07c3681c2879b",
+     "origin": "magnet_holder/out/rev4_plate_near.stl",
+     "path": "nmr_v2/magnet_holder/cad/magnet_holder/out/rev4_plate_near.stl"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the wire-EDM aluminium body and the two printed PA12 end plates"
+   },
+   "type": "cad"
+  },
+  "checks": {
+   "files": [
+    {
+     "bytes": 16923,
+     "commit": "generated",
+     "md5": "df3a2c0a6a310e273c360be77d50cd4b",
+     "origin": "magnet_holder/check_fit_rev4.py, run 2026-11-01",
+     "path": "nmr_v2/magnet_holder/checks/check_fit/magnet_holder_check_fit_rev4.py.log"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "167 checks, all passing: placement against the field model, seats, webs, clamps, feet, the thermostat's hole, the gradient stack's envelope, and the checks that must fail"
+   },
+   "type": "checks"
+  },
+  "drawing": {
+   "files": [
+    {
+     "bytes": 360004,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "766082fc5935f199d7ef1ed4be449c7b",
+     "origin": "results/magnet_holder_rev4_views.png",
+     "path": "nmr_v2/magnet_holder/drawing/results/magnet_holder_rev4_views.png"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "views and sections"
+   },
+   "type": "drawing"
+  },
+  "source": {
+   "files": [
+    {
+     "bytes": 17143,
+     "commit": "90c58a2 2026-11-01",
+     "md5": "dac9a17eb94b88399bd1fbabe1cde55c",
+     "origin": "magnet_holder/geometry_rev4.py",
+     "path": "nmr_v2/magnet_holder/source/magnet_holder/geometry_rev4.py"
+    },
+    {
+     "bytes": 9570,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "b3db3d0eb98bbb4d18dbc75dab96e3e6",
+     "origin": "magnet_holder/build_holder_rev4.py",
+     "path": "nmr_v2/magnet_holder/source/magnet_holder/build_holder_rev4.py"
+    },
+    {
+     "bytes": 17019,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "b4d429f8301205d04d659eb424a862ed",
+     "origin": "magnet_holder/check_fit_rev4.py",
+     "path": "nmr_v2/magnet_holder/source/magnet_holder/check_fit_rev4.py"
+    },
+    {
+     "bytes": 8471,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "da093209e0971760fe9274f877de8e12",
+     "origin": "magnet_holder/render_holder_rev4.py",
+     "path": "nmr_v2/magnet_holder/source/magnet_holder/render_holder_rev4.py"
+    },
+    {
+     "bytes": 10033,
+     "commit": "ea7b34a 2026-10-21",
+     "md5": "f8999bb827ba61d770fa055a2a22a621",
+     "origin": "magnet_holder/geometry.py",
+     "path": "nmr_v2/magnet_holder/source/magnet_holder/geometry.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "geometry_rev4.py holds every dimension; build_holder_rev4.py (build123d) writes the three parts"
+   },
+   "type": "source"
+  }
+ }
+}

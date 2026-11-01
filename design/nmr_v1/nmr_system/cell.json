@@ -1,0 +1,109 @@
+{
+ "bom": [
+  "nmr_v1/halbach_magnet",
+  "nmr_v1/magnet_holder",
+  "nmr_v1/system_base",
+  "nmr_v1/afe_board",
+  "nmr_v1/probe_main",
+  "nmr_v1/probe_aux_top",
+  "nmr_v1/firmware"
+ ],
+ "bound": {
+  "doc": "doc",
+  "procurement": "procurement"
+ },
+ "cell": "nmr_system",
+ "library": "nmr_v1",
+ "note": "The fabricated system.  Bought, not designed: the Analog Discovery 3, the bars, the 2929SQ coil.",
+ "pending": [],
+ "views": {
+  "doc": {
+   "files": [
+    {
+     "bytes": 11803,
+     "commit": "41f68f4 2026-10-19",
+     "md5": "e30f16697e3c1b1edd2d04c3b5f0b265",
+     "origin": "docs/AD3_NMR_Feasibility_Analysis.md",
+     "path": "nmr_v1/nmr_system/doc/docs/AD3_NMR_Feasibility_Analysis.md"
+    },
+    {
+     "bytes": 222633,
+     "commit": "6e04772 2026-10-22",
+     "md5": "76b36cca71965c777d2bee9e3ee04036",
+     "origin": "docs/Minimal_RF_Frontend_Analysis.md",
+     "path": "nmr_v1/nmr_system/doc/docs/Minimal_RF_Frontend_Analysis.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "why the system is built this way"
+   },
+   "type": "doc"
+  },
+  "procurement": {
+   "files": [
+    {
+     "bytes": 1177,
+     "commit": "bbeee5b 2026-10-31",
+     "md5": "bd521b00e2d60a990fae614643d6061f",
+     "origin": "kicad/carts/digikey_cart.csv",
+     "path": "nmr_v1/nmr_system/procurement/kicad/carts/digikey_cart.csv"
+    },
+    {
+     "bytes": 883,
+     "commit": "bbeee5b 2026-10-31",
+     "md5": "517ab3f74e28209694606f1788e5806e",
+     "origin": "kicad/carts/digikey_quickadd.txt",
+     "path": "nmr_v1/nmr_system/procurement/kicad/carts/digikey_quickadd.txt"
+    },
+    {
+     "bytes": 737,
+     "commit": "7087424 2026-10-31",
+     "md5": "73da6411c9d37d012a84e3403b5a7ec6",
+     "origin": "kicad/carts/direct_orders.csv",
+     "path": "nmr_v1/nmr_system/procurement/kicad/carts/direct_orders.csv"
+    },
+    {
+     "bytes": 14216,
+     "commit": "7087424 2026-10-31",
+     "md5": "65c61b44b45f54b51160a62de8ec9883",
+     "origin": "kicad/hand_parts.csv",
+     "path": "nmr_v1/nmr_system/procurement/kicad/hand_parts.csv"
+    },
+    {
+     "bytes": 89105,
+     "commit": "1e33500 2026-10-21",
+     "md5": "39a679a15fd29153a022b5e76b5d5d9b",
+     "origin": "kicad/lcsc_choices.json",
+     "path": "nmr_v1/nmr_system/procurement/kicad/lcsc_choices.json"
+    },
+    {
+     "bytes": 7747,
+     "commit": "1e33500 2026-10-21",
+     "md5": "2de8e5bdb9695b693c6ab54a3c0ae574",
+     "origin": "kicad/lcsc_choices.md",
+     "path": "nmr_v1/nmr_system/procurement/kicad/lcsc_choices.md"
+    },
+    {
+     "bytes": 13065,
+     "commit": "1e33500 2026-10-21",
+     "md5": "1b99c9fb62027a504eba8add3d6f5d08",
+     "origin": "kicad/parts_catalog.json",
+     "path": "nmr_v1/nmr_system/procurement/kicad/parts_catalog.json"
+    },
+    {
+     "bytes": 18758,
+     "commit": "7087424 2026-10-31",
+     "md5": "b6f3dcd5e2cc86dc5c601fad2b1c9bbe",
+     "origin": "kicad/sourcing.json",
+     "path": "nmr_v1/nmr_system/procurement/kicad/sourcing.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "parts JLCPCB placed, the parts it would not (with sources), and the carts"
+   },
+   "type": "procurement"
+  }
+ }
+}
