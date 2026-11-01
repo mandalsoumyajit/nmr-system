@@ -70,6 +70,7 @@ x 4.49 A = 0.40 T/m, which spreads 85 kHz across 5 mm.
 | `magnet_holder/plot_long_rods.py` | `results/magnet_long_rods_maps.png` | Field maps, four bars against eight |
 | `magnet_holder/model_octet_forces.py` | `results/magnet_octet_forces.json` | Forces and torques on each bar: full ring, while filling, sliding in, split halves |
 | `magnet_holder/model_octet_thermal.py` | `results/magnet_octet_thermal.json` | Thermal expansion, heat from the bore (aluminium against PA12), clamp and bond mismatch |
+| `gradients/model_gradient_study.py` | `results/gradient_study.json` | A 3D gradient set: board stacks in the bore or a plus-shaped slot, wires checked, built-in shield (docs/Gradient_Set_3D.md) |
 | `magnet_holder/model_octet_thermostat.py` | `results/magnet_octet_thermostat.json`, `.png` | Thermostat: cooling and headroom, heater layout, sensor site, four sensors, PI and MPC on an identified model over a day |
 | `magnet_holder/geometry_rev4.py`, `build_holder_rev4.py` | `magnet_holder/out/rev4_*.step`, `.stl` | The rev-4 holder: aluminium body, two PA12 end plates |
 | `magnet_holder/check_fit_rev4.py` | (exit status) | 149 checks on the rev-4 holder |
@@ -251,9 +252,9 @@ radial and +3,637 ppm for 1 degree (`results/magnet_long_rods.json`).
 * **An aluminium holder** brings two problems:
   * **Eddy currents.** A closed metal ring round the bore is a shorted turn for the RF solenoid,
     whose axis is the bore's.  Slit the holder lengthwise so it is not a closed loop (section 12).
-    The z gradient (dBx/dz) puts no net flux through that ring, so the slit does not stop the
-    gradient's own eddy currents.  Those flow in local loops in the bore wall, and are to be
-    measured once the holder exists.
+    The probe's four-wire gradient (dBx/dx, its wires along the bore) puts no net flux through that
+    ring, so the slit does not stop the gradient's own eddy currents.  Those flow in local loops in
+    the bore wall, and are to be measured once the holder exists.
   * **Coil loading.** At 20 MHz aluminium's skin depth is about 18 um, so a metal bore wall near the
     coil acts as a shield and lowers the coil's inductance and Q.  Keep the metal several mm from
     the coil, or line the bore with plastic.
@@ -405,8 +406,10 @@ ring).  The two optimisation scripts take tens of minutes each; the others take 
      pocket walls that carry them).
 4. **RF retune to about 20.3 MHz.**  Rev 2's coil and match were designed for 20.17 MHz and rev 3
    retuned them to 18.29 MHz.
-5. **x and y gradient coils** for 3D imaging: whether they fit between the 5.5 mm bore and the bars
-   (7.8-8.5 mm from the axis), or need a larger bore.
+5. **dBx/dy and dBx/dz gradients** for imaging with a slice: they do not fit the 11 mm bore (8 and
+   0.8 mT/m per A).  A laminated board stack in a plus-shaped slot between the pockets makes all three,
+   with a shield built in (docs/Gradient_Set_3D.md).  Open: the stack's layer allocation, the slot in
+   the holder, three gradient drivers, and the RF coupling.
 6. **Split halves (optional)**: 16 one-inch N45 bars would allow the 0.08 mm-gap axial shim
    (340 ppm).  Buy them rather than cutting 2" bars; NdFeB machining dust is flammable and the
    cut face is unplated.
