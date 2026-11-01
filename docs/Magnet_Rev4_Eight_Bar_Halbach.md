@@ -74,6 +74,7 @@ x 4.49 A = 0.40 T/m, which spreads 85 kHz across 5 mm.
 | `magnet_holder/model_octet_thermal.py` | `results/magnet_octet_thermal.json` | Thermal expansion, heat from the slot (aluminium against PA12), clamp and bond mismatch |
 | `gradients/model_gradient_study.py` | `results/gradient_study.json` | A 3D gradient set: board stacks in the bore or a plus-shaped slot, wires checked, built-in shield (docs/Gradient_Set_3D.md) |
 | `gradients/model_gradient_stack.py` | `results/gradient_stack.json` | The gradient stack layer by layer: which copper carries which gradient, its eddy currents, power at need |
+| `gradients/cut_stack_traces.py` | `results/gradient_traces.json`, `.png` | The stack's windings cut into PCB traces, design-rule checked, Biot-Savart |
 | `magnet_holder/model_octet_thermostat.py` | `results/magnet_octet_thermostat.json`, `.png` | Thermostat: cooling and headroom, heater layout, sensor site, four sensors, PI and MPC on an identified model over a day |
 | `magnet_holder/geometry_rev4.py`, `build_holder_rev4.py` | `magnet_holder/out/rev4_*.step`, `.stl` | The rev-4 holder: aluminium body, two PA12 end plates |
 | `magnet_holder/check_fit_rev4.py` | (exit status) | 167 checks on the rev-4 holder |

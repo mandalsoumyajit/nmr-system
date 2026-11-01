@@ -255,12 +255,13 @@ def biot_savart(P, loops, I=1.0):
     return B
 
 
-def contour_loops(pl, c, I, nx=401, nz=1201):
-    """A Plane's stream function cut into wire loops one current step I apart, each oriented along J."""
+def contour_loops(pl, c, I, nx=401, nz=1201, phase=0.5):
+    """A Plane's stream function cut into wire loops one current step I apart, each oriented along J;
+    the first loop on each side of zero at phase * I."""
     import contourpy
     x, z, psi, gu, gz = pl.psi_grad(c, nx=nx, nz=nz)
     lo, hi = psi.min(), psi.max()
-    levels = list(np.arange(I / 2, hi, I)) + list(-np.arange(I / 2, -lo, I))
+    levels = list(np.arange(phase * I, hi, I)) + list(-np.arange(phase * I, -lo, I))
     gen = contourpy.contour_generator(z, x, psi)
     s = 1.0 if pl.normal == 1 else -1.0
     out = []

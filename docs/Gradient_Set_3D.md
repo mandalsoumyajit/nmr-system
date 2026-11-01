@@ -3,10 +3,10 @@
 ![The rev-4 ring with its plus-shaped slot and the laminated gradient stack](../results/gradient_plus_slot.png)
 
 *Left: the section at z = 0.  Black: the plus slot, 0.9 mm from every pocket; blue dashed: rev 3's
-11 mm bore.  Cream: the two wide boards each side of the coil, their copper layers coloured by the
-gradient that owns them (allocation T1: purple Gz, green Gx, blue Gy); grey: window boards beside the
-coil; dotted: the pin rows that allocation T2 adds for Gz.  Right: the long section at x = 0, and a
-window board in plan.*
+11 mm bore.  Cream: the wide boards each side of the coil (board 1 with the coil, boards 2x and 2y),
+their copper layers coloured by the gradient that owns them (allocation T4: purple Gz, green Gx, blue
+Gy, grey the lead layer); grey: window boards beside the coil; dotted: the pin rows that allocation T2
+would add for Gz.  Right: the long section at x = 0, and a window board in plan.*
 
 Imaging in 2D with a slice needs three gradients: two across the bore (phase and frequency) and one
 along it (slice select).  Today's probe carries one: the four-wire set on the probe boards' inner
@@ -17,14 +17,16 @@ magnet, and what the aluminium holder's eddy currents then do.
 **Result.**
 * Not in rev 3's 11 mm bore.  There, a pair of board layers makes dBx/dy at 8 mT/m per A and dBx/dz
   at 0.8.
-* It can in a plus-shaped slot that uses the room between the pockets.  The stack is two whole wide
-  boards over the coil and two under it, 16.8 mm of copper across, in the slot's arms along x: seven
-  gradient layers each side, no pins.  Each layer belongs to one gradient (allocation T1):
-  * dBx/dz (slice): 134 mT/m per A on two layers;
-  * dBx/dx (readout): 518 on three;
-  * dBx/dy (phase): 263 on two.
-  At the 4.49 A cap that is a 1 mm slice, 32 readout pixels and 32 phase steps in 0.3 ms at once,
-  each with room to spare.
+* It can in a plus-shaped slot that uses the room between the pockets.  The stack is whole wide
+  boards over the coil and under it, 16.8 mm of copper across, in the slot's arms along x, no pins.
+  Each gradient owns two adjacent layers of one board (allocation T4), so a via at each lobe's centre
+  joins them without a crossover.  Cut into 0.20 mm traces that pass a board house's spacing rules
+  (section 7) and checked by Biot-Savart:
+  * dBx/dz (slice): 131 mT/m per A;
+  * dBx/dx (readout): 325;
+  * dBx/dy (phase): 248;
+  each within 5 % over the water.  At the 4.49 A cap that is a 1 mm slice, 32 readout pixels and 32
+  phase steps in 0.3 ms at once.
 * Unshielded, the aluminium's eddy currents oppose each gradient at switch-on by 7 % (Gz), 29 % (Gx)
   and 19 % (Gy), which pre-emphasis corrects as they decay.  What no linear correction reaches is
   0.8-2.4 % of the gradient across the water.
@@ -34,7 +36,9 @@ magnet, and what the aluminium holder's eddy currents then do.
 Scripts: `gradients/targetfield.py` (the solver), `gradients/model_gradient_study.py`
 (`results/gradient_study.json`: surfaces one at a time, wires, shields),
 `gradients/model_gradient_stack.py` (`results/gradient_stack.json`: the stack, layer by layer, and
-its eddy currents), `gradients/draw_plus_slot.py` (the figure).
+its eddy currents), `gradients/cut_stack_traces.py` (`results/gradient_traces.json`, `.png`: the
+windings cut into traces, design-rule checked, Biot-Savart), `gradients/draw_plus_slot.py` (the
+figure).
 
 ## 1. Frame and what the gradients must do
 
@@ -184,9 +188,9 @@ and below:
 
 | Board | Where | Copper |
 |---|---|---|
-| Window boards | \|y\| < 3.66 mm, beside the coil; a coil window and a tube slot from the far end | none (T1), or Gz pin rows (T2) |
+| Window boards | \|y\| < 3.66 mm, beside the coil; a coil window and a tube slot from the far end | none, or Gz pin rows (T2) |
 | Wide board 1, 0.6 mm 4-layer | y 3.66-4.26, +-8.70 mm wide | the coil and its match (3.68); 3.88, 4.08, 4.26 |
-| Wide board 2, 0.57 mm 4-layer | y 4.28-4.85 | 4.29, 4.48, 4.66, 4.85 (0.256 mm under the x-arms' roof) |
+| Wide board 2 (T1-T3, 4-layer), or 2x and 2y (T4, 2-layer each) | y 4.28-4.85 | 4.29, 4.48, 4.66, 4.85 (0.256 mm under the x-arms' roof) |
 
 Each layer, alone, in mT/m per A (`survey`):
 
@@ -210,15 +214,18 @@ at switch-on:
 | T2 Gx | 4.29, 4.48 | 338 | 2.16 ohm | 9.2 uH | 1.92 A, 7.9 W | -29 % | 0.8 % |
 | T3 Gx | 4.26, 4.29, 4.48, 4.66 | 650 | 4.07 ohm | 36 uH | 1.00 A, 4.1 W | -30 % | 0.8 % |
 | T3 Gy | 4.85 | 134 | 1.10 ohm | 1.7 uH | 1.87 A, 3.9 W | -21 % | 1.6 % |
+| **T4 Gz** | 3.88, 4.08 | **134** | 2.07 ohm | 4.9 uH | 3.0 A, 18.9 W | -7 % | 2.4 % |
+| **T4 Gx** | 4.29, 4.48 | **338** | 2.16 ohm | 9.2 uH | 1.92 A, 7.9 W | -29 % | 0.8 % |
+| **T4 Gy** | 4.66, 4.85 | **263** | 1.93 ohm | 5.9 uH | 0.95 A, 1.8 W | -19 % | 1.5 % |
 
 "Eddy, own axis" opposes the gradient and decays: pre-emphasis.  "Uncorrectable" is what no linear
 field takes up, as a fraction of the gradient across the water.  The eddy currents put no shift on B0
 (under 0.2 Hz/A) and almost nothing on the other axes (under 1.4 %).  The check leaves 12-21 % of the
 windings' long-lived Bn on the offset mesh.
 
-* **Recommended: T1.**  At the cap it gives 1.5 times the slice gradient needed, 3.6 times 16
-  pixels' readout (1.8 times 32 pixels') and 4.7 times the phase gradient, with two wide-board
-  designs and no pins.
+* **Recommended: T4.**  Each gradient on two adjacent layers of one board, 4.26 left free for leads.
+  It is the allocation a board can carry without crossovers (below).  T1 gives Gx a third layer, 4.26,
+  on the other board, where no via can reach it.
 * **Power.**  The readout runs longest.  At 16 pixels it takes 5.1 W while on; a 5 ms readout every
   100 ms averages 0.26 W.  The slice gradient takes 18.9 W while on, but for a few ms per scan:
   3 ms in 100 averages 0.57 W.  Both sit inside the thermostat's 1.6 W of headroom
@@ -238,11 +245,57 @@ windings' long-lived Bn on the offset mesh.
   nothing, so the y-arms carry no gradient.
 * **Lorentz load.**  At 3 A in 0.39 T, about 1.2 N per metre of trace, which the slot takes.
 
+### Traces
+
+`cut_stack_traces.py` turns T4's sheets into copper and checks it: 0.20 mm traces of 1 oz copper,
+0.127 mm (5 mil) clearance, 0.3 mm vias in 0.6 mm pads, copper inside the keep-in.
+* **Turns.**  Contours of the stream function one current step apart, the step that puts the busiest
+  layer's turns at the 0.35 mm pitch.
+* **Lobes and vias.**  A chain of nested turns is a lobe.  On the inner layer it spirals in to a via
+  at the point both layers' innermost turns are farthest from; on the outer layer it spirals out.
+  Each turn jogs to the next across a ray from the via, the same ray on both layers, so the jogs'
+  radial currents cancel.  The jog is opened far enough along the turn that two jogs keep a trace and
+  a clearance apart.
+* **Where the turns sit.**  Cut at the usual half step, Gz's few turns per lobe leave Bx 8.9 % off
+  over the water, though its sheet keeps 5 %.  A smoother sheet sheds turns and is worse (12 %).
+  What works is where each layer's first turn sits within the step: every pair of offsets from 0.3
+  to 0.7 is tried and the most efficient set of traces within 5 % is kept.
+* **What has no partner.**  Gz's inner layer has eight one-turn lobes near the water that the outer
+  layer does not; without them Gz is 7.6 % off.  Each is cut and both its ends go down through two
+  vias to 4.26.  Gx's two one-turn cores inside its spiral are dropped (4.2 % without them).  Thin or
+  crowded innermost turns are dropped too.
+
+| | Turns kept | Lobes | Traces | Linearity | At the cap (needs) | R, 0.20 mm | R, widened | At need |
+|---|---|---|---|---|---|---|---|---|
+| Gz | 44-48 of 52 per side | 4 pairs + 8 one-turn | **131 mT/m/A** | 4.4 % | 0.59 T/m (0.41) | 5.1 ohm | 2.1 ohm | 3.1 A, 20 W |
+| Gx | 19 of 23 | 1 pair | **325** | 4.2 % | 1.46 (0.65) | 5.1 | 1.9 | 2.0 A, 7.6 W |
+| Gy | 23 of 26 | 2 pairs | **248** | 4.8 % | 1.12 (0.25) | 3.8 | 1.6 | 1.0 A, 1.7 W |
+
+* **Design-rule check: no errors.**  Least gap 0.130 mm (Gz's inner layer), 0.146-0.175 mm on the
+  others; every via pad clear; copper inside the keep-in (Gz's outermost turn by 0.005 mm).
+* **Widened traces.**  0.20 mm traces leave copper unused where turns are sparse, and have two to
+  three times the sheet model's resistance.  Widened into the room each has (to 1 mm, keeping the
+  clearance), they come to the sheet's figure (Gz) or 12-15 % below it (Gx, Gy).
+* **Board 2 is two boards.**  A through via pierces every layer of its board, and on one 4-layer
+  board 8 of Gx's and Gy's vias would land on the other pair's copper.  So Gx and Gy each get a
+  2-layer board about 0.2 mm thick, or a 2-layer flex circuit; blind vias would also do.
+* **A warning, not an error: 32 vias over the RF coil.**  Gz's eight one-turn lobes sit above the
+  coil, and their through vias reach board 1's coil layer, 0.04 mm above the coil's top.  Tented
+  (covered by solder mask) and clear of the coil's pads at its ends, which are not modelled, they
+  are buildable; blind vias between 3.88 and 4.26 avoid the question.
+* **Current density.**  At need, Gz's 3.1 A in a 0.20 mm trace is 440 A/mm^2, heating it about 1 K
+  per ms of pulse before it sheds any, where the turns are dense and the traces stay 0.20 mm.
+  Gradient pulses last milliseconds.
+* **Not done: links and leads.**  Each lobe pair leaves two outer ends, each one-turn lobe two vias:
+  24 ends per side for Gz, 2 for Gx, 4 for Gy.  They are joined in series and led out to the near
+  end, on board 1's free 4.26 for Gz; Gx's and Gy's 2-layer boards have no free layer, so their
+  links must run where the outermost turns leave room.
+
 ## 8. Open
 
-* **Windings.**  Cut each layer's stream function into traces at 0.35 mm pitch and check the stack by
-  Biot-Savart, as section 5 did for single pairs; route the series connections between layers and
-  the leads out through the near end.
+* **Links and leads.**  Join each gradient's lobes in series and lead them to the near end (section
+  7, Traces), then check the whole circuit by Biot-Savart with them, and export the layers to the
+  board tool.
 * **The y-arms.**  The stack leaves them empty.  Closing them adds aluminium round the diagonal
   pockets; it would change the thermal section and the eddy surface, so it waits for the windings.
 * **Drivers.**  Three gradients need three waveforms.  The AD3 has one AWG free (W2).

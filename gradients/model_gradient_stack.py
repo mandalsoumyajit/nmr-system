@@ -91,6 +91,9 @@ ALLOCATIONS = {
     "T1": {"z": ["3.88", "4.08"], "x": ["4.26", "4.29", "4.48"], "y": ["4.66", "4.85"]},              # no pins
     "T2": {"z": ROWS + ["3.88", "4.08", "4.26"], "x": ["4.29", "4.48"], "y": ["4.66", "4.85"]},      # Gz pinned
     "T3": {"z": ["3.88", "4.08"], "x": ["4.26", "4.29", "4.48", "4.66"], "y": ["4.85"]},              # readout-heavy
+    # each gradient on two adjacent layers of one board, so a via at each lobe's centre joins them and
+    # no crossover is needed; 4.26 is left free for leads.  The one cut into traces (cut_stack_traces.py)
+    "T4": {"z": ["3.88", "4.08"], "x": ["4.29", "4.48"], "y": ["4.66", "4.85"]},
 }
 
 

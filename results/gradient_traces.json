@@ -1,0 +1,516 @@
+{
+ "rules": {
+  "trace_mm": 0.2,
+  "clearance_mm": 0.127,
+  "copper_um": 35.0,
+  "via_pad_mm": 0.6,
+  "via_drill_mm": 0.3,
+  "jog_gap_mm": 1.6,
+  "widest_trace_mm": 1.0,
+  "copper_keep_in_mm": [
+   8.40079491924311,
+   24.0
+  ]
+ },
+ "boards": {
+  "1": [
+   "3.68",
+   "3.88",
+   "4.08",
+   "4.26"
+  ],
+  "2x": [
+   "4.29",
+   "4.48"
+  ],
+  "2y": [
+   "4.66",
+   "4.85"
+  ]
+ },
+ "gradients": {
+  "Gz": {
+   "+y": {
+    "turns": 52,
+    "turns_kept": 48,
+    "turns_dropped": 4,
+    "lobe_pairs": 4,
+    "single_lobes_with_lead": 0,
+    "one_turn_lobes_with_two_vias": 8,
+    "outer_ends_to_link": 24,
+    "least_via_clearance_mm": 0.5562543622089818,
+    "no_ray": 0
+   },
+   "-y": {
+    "turns": 52,
+    "turns_kept": 44,
+    "turns_dropped": 8,
+    "lobe_pairs": 4,
+    "single_lobes_with_lead": 0,
+    "one_turn_lobes_with_two_vias": 8,
+    "outer_ends_to_link": 24,
+    "least_via_clearance_mm": 0.5564564590643337,
+    "no_ray": 0
+   },
+   "layers": [
+    "3.88",
+    "4.08"
+   ],
+   "linearity_target": 0.05,
+   "phases": [
+    0.3,
+    0.6
+   ],
+   "tried": [
+    {
+     "target": 0.05,
+     "phases": [
+      0.4,
+      0.4
+     ],
+     "eta_sheet": 134.44195894696693,
+     "linearity_closed": 0.03550076217605155,
+     "eta_traces": 132.73315502128867,
+     "linearity_traces": 0.09367869828341349
+    },
+    {
+     "target": 0.05,
+     "phases": [
+      0.3,
+      0.7
+     ],
+     "eta_sheet": 134.44195894696693,
+     "linearity_closed": 0.035893254237985645,
+     "eta_traces": 128.46114334661848,
+     "linearity_traces": 0.045916304048023535
+    },
+    {
+     "target": 0.05,
+     "phases": [
+      0.3,
+      0.6
+     ],
+     "eta_sheet": 134.44195894696693,
+     "linearity_closed": 0.03818483349542222,
+     "eta_traces": 130.98727429966277,
+     "linearity_traces": 0.044381398197804275
+    },
+    {
+     "target": 0.05,
+     "phases": [
+      0.4,
+      0.5
+     ],
+     "eta_sheet": 134.44195894696693,
+     "linearity_closed": 0.03990239326380599,
+     "eta_traces": 129.3980538933419,
+     "linearity_traces": 0.09931565913390464
+    }
+   ],
+   "turn_step_A_per_T_per_m": 7.438154039353653,
+   "eta_sheet_mT_per_m_per_A": 134.44195894696693,
+   "R_sheet_model_ohm": 2.0738728186126925,
+   "eta_closed_turns_mT_per_m_per_A": 135.7059619746559,
+   "linearity_closed_turns": 0.0381848334954227,
+   "eta_traces_mT_per_m_per_A": 130.98727429966277,
+   "linearity_traces": 0.044381398197804275,
+   "T_per_m_at_cap": 0.588132861605486,
+   "need_T_per_m": 0.4058969713203429,
+   "trace_length_m": 2.070759612207505,
+   "R_traces_0p20_ohm": 5.088152189995583,
+   "R_traces_widened_ohm": 2.085238189923129,
+   "A_at_need": 3.0987511839643482,
+   "W_at_need_0p20": 48.85775465155245,
+   "W_at_need_widened": 20.022996968060426,
+   "J_at_need_A_per_mm2": 442.6787405663355,
+   "adiabatic_K_per_ms_at_need": 0.9769822720027905,
+   "eddy_same_axis": -0.06994192313425077,
+   "eddy_cross_axes": 2.4407948464454367e-10,
+   "eddy_nonlinear": 0.024102603783375802,
+   "eddy_check_Bn_left": 0.11571700262739029
+  },
+  "Gx": {
+   "+y": {
+    "turns": 23,
+    "turns_kept": 19,
+    "turns_dropped": 4,
+    "lobe_pairs": 1,
+    "single_lobes_with_lead": 0,
+    "one_turn_lobes_with_two_vias": 0,
+    "outer_ends_to_link": 2,
+    "least_via_clearance_mm": 3.2215150530261565,
+    "no_ray": 0
+   },
+   "-y": {
+    "turns": 23,
+    "turns_kept": 19,
+    "turns_dropped": 4,
+    "lobe_pairs": 1,
+    "single_lobes_with_lead": 0,
+    "one_turn_lobes_with_two_vias": 0,
+    "outer_ends_to_link": 2,
+    "least_via_clearance_mm": 3.22151479466503,
+    "no_ray": 0
+   },
+   "layers": [
+    "4.29",
+    "4.48"
+   ],
+   "linearity_target": 0.05,
+   "phases": [
+    0.3,
+    0.6
+   ],
+   "tried": [
+    {
+     "target": 0.05,
+     "phases": [
+      0.7,
+      0.6
+     ],
+     "eta_sheet": 338.2378517131622,
+     "linearity_closed": 0.04260422773724991,
+     "eta_traces": 116.00743493158767,
+     "linearity_traces": 0.314710852516566
+    },
+    {
+     "target": 0.05,
+     "phases": [
+      0.3,
+      0.6
+     ],
+     "eta_sheet": 338.2378517131622,
+     "linearity_closed": 0.04262777166712894,
+     "eta_traces": 325.2253009634496,
+     "linearity_traces": 0.04174132197543239
+    },
+    {
+     "target": 0.05,
+     "phases": [
+      0.7,
+      0.5
+     ],
+     "eta_sheet": 338.2378517131622,
+     "linearity_closed": 0.042703870213322156,
+     "eta_traces": 152.8579036328554,
+     "linearity_traces": 0.17202227990595248
+    },
+    {
+     "target": 0.05,
+     "phases": [
+      0.3,
+      0.5
+     ],
+     "eta_sheet": 338.2378517131622,
+     "linearity_closed": 0.042726114037810715,
+     "eta_traces": 323.988577167748,
+     "linearity_traces": 0.04032046474589088
+    }
+   ],
+   "turn_step_A_per_T_per_m": 2.9564993833039,
+   "eta_sheet_mT_per_m_per_A": 338.2378517131622,
+   "R_sheet_model_ohm": 2.1554344018581064,
+   "eta_closed_turns_mT_per_m_per_A": 337.67664171906443,
+   "linearity_closed_turns": 0.04262777166712908,
+   "eta_traces_mT_per_m_per_A": 325.2253009634496,
+   "linearity_traces": 0.04174132197543239,
+   "T_per_m_at_cap": 1.460261601325889,
+   "need_T_per_m": 0.6494351541125486,
+   "trace_length_m": 2.0738014901954105,
+   "R_traces_0p20_ohm": 5.095626518765865,
+   "R_traces_widened_ohm": 1.9021849462205889,
+   "A_at_need": 1.9968777096636008,
+   "W_at_need_0p20": 20.318915649032366,
+   "W_at_need_widened": 7.585001634004414,
+   "J_at_need_A_per_mm2": 285.26824423765726,
+   "adiabatic_K_per_ms_at_need": 0.4057104649656502,
+   "eddy_same_axis": -0.29409516197745783,
+   "eddy_cross_axes": 0.01392683751917552,
+   "eddy_nonlinear": 0.008188746595992056,
+   "eddy_check_Bn_left": 0.2109712075325313
+  },
+  "Gy": {
+   "+y": {
+    "turns": 26,
+    "turns_kept": 23,
+    "turns_dropped": 3,
+    "lobe_pairs": 2,
+    "single_lobes_with_lead": 0,
+    "one_turn_lobes_with_two_vias": 0,
+    "outer_ends_to_link": 4,
+    "least_via_clearance_mm": 0.5517352271397994,
+    "no_ray": 0
+   },
+   "-y": {
+    "turns": 26,
+    "turns_kept": 23,
+    "turns_dropped": 3,
+    "lobe_pairs": 2,
+    "single_lobes_with_lead": 0,
+    "one_turn_lobes_with_two_vias": 0,
+    "outer_ends_to_link": 4,
+    "least_via_clearance_mm": 0.5517352271398089,
+    "no_ray": 0
+   },
+   "layers": [
+    "4.66",
+    "4.85"
+   ],
+   "linearity_target": 0.05,
+   "phases": [
+    0.6,
+    0.6
+   ],
+   "tried": [
+    {
+     "target": 0.05,
+     "phases": [
+      0.7,
+      0.7
+     ],
+     "eta_sheet": 262.89246803607665,
+     "linearity_closed": 0.038936554285224426,
+     "eta_traces": 243.89399737760218,
+     "linearity_traces": 0.03906911532188636
+    },
+    {
+     "target": 0.05,
+     "phases": [
+      0.6,
+      0.7
+     ],
+     "eta_sheet": 262.89246803607665,
+     "linearity_closed": 0.04046629585960539,
+     "eta_traces": 244.92603967459206,
+     "linearity_traces": 0.04691521435167118
+    },
+    {
+     "target": 0.05,
+     "phases": [
+      0.7,
+      0.6
+     ],
+     "eta_sheet": 262.89246803607665,
+     "linearity_closed": 0.04052146359899764,
+     "eta_traces": 220.05788467040904,
+     "linearity_traces": 0.06325561876458105
+    },
+    {
+     "target": 0.05,
+     "phases": [
+      0.6,
+      0.6
+     ],
+     "eta_sheet": 262.89246803607665,
+     "linearity_closed": 0.042003642613434276,
+     "eta_traces": 248.39821414381396,
+     "linearity_traces": 0.04807268349673566
+    }
+   ],
+   "turn_step_A_per_T_per_m": 3.8038366312676954,
+   "eta_sheet_mT_per_m_per_A": 262.89246803607665,
+   "R_sheet_model_ohm": 1.933080316162907,
+   "eta_closed_turns_mT_per_m_per_A": 253.76448975602239,
+   "linearity_closed_turns": 0.04200364261343449,
+   "eta_traces_mT_per_m_per_A": 248.39821414381396,
+   "linearity_traces": 0.04807268349673566,
+   "T_per_m_at_cap": 1.1153079815057247,
+   "need_T_per_m": 0.25052649709154395,
+   "trace_length_m": 1.5426353129521622,
+   "R_traces_0p20_ohm": 3.7904753403967413,
+   "R_traces_widened_ohm": 1.6440848817930596,
+   "A_at_need": 1.0085680283776026,
+   "W_at_need_0p20": 3.855707403962211,
+   "W_at_need_widened": 1.6723787077344063,
+   "J_at_need_A_per_mm2": 144.08114691108608,
+   "adiabatic_K_per_ms_at_need": 0.10349602394135661,
+   "eddy_same_axis": -0.19167652071080374,
+   "eddy_cross_axes": 0.004997225524503365,
+   "eddy_nonlinear": 0.014939238518373046,
+   "eddy_check_Bn_left": 0.11895084992490086
+  }
+ },
+ "drc": {
+  "board 1 layer 3.68 +y": {
+   "traces": 0,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null,
+   "vias_over_coil_body_warning": 16
+  },
+  "board 1 layer 3.88 +y": {
+   "traces": 12,
+   "length_mm": 584.5660306869613,
+   "spacing_violations": 0,
+   "least_gap_mm": 0.12974677135019802,
+   "bad_points_mm": [],
+   "via_pad_violations": 0,
+   "least_via_to_trace_mm": 0.15618091431931375,
+   "edge_margin_x_mm": 0.005148364891760862,
+   "edge_margin_z_mm": 6.3057458559693735,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null
+  },
+  "board 1 layer 4.08 +y": {
+   "traces": 4,
+   "length_mm": 458.16409226330234,
+   "spacing_violations": 0,
+   "least_gap_mm": 0.161533424154641,
+   "bad_points_mm": [],
+   "via_pad_violations": 0,
+   "least_via_to_trace_mm": 0.19999999999999957,
+   "edge_margin_x_mm": 0.12947683723549264,
+   "edge_margin_z_mm": 8.712853013749761,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": 0.7018076420376271
+  },
+  "board 1 layer 4.26 +y": {
+   "traces": 0,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null
+  },
+  "board 1 layer 3.68 -y": {
+   "traces": 0,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null,
+   "vias_over_coil_body_warning": 16
+  },
+  "board 1 layer 3.88 -y": {
+   "traces": 12,
+   "length_mm": 584.8268082208153,
+   "spacing_violations": 0,
+   "least_gap_mm": 0.12972105849969748,
+   "bad_points_mm": [],
+   "via_pad_violations": 0,
+   "least_via_to_trace_mm": 0.15694190301064032,
+   "edge_margin_x_mm": 0.005147864881325029,
+   "edge_margin_z_mm": 6.3057363118229555,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null
+  },
+  "board 1 layer 4.08 -y": {
+   "traces": 4,
+   "length_mm": 429.44268103642605,
+   "spacing_violations": 0,
+   "least_gap_mm": 0.16939949637025425,
+   "bad_points_mm": [],
+   "via_pad_violations": 0,
+   "least_via_to_trace_mm": 0.19999999999999957,
+   "edge_margin_x_mm": 0.12947696910662124,
+   "edge_margin_z_mm": 8.712870407464136,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": 0.7098627281279385
+  },
+  "board 1 layer 4.26 -y": {
+   "traces": 0,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null
+  },
+  "board 2x layer 4.29 +y": {
+   "traces": 1,
+   "length_mm": 551.7283181822464,
+   "spacing_violations": 0,
+   "least_gap_mm": 0.15057449450473692,
+   "bad_points_mm": [],
+   "via_pad_violations": 0,
+   "least_via_to_trace_mm": 0.20831818231454408,
+   "edge_margin_x_mm": 0.374902908418644,
+   "edge_margin_z_mm": 2.049322195615308,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null
+  },
+  "board 2x layer 4.48 +y": {
+   "traces": 1,
+   "length_mm": 484.9806330268142,
+   "spacing_violations": 0,
+   "least_gap_mm": 0.1745660228963492,
+   "bad_points_mm": [],
+   "via_pad_violations": 0,
+   "least_via_to_trace_mm": 0.20000000000000012,
+   "edge_margin_x_mm": 0.8382894168865156,
+   "edge_margin_z_mm": 4.080521140786067,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null
+  },
+  "board 2x layer 4.29 -y": {
+   "traces": 1,
+   "length_mm": 551.75190867499,
+   "spacing_violations": 0,
+   "least_gap_mm": 0.15058089134583716,
+   "bad_points_mm": [],
+   "via_pad_violations": 0,
+   "least_via_to_trace_mm": 0.23190867506302032,
+   "edge_margin_x_mm": 0.3749025348031374,
+   "edge_margin_z_mm": 2.0493198214982766,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null
+  },
+  "board 2x layer 4.48 -y": {
+   "traces": 1,
+   "length_mm": 484.96063031135964,
+   "spacing_violations": 0,
+   "least_gap_mm": 0.17584877676750899,
+   "bad_points_mm": [],
+   "via_pad_violations": 0,
+   "least_via_to_trace_mm": 0.20000000000000012,
+   "edge_margin_x_mm": 0.8382889941913261,
+   "edge_margin_z_mm": 4.080532875947396,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null
+  },
+  "board 2y layer 4.66 +y": {
+   "traces": 2,
+   "length_mm": 400.4792789575383,
+   "spacing_violations": 0,
+   "least_gap_mm": 0.1532071061409379,
+   "bad_points_mm": [],
+   "via_pad_violations": 0,
+   "least_via_to_trace_mm": 0.2081842254630219,
+   "edge_margin_x_mm": 0.12470603909608968,
+   "edge_margin_z_mm": 13.079957521029883,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null
+  },
+  "board 2y layer 4.85 +y": {
+   "traces": 2,
+   "length_mm": 370.4583775185428,
+   "spacing_violations": 0,
+   "least_gap_mm": 0.14593254205662756,
+   "bad_points_mm": [],
+   "via_pad_violations": 0,
+   "least_via_to_trace_mm": 0.2,
+   "edge_margin_x_mm": 0.1385886726892726,
+   "edge_margin_z_mm": 13.139006969494329,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null
+  },
+  "board 2y layer 4.66 -y": {
+   "traces": 2,
+   "length_mm": 400.47927895753816,
+   "spacing_violations": 0,
+   "least_gap_mm": 0.15320710614093822,
+   "bad_points_mm": [],
+   "via_pad_violations": 0,
+   "least_via_to_trace_mm": 0.2081842254629926,
+   "edge_margin_x_mm": 0.12470603909608968,
+   "edge_margin_z_mm": 13.07995752102991,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null
+  },
+  "board 2y layer 4.85 -y": {
+   "traces": 2,
+   "length_mm": 370.45837751854276,
+   "spacing_violations": 0,
+   "least_gap_mm": 0.14593254205666323,
+   "bad_points_mm": [],
+   "via_pad_violations": 0,
+   "least_via_to_trace_mm": 0.2,
+   "edge_margin_x_mm": 0.13858867268927433,
+   "edge_margin_z_mm": 13.139006969494364,
+   "foreign_vias_on_copper": 0,
+   "least_foreign_via_to_trace_mm": null
+  }
+ },
+ "board_2_as_one_4_layer_foreign_vias": 8,
+ "drc_errors": 0,
+ "drc_warnings_vias_over_coil": 32
+}

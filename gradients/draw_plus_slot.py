@@ -4,8 +4,9 @@
 
 The slot is the holder's (magnet_holder/geometry_rev4.py, every wall 0.9 mm from a pocket); the stack is
 model_gradient_stack.py's (docs/Gradient_Set_3D.md): window boards beside the coil, and two whole wide
-boards over it in the x-arms, each copper layer coloured by the gradient that owns it in allocation T1;
-dotted, the pin rows allocation T2 adds for Gz.
+boards over it in the x-arms (board 1, 4 layers, with the coil; boards 2x and 2y, 2 layers each), each
+copper layer coloured by the gradient that owns it in allocation T4 (the one cut into traces); dotted,
+the pin rows allocation T2 would add for Gz.
 """
 import sys
 from pathlib import Path
@@ -28,10 +29,10 @@ COIL_X, COIL_Y, COIL_L = g3.COIL_W / 2, g3.COIL_H / 2, 10.29 / 2
 WIN_X, WIN_Z = COIL_X + 0.10, COIL_L + 0.15
 TUBE_R = g3.TUBE_OD / 2
 BX_WIDE = XA - st.BOARD_IN * 1e3                  # the wide boards' half-width
-BOARDS = [("wide board 1", COIL_Y + 0.04, 4.26), ("wide board 2", 4.28, 4.85)]
+BOARDS = [("board 1", COIL_Y + 0.04, 4.26), ("board 2x", 4.28, 4.49), ("board 2y", 4.65, 4.85)]
 COLOUR = {"z": "tab:purple", "x": "tab:green", "y": "tab:blue"}
-OWNER = {n: g for g, ns in st.ALLOCATIONS["T1"].items() for n in ns}
-LAYERS = [(y, COLOUR[OWNER[f"{y:.2f}"]]) for y in st.LAYERS]
+OWNER = {n: g for g, ns in st.ALLOCATIONS["T4"].items() for n in ns}
+LAYERS = [(y, COLOUR[OWNER[f"{y:.2f}"]] if f"{y:.2f}" in OWNER else "0.6") for y in st.LAYERS]
 ROWS_X, Y_WIN, X_CU = [x * 1e3 for x in st.ROWS_X], st.Y_WIN * 1e3, st.X_WIDE * 1e3
 
 def plus(xa=XA, ya=YA, xb=XB, yb=YB):
@@ -80,8 +81,8 @@ notes = [
     (-21.8, 21.6, "black: plus slot, 0.9 mm from every pocket"),
     (-21.8, 20.5, f"   x-arms |x| <= {XA:.2f}, |y| <= {YA:.2f};  y-arms |x| <= {XB:.2f}, |y| <= {YB:.2f} mm"),
     (-21.8, 19.4, "blue dashed: rev 3's 11 mm bore"),
-    (-21.8, -18.6, "wide boards (cream), copper by owner (T1): purple Gz 3.88, 4.08;"),
-    (-21.8, -19.7, "   green Gx 4.26, 4.29, 4.48; blue Gy 4.66, 4.85 mm; grey: window boards"),
+    (-21.8, -18.6, "boards 1, 2x, 2y (cream), copper by owner (T4): purple Gz 3.88, 4.08;"),
+    (-21.8, -19.7, "   grey 4.26 (leads); green Gx 4.29, 4.48; blue Gy 4.66, 4.85 mm"),
     (-21.8, -20.8, "purple dotted: pin rows for Gz in T2 only, x = +-" + ", ".join(f"{x:.1f}" for x in ROWS_X)),
     (-21.8, -21.9, "   (|y| <= 3.6); the y-arms carry no gradient"),
 ]
