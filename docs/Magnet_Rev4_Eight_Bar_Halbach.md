@@ -399,7 +399,8 @@ ring).  The two optimisation scripts take tens of minutes each; the others take 
    * the clamps (non-magnetic heavy spring plungers, or set screws on elastomer pads);
    * shims for the diagonal pair radius;
    * the assembly jig;
-   * the base plate's new mounting holes (`base/` still describes rev 3);
+   * the base plate's inserts for the feet (`magnet_holder/geometry_rev4.py foot_holes()`; `base/`
+     still describes rev 3);
    * the slit ring's deflection under the 70 N loads (not computed; the loads sit next to the
      pocket walls that carry them).
 4. **RF retune to about 20.3 MHz.**  Rev 2's coil and match were designed for 20.17 MHz and rev 3
@@ -502,18 +503,30 @@ bars (red: magnetisation), the probe stack and the tube.  Bottom left: the screw
 bar onto its datum faces.  Bottom right: the far plate's engraving.*
 
 `geometry_rev4.py` holds every dimension.  `build_holder_rev4.py` writes STEP and STL files for
-three parts, and `check_fit_rev4.py` runs 171 checks.
+three parts, and `check_fit_rev4.py` runs 181 checks.
 
 ### The body
 
-Machined 6061-T6 aluminium, 38.96 x 38.96 x 51.0 mm with 4 mm edge fillets; about 142 g.
+Machined 6061-T6 aluminium, 38.96 x 38.96 x 51.0 mm with 4 mm edge fillets, 52.96 mm wide across
+the feet; about 145 g.
 
 * **Construction.**  Every cavity runs the full length, so the profile is one wire-EDM job, which
-  holds positions to a few um (the field needs about 10 um).  The holes are drilled and tapped
+  holds positions to a few um (the field needs about 10 um).  The feet are milled from the same
+  block (a full-width bottom, cut back between them), and the holes are drilled and tapped
   afterwards.
-* **Mounting.**  The bottom face sits on the base plate at the rev-3 axis height (19.48 mm), held
-  by four M3 screws from below.  The rev-3 base plate's holes do not match; `base/` still describes
-  rev 3.
+* **Mounting: two feet, as rev 3's.**  The bottom face sits on the base plate at the rev-3 axis
+  height (19.48 mm).  At each end a flange across the bottom, 8 mm along z and 4 mm high, reaches
+  7 mm past each x face.  Each foot takes two M3 screws from above, at x = +-22.98 mm and
+  z = +-21.5 mm, into brass inserts in the base plate, as rev 3's did.  So the holder comes off
+  without lifting the plate, and the screws need no access from underneath.
+  * The feet stay below the heater films (top at y = -15.48 mm, the films' lower edge at -15) and
+    inside the body's length, so the end plates sit on the end faces as before.
+  * An M3 socket head clears the x face by 0.75 mm.
+  * The rev-3 base plate's inserts do not match (rev 3's were at x = +-19.33 mm, inside this
+    body); `base/` still describes rev 3.
+  * The thermal model's section has no feet.  They add about 5 % to the outer area, so the real
+    heater-to-sensor resistance is a few percent lower than modelled: well inside the uncertainty
+    of the fan's ASSUMED film coefficient.
 * **The rev-3 bore, unchanged.**  The 11.0 mm circle with the coil/board flats; the probe boards
   and the 2929SQ coil fit as before.
 
@@ -587,7 +600,7 @@ Printed PA12 (JLC3DP, as rev 3), 3 mm thick, each held by four M2 screws.
 * **Paddle tips.**  The probe paddle tips (14 mm beyond the coil centre) now sit inside the 51 mm
   body, so no slot holds them.  The bore flats guide the boards along their length.
 
-### Checks (`check_fit_rev4.py`, all 171 pass)
+### Checks (`check_fit_rev4.py`, all 181 pass)
 
 * **Placement:** bar positions against the field model.
 * **Bars:** every bar at three widths, seated without overlap.  Each also touches its seat
@@ -595,9 +608,12 @@ Printed PA12 (JLC3DP, as rev 3), 3 mm thick, each held by four M2 screws.
 * **Fit:** the boards, coil and tube clear the body and both plates.
 * **Webs and the slit:** every web, as tabulated above, and the slit's break.
 * **Clamps:** their sense and force.
+* **Feet:** the bottom at the axis height, within the body's length, below the heater films; metal
+  round each screw hole, and each socket head clear of the body.
 * **Thermostat:** the NTC hole at the thermal model's site, its webs, an NTC through the slot,
   the plates still retaining every bar, the films on the flats.
-* **Checks that must fail, and do:** an NTC hole 0.1 mm toward the -y pocket, an NTC 0.5 mm
+* **Checks that must fail, and do:** a foot screw 1 mm closer to the body, an NTC hole 0.1 mm
+  toward the -y pocket, an NTC 0.5 mm
   deeper than its hole, a bar 0.2 mm too wide, a coil 0.6 mm too wide, and clamps in
   line with the pivot.
 

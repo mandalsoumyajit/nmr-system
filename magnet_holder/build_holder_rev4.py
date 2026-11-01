@@ -16,8 +16,11 @@ contour set plus drilled-and-tapped holes):
 * set-screw holes into the +-x pockets (M3; M2.5 either side of the slit; the +-y bars, pushed
   onto their outer seats by the field, have none) and M5 clamp holes into the diagonal pockets
   (for spring plungers: see geometry_rev4.py);
-* four M3 tapped holes in the bottom face for the base plate, and four M2 tapped holes in each end
-  face for the end plates;
+* two feet, as rev 3's: a flange across the bottom at each end, 8 mm along z and 4 mm high,
+  7 mm past each x face, with an M3 clearance hole each side for a screw from above into the base
+  plate's brass inserts (milled after the profile is cut; the feet are the only part of the body
+  that is not one through profile);
+* four M2 tapped holes in each end face for the end plates;
 * the thermostat's NTC hole: 3 mm, 10 mm deep from the near end face, below the -y pocket.  The
   heater films stick on the x faces and need no feature.
 End plates (PA12, printed): they retain the bars along z and carry each bar's magnetisation as an
@@ -32,7 +35,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import (Align, Circle, Cylinder, Plane, Polygon, Pos, Rectangle, RectangleRounded, Rot, export_step,
+from build123d import (Align, Box, Circle, Cylinder, Plane, Polygon, Pos, Rectangle, RectangleRounded, Rot, export_step,
                        export_stl, extrude, loft)
 
 HERE = Path(__file__).resolve().parent
@@ -73,6 +76,8 @@ def hole(x: float, y: float, z: float, dx: float, dy: float, dz: float, d: float
 
 def build_body():
     body = Pos(0, 0, g.Z0) * extrude(RectangleRounded(2 * g.S, 2 * g.S, g.BODY_FILLET), g.BODY_L)
+    for z0 in g.FOOT_Z:
+        body += Pos(0, -g.S + g.FOOT_H / 2, z0 + g.FOOT_T / 2) * Box(2 * g.FOOT_HALF_W, g.FOOT_H, g.FOOT_T)
     body -= _through(bore_profile())
     for k in range(8):
         body -= _through(Polygon(*g.pocket(k), align=None))
@@ -86,10 +91,9 @@ def build_body():
         reach = abs(s.x) if abs(s.dx) > 0.5 else abs(s.y)       # contact point's distance from the axis along the screw
         length = (g.S + 1.0) - reach + 0.5
         body -= hole(s.x, s.y, s.z, s.dx, s.dy, 0.0, s.tap_d, length, start_out=(g.S + 1.0) - reach)
-    # base: M3 tapped up into the bottom face
-    _, _, depth = g.BASE_SCREW
-    for x, z in g.base_holes():
-        body -= hole(x, -g.S, z, 0.0, 1.0, 0.0, g.M3_TAP_D, depth + 1.0, start_out=1.0)
+    # base: M3 clearance down through the feet
+    for x, z in g.foot_holes():
+        body -= hole(x, -g.S, z, 0.0, 1.0, 0.0, g.FOOT_HOLE_D, g.FOOT_H + 2.0, start_out=1.0)
     # end plates: M2 tapped into both end faces
     a, _ = g.PLATE_SCREW
     for sx in (1, -1):

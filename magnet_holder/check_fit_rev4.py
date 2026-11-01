@@ -10,6 +10,8 @@
   and both plates;
 * every screw hole (at thread major diameter) keeps MIN_WEB of aluminium from every other cavity;
   every pocket keeps WALL_POCKET from its neighbours and WALL_BORE from the bore;
+* the feet: the bottom at the axis height, within the body's length and below the heater films;
+  metal round each screw hole, each socket head clear of the body (1 mm closer it is not);
 * the thermostat: the NTC's hole is the thermal model's best site, keeps SENSOR_WEB from every
   cavity and face (0.1 mm toward the -y pocket it does not), and an NTC passes from its bottom out
   through the near plate's slot; each plate still retains every bar along z; the heater films fit
@@ -28,7 +30,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import Box, Cylinder, Pos
+from build123d import Box, Cylinder, Pos, Rot
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -185,10 +187,31 @@ def main() -> int:
         d = h1.distance_to(h2)
         if d < 3.0:
             record(f"{s1.name} z={s1.z:+.0f} | {s2.name} z={s2.z:+.0f} >= {MIN_WEB}", d >= MIN_WEB - 1e-6, f"{d:.3f} mm")
-    for x, z in g.base_holes():
-        hb = hole(x, -g.S, z, 0.0, 1.0, 0.0, 3.0, g.BASE_SCREW[2], start_out=0.0)
-        d = min(hb.distance_to(c) for c in cav.values())
-        record(f"base hole x={x:+.1f} z={z:+.0f} >= {MIN_WEB} from every cavity", d >= MIN_WEB, f"{d:.3f} mm")
+
+    # 4a. the feet: flush with the bottom face (the axis height), inside the body's length, clear of
+    # the heater films; each screw's hole in the foot with metal round it, and its head clear of the body
+    bb = body.bounding_box()
+    record("bottom face (feet included) at the axis height below the axis", abs(bb.min.Y + g3.AXIS_HEIGHT) < 1e-6,
+           f"{bb.min.Y:.3f} mm")
+    record("feet within the body's length (the end plates sit on the end faces)",
+           bb.min.Z >= g.Z0 - 1e-6 and bb.max.Z <= g.Z1 + 1e-6, f"z {bb.min.Z:.2f}..{bb.max.Z:.2f}")
+    record("feet below the heater films", -g.S + g.FOOT_H <= -g.HEATER_FILM[0] / 2, f"top {-g.S + g.FOOT_H:.2f} mm")
+
+    def head(x: float, z: float):
+        d, hh = g.M3_HEAD
+        return Pos(x, -g.S + g.FOOT_H + hh / 2 + 0.001, z) * Rot(90, 0, 0) * Cylinder(d / 2, hh)
+
+    for x, z in g.foot_holes():
+        edge = min(g.FOOT_HALF_W - abs(x), g.FOOT_T / 2) - g.FOOT_HOLE_D / 2
+        record(f"foot hole x={x:+.1f} z={z:+.1f}: >= 1.5 mm of foot round it", edge >= 1.5, f"{edge:.2f} mm")
+        v = overlap(body, head(x, z))
+        record(f"foot screw x={x:+.1f} z={z:+.1f}: socket head clears the body", v <= TOL, f"overlap {v:.4f} mm3")
+    x, z = g.foot_holes()[0]
+    v = overlap(body, head(x - 1.0, z))
+    record("a foot screw 1 mm closer to the body: its head MUST hit the x face", v > TOL, f"overlap {v:.4f} mm3")
+    for plate, pn in ((near, "near"), (far, "far")):
+        v = overlap(body, plate)
+        record(f"body (feet included) clear of the {pn} plate", v <= TOL, f"overlap {v:.4f} mm3")
 
     # 4b. the thermostat: the NTC's hole where the thermal model put it, its webs, its way out through
     # the near plate, the plates still retaining the bars, and the heater films on the x faces' flats
@@ -199,7 +222,8 @@ def main() -> int:
            f"({best['x_mm']:.2f}, {best['y_mm']:.2f}) vs ({sx_}, {sy_})")
     others = dict(cav)
     others.update({f"{s.name} z={s.z:+.0f}": hl for s, hl in holes})
-    others.update({f"base hole x={x:+.1f} z={z:+.0f}": hole(x, -g.S, z, 0.0, 1.0, 0.0, 3.0, g.BASE_SCREW[2]) for x, z in g.base_holes()})
+    others.update({f"foot hole x={x:+.1f} z={z:+.1f}": hole(x, -g.S, z, 0.0, 1.0, 0.0, g.FOOT_HOLE_D, g.FOOT_H)
+                   for x, z in g.foot_holes()})
     a_ = g.PLATE_SCREW[0]
     others.update({f"end-plate M2 ({sx * a_:+.1f}, {sy * a_:+.1f})": hole(sx * a_, sy * a_, g.Z1, 0.0, 0.0, -1.0, 2.0, g.PLATE_TAP_DEPTH)
                    for sx in (1, -1) for sy in (1, -1)})

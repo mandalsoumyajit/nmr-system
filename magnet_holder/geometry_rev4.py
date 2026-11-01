@@ -91,7 +91,16 @@ AXIAL_SCREW_Z = (-12.0, 12.0)   # two per axial bar
 SLIT_BAR_SCREW_Y = 2.2          # the +x bar's four M2.5 screws sit either side of the slit
 DG_CLAMP_Z = (-15.0, 0.0, 15.0)  # three M5 clamps per diagonal bar
 DG_CLAMP_INSET = 2.6            # clamp axis from the bar's inner-y edge (its centre of contact)
-BASE_SCREW = (15.5, 12.0, 6.0)  # four M3 from below: |x|, |z|, tapped depth
+
+# --- feet: a flange across the bottom at each end, as rev 3's, with an M3 screw from above through
+# each side into the base plate's brass inserts (base/), so the holder comes off without lifting the plate
+FOOT_T = 8.0                    # along z, flush with each end face (an M3 head, 5.5 mm, sits on it whole)
+FOOT_H = 4.0                    # up from the bottom face: below the heater films' lower edge (y = -15)
+FOOT_HALF_W = S + 7.0           # 7 mm past each x face
+FOOT_HOLE_D = 3.4               # M3 clearance
+FOOT_HOLE_X = S + 3.5           # an M3 socket head (5.5 mm) clears the x face by 0.75 mm
+FOOT_Z = (Z0, Z1 - FOOT_T)      # each foot spans z0 .. z0 + FOOT_T
+M3_HEAD = (5.5, 3.0)            # socket head: diameter, height
 
 # --- thermostat (docs/Magnet_Rev4_Eight_Bar_Halbach.md section 13, model_octet_thermostat.py)
 SENSOR_XY = (2.97, -17.23)      # the NTC's blind hole: the model's best site with the fan (check_fit_rev4.py asserts it)
@@ -236,10 +245,9 @@ def screws() -> list[Screw]:
     return out
 
 
-def base_holes() -> list[tuple[float, float]]:
-    """(x, z) of the four M3 holes tapped up into the body's bottom face."""
-    ax, az, _ = BASE_SCREW
-    return [(sx * ax, sz * az) for sx in (1, -1) for sz in (1, -1)]
+def foot_holes() -> list[tuple[float, float]]:
+    """(x, z) of the four base-screw holes through the feet (rev 3's foot_holes(), for base/)."""
+    return [(sx * FOOT_HOLE_X, z0 + FOOT_T / 2) for z0 in FOOT_Z for sx in (+1, -1)]
 
 
 def sensor_slot() -> tuple[float, float, float, float]:

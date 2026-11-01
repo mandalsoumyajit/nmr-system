@@ -7,7 +7,8 @@ Two steps, because the CAD kernel and matplotlib live in different Pythons:
 
 Panels: the body and the two plates, exploded along z; the section at z = 0 with the seated bars,
 their magnetisation, the probe stack and the tube; the section through the screw rows (z = -12
-for the axial bars' set screws, z = -15 for the diagonal clamps); and the far plate's outer face.
+for the axial bars' set screws, z = -15 for the diagonal clamps, and through a foot); and the far
+plate's outer face.
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ def dump_section() -> None:
     from magnet_holder.build_holder_rev4 import ENGRAVE, build_body, build_plate
     body, far = build_body(), build_plate(True)
     loops = []
-    for solid, z, name in ((body, 6.0, "z6"), (body, -12.0, "z-12"), (body, -15.0, "z-15"),
+    for solid, z, name in ((body, 6.0, "z6"), (body, -12.0, "z-12"), (body, -15.0, "z-15"), (body, g.Z0 + 1.0, "foot"),
                            (far, g.Z0 - g.PLATE_T + ENGRAVE / 2, "far")):
         slab = solid & (Pos(0, 0, z) * Box(200, 200, 0.02))
         for f in slab.faces():
@@ -81,11 +82,11 @@ def draw() -> None:
 
     loops = json.loads(SECTIONS.read_text())
 
-    def outline(ax_, cut, mirror=False):
+    def outline(ax_, cut, mirror=False, ec="k", lw=0.9):
         for lp in loops:
             if lp["cut"] == cut:
                 pts = np.array(lp["pts"]) * ([-1, 1] if mirror else [1, 1])
-                ax_.add_patch(MPoly(pts, closed=True, fc="none", ec="k", lw=0.9))
+                ax_.add_patch(MPoly(pts, closed=True, fc="none", ec=ec, lw=lw))
 
     ax = fig.add_subplot(2, 2, 2)
     outline(ax, "z6")
@@ -133,11 +134,13 @@ def draw() -> None:
                         arrowprops=dict(arrowstyle="-|>", color="tab:blue" if "set" in s.name else "tab:red", lw=1.3))
     ax.text(-20.5, 17.6, "black: section z = -12 (+-x set screws, M3; M2.5 beside the slit);  red dashed: z = -15 "
             "(diagonal clamps, M5)", fontsize=8)
-    for x, z in g.base_holes():
+    outline(ax, "foot", ec="0.55", lw=0.8)
+    for x, z in g.foot_holes():
         if z < 0:
-            ax.plot([x, x], [-g.S, -g.S + g.BASE_SCREW[2]], color="0.4", lw=2.5)
-    ax.text(-20.5, -20.8, "grey: M3 holes up into the bottom face (z = +-12)", fontsize=8)
-    ax.set_aspect("equal"); ax.set_xlim(-21, 21); ax.set_ylim(-21.5, 19); ax.grid(alpha=0.2)
+            ax.plot([x, x], [-g.S - 1.5, -g.S + g.FOOT_H + g.M3_HEAD[1]], color="0.4", lw=2.5)
+    ax.text(-26.5, -21.3, f"grey: a foot (z = {g.Z0:.1f} .. {g.Z0 + g.FOOT_T:.1f}) and its M3 screws down into the "
+            "base plate's inserts", fontsize=8)
+    ax.set_aspect("equal"); ax.set_xlim(-27, 27); ax.set_ylim(-22, 19); ax.grid(alpha=0.2)
     ax.set_title("screws: what pushes each bar onto its datum faces", fontsize=10)
     ax.set_xlabel("x (mm)"); ax.set_ylabel("y (mm)")
 
