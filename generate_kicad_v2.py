@@ -1,0 +1,388 @@
+"""KiCad projects for the nmr_v2 probe: the SCHEMATICS (the layout follows once they are agreed).
+
+    "%ProgramFiles%\\KiCad\\10.0\\bin\\python.exe" generate_kicad_v2.py
+
+The v2 probe is the v1 sandwich round the RF coil -- a main board below it, an aux board above it
+turned over, joined outside the magnet by stacking headers -- grown to the gradient stack of
+docs/Gradient_Set_3D.md (allocation T4).  Four projects:
+
+* NMR_v2_Probe_Main  board 1 below the coil (4 layers): the 2929SQ coil and its balanced match,
+                     retuned to f0 = 16.50 MHz; v1's duplexer, RX balun, clamp and control header;
+                     the THREE gradient channels, each with its own terminal and four RF chokes as
+                     v1's one; the bottom Gz winding; the pins to the Gx and Gy boards below; and
+                     the thermostat's pass-throughs: heater power to the two films, the NTC's pair
+                     out to its converter.  Heater switching and the NTC converter are on the AFE
+                     side.
+* NMR_v2_Probe_Aux   board 1 above the coil: the top Gz winding, the three stacking headers, the
+                     pins to the Gx and Gy boards above.
+* NMR_v2_Grad_X/_Y   boards 2x and 2y (2 layers, about 0.2 mm): one winding and its two pins each,
+                     the same design above and below the coil (Gx and Gy are unchanged by the
+                     180-degree turn about the bore); their pins are soldered through the stack
+                     outside the magnet, as v1's stacking header is.
+
+v1's generator (generate_kicad_projects.py, pcbgen/) is imported, not changed, so v1's boards and
+their full-build gate are untouched.  The one new symbol (a board-copper winding) is in its own
+library, kicad/libraries/NMR_v2.kicad_sym, and the windings' footprints in NMR_v2_Custom.pretty, both
+added to the v2 projects' tables.  Until the layout, each winding's footprint is a PLACEHOLDER: its
+two terminals and a fab outline of the area its copper will fill; the copper itself is generated
+from gradients/cut_stack_traces.py's traces with the layout.
+
+Each schematic is exported to a netlist and checked against what was placed (netlist.verify_intent),
+then ERC (kicad-cli) and the sheet layout check (tools/check_schematic_layout.py) run; the counts are
+written to kicad/<project>/<project>.sch_check.json.
+"""
+
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+import os
+import pathlib
+import subprocess
+import tempfile
+
+os.environ["NMR_SCH_ONLY"] = "1"                     # v1's builders stop before any board
+import generate_kicad_projects as gk  # noqa: E402
+
+G = gk.G
+F0_MHZ = 16.50
+REV, DATE = "v2.0", "2026-11-01"
+CHANNELS = ("Z", "X", "Y")                         # Gz on board 1 itself; Gx, Gy on boards 2x, 2y
+BEAD = "74279226101_100R_6A"
+
+
+# ------------------------------------------------------------------ the v2 symbol library
+def add_v2_symbols() -> None:
+    """NMR_v2:L_Winding: a gradient winding drawn in board copper (its footprint is generated with
+    the layout from gradients/cut_stack_traces.py's traces); not a bought part."""
+    w = copy.deepcopy(gk.MASTER_SYMBOLS["NMR:L_GradTurn_L2"])
+    w.update({"sym_id": "NMR_v2:L_Winding", "default_val": "Winding", "default_fp": "NMR_v2_Custom:Winding_v2_Gx",
+              "descr": "Gradient winding in board copper (spirals joined through vias; cut_stack_traces.py)",
+              "in_bom": False})
+    gk.MASTER_SYMBOLS["NMR_v2:L_Winding"] = w
+
+
+def write_v2_library() -> pathlib.Path:
+    """Write NMR_v2.kicad_sym with v1's writer, pointed at the v2 symbols and a scratch directory."""
+    saved_syms, saved_dir = gk.MASTER_SYMBOLS, gk.LIB_DIR
+    with tempfile.TemporaryDirectory() as tmp:
+        gk.MASTER_SYMBOLS = {k: v for k, v in saved_syms.items() if k.startswith("NMR_v2:")}
+        gk.LIB_DIR = pathlib.Path(tmp)
+        try:
+            gk.write_custom_symbol_library()
+        finally:
+            gk.MASTER_SYMBOLS, gk.LIB_DIR = saved_syms, saved_dir
+        out = gk.LIB_DIR / "NMR_v2.kicad_sym"
+        out.write_text((pathlib.Path(tmp) / "NMR_Custom.kicad_sym").read_text(encoding="utf-8"), encoding="utf-8")
+    return out
+
+
+FP_LIB = "NMR_v2_Custom"
+# (name, terminal layer, description): every winding spans the slot's length and the wide boards'
+# copper, |x| <= 24 mm along the bore and |y| <= 8.4 mm across it, in the probe's frame
+WINDINGS = {
+    "Winding_v2_Gz_Bottom": ("B.Cu", "Gz, board 1 below the coil: spirals on In1/In2 (3.88/4.08 mm), links and leads on B.Cu (4.26)"),
+    "Winding_v2_Gz_Top": ("B.Cu", "Gz, board 1 above the coil (turned over): the bottom's pattern reversed, as Gz is under the turn"),
+    "Winding_v2_Gx": ("F.Cu", "Gx, board 2x: spirals on both layers (4.29/4.48 mm), one via per lobe"),
+    "Winding_v2_Gy": ("F.Cu", "Gy, board 2y: spirals on both layers (4.66/4.85 mm), one via per lobe"),
+}
+
+
+def write_v2_footprints() -> pathlib.Path:
+    """Placeholder footprints for the windings: two terminals at the near end and the copper's area."""
+    d = gk.LIB_DIR / f"{FP_LIB}.pretty"
+    d.mkdir(parents=True, exist_ok=True)
+    for name, (layer, descr) in WINDINGS.items():
+        u = lambda tag: gk.det_uuid(f"{name}_{tag}")
+        lines = [
+            f'(footprint "{name}"', "\t(version 20241229)", '\t(generator "pcbnew")', '\t(generator_version "10.0")',
+            '\t(layer "F.Cu")',
+            f'\t(descr "PLACEHOLDER until the layout: {descr}.  Terminals only; the copper comes from gradients/cut_stack_traces.py")',
+            f'\t(property "Reference" "REF**" (at 27.0 -3.0 0) (layer "F.Fab") (uuid "{u("ref")}")',
+            "\t\t(effects (font (size 0.8 0.8) (thickness 0.12)))", "\t)",
+            f'\t(property "Value" "{name}" (at 0 0 0) (layer "F.Fab") (uuid "{u("val")}")',
+            "\t\t(effects (font (size 0.8 0.8) (thickness 0.12)))", "\t)",
+            "\t(attr smd board_only exclude_from_pos_files exclude_from_bom)",
+            f'\t(fp_rect (start -24.0 -8.4) (end 24.0 8.4) (stroke (width 0.1) (type dash)) (fill no) (layer "F.Fab") (uuid "{u("area")}"))',
+            f'\t(fp_rect (start -24.25 -8.65) (end 28.0 8.65) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd") (uuid "{u("crt")}"))',
+            f'\t(pad "1" smd rect (at 26.5 -1.5) (size 1.5 1.5) (layers "{layer}") (uuid "{u("p1")}"))',
+            f'\t(pad "2" smd rect (at 26.5 1.5) (size 1.5 1.5) (layers "{layer}") (uuid "{u("p2")}"))',
+            ")",
+        ]
+        (d / f"{name}.kicad_mod").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return d
+
+
+def tables(proj_dir: pathlib.Path, proj_name: str) -> None:
+    gk.write_project_tables_and_pro(proj_dir, proj_name)
+    for table, nick, uri, descr in (
+            ("sym-lib-table", "NMR_v2", (gk.LIB_DIR / "NMR_v2.kicad_sym").as_posix(), "EECS 397 NMR v2 symbols"),
+            ("fp-lib-table", FP_LIB, (gk.LIB_DIR / f"{FP_LIB}.pretty").as_posix(), "EECS 397 NMR v2 footprints (windings)")):
+        t = proj_dir / table
+        text = t.read_text(encoding="utf-8")
+        entry = f'  (lib (name "{nick}")(type "KiCad")(uri "{uri}")(options "")(descr "{descr}"))\n'
+        if f'(name "{nick}")' not in text:
+            t.write_text(text.rstrip().rstrip(")") + entry + ")\n", encoding="utf-8")
+
+
+def new_project(name: str):
+    d = gk.KICAD_ROOT / name
+    d.mkdir(parents=True, exist_ok=True)
+    tables(d, name)
+    return d, gk.det_uuid(f"{name}_root")
+
+
+def sheet(proj, root, fname, sname, title, page, c1, c2, ports=()):
+    return gk.SubSheetBuilder(proj, fname, sname, title, page, root, gk.det_uuid(f"{proj}_s{page}_sym"),
+                              comment1=c1, comment2=c2, ports=list(ports))
+
+
+def finish(proj, d, root, subsheets, title, c1, c2, positions, notes, left=None) -> dict:
+    gk.prune_single_ports(subsheets)
+    for sub in subsheets:
+        (d / sub.filename).write_text(sub.render(), encoding="utf-8")
+    sch = d / f"{proj}.kicad_sch"
+    sch.write_text(gk.build_root_sheet_text(proj, root, title, c1, c2, subsheets, positions, notes=notes,
+                                            left_port_sheets=left or set()), encoding="utf-8")
+    insts = [i for s in subsheets for i in s.instances]
+    pins = gk.netlist.parse(gk.netlist.export(sch, d / f"{proj}.net"))
+    bad = gk.netlist.verify_intent(insts, pins)
+    if bad:
+        raise SystemExit(f"{proj}: the schematic does not connect what the generator placed:\n  " + "\n  ".join(bad))
+    return {"name": proj, "sch": sch, "dir": d, "insts": insts}
+
+
+# ------------------------------------------------------------------ NMR_v2_Probe_Main
+def rf_match_sheet(P, root):
+    s = sheet(P, root, "probe_rf_match.kicad_sch", "1_RF_Probe_And_Balanced_100Ohm_Match",
+              "Sheet 2: Balanced 100-Ohm RF Probe & Matching Network", 2,
+              "2929SQ-331 on board 1's F.Cu, under the gradient stack's copper (0.26 mm above it)",
+              f"Tuned to f0 = {F0_MHZ:.2f} MHz: C1 258 pF, C2a = C2b 52.8 pF (switch-compensated)",
+              ports=["MATCH_P", "MATCH_N"])
+    s.add_box(20.0, 20.0, 275.0, 165.0, "Balanced 100-Ohm RF Probe Tank (L1 || C1 || C_TRIM) & Symmetric "
+              "Capacitive Match (C2A, C2B), retuned to 16.50 MHz")
+    # design_balanced_100ohm_match (model_balanced_isolated_frontend.py) at 16.50 MHz: C1 258.1 pF,
+    # C2a = C2b 52.8 pF (15.9-17.1 MHz: C1 279-240 pF).  240 pF + the 5-30 pF trimmer spans 245-270 pF
+    # with the nominal setting at 18 pF; the gradient copper over the coil moves its L and Q, so the
+    # trimmer is centred rather than set near an end as v1's (28 of 30 pF) was
+    s.place("NMR:L_Coil_V", "L1", "2929SQ-331_330nH", G(28), G(34), {"1": "COIL_P", "2": "COIL_N"})
+    s.place("NMR:C_V", "C1", "240pF_C0G_250V_NonMag", G(44), G(34), {"1": "COIL_P", "2": "COIL_N"})
+    s.place("NMR:C_Trim_V", "C_TRIM", "5-30pF_NonMag_Trim", G(60), G(34), {"1": "COIL_P", "2": "COIL_N"})
+    s.place("NMR:C", "C2A", "51pF_C0G_100V_MatchP", G(80), G(31), {"1": "COIL_P", "2": "MATCH_P"})
+    s.place("NMR:C", "C2B", "51pF_C0G_100V_MatchN", G(80), G(37), {"1": "COIL_N", "2": "MATCH_N"})
+    return s
+
+
+def duplexer_sheet(P, root):
+    """v1's sheet 3, unchanged: the T/R switch, RX balun and clamp, SMAs, control header, holes."""
+    s = sheet(P, root, "probe_duplexer_baluns.kicad_sch", "2_ADGS5412_Duplexer_And_PWB2010L_Baluns",
+              "Sheet 3: ADGS5412 Duplexer, RX Balun, Diff TX Coax & M2 Holes", 3,
+              "As v1 (NMR_Probe_Main sheet 3): ADGS5412 T/R switch, PWB-2-BLC RX balun, TS5A3166 clamp",
+              "Control IDC unchanged: +-12V, +5V, GND, isolated SPI, TR_GATE", ports=["MATCH_P", "MATCH_N"])
+    s.add_box(12.0, 14.0, 283.0, 170.0, "ADGS5412 T/R Switch (TX: SW1, SW2 | RX: SW3, SW4 in MATCH_P/N) -> "
+              "PWB-2-BLC 1:2 RX Balun -> TS5A3166 RX Clamp, & M2 Holes")
+    s.place("NMR:ADGS5412", "U1", "ADGS5412BCPZ", G(46), G(32), {
+        "1": "MATCH_P", "2": "TX_IN_P", "18": "MATCH_N", "17": "TX_IN_N",
+        "14": "MATCH_P", "13": "RX_BAL_P", "5": "MATCH_N", "6": "RX_BAL_N",
+        "21": "SPI_CS_ISO", "22": "SPI_SCLK_ISO", "23": "SPI_SDI_ISO", "20": "ADGS_SDO",
+        "15": "+12V_AFE", "3": "-12V_AFE", "25": "-12V_AFE", "9": "+5V_AFE", "4": "GND_AFE", "11": "GND_AFE",
+        "7": "NC_U1_7", "8": "NC_U1_8", "10": "NC_U1_10", "12": "NC_U1_12", "16": "NC_U1_16",
+        "19": "NC_U1_19", "24": "NC_U1_24"})
+    s.place("NMR:R_V", "R_BLEED_P", "100k_Bleed", G(28), G(25), {"1": "MATCH_P", "2": "GND_AFE"})
+    s.place("NMR:R_V", "R_BLEED_N", "100k_Bleed", G(32), G(29), {"1": "MATCH_N", "2": "GND_AFE"})
+    s.place("NMR:Conn_8Pin_R", "J_AFE_CTRL", "IDC_2x04_IsoSPI_Pwr", G(14), G(37), {
+        "1": "+12V_AFE", "2": "-12V_AFE", "3": "+5V_AFE", "4": "GND_AFE",
+        "5": "SPI_CS_ISO", "6": "SPI_SCLK_ISO", "7": "SPI_SDI_ISO", "8": "TR_GATE_ISO"})
+    s.place("NMR:R", "R_SDO", "10k", G(31), G(44), {"1": "+5V_AFE", "2": "ADGS_SDO"})
+    sma = "Connector_Coaxial:SMA_Amphenol_132134_Vertical"
+    s.place("NMR:Conn_SMA", "J_TX_P", "SMA_TX_P_50Ohm", G(106), G(17), {"1": "TX_IN_P", "2": "GND_AFE"}, fp_override=sma)
+    s.place("NMR:Conn_SMA", "J_TX_N", "SMA_TX_N_50Ohm", G(106), G(23), {"1": "TX_IN_N", "2": "GND_AFE"}, fp_override=sma)
+    s.place("NMR:PWB_Balun_R", "T_RX", "PWB-2-BLC_1:2_RX", G(68), G(31),
+            {"4": "RX_BAL_P", "5": "GND_AFE", "6": "RX_BAL_N", "3": "RX_50_OUT", "2": "NC_TRX_2", "1": "GND_AFE"})
+    s.place("NMR:TS5A3166", "U_CLAMP", "TS5A3166DBVR_RX_Clamp", G(88), G(32),
+            {"2": "RX_50_OUT", "1": "GND_AFE", "3": "GND_AFE", "4": "TR_GATE_ISO", "5": "+5V_AFE"})
+    s.place("NMR:C_V", "C_CLAMP_DEC", "100nF_Clamp_Dec", G(99), G(33), {"1": "+5V_AFE", "2": "GND_AFE"})
+    s.place("NMR:Conn_SMA", "J_RX", "SMA_RX_50Ohm_VNA", G(90), G(23), {"1": "RX_50_OUT", "2": "GND_AFE"}, fp_override=sma)
+    s.labels("TR_GATE_ISO", "TX_IN_P", "TX_IN_N")
+    for ref, val, x, net in (("C3", "100nF_VDD", 22, "+12V_AFE"), ("C6", "4.7uF_25V_X7R_VDD", 32, "+12V_AFE"),
+                             ("C4", "100nF_VSS", 46, "-12V_AFE"), ("C7", "4.7uF_25V_X7R_VSS", 56, "-12V_AFE"),
+                             ("C5", "100nF_VL", 70, "+5V_AFE"), ("C8", "1.0uF_VL", 80, "+5V_AFE")):
+        s.place("NMR:C_V", ref, val, G(x), G(54), {"1": net, "2": "GND_AFE"})
+    hole = "MountingHole:MountingHole_2.2mm_M2_Pad_Via"
+    for h, y, nm in (("H1", 46, "TL"), ("H2", 50, "TR"), ("H3", 54, "BL"), ("H4", 58, "BR")):
+        s.place("NMR:MountingHole_M3", h, f"M2_Standoff_{nm}", G(102), G(y), {"1": "GND_AFE"}, fp_override=hole)
+    return s
+
+
+def gradient_sheet(P, root):
+    """Three channels, each as v1's one: terminal -> FB1 -> bottom winding -> FB3 -> stacking header
+    (to the aux board's top winding and back) -> FB4 -> FB2 -> terminal.  The beads sit beyond 45 mm
+    from the coil (Minimal_RF_Frontend_Analysis.md section 8.3) and bound the aux board's group too."""
+    s = sheet(P, root, "probe_gradients.kicad_sch", "3_Three_Gradient_Channels_And_RF_Ferrites",
+              "Sheet 4: Gz, Gx, Gy Loops & 6A RF Ferrite Beads", 4,
+              "Gz: board 1's copper (3.88/4.08, leads 4.26); Gx, Gy: boards 2x, 2y by pins",
+              "Per channel: terminal, 4x 6A beads >= 45 mm out, 2x2 header to the aux")
+    s.add_box(10.0, 14.0, 287.0, 192.0, "Three Gradient Loops, each: Terminal -> FB1 -> Bottom Winding -> FB3 "
+              "-> Header (Aux / Top Winding) -> FB4 -> FB2 -> Terminal")
+    for k, ch in enumerate(CHANNELS):
+        y0 = 12 + 22 * k                       # forward row; terminal at y0 + 3; return row at y0 + 8
+        c = ch.lower()
+        fwd_in, b_in, b_out, to_aux, from_aux, ret = (f"G{ch}_DRV_P", f"G{ch}B_IN", f"G{ch}B_OUT", f"G{ch}_TO_AUX",
+                                                      f"G{ch}_FROM_AUX", f"G{ch}_RET_MID")
+        s.place("NMR:ScrewTerm_2Pin_R", f"J_G{ch}_IN", f"ScrewTerm_G{c}_From_AFE", G(14), G(y0 + 3),
+                {"1": fwd_in, "2": f"G{ch}_DRV_N"})
+        s.place("NMR:FerriteBead", f"FB_{ch}1", BEAD, G(30), G(y0), {"1": fwd_in, "2": b_in})
+        if ch == "Z":
+            s.place("NMR_v2:L_Winding", "L_GZ_BOT", "Gz_Winding_Board1_Bottom", G(48), G(y0), {"1": b_in, "2": b_out},
+                    fp_override=f"{FP_LIB}:Winding_v2_Gz_Bottom")
+        else:
+            # two pins soldered down through board 2{c} below; its winding is NMR_v2_Grad_{ch}
+            s.place("NMR:Conn_2Pin", f"J_G{ch}_BOT", f"Pins_To_G{c}_Board_Below", G(52), G(y0 + 1),
+                    {"1": b_in, "2": b_out})
+        s.place("NMR:FerriteBead", f"FB_{ch}3", BEAD, G(66), G(y0), {"1": b_out, "2": to_aux})
+        s.place("NMR:Conn_Stack_2x2", f"J_STK{ch}_BOT", f"Stack_2x2_G{c}_To_Aux", G(88), G(y0 + 4),
+                {"1": to_aux, "2": to_aux, "3": from_aux, "4": from_aux})
+        s.place("NMR:FerriteBead_RL", f"FB_{ch}4", BEAD, G(66), G(y0 + 8), {"1": from_aux, "2": ret})
+        s.place("NMR:FerriteBead_RL", f"FB_{ch}2", BEAD, G(30), G(y0 + 8), {"1": ret, "2": f"G{ch}_DRV_N"})
+    return s
+
+
+def thermostat_sheet(P, root):
+    """Pass-throughs only (the switching MOSFET and the NTC's converter are on the AFE side): heater
+    power through two RF chokes to the two films in parallel; the NTC's pair through two more."""
+    s = sheet(P, root, "probe_thermostat.kicad_sch", "4_Thermostat_Heater_And_NTC",
+              "Sheet 5: Thermostat Pass-Throughs: Heater Films & NTC", 5,
+              "Heater: 12 V, switched on the AFE side (DIO11); two ~72 ohm films in parallel, 4 W",
+              "NTC: 10 k, read by a 24-bit converter on the AFE side; isolated from GND_AFE")
+    s.add_box(12.0, 14.0, 283.0, 170.0, "Heater Power In -> 2x 6A RF Chokes -> Two Films in Parallel (x faces)  |  "
+              "NTC Pair In Holder -> 2x RF Chokes -> Out to Converter")
+    s.place("NMR:ScrewTerm_2Pin_R", "J_HTR_IN", "ScrewTerm_Heater_From_AFE", G(14), G(22), {"1": "HTR_P_IN", "2": "HTR_N_IN"})
+    s.place("NMR:FerriteBead", "FB_H1", BEAD, G(32), G(18), {"1": "HTR_P_IN", "2": "HTR_P"})
+    s.place("NMR:FerriteBead", "FB_H2", BEAD, G(32), G(26), {"1": "HTR_N_IN", "2": "HTR_N"})
+    s.place("NMR:Conn_2Pin", "J_HTR_A", "Heater_Film_A_+x_Face", G(60), G(20), {"1": "HTR_P", "2": "HTR_N"})
+    s.place("NMR:Conn_2Pin", "J_HTR_B", "Heater_Film_B_-x_Face", G(60), G(30), {"1": "HTR_P", "2": "HTR_N"})
+    s.place("NMR:ScrewTerm_2Pin_R", "J_NTC_OUT", "ScrewTerm_NTC_To_AFE", G(14), G(48), {"1": "NTC_A_OUT", "2": "NTC_B_OUT"})
+    s.place("NMR:FerriteBead", "FB_N1", BEAD, G(32), G(44), {"1": "NTC_A_OUT", "2": "NTC_A"})
+    s.place("NMR:FerriteBead", "FB_N2", BEAD, G(32), G(52), {"1": "NTC_B_OUT", "2": "NTC_B"})
+    s.place("NMR:Conn_2Pin", "J_NTC", "NTC_10k_In_Holder", G(60), G(48), {"1": "NTC_A", "2": "NTC_B"})
+    return s
+
+
+def build_main() -> dict:
+    P = "NMR_v2_Probe_Main"
+    d, root = new_project(P)
+    subs = [rf_match_sheet(P, root), duplexer_sheet(P, root), gradient_sheet(P, root), thermostat_sheet(P, root)]
+    return finish(P, d, root, subs, "NMR v2 Main Probe Board (Below Coil) - Overview",
+                  "4-Layer 0.6 mm: F.Cu coil & match | In1, In2 Gz | B.Cu Gz leads",
+                  "f0 16.50 MHz | Gz here, Gx/Gy boards by pins | thermostat pass-throughs",
+                  [(25.4, 30.48, 91.44, 27.94), (162.56, 30.48, 91.44, 43.18),
+                   (25.4, 96.52, 91.44, 33.02), (162.56, 96.52, 91.44, 33.02)],
+                  [(25.4, 18.0, "NMR_v2_Probe_Main (nmr_v2): v1's probe main board grown to the gradient stack's board 1"),
+                   (25.4, 140.0, "Interface to the AFE: TX+, TX-, RX (SMA), control IDC (as v1), three gradient terminals"),
+                   (25.4, 146.0, "(Gz, Gx, Gy), the heater terminal and the NTC terminal.  Stacking headers: one 2x2 per gradient."),
+                   (25.4, 152.0, "Retuned for f0 = 16.50 MHz (design_balanced_100ohm_match).")],
+                  left={1})
+
+
+# ------------------------------------------------------------------ NMR_v2_Probe_Aux
+def build_aux() -> dict:
+    P = "NMR_v2_Probe_Aux"
+    d, root = new_project(P)
+    s = sheet(P, root, "aux_gradients.kicad_sch", "1_Top_Windings_And_Stacking_Headers",
+              "Sheet 2: Top Gz Winding, Gx/Gy Pins & Headers", 2,
+              "Board 1 above the coil, mounted turned over (its F.Cu faces the coil)",
+              "Header pins 3/4 land on the main board's 1/2 (to the aux) and 1/2 on its 3/4 (back)")
+    s.add_box(14.0, 20.0, 283.0, 170.0, "Per gradient: Header (from Main) -> Top Winding or Pins to the Board Above "
+              "-> Header (back to Main); no beads here: the main board's FB3/FB4 bound this group")
+    for k, ch in enumerate(CHANNELS):
+        y0 = 16 + 18 * k
+        c = ch.lower()
+        t_in, t_out = f"G{ch}T_IN", f"G{ch}T_OUT"
+        s.labels(t_in, t_out)
+        s.place("NMR:Conn_Stack_2x2_R", f"J_STK{ch}_TOP", f"Stack_2x2_G{c}_From_Main", G(18), G(y0 + 4),
+                {"1": t_out, "2": t_out, "3": t_in, "4": t_in})
+        if ch == "Z":
+            # Gz reverses under the 180-degree turn about the bore: the top winding's footprint carries
+            # the reversed pattern, so its pins keep the same sense as the bottom's here
+            s.place("NMR_v2:L_Winding", "L_GZ_TOP", "Gz_Winding_Board1_Top", G(54), G(y0 + 4),
+                    {"1": t_in, "2": t_out}, fp_override=f"{FP_LIB}:Winding_v2_Gz_Top")
+        else:
+            s.place("NMR:Conn_2Pin", f"J_G{ch}_TOP", f"Pins_To_G{c}_Board_Above", G(58), G(y0 + 4),
+                    {"1": t_in, "2": t_out})
+    return finish(P, d, root, [s], "NMR v2 Aux Probe Board (Above Coil) - Overview",
+                  "4-Layer 0.6 mm, mounted turned over above the 2929SQ",
+                  "Top Gz winding; Gx/Gy boards above by pins; 3x 2x2 stacking headers",
+                  [(40.64, 45.72, 116.84, 30.48)],
+                  [(40.64, 28.0, "NMR_v2_Probe_Aux (nmr_v2): the top half of every gradient loop"),
+                   (40.64, 96.0, "Joins NMR_v2_Probe_Main through J_STKx_TOP <-> J_STKx_BOT outside the magnet, pins soldered through both boards.")])
+
+
+# ------------------------------------------------------------------ NMR_v2_Grad_X / _Y
+def build_grad(ch: str) -> dict:
+    c = ch.lower()
+    P = f"NMR_v2_Grad_{ch}"
+    d, root = new_project(P)
+    s = sheet(P, root, f"grad_{c}_winding.kicad_sch", f"1_G{c}_Winding",
+              f"Sheet 2: G{c} Winding (Board 2{c}) and Its Two Pins", 2,
+              f"2-layer, about 0.2 mm: G{c} spirals on both layers, joined by a via at each lobe's centre",
+              "One design above and below the coil: Gx, Gy are unchanged by the turn")
+    s.add_box(20.0, 25.0, 275.0, 155.0, f"G{c} Winding: Pin 1 (in) -> Spirals -> Pin 2 (out); pins soldered "
+              "through the stack outside the magnet")
+    s.place("NMR:Conn_2Pin_R", f"J_G{ch}", f"Pins_G{c}_To_Board_1", G(24), G(34), {"1": f"G{ch}_IN", "2": f"G{ch}_OUT"})
+    s.place("NMR_v2:L_Winding", f"L_G{ch}", f"G{c}_Winding_Board_2{c}", G(56), G(33),
+            {"1": f"G{ch}_IN", "2": f"G{ch}_OUT"}, fp_override=f"{FP_LIB}:Winding_v2_G{c}")
+    return finish(P, d, root, [s], f"NMR v2 G{c} Board (Board 2{c}) - Overview",
+                  "2-Layer about 0.2 mm (or 2-layer flex); one design above and below",
+                  f"T4: G{c} on 4.{'29' if ch == 'X' else '66'} + 4.{'48' if ch == 'X' else '85'} mm",
+                  [(40.64, 45.72, 116.84, 30.48)],
+                  [(40.64, 28.0, f"NMR_v2_Grad_{ch} (nmr_v2): board 2{c} of the gradient stack")])
+
+
+# ------------------------------------------------------------------ checks
+def check(p: dict) -> dict:
+    """Plots, ERC and the sheet layout check: the schematic half of v1's check()."""
+    name, sch, d = p["name"], p["sch"], p["dir"]
+    cli = str(gk.KICAD_CLI)
+    subprocess.run([cli, "sch", "export", "pdf", "-o", str(d / f"{name}_schematic.pdf"), str(sch)], check=False,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run([cli, "sch", "export", "svg", "-o", str(d), str(sch)], check=False,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    erc_out = d / f"{name}_erc.json"
+    subprocess.run([cli, "sch", "erc", "--format", "json", "--severity-all", "-o", str(erc_out), str(sch)],
+                   check=False, stdout=subprocess.DEVNULL)
+    erc = json.loads(erc_out.read_text(encoding="utf-8"))
+    v = [x for s in erc.get("sheets", []) for x in s.get("violations", [])]
+    spec = importlib.util.spec_from_file_location("check_schematic_layout",
+                                                  pathlib.Path(__file__).resolve().parent / "tools" / "check_schematic_layout.py")
+    lay = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lay)
+    lay_problems = [f"{sh.name}: {m}" for sh in sorted(d.glob("*.kicad_sch")) if sh != sch for m in lay.check_sheet(sh)[0]]
+    res = {"erc_errors": sum(x["severity"] == "error" for x in v), "erc_warnings": sum(x["severity"] == "warning" for x in v),
+           "ignored_erc_checks": len(erc.get("ignored_checks", [])), "sch_layout": len(lay_problems),
+           "symbols": len(p["insts"])}
+    (d / f"{name}.sch_check.json").write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
+    print(f"   [{name}] {res['symbols']} symbols | ERC {res['erc_errors']} err / {res['erc_warnings']} warn | "
+          f"ignored ERC checks {res['ignored_erc_checks']} | schematic layout {res['sch_layout']}")
+    for x in v[:12]:
+        print(f"      ERC {x['severity']}: {x.get('description')} "
+              + "; ".join(i.get("description", "") for i in x.get("items", [])[:2]))
+    for m in lay_problems[:12]:
+        print(f"      layout: {m}")
+    return res
+
+
+def main() -> None:
+    gk.SCH_REV, gk.SCH_DATE = REV, DATE
+    add_v2_symbols()
+    write_v2_library()
+    write_v2_footprints()
+    bad = 0
+    for build in (build_main, build_aux, lambda: build_grad("X"), lambda: build_grad("Y")):
+        r = check(build())
+        bad += r["erc_errors"] + r["erc_warnings"] + r["sch_layout"] + r["ignored_erc_checks"]
+    print("v2 schematics: " + ("clean" if not bad else f"{bad} problems"))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,25 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-01T18:07:44",
+    "ignored_checks": [],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.6",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/b197bf36-ed8d-5902-aee1-6a32968484f5",
+            "violations": []
+        },
+        {
+            "path": "/1_Top_Windings_And_Stacking_Headers/",
+            "uuid_path": "/b197bf36-ed8d-5902-aee1-6a32968484f5/a8ae0aa6-68f1-5718-86bb-3eabb950ad4b",
+            "violations": []
+        }
+    ],
+    "source": "NMR_v2_Probe_Aux.kicad_sch"
+}
