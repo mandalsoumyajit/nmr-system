@@ -9,7 +9,8 @@ R_DG still match the field model's JSON.
 Frame as rev 3 (geometry.py): origin at the magnet centre, x horizontal (B0), y up, z along the
 bore, +z toward the probe base.  The bore is a plus-shaped slot for a laminated gradient stack
 (docs/Gradient_Set_3D.md), WALL_SLOT from every pocket, so it follows the ring.  The ring is the
-16.5 MHz one because the slot's upper and lower arms need |x| >= 5.3 mm beside the RF coil.  The
+16.5 MHz one because the stack lives in the slot's x-arms, and their height (SLOT_YA, 5.11 mm, set by
+the diagonal pockets) holds two wide boards over the coil; the 20 MHz ring's (4.37 mm) holds one.  The
 axis is STANDOFF_H + 4.48 mm above the base plate (18 mm standoffs: rev 3 used 15), and the body,
 square about the axis, sits on the plate; base/ still describes rev 3.
 

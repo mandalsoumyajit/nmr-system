@@ -73,6 +73,7 @@ x 4.49 A = 0.40 T/m, which spreads 85 kHz across 5 mm.
 | `magnet_holder/model_octet_forces.py` | `results/magnet_octet_forces.json` | Forces and torques on each bar: full ring, while filling, sliding in, split halves |
 | `magnet_holder/model_octet_thermal.py` | `results/magnet_octet_thermal.json` | Thermal expansion, heat from the slot (aluminium against PA12), clamp and bond mismatch |
 | `gradients/model_gradient_study.py` | `results/gradient_study.json` | A 3D gradient set: board stacks in the bore or a plus-shaped slot, wires checked, built-in shield (docs/Gradient_Set_3D.md) |
+| `gradients/model_gradient_stack.py` | `results/gradient_stack.json` | The gradient stack layer by layer: which copper carries which gradient, its eddy currents, power at need |
 | `magnet_holder/model_octet_thermostat.py` | `results/magnet_octet_thermostat.json`, `.png` | Thermostat: cooling and headroom, heater layout, sensor site, four sensors, PI and MPC on an identified model over a day |
 | `magnet_holder/geometry_rev4.py`, `build_holder_rev4.py` | `magnet_holder/out/rev4_*.step`, `.stl` | The rev-4 holder: aluminium body, two PA12 end plates |
 | `magnet_holder/check_fit_rev4.py` | (exit status) | 167 checks on the rev-4 holder |
@@ -149,11 +150,12 @@ boards (`magnet_holder/geometry.py`).  They are:
 These limits assume the diagonal pocket's inner corner meets the bar's.  Where each bar should
 actually seat is set by the forces (section 7).
 
-**The 3D gradient set sets a tighter one.**  The rev-3 bore cannot hold dBx/dy or dBx/dz coils, so
-the holder replaces it with a plus-shaped slot between the pockets, every wall 0.9 mm from a pocket,
-which a laminated board stack fills ([Gradient_Set_3D.md](Gradient_Set_3D.md)).  The slot's upper
-and lower arms need |x| >= 5.3 mm beside the RF coil for a row of wire pins, and they end 0.9 mm from
-the diagonal pockets: **r_dg >= 13.26 mm**.
+**The 3D gradient set wants more.**  The rev-3 bore cannot hold dBx/dy or dBx/dz coils, so the
+holder replaces it with a plus-shaped slot between the pockets, every wall 0.9 mm from a pocket.  A
+laminated board stack fills the slot's arms along x ([Gradient_Set_3D.md](Gradient_Set_3D.md)).
+Their height is set by the diagonal pockets: r_dg / sqrt2 - 4.375 mm.  Each wide board over the coil
+is about 0.6 mm and carries three or four gradient layers, and the copper keeps 0.25 mm from the
+aluminium.
 
 The frequency is free above rev 3's 18.29 MHz, up to the receiver band's 22.3 MHz edge (15.1-22.3
 MHz: the passband and band-pass sampling at 25 MS/s).  Each ring is re-tuned within those limits:
@@ -174,8 +176,9 @@ falls by a third.  The ppm figure falls only as fast as B0 rises.  So the imagin
 1.6 mm across 5 mm, is nearly the same for every choice.  The frequency is chosen for SNR, receiver
 margin and room, not uniformity.
 
-**Recommended: the 16.5 MHz ring.**  It is the only one of the four whose diagonal pockets leave the
-gradient slot its 5.3 mm (r_dg 13.408 against 13.26); the 20 MHz ring leaves 4.6 mm.  It costs
+**Recommended: the 16.5 MHz ring.**  Its x-arms are 5.11 mm tall, which holds two wide boards and
+seven gradient layers: enough for a 1 mm slice, 16 readout pixels and 32 phase steps at once.  The
+18.3 MHz ring's (4.70 mm) holds one board, the 20 MHz ring's (4.37 mm) a thinner one.  It costs
 field: 387.5 mT against 470 at 20 MHz, and so signal.  It is inside the receiver band (15.1-22.3
 MHz), 1.4 MHz above its lower edge, and the RF coil needs retuning to it (section 10).
 
@@ -276,10 +279,10 @@ radial and +3,637 ppm for 1 degree (`results/magnet_long_rods.json`).
 * **Room for gradients.**  3D imaging needs dBx/dy and dBx/dz coils as well as the probe's dBx/dx.
   They do not fit the rev-3 bore (8 and 0.8 mT/m per A), so the holder opens a plus-shaped slot
   between the pockets for a laminated board stack ([Gradient_Set_3D.md](Gradient_Set_3D.md)).
-  That slot is what sets this ring's size (section 3).  The stack's copper sits closer to the
+  The slot's x-arms are what set this ring's size (section 3).  The stack's copper sits closer to the
   aluminium than the probe's wires did, so its eddy currents need pre-emphasis.
 
-## 7. Forces: four times rev 3, and the diagonal bars twist
+## 7. Forces: three times rev 3, and the diagonal bars twist
 
 ### Method
 
@@ -425,8 +428,9 @@ python magnet_holder/render_holder_rev4.py
    retuned them to 18.29 MHz.
 5. **dBx/dy and dBx/dz gradients** for imaging with a slice: they do not fit the 11 mm bore (8 and
    0.8 mT/m per A).  A laminated board stack in a plus-shaped slot between the pockets makes all three,
-   with a shield built in (docs/Gradient_Set_3D.md).  The slot is in the holder (section 12) and set
-   this ring's size.  Open: the stack's layer allocation, three gradient drivers, and the RF
+   (docs/Gradient_Set_3D.md).  The slot is in the holder (section 12) and set this ring's size; the
+   stack's layers are allocated (two wide boards each side, no pins needed).  Open: the windings cut
+   into traces and checked by Biot-Savart, three gradient drivers, pre-emphasis, and the RF
    coupling.
 6. **Split halves (optional)**: 16 one-inch N45 bars would allow the 0.15 mm-gap axial shim
    (427 ppm).  Buy them rather than cutting 2" bars; NdFeB machining dust is flammable and the

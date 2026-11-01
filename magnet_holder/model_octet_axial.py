@@ -21,10 +21,10 @@ Each is scanned at the two-radius optimum.  The best is then re-tuned at f0 = 16
 restore it, and a smaller ring is more uniform -- down to what the holder allows (R_AX_MIN, R_DG_MIN
 below); where that caps B0 the result says so.
 
-RECOMMENDED is the 16.5 entry, the largest ring of the four: a 3D gradient stack needs the
-bore opened to a plus-shaped slot whose upper and lower arms reach |x| = 5.3 mm beside the RF coil
-(room for a row of pins), so the diagonal pockets' inner faces must sit at >= 6.2 mm
-(docs/Gradient_Set_3D.md).  The 20.3 MHz ring leaves 4.6 mm.
+RECOMMENDED is the 16.5 entry, the largest ring of the four: a 3D gradient stack fills the arms of a
+plus-shaped slot along x, whose height the diagonal pockets set (r_dg / sqrt2 - 4.375 mm).  The 16.5
+ring's 5.11 mm holds two wide boards over the RF coil, seven gradient layers; the 20 MHz ring's
+4.37 mm holds one (docs/Gradient_Set_3D.md).
 
 Each f0 alternates "r_ax for B0" and "re-tune (r_dg, dz)" until r_ax moves less than 5 um.  An entry
 can instead CYCLE, r_dg stepping between two neighbours 0.05 mm apart ("converged": false); r_ax is

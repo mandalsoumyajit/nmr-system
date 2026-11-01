@@ -24,8 +24,13 @@ Checked: a dipole sheet against Biot-Savart for a loop (1e-5), the perimeter sur
 from __future__ import annotations
 
 import math
+import sys
+from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from magnet_holder import geometry_rev4 as _g  # noqa: E402
 
 MU0 = 4e-7 * math.pi
 RHO_CU = 1.72e-8
@@ -34,9 +39,9 @@ GAMMA_BAR = 42.577e6
 R_S, Z_S = 2.1e-3, 2.5e-3          # the water: r <= 2.1 mm, |z| <= 2.5 mm (docs/Magnet_Rev4_Eight_Bar_Halbach.md)
 LIN = 0.05                          # Bx within 5 % of G * the span over the water
 
-# the plus slot (docs/Gradient_Set_3D.md): every wall 0.9 mm from a pocket of magnet_holder/geometry_rev4.py
-XA, YA = 7.40e-3, 4.30e-3          # x-arms: |x| <= XA for |y| <= YA
-XB, YB = 4.60e-3, 7.30e-3          # y-arms: |x| <= XB for |y| <= YB
+# the plus slot (docs/Gradient_Set_3D.md), as the holder cuts it: every wall WALL_SLOT from a pocket
+XA, YA = _g.SLOT_XA * 1e-3, _g.SLOT_YA * 1e-3      # x-arms: |x| <= XA for |y| <= YA
+XB, YB = _g.SLOT_XB * 1e-3, _g.SLOT_YB * 1e-3      # y-arms: |x| <= XB for |y| <= YB
 
 
 def targets(n_r=5, n_phi=12, n_z=7):
@@ -60,9 +65,9 @@ def dipole_B(P, src, n=1):
 
 
 class Plane:
-    def __init__(self, y, W, L, M=24, N=96, dx=0.1e-3, dz=0.2e-3, normal=1, pitch=0.35e-3, name=""):
+    def __init__(self, y, W, L, M=24, N=96, dx=0.1e-3, dz=0.2e-3, normal=1, pitch=0.35e-3, name="", xc=0.0):
         self.y, self.W, self.L, self.M, self.N, self.normal = y, W, L, M, N, normal
-        self.pitch, self.name = pitch, name
+        self.pitch, self.name, self.xc = pitch, name, xc          # xc: the centre along u (x on a board, y on a wall)
         self.xg = np.arange(-W + dx / 2, W, dx)
         self.zg = np.arange(-L / 2 + dz / 2, L / 2, dz)
         self.dA = dx * dz
@@ -75,7 +80,7 @@ class Plane:
 
     def points(self, u, z):
         c = np.full(np.size(u), self.y)
-        return np.column_stack([c, u, z]) if self.normal == 0 else np.column_stack([u, c, z])
+        return np.column_stack([c, self.xc + u, z]) if self.normal == 0 else np.column_stack([self.xc + u, c, z])
 
     def field_matrix(self, P, comp=0):
         """(len(P), nb): the B component ``comp`` (an int, or one per point) at P per unit coefficient."""

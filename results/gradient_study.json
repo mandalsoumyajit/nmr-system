@@ -7,12 +7,12 @@
  },
  "slot_mm": {
   "x_arms": [
-   7.4,
-   4.3
+   8.85079491924311,
+   5.105887722149228
   ],
   "y_arms": [
-   4.6,
-   7.3
+   5.405887722149228,
+   8.747205080756888
   ]
  },
  "winding": {
@@ -309,107 +309,107 @@
   "Gx unshielded": {
    "eta_mT_per_m_per_A": 222.49169983713207,
    "R_ohm": 0.4300895731804626,
-   "Bn_ge_4mm_mT_per_A": 0.06930386365853698,
-   "Bn_ge_2mm_mT_per_A": 0.07035869239083602,
+   "Bn_ge_4mm_mT_per_A": 0.04341760744191363,
+   "Bn_ge_2mm_mT_per_A": 0.04401137113134364,
    "Bn_ge_4mm_vs_unshielded": 1.0
   },
   "Gx shield w=1": {
-   "eta_mT_per_m_per_A": 252.35648277811805,
-   "R_ohm": 0.43442068746832324,
-   "Bn_ge_4mm_mT_per_A": 0.09789255804563286,
-   "Bn_ge_2mm_mT_per_A": 0.09893470360576963,
-   "Bn_ge_4mm_vs_unshielded": 1.4125122738892821
+   "eta_mT_per_m_per_A": 237.6487012922559,
+   "R_ohm": 0.4315689432333661,
+   "Bn_ge_4mm_mT_per_A": 0.06312495070708825,
+   "Bn_ge_2mm_mT_per_A": 0.06379590383424502,
+   "Bn_ge_4mm_vs_unshielded": 1.4539021016194904
   },
   "Gx shield w=3": {
-   "eta_mT_per_m_per_A": 211.13897384614566,
-   "R_ohm": 0.3565579932620843,
-   "Bn_ge_4mm_mT_per_A": 0.06026248969756786,
-   "Bn_ge_2mm_mT_per_A": 0.06137633581547947,
-   "Bn_ge_4mm_vs_unshielded": 0.8695401167600648
+   "eta_mT_per_m_per_A": 222.6725515563816,
+   "R_ohm": 0.3936165245509632,
+   "Bn_ge_4mm_mT_per_A": 0.04719358184313591,
+   "Bn_ge_2mm_mT_per_A": 0.047862045076465055,
+   "Bn_ge_4mm_vs_unshielded": 1.086968735121436
   },
   "Gx shield w=10": {
-   "eta_mT_per_m_per_A": 148.80710741826437,
-   "R_ohm": 0.3069756679010091,
-   "Bn_ge_4mm_mT_per_A": 0.008893330405121753,
-   "Bn_ge_2mm_mT_per_A": 0.01312334658304325,
-   "Bn_ge_4mm_vs_unshielded": 0.12832373168889347
+   "eta_mT_per_m_per_A": 181.528560651903,
+   "R_ohm": 0.3523755392723375,
+   "Bn_ge_4mm_mT_per_A": 0.009328427105118208,
+   "Bn_ge_2mm_mT_per_A": 0.010936446709813528,
+   "Bn_ge_4mm_vs_unshielded": 0.21485355031592357
   },
   "Gx shield w=30": {
-   "eta_mT_per_m_per_A": 136.6295237501787,
-   "R_ohm": 0.3013729717255981,
-   "Bn_ge_4mm_mT_per_A": 0.0020179634333012536,
-   "Bn_ge_2mm_mT_per_A": 0.00972740776643391,
-   "Bn_ge_4mm_vs_unshielded": 0.02911761807745443
+   "eta_mT_per_m_per_A": 172.54295409304294,
+   "R_ohm": 0.3552318218583712,
+   "Bn_ge_4mm_mT_per_A": 0.001431353351435286,
+   "Bn_ge_2mm_mT_per_A": 0.005546710637525233,
+   "Bn_ge_4mm_vs_unshielded": 0.032967117162092045
   },
   "Gy unshielded": {
    "eta_mT_per_m_per_A": 136.80577322279856,
    "R_ohm": 0.2286528487732582,
-   "Bn_ge_4mm_mT_per_A": 0.02336690761564647,
-   "Bn_ge_2mm_mT_per_A": 0.026765959890604842,
+   "Bn_ge_4mm_mT_per_A": 0.013724488980641665,
+   "Bn_ge_2mm_mT_per_A": 0.014814332530538344,
    "Bn_ge_4mm_vs_unshielded": 1.0
   },
   "Gy shield w=1": {
-   "eta_mT_per_m_per_A": 155.4446953217525,
-   "R_ohm": 0.24356605011053753,
-   "Bn_ge_4mm_mT_per_A": 0.04438924903154652,
-   "Bn_ge_2mm_mT_per_A": 0.04774862188798391,
-   "Bn_ge_4mm_vs_unshielded": 1.8996629661780107
+   "eta_mT_per_m_per_A": 145.83612352135614,
+   "R_ohm": 0.22955823215249718,
+   "Bn_ge_4mm_mT_per_A": 0.028554052625912388,
+   "Bn_ge_2mm_mT_per_A": 0.029770422550678095,
+   "Bn_ge_4mm_vs_unshielded": 2.0805184561835244
   },
   "Gy shield w=3": {
-   "eta_mT_per_m_per_A": 143.33687166022065,
-   "R_ohm": 0.2227306218307343,
-   "Bn_ge_4mm_mT_per_A": 0.029706752990933456,
-   "Bn_ge_2mm_mT_per_A": 0.03350414870877935,
-   "Bn_ge_4mm_vs_unshielded": 1.271317261127092
+   "eta_mT_per_m_per_A": 140.39832606355895,
+   "R_ohm": 0.23105675903539144,
+   "Bn_ge_4mm_mT_per_A": 0.018530707087972435,
+   "Bn_ge_2mm_mT_per_A": 0.020013781898100384,
+   "Bn_ge_4mm_vs_unshielded": 1.3501928643106436
   },
   "Gy shield w=10": {
-   "eta_mT_per_m_per_A": 123.16147358948125,
-   "R_ohm": 0.2349911130689554,
-   "Bn_ge_4mm_mT_per_A": 0.005175318077386351,
-   "Bn_ge_2mm_mT_per_A": 0.014129474862017152,
-   "Bn_ge_4mm_vs_unshielded": 0.2214806581389897
+   "eta_mT_per_m_per_A": 129.92867553533347,
+   "R_ohm": 0.22548485741661126,
+   "Bn_ge_4mm_mT_per_A": 0.004212520985406402,
+   "Bn_ge_2mm_mT_per_A": 0.007311469183869549,
+   "Bn_ge_4mm_vs_unshielded": 0.3069346327829142
   },
   "Gy shield w=30": {
-   "eta_mT_per_m_per_A": 120.61221411132935,
-   "R_ohm": 0.24499758436671876,
-   "Bn_ge_4mm_mT_per_A": 0.0028157979306930765,
-   "Bn_ge_2mm_mT_per_A": 0.013062797707567322,
-   "Bn_ge_4mm_vs_unshielded": 0.12050366171720642
+   "eta_mT_per_m_per_A": 127.97545669557117,
+   "R_ohm": 0.2317069208720587,
+   "Bn_ge_4mm_mT_per_A": 0.0013920653494186015,
+   "Bn_ge_2mm_mT_per_A": 0.005722391883556972,
+   "Bn_ge_4mm_vs_unshielded": 0.10142930286017235
   },
   "Gz unshielded": {
    "eta_mT_per_m_per_A": 86.11786048800056,
    "R_ohm": 0.2864494381427382,
-   "Bn_ge_4mm_mT_per_A": 0.027065947274575838,
-   "Bn_ge_2mm_mT_per_A": 0.029111956223709975,
+   "Bn_ge_4mm_mT_per_A": 0.01634728804598322,
+   "Bn_ge_2mm_mT_per_A": 0.017048813362857292,
    "Bn_ge_4mm_vs_unshielded": 1.0
   },
   "Gz shield w=1": {
-   "eta_mT_per_m_per_A": 108.52589174376871,
-   "R_ohm": 0.3129045364562481,
-   "Bn_ge_4mm_mT_per_A": 0.051348682756389846,
-   "Bn_ge_2mm_mT_per_A": 0.052989676004892274,
-   "Bn_ge_4mm_vs_unshielded": 1.8971692450100863
+   "eta_mT_per_m_per_A": 97.82173501302968,
+   "R_ohm": 0.30120740392820955,
+   "Bn_ge_4mm_mT_per_A": 0.03257052427995303,
+   "Bn_ge_2mm_mT_per_A": 0.03332892564801493,
+   "Bn_ge_4mm_vs_unshielded": 1.9924114745109731
   },
   "Gz shield w=3": {
-   "eta_mT_per_m_per_A": 84.91047589989795,
-   "R_ohm": 0.2537008934552302,
-   "Bn_ge_4mm_mT_per_A": 0.021336424003318196,
-   "Bn_ge_2mm_mT_per_A": 0.024277733339327333,
-   "Bn_ge_4mm_vs_unshielded": 0.7883124793995435
+   "eta_mT_per_m_per_A": 81.81922940996803,
+   "R_ohm": 0.25680966927976434,
+   "Bn_ge_4mm_mT_per_A": 0.012839162245278158,
+   "Bn_ge_2mm_mT_per_A": 0.014086718527032487,
+   "Bn_ge_4mm_vs_unshielded": 0.7854001354330413
   },
   "Gz shield w=10": {
-   "eta_mT_per_m_per_A": 65.85713927483653,
-   "R_ohm": 0.23531597310785599,
-   "Bn_ge_4mm_mT_per_A": 0.002816736569415792,
-   "Bn_ge_2mm_mT_per_A": 0.010234305951518885,
-   "Bn_ge_4mm_vs_unshielded": 0.10406938803363698
+   "eta_mT_per_m_per_A": 76.42533716709536,
+   "R_ohm": 0.2578780640601962,
+   "Bn_ge_4mm_mT_per_A": 0.0020545051368302605,
+   "Bn_ge_2mm_mT_per_A": 0.005503264195742971,
+   "Bn_ge_4mm_vs_unshielded": 0.1256786526946336
   },
   "Gz shield w=30": {
-   "eta_mT_per_m_per_A": 63.324557338078385,
-   "R_ohm": 0.231925822095352,
-   "Bn_ge_4mm_mT_per_A": 0.0023449511274970143,
-   "Bn_ge_2mm_mT_per_A": 0.009891474802769825,
-   "Bn_ge_4mm_vs_unshielded": 0.08663842812180912
+   "eta_mT_per_m_per_A": 73.56062242358786,
+   "R_ohm": 0.251920441157215,
+   "Bn_ge_4mm_mT_per_A": 0.001153208124357263,
+   "Bn_ge_2mm_mT_per_A": 0.005064878906368515,
+   "Bn_ge_4mm_vs_unshielded": 0.07054430809033331
   }
  }
 }
