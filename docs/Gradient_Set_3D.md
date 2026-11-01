@@ -296,6 +296,14 @@ windings' long-lived Bn on the offset mesh.
 * **Links and leads.**  Join each gradient's lobes in series and lead them to the near end (section
   7, Traces), then check the whole circuit by Biot-Savart with them, and export the layers to the
   board tool.
+* **The probe boards: schematics drawn, layout next.**  `generate_kicad_v2.py` (KiCad's Python) writes
+  four projects beside v1's, which it imports and does not change: `NMR_v2_Probe_Main` (board 1 below
+  the coil: the coil and match retuned to 16.50 MHz, v1's duplexer and control header, three gradient
+  channels each with its terminal and four RF chokes, the pins to the Gx/Gy boards, three 2x2 stacking
+  headers, and pass-throughs for the heater films and the NTC, switched and read on the AFE side),
+  `NMR_v2_Probe_Aux` (board 1 above it), and `NMR_v2_Grad_X` / `_Y` (boards 2x and 2y, one design
+  each above and below).  ERC clean, the schematic layout check clean.  The windings' footprints are
+  placeholders until the layout generates them from the traces.
 * **The y-arms.**  The stack leaves them empty.  Closing them adds aluminium round the diagonal
   pockets; it would change the thermal section and the eddy surface, so it waits for the windings.
 * **Drivers.**  Three gradients need three waveforms.  The AD3 has one AWG free (W2).
