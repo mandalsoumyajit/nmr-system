@@ -16,10 +16,20 @@ and k + 4 opposite; the axial bars are k even, the diagonal ones k odd):
 * "axial": pairs 0/4 and 2/6, the diagonal bars at z = 0;
 * "all, same sense": every pair, bars k = 0..3 at +dz;
 * "all, alternating": every pair, bars 0, 1 at +dz and 2, 3 at -dz.
-Each is scanned at the two-radius optimum.  The best is then re-tuned at f0 = 18.3, 20 and 22 MHz
-(the frequency is free above the rev-3 18.29 MHz, up to the receiver's 22.3 MHz band edge): sliding
-bars apart lowers B0, so the ring shrinks to restore it, and a smaller ring is more uniform -- down
-to what the holder allows (R_AX_MIN, R_DG_MIN below); where that caps B0 the result says so.
+Each is scanned at the two-radius optimum.  The best is then re-tuned at f0 = 16.5, 18.3, 20 and
+22 MHz (the receiver's band is 15.1-22.3 MHz): sliding bars apart lowers B0, so the ring shrinks to
+restore it, and a smaller ring is more uniform -- down to what the holder allows (R_AX_MIN, R_DG_MIN
+below); where that caps B0 the result says so.
+
+RECOMMENDED is the 16.5 entry, the largest ring of the four: a 3D gradient stack needs the
+bore opened to a plus-shaped slot whose upper and lower arms reach |x| = 5.3 mm beside the RF coil
+(room for a row of pins), so the diagonal pockets' inner faces must sit at >= 6.2 mm
+(docs/Gradient_Set_3D.md).  The 20.3 MHz ring leaves 4.6 mm.
+
+Each f0 alternates "r_ax for B0" and "re-tune (r_dg, dz)" until r_ax moves less than 5 um.  An entry
+can instead CYCLE, r_dg stepping between two neighbours 0.05 mm apart ("converged": false); r_ax is
+then recomputed for the final r_dg, so B0 is still exact, and the r_dg +-0.05 rows of
+spread_vs_error_ppm show whether that r_dg is a local minimum of the spread.
 """
 
 from __future__ import annotations
@@ -42,7 +52,7 @@ import model_rod_octet as oct8  # noqa: E402
 from spin_dynamics.fields.magnetostatics import FiniteMagnetRod  # noqa: E402
 
 OUT = HERE.parent / "results" / "magnet_octet_axial.json"
-RECOMMENDED = "20.0"                   # the by_f0 entry the tolerance, split and map scripts use (20.3 MHz)
+RECOMMENDED = "16.5"                   # the by_f0 entry the holder, forces, tolerance, split and map use
 
 # The holder: the rev-3 bore (the 11.0 mm circle with the coil/board flats) cannot shrink.
 # * Axial bars seat on bevels as in rev 3; the four share one radius (the ring's symmetry), so the
@@ -129,17 +139,19 @@ def main() -> None:
                             "bore_wall_mm": g.WALL_IN, "bore": "the rev-3 11.0 mm circle with its coil/board flats"}
     res["by_f0"] = {}
     rd, dz = max(r_dg, R_DG_MIN), b["dz"]
-    for f0 in (18.3, 20.0, 22.0):
+    for f0 in (18.3, 20.0, 22.0, 16.5):              # the first three in their original order: same warm starts
         b0_t = f0 * 1e6 / mlr.GAMMA_HZ
-        ra, step = None, (0.2, 1.0)
-        for _ in range(5):
+        ra, step, converged = None, (0.2, 1.0), False
+        for _ in range(20):                          # until r_ax settles: r_ax for B0 at this r_dg, then r_dg re-tuned
             ra_new = r_ax_for(b0_t, rd, dz)
             if ra is not None and abs(ra_new - ra) < 0.005:
-                ra = ra_new
+                ra, converged = ra_new, True
                 break
             ra = ra_new
             rd, dz, _ = tune(ra, rd, dz, *step)
             step = (0.05, 0.25)
+        if not converged:                            # never report an r_ax that belongs to an earlier r_dg
+            ra = r_ax_for(b0_t, rd, dz)
         ra, rd_r, dz_r = round(ra, 3), round(rd, 3), round(dz, 3)
         rods = ring3(ra, rd_r, signs, dz_r)
         st = mlr.Model(13, 161).stats(rods, mlr.L_LONG)
@@ -148,7 +160,8 @@ def main() -> None:
         sens.update({f"r_dg {d:+.2f} mm": f(ra, rd_r + d, dz_r) for d in (-0.05, +0.05) if rd_r + d >= R_DG_MIN})
         sens.update({f"r_ax {d:+.2f} mm": f(ra + d, rd_r, dz_r) for d in (-0.05, +0.05) if ra + d >= R_AX_MIN})
         res["by_f0"][f"{f0}"] = {"pattern": name, "r_ax_mm": ra, "r_dg_mm": rd_r, "dz_mm": dz_r,
-                                 "field_capped_by_holder": ra == R_AX_MIN, "stats": st, "spread_vs_error_ppm": sens}
+                                 "field_capped_by_holder": ra == R_AX_MIN, "converged": converged, "stats": st,
+                                 "spread_vs_error_ppm": sens}
         print(f"f0 {f0} MHz, {name}: r_ax {ra} mm, r_dg {rd_r} mm, dz {dz_r} mm: B0 {st['B0_mT']:.1f} mT ({st['f0_MHz']:.3f} MHz), "
               f"water {st['water_pp_ppm']:.0f} ppm (axial {st['water_axial_pp_ppm']:.0f}, transverse {st['water_transverse_pp_ppm']:.0f}), "
               f"{st['water_pp_kHz']:.1f} kHz | coil {st['coil_pp_ppm']:.0f} ppm | distortion {st['imaging']['readout_distortion_mm']:.2f} mm",

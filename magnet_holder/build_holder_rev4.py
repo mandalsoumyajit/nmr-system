@@ -11,8 +11,9 @@ contour set plus drilled-and-tapped holes):
 * eight pockets: the four axial ones with 30-degree bevel seats (bore side for +-x, outer side
   for +-y: where the field pushes each bar), the four
   diagonal ones with datum walls (inner x, outer y) and a relief at that corner;
-* the rev-3 bore, unchanged (the 11.0 mm circle with the coil/board flats);
-* a 0.3 mm slit along y = 0 from the bore through the +x pocket to the outside;
+* the bore: a plus-shaped slot for the laminated gradient stack, 0.9 mm from every pocket
+  (docs/Gradient_Set_3D.md);
+* a 0.3 mm slit along y = 0 from the slot through the +x pocket to the outside;
 * set-screw holes into the +-x pockets (M3; M2.5 either side of the slit; the +-y bars, pushed
   onto their outer seats by the field, have none) and M5 clamp holes into the diagonal pockets
   (for spring plungers: see geometry_rev4.py);
@@ -21,7 +22,7 @@ contour set plus drilled-and-tapped holes):
   heater films stick on the x faces and need no feature.
 End plates (PA12, printed): they retain the bars along z and carry each bar's magnetisation as an
 engraved arrow over its pocket; the far plate (-z) has the tube hole and a long B0 arrow below the
--y pocket, the near plate (+z) the bore opening the probe boards go through and a slot from the
+-y pocket, the near plate (+z) the slot's opening the gradient stack goes through and a slot from the
 NTC hole to its bottom edge (the far plate's B0 arrow is where the hole would be).  Each plate
 carries the feet: a lug past each x face, 4 mm high, running 5 mm back along the body's side, with
 an M3 clearance hole for a screw from above into the base plate's brass inserts.  The plates and
@@ -63,7 +64,8 @@ def _through(profile, z0: float = g.Z0 - 1.0, z1: float = g.Z1 + 1.0):
 
 
 def bore_profile(grow: float = 0.0):
-    return Circle(g.BORE_R + grow) & Rectangle(2 * (g.X_FLAT + grow), 2 * (g.Y_FLAT + grow))
+    """The bore: the plus-shaped slot, every edge moved out by ``grow``."""
+    return Polygon(*g.slot_outline(grow), align=None)
 
 
 def hole(x: float, y: float, z: float, dx: float, dy: float, dz: float, d: float, length: float, start_out: float = 0.0):

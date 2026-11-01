@@ -10,13 +10,13 @@ machined aluminium body.  Every geometric number comes from that file.
    (anisotropic: +5.2 ppm/K along the magnetisation, -0.8 ppm/K across it; the mean 2.2 ppm/K is
    used for the square section, -0.8 for the length), and Br falls 0.12 %/K.  Each effect alone and
    together, for +10 K: the change in f0 and in the spread over the water sample.
-2. HEAT FROM INSIDE THE BORE (the gradient traces on the probe boards: 485 mOhm, 9.8 W at the
-   4.49 A cap while on; RF is negligible).  A 2-D steady conduction solve on the z = 0 section,
-   0.1 mm grid: aluminium (167 W/m K) or PA12 (0.2), NdFeB 9, air 0.026 in the pocket clearances;
-   1 W per body length in at the bore, out by convection (10 W/m^2 K, natural convection plus
-   radiation) from the outer faces; the end faces are ignored (they add about 20 % area, so the
-   rises are slightly high).  Cases: heat in uniformly round the bore, through the two board flats,
-   and through the top flat alone.  Reported per watt: each bar's mean rise, the spread between
+2. HEAT FROM INSIDE THE BORE (the gradient windings in the laminated stack that fills the plus
+   slot; RF is negligible).  A 2-D steady conduction solve on the z = 0 section, 0.1 mm grid:
+   aluminium (167 W/m K) or PA12 (0.2), NdFeB 9, air 0.026 in the pocket clearances; 1 W per body
+   length in at the slot's wall, out by convection (10 W/m^2 K, natural convection plus radiation)
+   from the outer faces; the end faces are ignored (they add about 20 % area, so the rises are
+   slightly high).  Cases: heat in uniformly round the slot (the stack touches every face), through
+   the ends of its upper and lower arms ("flats"), and through the upper end alone ("top flat").  Reported per watt: each bar's mean rise, the spread between
    bars, and what that does to the field (each bar's Br at its temperature, and its datum moved by
    the holder's mean expansion along its ray from the centre: an approximation adequate because
    the expansion term is the small one).  And the lumped time constant of the whole magnet.
@@ -105,8 +105,8 @@ def assemble(holder_k: float, h: float = 0.1, ends: bool = False) -> dict:
     X, Y = np.meshgrid(xs, xs, indexing="xy")              # row i is y, column j is x
     mat = g.classify(X, Y)
     inside = (np.abs(X) <= g.S) & (np.abs(Y) <= g.S)
-    bore = (X * X + Y * Y <= g.BORE_R ** 2) & (np.abs(X) <= g.X_FLAT) & (np.abs(Y) <= g.Y_FLAT)
-    solid = inside & ~bore                                  # conduction domain: everything but the bore
+    bore = g.in_slot(X, Y)
+    solid = inside & ~bore                                  # conduction domain: everything but the slot
     k = np.where(mat == 1, holder_k, np.where(mat >= 2, K_NDFEB, K_AIR))
     idx = -np.ones(mat.shape, dtype=np.int64)
     idx[solid] = np.arange(solid.sum())
@@ -145,9 +145,9 @@ def bore_source(sys_: dict, source: str) -> np.ndarray:
     if source == "uniform":
         w = np.ones(len(edge))
     elif source == "flats":
-        w = (np.abs(edge[:, 2]) >= g.Y_FLAT - 2 * h).astype(float)
+        w = (np.abs(edge[:, 2]) >= g.SLOT_YB - 2 * h).astype(float)
     elif source == "top flat":
-        w = (edge[:, 2] >= g.Y_FLAT - 2 * h).astype(float)
+        w = (edge[:, 2] >= g.SLOT_YB - 2 * h).astype(float)
     else:
         raise ValueError(source)
     b = np.zeros(sys_["A"].shape[0])

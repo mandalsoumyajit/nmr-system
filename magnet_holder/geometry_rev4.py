@@ -1,37 +1,39 @@
 """Single source of truth for the rev-4 holder: eight 1/4" x 1/4" x 2" N45 bars in machined aluminium.
 
 The field models (model_octet_*.py) put the bars at R_AX (axial bars, on the x and y axes) and
-R_DG (diagonal bars) -- the 20.3 MHz ring, model_octet_axial.py RECOMMENDED.  The thermal model
+R_DG (diagonal bars) -- the 16.5 MHz ring, model_octet_axial.py RECOMMENDED.  The thermal model
 (model_octet_thermal.py) and the CAD (build_holder_rev4.py, check_fit_rev4.py) read this file, so
 the pockets that get cut are where the field was computed.  check_fit_rev4.py asserts R_AX and
 R_DG still match the field model's JSON.
 
 Frame as rev 3 (geometry.py): origin at the magnet centre, x horizontal (B0), y up, z along the
-bore, +z toward the probe base.  The rev-3 bore (the 11.0 mm circle with the coil/board flats)
-and the axis height above the base plate are unchanged; the base plate's holes are not (the body
-is wider than rev 3's and sits on the plate; base/ still describes rev 3).
+bore, +z toward the probe base.  The bore is a plus-shaped slot for a laminated gradient stack
+(docs/Gradient_Set_3D.md), WALL_SLOT from every pocket, so it follows the ring.  The ring is the
+16.5 MHz one because the slot's upper and lower arms need |x| >= 5.3 mm beside the RF coil.  The
+axis is STANDOFF_H + 4.48 mm above the base plate (18 mm standoffs: rev 3 used 15), and the body,
+square about the axis, sits on the plate; base/ still describes rev 3.
 
 How each bar is held (docs/Magnet_Rev4_Eight_Bar_Halbach.md section 7, results/magnet_octet_forces.json):
 * AXIAL bars seat on two 30-degree bevels, as in rev 3, which centres them sideways -- on the
   side the field pushes them, so that they stay on their datum at any temperature:
-  * the +-x bars (pulled in, 3 to 69 N at every stage of filling) on bevels at the BORE side, with
+  * the +-x bars (pulled in, 2 to 45 N at every stage of filling) on bevels at the SLOT side, with
     set screws through the outer wall for the transients while the ring fills;
-  * the +-y bars (pushed out, 11 to 71 N at every stage) on bevels at the OUTER side, with no
-    screws: held by rigid screws against 71 N they would let go as the aluminium warms (a rigid
+  * the +-y bars (pushed out, 8 to 46 N at every stage) on bevels at the OUTER side, with no
+    screws: held by rigid screws against 46 N they would let go as the aluminium warms (a rigid
     set screw loses about 10 N of preload per kelvin, model_octet_thermal.py).  Their transient
     sideways loads while the ring fills are taken by the closed pocket and the assembly jig.
-* DIAGONAL bars are pushed inward along x (20.9 N) and outward along y (21.7 N) at every stage,
+* DIAGONAL bars are pushed inward along x (20.9 N) and outward along y (21.6 N) at every stage,
   so each seats in the corner of its pocket between its inner-x wall (shared with the +-y
   pocket) and its outer-y wall, with a relief at that corner for the bar's edge chamfer.  Their
-  263 N mm twist is more than that seat resists (135 N mm), so clamps push each one onto its x
+  206 N mm twist is more than that seat resists (135 N mm), so clamps push each one onto its x
   datum near the end of its outer-x face nearest the x axis, where they have the longest lever
   against the corner the bar would pivot on (check_fit_rev4.py checks the sense for each bar).
   The clamps must be COMPLIANT (spring plungers, or a set screw on an elastomer pad): a rigid
   set screw in aluminium loses its preload over a few kelvin (model_octet_thermal.py).
-* Pockets, bore and slit go through the whole body (wire EDM: through features, sharp corners,
+* Pockets, slot and slit go through the whole body (wire EDM: through features, sharp corners,
   a few um on position); two printed PA12 end plates retain the bars along z with 0.1 mm of
   axial room each (enough for +-40 K of aluminium-against-NdFeB expansion).
-* A 0.3 mm slit along y = 0 from the bore through the +x pocket to the outside breaks the
+* A 0.3 mm slit along y = 0 from the slot through the +x pocket to the outside breaks the
   aluminium ring around the RF coil (a closed ring is a shorted turn).  The end plates are
   plastic so they close no ring either.
 * Feet are lugs on the printed end plates (rev 3's were printed too), with M3 screws from above
@@ -54,13 +56,10 @@ BAR_L = 50.8
 BR_T = 1.35
 BAR_W_RANGE = (6.25, 6.45)      # widths the seats take (measure the bars; NdFeB grinds to about +-0.05)
 
-# --- the ring (model_octet_axial.py RECOMMENDED, the 20.3 MHz ring)
-R_AX = 11.688
-R_DG = 12.283
+# --- the ring (model_octet_axial.py RECOMMENDED, the 16.5 MHz ring)
+R_AX = 13.099
+R_DG = 13.408
 D_DG = R_DG / math.sqrt(2)      # diagonal bar centre: (+-D_DG, +-D_DG)
-
-# --- bore: rev 3's, unchanged
-BORE_R, X_FLAT, Y_FLAT = g3.BORE_R, g3.X_FLAT, g3.Y_FLAT
 
 # --- pockets (wire EDM)
 POCKET_CLEAR = 0.15             # per side over a nominal bar: 6.65 mm square
@@ -72,7 +71,9 @@ RELIEF_R = 0.35                 # diagonal pockets: relief at the datum corner f
 AXIAL_GAP = 0.10                # per end, bar to end plate
 
 # --- body: square, sits on the base plate; its bottom face is the axis height below the axis
-S = g3.AXIS_HEIGHT              # half-size: 19.48 (outer walls 4.5 mm behind the axial pockets)
+STANDOFF_H = 18.0               # M2 standoffs under the probe's main board (rev 3: 15)
+AXIS_HEIGHT = STANDOFF_H + g3.BOARD_T + g3.SOLDER + g3.COIL_H / 2   # base plate to the bore axis: 22.48
+S = AXIS_HEIGHT                 # half-size (outer walls 6 mm behind the axial pockets)
 BODY_FILLET = 4.0               # long edges
 BODY_L = BAR_L + 2 * AXIAL_GAP  # 51.0
 Z0, Z1 = -BODY_L / 2, BODY_L / 2
@@ -110,7 +111,7 @@ FOOT_HOLE_X = S + 3.5           # an M3 socket head (5.5 mm) clears the x face b
 M3_HEAD = (5.5, 3.0)            # socket head: diameter, height
 
 # --- thermostat (docs/Magnet_Rev4_Eight_Bar_Halbach.md section 13, model_octet_thermostat.py)
-SENSOR_XY = (2.97, -17.23)      # the NTC's blind hole: the model's best site with the fan (check_fit_rev4.py asserts it)
+SENSOR_XY = (4.37, -18.23)      # the NTC's blind hole: the model's best site with the fan (check_fit_rev4.py asserts it)
 SENSOR_D, SENSOR_DEPTH = 3.0, 10.0   # drilled from the near (+z) end face; flat-bottomed depth
 SENSOR_WEB = 0.65               # least aluminium round it (the model's 0.7 on its grid): the thinnest wall on the body
 SENSOR_SLOT_CLEAR = 0.1         # near plate: a slot SENSOR_D + 2 x this wide from the hole to the bottom edge,
@@ -149,6 +150,27 @@ def seat_gap(w: float = BAR_W) -> float:
 FLOOR_R = R_AX - BAR_W / 2 - seat_gap()          # +-x pockets' bore-side floor: a nominal bar seats at R_AX
 FLOOR_OUT_R = R_AX + BAR_W / 2 + seat_gap()      # +-y pockets' outer floor: likewise
 OUTER_SEAT = (2, 6)                              # the +-y bars
+
+# --- the bore: a plus-shaped slot for the gradient stack, WALL_SLOT from every pocket
+WALL_SLOT = 0.9
+SLOT_XA = FLOOR_R - WALL_SLOT                                        # x-arms: |x| <= SLOT_XA for |y| <= SLOT_YA,
+SLOT_YA = D_DG + BAR_W / 2 - 2 * POCKET_H - WALL_SLOT                # under the diagonal pockets' inner-y faces
+SLOT_XB = D_DG - BAR_W / 2 - WALL_SLOT                               # y-arms: |x| <= SLOT_XB, inside their inner-x faces,
+SLOT_YB = FLOOR_OUT_R - 2 * POCKET_H - DEPTH_EXTRA - WALL_SLOT       # for |y| <= SLOT_YB, under the +-y pockets
+
+
+def slot_outline(grow: float = 0.0) -> list[tuple[float, float]]:
+    """The slot, counter-clockwise; ``grow`` moves every edge outward."""
+    xa, ya, xb, yb = SLOT_XA + grow, SLOT_YA + grow, SLOT_XB + grow, SLOT_YB + grow
+    return [(xa, -ya), (xa, ya), (xb, ya), (xb, yb), (-xb, yb), (-xb, ya), (-xa, ya), (-xa, -ya), (-xb, -ya),
+            (-xb, -yb), (xb, -yb), (xb, -ya)]
+
+
+def in_slot(x, y):
+    """True inside the slot (numpy arrays or floats)."""
+    import numpy as np
+    ax, ay = np.abs(x), np.abs(y)
+    return ((ax <= SLOT_XA) & (ay <= SLOT_YA)) | ((ax <= SLOT_XB) & (ay <= SLOT_YB))
 
 
 def bar(k: int, w: float = BAR_W) -> Bar:
@@ -213,9 +235,9 @@ def pocket(k: int, grow: float = 0.0) -> list[tuple[float, float]]:
 
 
 def slit_rects() -> list[tuple[float, float, float, float]]:
-    """(x0, y0, x1, y1) of the slit: bore to the +x pocket floor, and pocket to the outside."""
+    """(x0, y0, x1, y1) of the slit: the slot to the +x pocket floor, and the pocket to the outside."""
     hw = SLIT_W / 2
-    return [(X_FLAT - 0.5, -hw, FLOOR_R + 0.5, hw), (FLOOR_R + 2 * POCKET_H + DEPTH_EXTRA - 0.5, -hw, S + 1.0, hw)]
+    return [(SLOT_XA - 0.5, -hw, FLOOR_R + 0.5, hw), (FLOOR_R + 2 * POCKET_H + DEPTH_EXTRA - 0.5, -hw, S + 1.0, hw)]
 
 
 @dataclass(frozen=True)
@@ -290,19 +312,21 @@ def _in_poly(x, y, poly) -> "bool":
 
 
 def classify(x, y):
-    """Material at (x, y) in the z = 0 cross-section, for numpy arrays: 0 air (bore, slit, outside,
-    pocket clearance), 1 aluminium, 2..9 bar k + 2 (nominal bars, seated).  Body corners are taken
-    square (the 4 mm fillets are ignored)."""
+    """Material at (x, y) in the z = 0 cross-section, for numpy arrays: 0 air (slot, slit, outside,
+    pocket clearance, diagonal reliefs), 1 aluminium, 2..9 bar k + 2 (nominal bars, seated).  Body
+    corners are taken square (the 4 mm fillets are ignored)."""
     import numpy as np
     m = np.zeros(np.shape(x), dtype=np.int8)
     body = (np.abs(x) <= S) & (np.abs(y) <= S)
     m[body] = 1
-    bore = (x * x + y * y <= BORE_R ** 2) & (np.abs(x) <= X_FLAT) & (np.abs(y) <= Y_FLAT)
-    m[bore] = 0
+    m[in_slot(x, y)] = 0
     for x0, y0, x1, y1 in slit_rects():
         m[(x >= x0) & (x <= x1) & (y >= y0) & (y <= y1)] = 0
     for k in range(8):
         m[_in_poly(x, y, pocket(k))] = 0
+        if k % 2:                                 # the diagonal pockets' corner reliefs
+            rx, ry, rr = relief(k)
+            m[np.hypot(x - rx, y - ry) <= rr] = 0
     for k, b in enumerate(bars()):
         m[(np.abs(x - b.cx) <= b.w / 2) & (np.abs(y - b.cy) <= b.w / 2)] = 2 + k
     return m

@@ -10,7 +10,7 @@ model_octet_thermal.py's z = 0 conduction section (0.1 mm grid), with the end fa
 so that the section's total conductance is the lumped model's, at the film coefficient COOLING
 gives (still air, or a fan).
 
-1. STEADY STATE.  The rise everywhere per watt of gradient (in at the bore's board flats) and per
+1. STEADY STATE.  The rise everywhere per watt of gradient (in round the slot) and per
    watt of heater (in at an outer face).  A thermostat holds its sensor s fixed, so the bars'
    mean temperature then moves by
        dT_bars / dP_grad = R_g(bars) - R_h(bars) R_g(s) / R_h(s)        (K per W of gradient)
@@ -88,6 +88,7 @@ HEATERS = {"top face": ((1, 0),), "top and bottom faces": ((1, 0), (-1, 0)), "bo
 # more), and the x faces touch nothing (the bottom face sits on the base plate)
 HEATER = "both x faces"
 HOLE_R, HOLE_WEB = g.SENSOR_D / 2, 0.7    # mm: sensor hole radius, least metal round it
+GRAD_SOURCE = "uniform"                   # gradient heat: in round the slot, which the stack touches on every face
 DT = 5.0                                  # s, the loop's step
 T_END = 7 * 3600.0
 F0_EVERY = 60.0                           # s, an f0 reading for the outer loop
@@ -216,7 +217,7 @@ def site_probe(s: dict, x: float, y: float, rad: float = HOLE_R) -> np.ndarray:
 
 
 def plant_inputs(s: dict) -> dict:
-    return {"heater": heater_source(s, HEATERS[HEATER]) / L, "gradient": th.bore_source(s, "flats") / L,
+    return {"heater": heater_source(s, HEATERS[HEATER]) / L, "gradient": th.bore_source(s, GRAD_SOURCE) / L,
             "room": s["g_amb"]}
 
 
@@ -456,7 +457,7 @@ def main() -> None:
                                                     "na": NA, "nb": NB}}}
     s = section(COOLING[COOLING_DESIGN])
     bars = s["mat"][s["solid"]] >= 2
-    b_g = th.bore_source(s, "flats") / L
+    b_g = th.bore_source(s, GRAD_SOURCE) / L
     lu = spla.splu(s["A"].tocsc())
     Rg = lu.solve(b_g)
     bar_cells = [s["mat"][s["solid"]] == 2 + k for k in range(8)]

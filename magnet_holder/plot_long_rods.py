@@ -4,7 +4,7 @@
 
 Plots |B| (ppm from the centre) in the z = 0 plane and the y = 0 plane over the 2929SQ coil's
 interior for four bars at 9.099 mm and for the recommended eight-bar ring (two radii inside the
-rev-3 bore and wall limits, f0 about 20.3 MHz: model_octet_axial.py RECOMMENDED), with the water sample's outline.
+rev-3 bore and wall limits, f0 about 16.5 MHz: model_octet_axial.py RECOMMENDED), with the water sample's outline.
 The bars are the 1/4" square N45 ones in hand (ten: eight plus two spares).
 """
 

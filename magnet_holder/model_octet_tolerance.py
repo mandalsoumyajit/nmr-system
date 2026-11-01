@@ -3,7 +3,7 @@
     python magnet_holder/model_octet_tolerance.py
 
 The ring is the recommended one: eight 1/4" x 1/4" x 2" N45 bars on two radii inside the rev-3
-bore and wall limits, at f0 about 20.3 MHz (model_octet_axial.py RECOMMENDED), spreading B0 by about
+bore and wall limits, at f0 about 16.5 MHz (model_octet_axial.py RECOMMENDED), spreading B0 by about
 1250 ppm over the water sample.  Each case moves one bar (the +x one; for the diagonal case the
 one at 45 degrees) or changes its magnet, and reports the water sample's spread (r <= 2.1 mm, |z| <= 2.5 mm) and the shift of the centre
 frequency: what the holder's positioning and the rods' matching must achieve.

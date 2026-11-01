@@ -6,8 +6,9 @@
   RECOMMENDED ring, and a seated nominal bar sits there;
 * every bar, seated, at nominal width and at both ends of BAR_W_RANGE, overlaps neither the body
   nor the end plates; 0.02 mm further into its seat it does (the seat really holds it);
-* the probe boards (tip to past the near plate), the 2929SQ coil and the 5 mm tube clear the body
-  and both plates;
+* the gradient stack's envelope (the slot less 0.15 mm, from 1 mm inside the far end to past the
+  near plate), the rev-3 probe boards, the 2929SQ coil and the 5 mm tube clear the body and both
+  plates;
 * every screw hole (at thread major diameter) keeps MIN_WEB of aluminium from every other cavity;
   every pocket keeps WALL_POCKET from its neighbours and WALL_BORE from the bore;
 * the feet (lugs on the end plates): the body's bottom at the axis height and nothing else as low
@@ -21,7 +22,8 @@
 * each diagonal bar's clamps resist its twist (the force model's full ring and the worst stage of
   filling, with a safety factor of 2 on the torque): the force they need, and that they push the
   right way (a clamp at the wrong end of the face must FAIL the same test);
-* and, so that the checks can fail: a bar 0.2 mm too wide, and a coil 0.6 mm too wide, overlap.
+* and, so that the checks can fail: a bar 0.2 mm too wide, and a stack 0.05 mm bigger than the
+  slot, overlap.
 """
 
 from __future__ import annotations
@@ -31,7 +33,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import Box, Cylinder, Pos, Rot
+from build123d import Box, Cylinder, Pos, Rot, extrude
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -144,7 +146,10 @@ def main() -> int:
         clear(f"{'aux' if sy > 0 else 'main'} board, tip to past the near plate",
               Pos(0, yc, (tip + z_end) / 2) * Box(2 * g3.PADDLE_HALF - 0.004, g3.BOARD_T - 0.004, z_end - tip))
     clear("2929SQ coil", Box(g3.COIL_W - 0.004, g3.COIL_H - 0.004, 10.29))
-    clear("coil 0.6 mm too wide MUST overlap", Box(g3.COIL_W + 2 * (g.X_FLAT - g3.COIL_X) + 0.1, g3.COIL_H, 10.29),
+    z_stack = g.Z0 + 1.0
+    clear("gradient stack envelope (the slot less 0.15 mm), far end to past the near plate",
+          Pos(0, 0, z_stack) * extrude(bore_profile(-0.15), z_end - z_stack))
+    clear("stack 0.05 mm bigger than the slot MUST overlap", Pos(0, 0, z_stack) * extrude(bore_profile(0.05), z_end - z_stack),
           expect_zero=False)
     z_a = g.Z0 - g.PLATE_T - 5.0
     clear("5 mm NMR tube through the far plate and the bore",
@@ -194,7 +199,7 @@ def main() -> int:
     # its head clears every part
     bb = body.bounding_box()
     record("body: bottom face at the axis height below the axis, no wider than its profile",
-           abs(bb.min.Y + g3.AXIS_HEIGHT) < 1e-6 and abs(bb.max.X - g.S) < 1e-6, f"y {bb.min.Y:.3f}, x {bb.max.X:.3f} mm")
+           abs(bb.min.Y + g.AXIS_HEIGHT) < 1e-6 and abs(bb.max.X - g.S) < 1e-6, f"y {bb.min.Y:.3f}, x {bb.max.X:.3f} mm")
     lug_top = -g.S + g.FOOT_LIFT + g.FOOT_H
     record("lugs below the heater films", lug_top <= -g.HEATER_FILM[0] / 2, f"top {lug_top:.2f} mm")
     for plate, pn in ((near, "near"), (far, "far")):
@@ -240,8 +245,13 @@ def main() -> int:
 
     d, near_ = sensor_web()
     record(f"sensor hole >= {g.SENSOR_WEB} from every cavity and face", d >= g.SENSOR_WEB - 1e-6, f"{d:.3f} mm ({near_})")
-    d, near_ = sensor_web(dy=0.1)
-    record("sensor hole 0.1 mm toward the -y pocket MUST be too thin", d < g.SENSOR_WEB, f"{d:.3f} mm ({near_})")
+    # control: the same hole moved toward its nearest cavity until the web is 0.05 mm under the limit
+    p_h, p_c = sensor_hole().closest_points(others[near_]) if near_ in others else (None, None)
+    if p_h is not None:
+        u = (p_c - p_h).normalized()
+        step = d - g.SENSOR_WEB + 0.05
+        d2, near2 = sensor_web(step * u.X, step * u.Y)
+        record(f"sensor hole {step:.2f} mm toward the {near_} MUST be too thin", d2 < g.SENSOR_WEB, f"{d2:.3f} mm ({near2})")
     z_bot = g.Z1 - g.SENSOR_DEPTH
     ntc = Pos(sx_, sy_, (z_bot + z_end) / 2 + 0.001) * Cylinder(g.SENSOR_D / 2 - 0.002, z_end - z_bot - 0.002)
     clear("NTC (3 mm) from the hole's bottom out through the near plate's slot", ntc)

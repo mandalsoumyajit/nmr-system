@@ -9,7 +9,7 @@ symmetry those pairs keep still allows xz and yz terms, and they grow faster tha
 
 A z-MIRROR-symmetric change has no such terms: two pieces at each position, one at +z and one at
 -z, with a gap between them (the bars in hand are single 2" pieces, so this is what 1" pieces, or
-2" bars cut in half, would allow).  This scans the gap at the recommended (20.3 MHz) ring of
+2" bars cut in half, would allow).  This scans the gap at the recommended (16.5 MHz) ring of
 model_octet_axial.py, where removing a thin slab of magnet at z = 0 puts a dip in the axial
 profile that cancels the bars' fall-off.
 """

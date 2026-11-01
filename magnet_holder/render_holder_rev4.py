@@ -94,27 +94,24 @@ def draw() -> None:
         ax.add_patch(Rectangle((b.cx - b.w / 2, b.cy - b.w / 2), b.w, b.w, fc="0.78", ec="0.3", lw=0.8))
         ax.annotate("", xy=(b.cx + 2.2 * b.mx, b.cy + 2.2 * b.my), xytext=(b.cx - 2.2 * b.mx, b.cy - 2.2 * b.my),
                     arrowprops=dict(arrowstyle="-|>", color="tab:red", lw=1.6))
-    for sy in (+1, -1):
-        y0 = sy * (g3.COIL_H / 2 + g3.SOLDER)
-        ax.add_patch(Rectangle((-g3.PADDLE_HALF, min(y0, y0 + sy * g3.BOARD_T)), 2 * g3.PADDLE_HALF, g3.BOARD_T,
-                               fc="tab:green", alpha=0.8))
+    ax.add_patch(MPoly(g.slot_outline(-0.15), closed=True, fc="tab:green", alpha=0.18, ec="tab:green", lw=0.8))
     ax.add_patch(Rectangle((-g3.COIL_X, -g3.COIL_H / 2), g3.COIL_W, g3.COIL_H, fc="tab:orange", alpha=0.3))
     ax.add_patch(Circle((0, 0), g3.TUBE_OD / 2, fill=False, ec="tab:blue"))
     ax.annotate("", xy=(3.0, 0), xytext=(-3.0, 0), arrowprops=dict(arrowstyle="-|>", color="tab:purple", lw=2.2))
     ax.text(0, 0.7, "B0", color="tab:purple", ha="center", fontsize=9)
     ax.add_patch(Circle((0, 0), g.R_AX, fill=False, ec="tab:blue", ls=":", lw=0.8))
     ax.add_patch(Circle((0, 0), g.R_DG, fill=False, ec="tab:red", ls=":", lw=0.8))
-    ax.text(-19, 17.6, f"axial bars at R = {g.R_AX:.3f} mm (blue dotted), diagonal at {g.R_DG:.3f} mm (red dotted)",
-            fontsize=8)
-    ax.text(5.2, -1.4, "slit", fontsize=7, color="0.3")
+    ax.text(-22, 20.6, f"axial bars at R = {g.R_AX:.3f} mm (blue dotted), diagonal at {g.R_DG:.3f} mm (red dotted); "
+            "green: the gradient stack's envelope", fontsize=8)
+    ax.text(17.5, -1.6, "slit", fontsize=7, color="0.3")
     ax.add_patch(Circle(g.SENSOR_XY, g.SENSOR_D / 2, fill=False, ec="tab:red", ls="--", lw=1.0))
     ax.text(g.SENSOR_XY[0] + 2.0, g.SENSOR_XY[1] - 0.4, f"NTC hole, {g.SENSOR_D:.0f} mm, {g.SENSOR_DEPTH:.0f} mm from +z",
             fontsize=7, color="tab:red")
     for sx in (1, -1):
         ax.plot([sx * (g.S + 0.4)] * 2, [-g.HEATER_FILM[0] / 2, g.HEATER_FILM[0] / 2], color="tab:red", lw=3)
     ax.text(g.S - 0.6, g.HEATER_FILM[0] / 2 + 0.6, "heater film", fontsize=7, color="tab:red", ha="right")
-    ax.set_aspect("equal"); ax.set_xlim(-21, 21); ax.set_ylim(-21, 19); ax.grid(alpha=0.2)
-    ax.set_title("section z = 6 mm: seats, bars (red: magnetisation), probe stack, tube; red: the thermostat's "
+    ax.set_aspect("equal"); ax.set_xlim(-24, 24); ax.set_ylim(-24, 22); ax.grid(alpha=0.2)
+    ax.set_title("section z = 6 mm: plus slot, bars (red: magnetisation), coil, tube; red: the thermostat's "
                  "heaters and NTC", fontsize=10)
     ax.set_xlabel("x (mm)"); ax.set_ylabel("y (mm)")
 
@@ -132,21 +129,21 @@ def draw() -> None:
                 g.S - (abs(s.x) if abs(s.dx) > 0.5 else abs(s.y)))
             ax.annotate("", xy=(s.x, s.y), xytext=(x0 - s.dx * 1.5, y0 - s.dy * 1.5),
                         arrowprops=dict(arrowstyle="-|>", color="tab:blue" if "set" in s.name else "tab:red", lw=1.3))
-    ax.text(-20.5, 17.6, "black: section z = -12 (+-x set screws, M3; M2.5 beside the slit);  red dashed: z = -15 "
+    ax.text(-23.5, 20.6, "black: section z = -12 (+-x set screws, M3; M2.5 beside the slit);  red dashed: z = -15 "
             "(diagonal clamps, M5)", fontsize=8)
     outline(ax, "foot", ec="0.55", lw=0.8)
     for x, z in g.foot_holes():
         if z > 0:
             ax.plot([x, x], [-g.S - 1.5, -g.S + g.FOOT_LIFT + g.FOOT_H + g.M3_HEAD[1]], color="0.4", lw=2.5)
-    ax.text(-26.5, -21.3, f"grey: the near plate's feet (cut at z = {g.Z1 - g.FOOT_IN / 2:.1f}) and their M3 screws "
+    ax.text(-30.5, -24.3, f"grey: the near plate's feet (cut at z = {g.Z1 - g.FOOT_IN / 2:.1f}) and their M3 screws "
             "into the base plate's inserts", fontsize=8)
-    ax.set_aspect("equal"); ax.set_xlim(-27, 27); ax.set_ylim(-22, 19); ax.grid(alpha=0.2)
+    ax.set_aspect("equal"); ax.set_xlim(-31, 31); ax.set_ylim(-25, 22); ax.grid(alpha=0.2)
     ax.set_title("screws: what pushes each bar onto its datum faces", fontsize=10)
     ax.set_xlabel("x (mm)"); ax.set_ylabel("y (mm)")
 
     ax = fig.add_subplot(2, 2, 4)
     outline(ax, "far", mirror=True)
-    ax.set_aspect("equal"); ax.set_xlim(-21, 21); ax.set_ylim(-21, 19); ax.grid(alpha=0.2)
+    ax.set_aspect("equal"); ax.set_xlim(-24, 24); ax.set_ylim(-24, 22); ax.grid(alpha=0.2)
     ax.set_title("far plate, seen from -z (cut 0.3 mm into the engraving): arrows = each bar's magnetisation, long "
                  "arrow = B0", fontsize=10)
     ax.set_xlabel("-x (mm)"); ax.set_ylabel("y (mm)")

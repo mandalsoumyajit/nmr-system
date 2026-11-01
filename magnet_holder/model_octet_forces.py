@@ -13,7 +13,7 @@ patch size, also where faces nearly touch (split halves), where the point-dipole
 field models is not.  It is checked against rev 3 (simulate_b0.py, whose face sampling was fixed to
 match: the side bars pulled in 13.94 N, the top/bottom bars pushed out 16.60 N) and refined.
 
-Reported for the recommended ring (model_octet_axial.py RECOMMENDED, 20.3 MHz):
+Reported for the recommended ring (model_octet_axial.py RECOMMENDED, 16.5 MHz):
 * the force and torque on each bar in the full ring, in the frame of its seat: radial (out of
   the bore) and tangential for the axial bars, x and y for the diagonal bars (whose corner seat
   takes the inward components and whose set screw must take the outward ones);
