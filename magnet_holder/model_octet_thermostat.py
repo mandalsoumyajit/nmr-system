@@ -82,12 +82,12 @@ P_CPMG = 1.6                              # W, the largest average gradient powe
 ROOM_SWING = 2.0                          # K, the room change the headroom must also cover
 P_MARGIN = 0.4                            # W
 P_MAX = 4.0                               # W: 12 V into two 72 ohm films in parallel
-HEATER_HALF = 15.0                        # mm: a 30 x 50 mm film on each face it covers
+HEATER_HALF = g.HEATER_FILM[0] / 2       # mm: a 30 x 50 mm film on each face it covers
 HEATERS = {"top face": ((1, 0),), "top and bottom faces": ((1, 0), (-1, 0)), "both x faces": ((0, 1), (0, -1))}
 # the layout the loop is simulated with: symmetric (a top-face film alone spreads the bars ten times
 # more), and the x faces touch nothing (the bottom face sits on the base plate)
 HEATER = "both x faces"
-HOLE_R, HOLE_WEB = 1.5, 0.7               # mm: sensor hole radius, least metal round it
+HOLE_R, HOLE_WEB = g.SENSOR_D / 2, 0.7    # mm: sensor hole radius, least metal round it
 DT = 5.0                                  # s, the loop's step
 T_END = 7 * 3600.0
 F0_EVERY = 60.0                           # s, an f0 reading for the outer loop

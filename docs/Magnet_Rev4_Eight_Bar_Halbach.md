@@ -413,10 +413,11 @@ ring).  The two optimisation scripts take tens of minutes each; the others take 
    * The whole magnet drifts 25 kHz/K.
    * Each average watt dissipated in the bore warms it about 9 K, with a 28-minute time constant.
    * Aluminium keeps the bars within 0.2 K of each other per watt.
-   * The thermostat (section 13) is modelled, not built.  Still open:
-     * the sensor hole in the body and its lead's hole through the near end plate (not yet in
-       the CAD);
-     * the heater films (bifilar, about 72 ohm each);
+   * The thermostat (section 13) is modelled, not built.  The NTC's hole and the near plate's
+     slot are in the CAD (section 12).  Still open:
+     * the NTC itself: a glass or epoxy bead under 2.8 mm, potted in the hole with thermal paste;
+     * the heater films (bifilar, about 72 ohm each, 30 x 50 mm): off the shelf they cover the
+       screw holes, so they go on after the clamps are set, or are ordered with cut-outs;
      * the fan (40-60 mm, about 2 m/s): its film coefficient and its motor's stray field, measured;
      * the converter board and the MOSFET;
      * the commissioning run and the ARX fit in the host software; option A first, B after;
@@ -501,7 +502,7 @@ bars (red: magnetisation), the probe stack and the tube.  Bottom left: the screw
 bar onto its datum faces.  Bottom right: the far plate's engraving.*
 
 `geometry_rev4.py` holds every dimension.  `build_holder_rev4.py` writes STEP and STL files for
-three parts, and `check_fit_rev4.py` runs 149 checks.
+three parts, and `check_fit_rev4.py` runs 171 checks.
 
 ### The body
 
@@ -549,6 +550,23 @@ In line with the pivot corner they could not hold at all, which the check confir
 | Bars and the outer surface | 4.34-4.44 mm (thread length for the screws) |
 | Every screw hole and any other cavity | at least 0.80 mm (the M2.5 holes either side of the slit) |
 
+### The thermostat's features
+
+* **NTC hole.**  3 mm, 10 mm deep (flat-bottomed depth) from the near (+z) end face, at
+  (2.97, -17.23) mm: below the -y pocket, the site `model_octet_thermostat.py` found reads the bars
+  best with the fan (section 13).  `check_fit_rev4.py` asserts it is that site.
+  * Its webs are the thinnest on the body: 0.70 mm to the -y pocket and 0.75 mm to the bottom
+    face (limit 0.65; moved 0.1 mm toward the pocket, the check fails, as it must).  Ask the shop
+    for a stub drill, or drill 2.5 mm and ream.
+  * It sits at the near end because the far plate's B0 arrow is over that spot.
+* **Near plate slot.**  3.2 mm wide, from the hole to the plate's bottom edge.  The NTC goes in
+  and out with the plate on, and its leads leave along +z, toward the probe base and the
+  electronics.  A round hole there would leave 0.65 mm of PA12 at the edge, under the 0.8 mm wall usually
+  quoted for printed PA12.
+  The plate still covers every bar's end: each bar moved 0.12 mm toward either plate touches it.
+* **Heater films.**  Each 30 x 50 mm film fits the x face's flat (30.96 x 51.0 mm between the
+  fillets) and needs no feature.  It covers the set-screw and clamp holes on that face.
+
 ### The slit
 
 A 0.3 mm slit along y = 0 runs from the bore through the +x pocket to the outside.  A section at
@@ -564,11 +582,12 @@ Printed PA12 (JLC3DP, as rev 3), 3 mm thick, each held by four M2 screws.
 * **Markings.**  Each carries an engraved arrow over each pocket showing that bar's magnetisation
   (0.6 mm deep, 0.9 mm strokes).
 * **Far plate (-z).**  It has the tube hole, and a long B0 arrow below the -y pocket.
-* **Near plate (+z).**  It has the bore opening the probe boards go through.
+* **Near plate (+z).**  It has the bore opening the probe boards go through, and the slot to the
+  NTC hole.
 * **Paddle tips.**  The probe paddle tips (14 mm beyond the coil centre) now sit inside the 51 mm
   body, so no slot holds them.  The bore flats guide the boards along their length.
 
-### Checks (`check_fit_rev4.py`, all 149 pass)
+### Checks (`check_fit_rev4.py`, all 171 pass)
 
 * **Placement:** bar positions against the field model.
 * **Bars:** every bar at three widths, seated without overlap.  Each also touches its seat
@@ -576,7 +595,10 @@ Printed PA12 (JLC3DP, as rev 3), 3 mm thick, each held by four M2 screws.
 * **Fit:** the boards, coil and tube clear the body and both plates.
 * **Webs and the slit:** every web, as tabulated above, and the slit's break.
 * **Clamps:** their sense and force.
-* **Checks that must fail, and do:** a bar 0.2 mm too wide, a coil 0.6 mm too wide, and clamps in
+* **Thermostat:** the NTC hole at the thermal model's site, its webs, an NTC through the slot,
+  the plates still retaining every bar, the films on the flats.
+* **Checks that must fail, and do:** an NTC hole 0.1 mm toward the -y pocket, an NTC 0.5 mm
+  deeper than its hole, a bar 0.2 mm too wide, a coil 0.6 mm too wide, and clamps in
   line with the pivot.
 
 ## 13. A thermostat against gradient heating

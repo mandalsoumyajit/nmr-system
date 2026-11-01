@@ -106,9 +106,15 @@ def draw() -> None:
     ax.text(-19, 17.6, f"axial bars at R = {g.R_AX:.3f} mm (blue dotted), diagonal at {g.R_DG:.3f} mm (red dotted)",
             fontsize=8)
     ax.text(5.2, -1.4, "slit", fontsize=7, color="0.3")
+    ax.add_patch(Circle(g.SENSOR_XY, g.SENSOR_D / 2, fill=False, ec="tab:red", ls="--", lw=1.0))
+    ax.text(g.SENSOR_XY[0] + 2.0, g.SENSOR_XY[1] - 0.4, f"NTC hole, {g.SENSOR_D:.0f} mm, {g.SENSOR_DEPTH:.0f} mm from +z",
+            fontsize=7, color="tab:red")
+    for sx in (1, -1):
+        ax.plot([sx * (g.S + 0.4)] * 2, [-g.HEATER_FILM[0] / 2, g.HEATER_FILM[0] / 2], color="tab:red", lw=3)
+    ax.text(g.S - 0.6, g.HEATER_FILM[0] / 2 + 0.6, "heater film", fontsize=7, color="tab:red", ha="right")
     ax.set_aspect("equal"); ax.set_xlim(-21, 21); ax.set_ylim(-21, 19); ax.grid(alpha=0.2)
-    ax.set_title("section z = 6 mm: seats, bars (red: magnetisation), probe stack, tube; bottom face on the base plate",
-                 fontsize=10)
+    ax.set_title("section z = 6 mm: seats, bars (red: magnetisation), probe stack, tube; red: the thermostat's "
+                 "heaters and NTC", fontsize=10)
     ax.set_xlabel("x (mm)"); ax.set_ylabel("y (mm)")
 
     ax = fig.add_subplot(2, 2, 3)

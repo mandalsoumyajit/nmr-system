@@ -34,6 +34,9 @@ How each bar is held (docs/Magnet_Rev4_Eight_Bar_Halbach.md section 7, results/m
 * A 0.3 mm slit along y = 0 from the bore through the +x pocket to the outside breaks the
   aluminium ring around the RF coil (a closed ring is a shorted turn).  The end plates are
   plastic so they close no ring either.
+* The thermostat (section 13): an NTC in a 3 mm blind hole from the near end face, where
+  model_octet_thermostat.py found it reads the bars best, under a slot in the near plate; and a
+  film heater on each x face, which needs no feature in the body.
 """
 
 from __future__ import annotations
@@ -89,6 +92,14 @@ SLIT_BAR_SCREW_Y = 2.2          # the +x bar's four M2.5 screws sit either side 
 DG_CLAMP_Z = (-15.0, 0.0, 15.0)  # three M5 clamps per diagonal bar
 DG_CLAMP_INSET = 2.6            # clamp axis from the bar's inner-y edge (its centre of contact)
 BASE_SCREW = (15.5, 12.0, 6.0)  # four M3 from below: |x|, |z|, tapped depth
+
+# --- thermostat (docs/Magnet_Rev4_Eight_Bar_Halbach.md section 13, model_octet_thermostat.py)
+SENSOR_XY = (2.97, -17.23)      # the NTC's blind hole: the model's best site with the fan (check_fit_rev4.py asserts it)
+SENSOR_D, SENSOR_DEPTH = 3.0, 10.0   # drilled from the near (+z) end face; flat-bottomed depth
+SENSOR_WEB = 0.65               # least aluminium round it (the model's 0.7 on its grid): the thinnest wall on the body
+SENSOR_SLOT_CLEAR = 0.1         # near plate: a slot SENSOR_D + 2 x this wide from the hole to the bottom edge,
+                                # so the NTC goes in and out with the plate on and its leads leave along +z
+HEATER_FILM = (30.0, 50.0)      # polyimide film on each x face: across y, along z (centred); over the screw holes
 
 
 @dataclass(frozen=True)
@@ -229,6 +240,13 @@ def base_holes() -> list[tuple[float, float]]:
     """(x, z) of the four M3 holes tapped up into the body's bottom face."""
     ax, az, _ = BASE_SCREW
     return [(sx * ax, sz * az) for sx in (1, -1) for sz in (1, -1)]
+
+
+def sensor_slot() -> tuple[float, float, float, float]:
+    """(x0, y0, x1, y1) of the near plate's slot below the sensor hole, to past the bottom edge."""
+    x, y = SENSOR_XY
+    hw = SENSOR_D / 2 + SENSOR_SLOT_CLEAR
+    return x - hw, -S - 1.0, x + hw, y
 
 
 def _ccw(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:

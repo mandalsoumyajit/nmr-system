@@ -10,6 +10,10 @@
   and both plates;
 * every screw hole (at thread major diameter) keeps MIN_WEB of aluminium from every other cavity;
   every pocket keeps WALL_POCKET from its neighbours and WALL_BORE from the bore;
+* the thermostat: the NTC's hole is the thermal model's best site, keeps SENSOR_WEB from every
+  cavity and face (0.1 mm toward the -y pocket it does not), and an NTC passes from its bottom out
+  through the near plate's slot; each plate still retains every bar along z; the heater films fit
+  the x faces' flats;
 * the slit breaks the ring: a section through the body has seven closed pockets, not nine cavities;
 * each diagonal bar's clamps resist its twist (the force model's full ring and the worst stage of
   filling, with a safety factor of 2 on the torque): the force they need, and that they push the
@@ -30,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from magnet_holder import geometry as g3  # noqa: E402
 from magnet_holder import geometry_rev4 as g  # noqa: E402
-from magnet_holder.build_holder_rev4 import _through, bore_profile, build_body, build_plate, hole  # noqa: E402
+from magnet_holder.build_holder_rev4 import _through, bore_profile, build_body, build_plate, hole, sensor_hole  # noqa: E402
 from build123d import Circle, Polygon, Rectangle  # noqa: E402
 
 TOL = 1e-3          # mm^3
@@ -185,6 +189,42 @@ def main() -> int:
         hb = hole(x, -g.S, z, 0.0, 1.0, 0.0, 3.0, g.BASE_SCREW[2], start_out=0.0)
         d = min(hb.distance_to(c) for c in cav.values())
         record(f"base hole x={x:+.1f} z={z:+.0f} >= {MIN_WEB} from every cavity", d >= MIN_WEB, f"{d:.3f} mm")
+
+    # 4b. the thermostat: the NTC's hole where the thermal model put it, its webs, its way out through
+    # the near plate, the plates still retaining the bars, and the heater films on the x faces' flats
+    th = json.loads((RESULTS / "magnet_octet_thermostat.json").read_text(encoding="utf-8"))
+    best = th["steady"]["heaters"]["both x faces"]["sites"]["best hole"]
+    sx_, sy_ = g.SENSOR_XY
+    record("sensor hole = the thermostat model's best hole", abs(best["x_mm"] - sx_) < 0.005 and abs(best["y_mm"] - sy_) < 0.005,
+           f"({best['x_mm']:.2f}, {best['y_mm']:.2f}) vs ({sx_}, {sy_})")
+    others = dict(cav)
+    others.update({f"{s.name} z={s.z:+.0f}": hl for s, hl in holes})
+    others.update({f"base hole x={x:+.1f} z={z:+.0f}": hole(x, -g.S, z, 0.0, 1.0, 0.0, 3.0, g.BASE_SCREW[2]) for x, z in g.base_holes()})
+    a_ = g.PLATE_SCREW[0]
+    others.update({f"end-plate M2 ({sx * a_:+.1f}, {sy * a_:+.1f})": hole(sx * a_, sy * a_, g.Z1, 0.0, 0.0, -1.0, 2.0, g.PLATE_TAP_DEPTH)
+                   for sx in (1, -1) for sy in (1, -1)})
+
+    def sensor_web(dx: float = 0.0, dy: float = 0.0) -> tuple[float, str]:
+        hs = sensor_hole(dx, dy)
+        d, near_ = min((hs.distance_to(c), n) for n, c in others.items())
+        outer = min(g.S - abs(sx_ + dx), g.S - abs(sy_ + dy)) - g.SENSOR_D / 2
+        return (d, near_) if d < outer else (outer, "outer face")
+
+    d, near_ = sensor_web()
+    record(f"sensor hole >= {g.SENSOR_WEB} from every cavity and face", d >= g.SENSOR_WEB - 1e-6, f"{d:.3f} mm ({near_})")
+    d, near_ = sensor_web(dy=0.1)
+    record("sensor hole 0.1 mm toward the -y pocket MUST be too thin", d < g.SENSOR_WEB, f"{d:.3f} mm ({near_})")
+    z_bot = g.Z1 - g.SENSOR_DEPTH
+    ntc = Pos(sx_, sy_, (z_bot + z_end) / 2 + 0.001) * Cylinder(g.SENSOR_D / 2 - 0.002, z_end - z_bot - 0.002)
+    clear("NTC (3 mm) from the hole's bottom out through the near plate's slot", ntc)
+    clear("NTC 0.5 mm past the hole's bottom MUST overlap", Pos(0, 0, -0.5) * ntc, expect_zero=False)
+    for b in g.bars():
+        for plate, dz, pn in ((near, 1.0, "near"), (far, -1.0, "far")):
+            v = overlap(plate, Pos(0, 0, dz * (g.AXIAL_GAP + 0.02)) * bar_solid(b))
+            record(f"bar {b.name} {g.AXIAL_GAP + 0.02:.2f} mm toward the {pn} plate MUST touch it", v > TOL, f"overlap {v:.4f} mm3")
+    flat = 2 * (g.S - g.BODY_FILLET)
+    record(f"heater film {g.HEATER_FILM[0]:.0f} x {g.HEATER_FILM[1]:.0f} mm on the x faces' flat ({flat:.2f} x {g.BODY_L:.1f})",
+           g.HEATER_FILM[0] <= flat and g.HEATER_FILM[1] <= g.BODY_L)
 
     # 5. the slit breaks the ring: count the closed cavities in a section between the screw rows
     slab = body & (Pos(0, 0, 6.0) * Box(60, 60, 0.02))

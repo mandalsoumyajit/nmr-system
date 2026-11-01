@@ -17,10 +17,13 @@ contour set plus drilled-and-tapped holes):
   onto their outer seats by the field, have none) and M5 clamp holes into the diagonal pockets
   (for spring plungers: see geometry_rev4.py);
 * four M3 tapped holes in the bottom face for the base plate, and four M2 tapped holes in each end
-  face for the end plates.
+  face for the end plates;
+* the thermostat's NTC hole: 3 mm, 10 mm deep from the near end face, below the -y pocket.  The
+  heater films stick on the x faces and need no feature.
 End plates (PA12, printed): they retain the bars along z and carry each bar's magnetisation as an
 engraved arrow over its pocket; the far plate (-z) has the tube hole and a long B0 arrow below the
--y pocket, the near plate (+z) the bore opening the probe boards go through.
+-y pocket, the near plate (+z) the bore opening the probe boards go through and a slot from the
+NTC hole to its bottom edge (the far plate's B0 arrow is where the hole would be).
 """
 
 from __future__ import annotations
@@ -93,7 +96,14 @@ def build_body():
         for sy in (1, -1):
             for z, dz in ((g.Z0, 1.0), (g.Z1, -1.0)):
                 body -= hole(sx * a, sy * a, z, 0.0, 0.0, dz, g.M2_TAP_D, g.PLATE_TAP_DEPTH + 1.0, start_out=1.0)
+    body -= sensor_hole()
     return body
+
+
+def sensor_hole(dx: float = 0.0, dy: float = 0.0, extra: float = 0.0):
+    """The NTC's blind hole from the near end face (``extra`` deeper; moved by dx, dy for the checks)."""
+    x, y = g.SENSOR_XY
+    return hole(x + dx, y + dy, g.Z1, 0.0, 0.0, -1.0, g.SENSOR_D, g.SENSOR_DEPTH + extra + 1.0, start_out=1.0)
 
 
 def plate_marks(far: bool) -> list:
@@ -127,6 +137,10 @@ def build_plate(far: bool, engraved: bool = True):
                        Plane.XY.offset(z_lo + LEAD_IN) * Circle(g.TUBE_HOLE_D / 2)])
     else:
         plate -= Pos(0, 0, z_lo - 1) * extrude(bore_profile(0.2), g.PLATE_T + 2)
+        x0, y0, x1, y1 = g.sensor_slot()
+        slot = Pos(*g.SENSOR_XY) * Circle(g.SENSOR_D / 2 + g.SENSOR_SLOT_CLEAR) + \
+            Pos((x0 + x1) / 2, (y0 + y1) / 2) * Rectangle(x1 - x0, y1 - y0)
+        plate -= Pos(0, 0, z_lo - 1) * extrude(slot, g.PLATE_T + 2)
     if engraved:
         z_face = z_in + out_dir * g.PLATE_T
         for sk in plate_marks(far):
