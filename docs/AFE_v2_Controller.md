@@ -194,8 +194,30 @@ the simultaneous update the first draft wanted is not needed.
   * Not monotonic from a good start: one pass on the already calibrated nominal coil left a
     -0.82 mA/ms slope (-77 dB).  The rule is to learn from the uncorrected command and to stop
     when the plateau error stops falling.
-  * Not modelled: the eddy currents (learnt the same way, but not in this plant), the real
-    comparators' and amplifiers' delays, and the filter parts' own losses.
+  * Not modelled here: the eddy currents (learnt the same way, but not in this plant), the real
+    comparators' and amplifiers' delays, and the filter parts' own losses.  The next bullet
+    adds all of these except the eddy currents.
+* **Simulated with its actual parts (2026-11-02, `simulate_driver_components.py`,
+  `results/driver_components.json`).**
+  * The models: EPC's EPC2152; LT1715 comparators (VCC 5 V, VEE 0, outputs at 3.3 V); ADA4807-4
+    amplifiers for the integrator, the coil-voltage difference amplifier, the u-inverter and the W2
+    buffer; the AD8410A; Coilcraft XAL6060-472ME (datasheet 02/25/26: 4.7 uH +-20 %, 14.4 mOhm max,
+    21 MHz SRF, 10.5 A Isat); W2 through the AD3's 9 MHz.
+  * The pieces as drawn: a differential integrator (5.49 k, 1 nF on each input; u = GRAD_ZERO +
+    integral(command - sense) / RC), so the command does not feed through to u.  A difference
+    amplifier at 10 k / 44.2 k, with FA on its non-inverting side.  An inverter making
+    2 GRAD_ZERO - u.  Inverting u, not the carrier, keeps the two comparators on one carrier with
+    no phase error between them.
+  * Gx readout, calibrated: mean -0.042 %, settled to 5 mA 18 us after the ramp, 0.73 mA of ripple,
+    image error -75 dB (the ideal blocks gave -0.045 %, 19 us, 0.53 mA, -88 dB).  With R 20 % high
+    and heating at 0.4 %/ms: -16.7 % uncorrected, +0.0009 % after two learning passes, -73 dB.
+  * The analog chain: u stays 2.0-3.0 V, inside the LT1715's input range (to 3.8 V).  The coil
+    voltage is within 0.15-0.34 mV of its command.  The monitor reads 0.496 V/A, and the readout
+    current agrees with the coil's to within 1 mA.
+  * Found by the first run: the difference amplifier's inputs were swapped.  That is positive
+    feedback; the loop went to the rail and the coil to -5.3 A.  FA must go to the non-inverting
+    side.
+  * Still behavioural: the 74LVC gates (3 ns each), the integrator's reset switch, the DAC.
 * **Earlier drivers, kept for the record.**
   * A bipolar hysteretic loop (`simulate_bipolar_gradient_driver.py`).  Its frequency is set by
     the coil, f = (VIN - I R) I R / (VIN L dI): about 890 kHz on Gz, wandering with current and
