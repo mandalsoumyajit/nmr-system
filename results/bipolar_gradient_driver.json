@@ -1,0 +1,86 @@
+{
+  "logic": "16 of 16 states as intended, no shoot-through",
+  "parameters": {
+    "V_IN": 12.0,
+    "R_total_ohm": 2.203,
+    "L_total_H": 0.0001049,
+    "gain_V_A": 0.5,
+    "band_A": 0.018,
+    "deglitch_s": 1e-06,
+    "coil": "Gz T4: 2.07 ohm, 4.9 uH"
+  },
+  "runs": {
+    "slope_two_shunts": {
+      "name": "bipolar_slope_two_shunts",
+      "dir_rule": "slope",
+      "two_shunts": true,
+      "plateau_pos": {
+        "mean_A": 2.9989256373920354,
+        "pp_mA": 31.893418252693984,
+        "f_sw_kHz": 894.7368421052631
+      },
+      "plateau_neg": {
+        "mean_A": -2.9983465227542747,
+        "pp_mA": 31.786063544124055,
+        "f_sw_kHz": 893.4782608695649
+      },
+      "max_err_ramp_through_zero_mA": 25.90344210587414,
+      "max_err_ramp_to_zero_mA": 25.475543557617275,
+      "max_err_while_enabled_mA": 25.90344210587414,
+      "sense_held_pct_neg_plateau": 0.0,
+      "min_vboot_a_V": 11.896840593008355,
+      "min_vboot_b_V": 11.886065528149004,
+      "abort_swa_max_V": 13.69235567749765,
+      "abort_swb_min_V": -1.683949561910588,
+      "abort_decay_us": 12.167630460066091
+    },
+    "sign_two_shunts": {
+      "name": "bipolar_sign_two_shunts",
+      "dir_rule": "sign",
+      "two_shunts": true,
+      "plateau_pos": {
+        "mean_A": 2.9989256373920354,
+        "pp_mA": 31.893418252693984,
+        "f_sw_kHz": 894.7368421052631
+      },
+      "plateau_neg": {
+        "mean_A": -2.9983939067088192,
+        "pp_mA": 31.91758034820591,
+        "f_sw_kHz": 893.4782608695649
+      },
+      "max_err_ramp_through_zero_mA": 752.3046470953566,
+      "max_err_ramp_to_zero_mA": 659.238561257814,
+      "max_err_while_enabled_mA": 752.3046470953566,
+      "sense_held_pct_neg_plateau": 0.0,
+      "min_vboot_a_V": 11.896840593008355,
+      "min_vboot_b_V": 11.887795820837088,
+      "abort_swa_max_V": 13.69374706291325,
+      "abort_swb_min_V": -1.683150076277145,
+      "abort_decay_us": 12.264599734393986
+    },
+    "slope_one_shunt": {
+      "name": "bipolar_slope_one_shunt",
+      "dir_rule": "slope",
+      "two_shunts": false,
+      "plateau_pos": {
+        "mean_A": 2.9988480195362466,
+        "pp_mA": 31.88369460258711,
+        "f_sw_kHz": 894.7368421052631
+      },
+      "plateau_neg": {
+        "mean_A": -2.980726226127814,
+        "pp_mA": 66.53268088475394,
+        "f_sw_kHz": 428.26086956521726
+      },
+      "max_err_ramp_through_zero_mA": 115.95710270722925,
+      "max_err_ramp_to_zero_mA": 43.16273693375905,
+      "max_err_while_enabled_mA": 115.95710270722925,
+      "sense_held_pct_neg_plateau": 39.87576938279971,
+      "min_vboot_a_V": 11.896866686295333,
+      "min_vboot_b_V": 11.897918511969728,
+      "abort_swa_max_V": 13.69670673663076,
+      "abort_swb_min_V": -1.686807946330383,
+      "abort_decay_us": 12.360273626784965
+    }
+  }
+}

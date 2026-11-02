@@ -77,14 +77,15 @@ gradient segment, by construction rather than by careful interrupt priorities.
 
 TI's `DAC80504`: four 16-bit channels, a 2.5 V internal reference and SPI.  It is the 4-channel part
 of the `DAC80508` family, and KiCad carries it.  Three channels are the gradient set-points; the
-fourth is a spare on a test point.  Its LDAC is tied low, so each channel updates at the end of its
+fourth is GRAD_ZERO, the drivers' zero-current level at mid-scale (section 5, "Bipolar"; on a test
+point until the driver sheets are drawn).  Its LDAC is tied low, so each channel updates at the end of its
 own frame.  The three channels then change 0.48 us apart.  That skew is far below the 37 us ramp, so
 the simultaneous update the first draft wanted is not needed.
 
 * **Scale.**  2.5 V reference with gain 2: 0-5 V out.  v1's set-point input takes
-  0-5 V at 0.90 A/V and is capped at 4.49 A by its divider.  So the DAC drives each channel's divider
-  unchanged, and the hardware cap stays.  One step is 69 uA at full scale (16 bits), against the
-  loop's 18 mA hysteresis band.
+  0-5 V at 0.90 A/V and is capped at 4.49 A by its divider.  The bipolar driver keeps the divider,
+  returned to GRAD_ZERO, with a 25 mOhm shunt: 0-5 V then sets -4.49 to +4.49 A, 1.8 A/V about
+  mid-scale (section 5).  One step is 137 uA (16 bits), against the loop's 18 mA hysteresis band.
 * **Headroom: the DAC has its own 5.3 V supply (found and decided 2026-11-02, SBAS871C).**  The
   output reaches at most VDD less 4 mV unloaded (0.15 V at 5 mA).  Full scale is 2 x 2.5 V = 5.0 V.
   On +5V_CTL (an L78M05, 5 V +-4 %) a 4.8 V rail would clip the codes above about 4.79 V, so the
@@ -130,18 +131,68 @@ the simultaneous update the first draft wanted is not needed.
   for the receiver's phase-locked LO (option B, `Software_Interface_Scope.md` F4).
 * **Accounting.**  The controller counts the segments it has played.  The host checks the count
   after each scan and repeats a scan that missed one, as the record helper does with its samples.
-* **Bipolar.**  v1's bridge logic is one-directional (`HSIN_B` tied low).  Phase encoding and readout
-  need both signs.  The DIR line per channel makes that a logic change in each driver (the second
-  half-bridge's high side, and a sense amplifier read in both directions): it is a driver item, not
-  a controller one.
+* **Bipolar (designed and simulated 2026-11-02, `simulate_bipolar_gradient_driver.py`,
+  `results/bipolar_gradient_driver.png`, `.json`).**  v1's bridge logic is one-directional
+  (`HSIN_B` tied low).  Phase encoding and readout need both signs.  Each driver keeps v1's loop, and
+  DIR picks which leg switches:
+  * DIR = 0: leg B holds its low side and leg A follows the comparator, as in v1: +VIN while the
+    current is below the set-point, otherwise a coast through both low sides.
+  * DIR = 1: leg A holds its low side and leg B follows the comparator's inverse: -VIN while the
+    current is above the set-point, otherwise the same coast.
+
+  The comparator and its sense keep one meaning in both: high means the current is below the
+  set-point.
+  * **Logic.**  HSIN_A = EN.~DIR.K, HSIN_B = EN.DIR.~K, and each low side is (EN + CLAMP) AND NOT its
+    own high side.  So no input state can command both FETs of one leg on, and the EPC2152's own
+    lockout is a second guard.  EN low is v1's two safe states: all off, or with CLAMP both low sides
+    on, which also charges both bootstraps.  It is 74LVC08 + 74LVC00 + 74LVC2G04 + 74LVC1G32 per
+    channel; the script checks all 16 input states, and the LTspice runs are generated from the
+    same gate list.
+  * **Two shunts, the quiet one read.**  Each leg has a 25 mOhm shunt beside its switch node, each
+    with an AD8410A.  DIR selects, through an analog switch, the one on the leg that is not
+    switching.  The reason is in the AD8410A's datasheet (Rev D, Theory of Operation): after a large
+    input common-mode step it holds its output for about 1 us.  A shunt on the switching leg is
+    therefore read 1 us late after every edge.  Simulated with one shunt on leg B, it was held 40 %
+    of the time on the -3 A plateau: the ripple doubled (32 to 67 mA) and the error through zero
+    rose from 26 to 116 mA.  The held leg is always a low side, so neither bootstrap drains.  The
+    EPC2152 draws 9 mA typical from VBOOT with its high side idle, so 4.7 uF held high would reach
+    its UVLO (6.25 V rising, 0.5 V hysteresis) in about 3 ms.
+  * **Scale.**  At 25 mOhm the AD8410A gives 0.5 V/A.  Its two reference pins, tied together, take
+    GRAD_ZERO: the DAC's fourth channel at mid-scale, 2.5 V.  The output is GRAD_ZERO + 0.5 V/A,
+    within the datasheet's 5 mV and 16 mV of the rails.  v1's divider is unchanged, except that its
+    9.09 k leg returns to GRAD_ZERO instead of ground.  So a DAC output of 0-5 V sets -4.49 to
+    +4.49 A, zero is the mid-scale code, and the cap holds in both signs.  At 50 mOhm the 2.5 V each
+    side would have reached only 2.5 A, and Gz needs 3.1 A.  Both the set-point and the sense then
+    centre on the DAC's own reference, so the AD8410A's supply tolerance does not matter.  The load on
+    GRAD_ZERO is under 1.5 mA: six AD8410As at 30 k each and three divider legs.
+  * **Which DIR a segment needs.**  DIR = 0 offers +VIN and the coast; DIR = 1 offers -VIN and the
+    coast.  The coast's slope is -I R / L.  So the set-point's slope s must lie between the two
+    slopes of the DIR chosen, and **DIR = 1 exactly when s < -I_set R / L**.  On a plateau that is the
+    sign of the current.  On a ramp it is not: from +3 A down through zero, the coast is the faster
+    fall until 2.0 A, and only below that does the drive need -VIN.  The host compiler applies the
+    rule per sample with each channel's measured R and L, and the PIO writes DIR with the frames.
+    Simulated on Gz (T4: 2.07 ohm, 4.9 uH, 100 uH ballast, 12 V), the rule tracked +3 A -> -3 A and
+    -3 A -> 0 within 26 mA.  DIR set by the set-point's sign alone missed by 750 and 660 mA.
+  * **Safe state.**  EN dropped at -2 A: the current discharged into the supply in 12 us.  SW_A rose
+    to 13.7 V and SW_B fell to -1.7 V, inside the AD8410A's -2 V to 70 V input range.  A mismatched
+    DIR is safe too: it offers only the coast toward zero, so the current falls to zero.
+  * **Found by the run: Gz switches at about 890 kHz**, with 32 mA peak-to-peak on an 18 mA band.
+    That is a property of the coil, not of the bipolar logic, and the plateaus are the same at +3 A
+    and -3 A.  Gz's 2.2 ohm loop coasts at 66 mA/us; v1's 0.5 ohm coil gave 411 kHz.  The ballast
+    and band were chosen for v1's coil, so they are to revisit for the v2 coils before the driver
+    sheets are drawn.
+  * **A firmware limit.**  A set-point the supply cannot reach (|I_set| R near VIN) leaves one high
+    side on.  That is the drain above, so the compiler refuses one; Gz's 3.1 A needs 6.8 V of 12.
 * **What the AD3 then gives up and gets back.**  DIO8/9 change from GRAD_EN/IDLE_CLAMP to
   GRAD_TRIG/SCAN_ACTIVE.  W2 is free again (the split sequences' timer).  DIO3-6 and DIO11 are no
   longer needed for the thermostat.
 
 ## 6. Current monitor
 
-Each channel's `AD8410A` output also goes to the RP2350's ADC.  It has four inputs, 12 bits and
-500 kS/s shared, so about 166 kS/s per channel.  This is for the controller's own use:
+Each channel's selected `AD8410A` output (the one its comparator reads) also goes to the RP2350's
+ADC.  It is GRAD_ZERO + 0.5 V/A, 0.26-4.75 V over +-4.49 A, and the 10 k / 20 k divider makes that
+0.17-3.16 V, inside the ADC's 3.3 V.  The ADC has four inputs, 12 bits and 500 kS/s shared, so about
+166 kS/s per channel.  This is for the controller's own use:
 * the I^2 R power for the thermostat's feedforward, with each winding's resistance measured;
 * a log of what each segment actually played, sent to the host with the scan;
 * faults: an open or shorted coil, a current that does not follow its set-point.
@@ -191,7 +242,8 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
 | FAULT (optional) | controller -> AD3 DIO (a spare) | a gradient or thermostat fault, captured by DigitalIn, for the sequence to abort on |
 | USB | controller -> host PC | tables, arm, segment count, current logs, thermostat telemetry, firmware updates |
 | EN, IDLE_CLAMP, DIR, x3 | controller -> each driver | the bridge gates, as DIO8/9 were, plus the direction |
-| SET, x3 | DAC -> each driver's divider | the current set-point, 0-5 V for 0-4.49 A |
+| SET, x3 | DAC -> each driver's divider | the current set-point, 0-5 V for -4.49 to +4.49 A |
+| GRAD_ZERO | DAC -> every driver | mid-scale, 2.5 V: the AD8410As' reference and the dividers' return |
 
 * **Power.**  The controller domain runs from the heater's 12 V supply, which is always on, through a
   fuse and a reverse-polarity P-FET (+12V_CTL).  The heater and the fan run from the same supply.  The
@@ -228,7 +280,12 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
 
 * the values still to confirm (section 11);
 * JLCPCB stock of every new part;
-* the bipolar driver logic (the second half-bridge's high side) and its re-simulation;
+* for the driver sheets (the bipolar logic itself is settled, section 5):
+  * the switching frequency on the v2 coils (Gz about 890 kHz): the ballast and the band;
+  * the parts the bipolar driver adds, against their datasheets: 74LVC00, 74LVC1G32, the analog
+    switch (SN74LVC1G3157 proposed), and the TLV3501's own hysteresis at 0.5 V/A (v1's 249 k was
+    sized for 1.0 V/A);
+  * the gradient supply: one battery for three channels, or one each;
 * the USB isolator's footprint (fitted only if the receiver needs it).
 
 ## 11. The schematic so far (`kicad/NMR_v2_AFE`)
@@ -310,6 +367,7 @@ Corrected by the check:
   but ST's server timed out, so it is not checked against ST's own drawing.
 * The holder NTC's B value (CONFIRM in the schematic): the 45 C threshold assumes B 3435.  This
   is a part to choose, since the probe's NTC is not yet a named part.
-* Each driver's current-sense scale.  The 10 k / 20 k dividers to the ADC assume at most 5 V.
-  This waits on the driver sheets.
+* Each driver's current-sense scale: settled by the bipolar design, 0.5 V/A about GRAD_ZERO
+  (section 6), so the 10 k / 20 k dividers stay.  DAC channel D becomes GRAD_ZERO on the driver
+  sheets.
 * The connectors (USB-C, Micro-Fit, headers) were not part of this check.
