@@ -11,6 +11,14 @@ gap must be longer than that (``min_gap_s``) and a scan whose reload came too la
 sent before it), and the T/R frames and the record are armed before the trigger, so only W1 is
 reloaded.  W2 is the timer, so a split sequence carries no gradient lobes.
 
+v2 (the AFE v2, docs/AFE_v2_Controller.md section 9): W2 plays the gradient drivers' PWM carrier
+for the whole session, so it cannot be the timer.  ``Preparation(timer="digital")`` times the gap
+as PGSTE does instead: one DigitalOut run from the PC trigger holds the T/R lines in their TX state
+through the preparation (a start delay holds a channel's first bit) and raises a marker on DIO3,
+whose edge fires DigitalIn's detector, which starts the reloaded W1 and the record (bench S9:
+0.13 us after the edge).  It never touches W2.  The default, ``timer="w2"``, is v1's timer exactly as
+bench-tested; v2 passes "digital" (``V2_TIMER``).
+
 The preparation's pulses are slot pulses of the acquisition's own carrier pattern (the same
 f_TX, pulse lengths and amplitudes), gated to just the preparation's: an inversion is the 180 slot
 of one period; a saturation comb is the 90 slot of several periods, unevenly spaced so that no
@@ -43,6 +51,8 @@ DETECTOR_RECORD_LEAD_S = 140e-9     # a record started by the detector, against 
 MARKER_DIO = 3                      # a spare line (no AFE line): the gap's end, for DigitalIn's detector
 PGSTE_SIGNS = ((1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0))     # 90_1 and 90_2, against the receiver
 COMB_PERIODS = (0, 13, 23, 30, 35, 38)   # the saturation comb's 90s, in tE periods: spacings 13, 10, 7, 5, 3
+TIMERS = ("w2", "digital")          # what times a split sequence's gap: W2's wait (v1), or DigitalOut (v2)
+V2_TIMER = "digital"                # v2's W2 is the gradient drivers' carrier
 
 
 @dataclass(frozen=True)
@@ -55,6 +65,7 @@ class Preparation:
     synthetic_factors: tuple[float, ...] | None = None   # bench only: each preparation step's synthetic-echo factor
     min_gap_s: float = 6e-3             # after the preparation ends (bench: W1 re-armed 3.0-3.6 ms after the trigger)
     margin_s: float = 1e-3              # W1 must be re-armed this long before the gap ends
+    timer: str = "w2"                   # "w2": v1, W2's wait; "digital": v2, DigitalOut and DigitalIn's detector
 
     def compile(self, seq: cpmg.CPMGSequence) -> "PrepSegment":
         return compile_prep(self, seq)
@@ -121,11 +132,88 @@ class PrepSegment:
         chk(dwf.FDwfAnalogOutConfigure(h, ch, c_int(1)), "FDwfAnalogOutConfigure(W2, the timer)")
 
 
+@dataclass(frozen=True)
+class TimedPrepSegment:
+    """A split preparation whose gap DigitalOut times (v2, ``timer="digital"``): W1 plays the
+    preparation from the PC trigger; one DigitalOut run, also from the trigger, holds the T/R lines in
+    their TX state until the gap ends and then plays the acquisition's frames, and raises the marker
+    on DIO3, whose edge fires DigitalIn's detector, which starts the reloaded W1 and the record.  The
+    same timer as PGSTE's (bench S9), without its lobes; W2 is not touched."""
+    prep: Preparation
+    carrier: np.ndarray = field(repr=False)
+    gates: tuple[np.ndarray, ...] = field(repr=False)
+    receivers_deg: tuple[float, ...]
+    run_s: float
+    pulse_centres_s: tuple[float, ...]
+    wait_s: float                       # the PC trigger to the acquisition's W1 start
+    amplitude_v: float
+    rate_hz: float
+    do_lines: dict[Any, np.ndarray] = field(repr=False)
+    do_own: dict[Any, tuple[int, int]] = field(repr=False)
+    do_init: dict[Any, int] = field(repr=False)
+    do_run_s: float = 0.0
+
+    trigger = api.TRIGSRC_DETECTOR_DIGITAL_IN
+    record_lead_s = DETECTOR_RECORD_LEAD_S
+
+    @property
+    def gate(self) -> np.ndarray:
+        return self.gates[0]
+
+    @property
+    def n_steps(self) -> int:
+        return len(self.gates)
+
+    @property
+    def margin_s(self) -> float:
+        return self.prep.margin_s
+
+    def receiver_deg(self, k: int) -> float:
+        return self.receivers_deg[k]
+
+    def echo_factor(self, k: int) -> float:
+        f = self.prep.synthetic_factors
+        return 1.0 if f is None else f[k]
+
+    def arm_lines(self, ad3: Any, seq: cpmg.CPMGSequence) -> None:
+        """The TX pre-frame, DigitalIn's detector on the marker's rising edge (configured before
+        anything is armed on it: an unconfigured detector fires at once, bench S9), then the one
+        DigitalOut run, armed on the PC trigger."""
+        dwf, h = ad3.dwf, ad3.hdwf
+        chk = lambda rc, what: api.check(dwf, rc, what)
+        cpmg.tx_preframe(ad3, seq, True)
+        chk(dwf.FDwfDigitalInReset(h), "FDwfDigitalInReset")
+        chk(dwf.FDwfDigitalInTriggerSet(h, c_uint(0), c_uint(0), c_uint(1 << MARKER_DIO), c_uint(0)),
+            "FDwfDigitalInTriggerSet (the marker's rise)")
+        chk(dwf.FDwfDigitalInConfigure(h, c_int(1), c_int(0)), "FDwfDigitalInConfigure (the detector)")
+        cpmg._digital_out(ad3, self.do_lines, seq.tr.divider, self.do_run_s, api.TRIGSRC_PC,
+                          own=self.do_own, init=self.do_init)
+
+    def arm(self, ad3: Any, k: int = 0) -> None:
+        """W1 with the preparation (cycle step k), armed on the PC trigger."""
+        cpmg.load_w1(ad3, self.carrier, self.gates[k], self.run_s, self.amplitude_v, self.rate_hz, api.TRIGSRC_PC)
+
+
 class PrepError(cpmg.SequenceError):
     pass
 
 
-def compile_prep(prep: Preparation, seq: cpmg.CPMGSequence) -> "PrepSegment | PGSTESegment":
+def _tx_hold_bit(seq: cpmg.CPMGSequence, probs: list[str]) -> int:
+    """The first bit of the T/R frame, from the TX edge on, where every line is in its TX hold (CS
+    high, SCLK and SDI low, TR_GATE clamped): a DigitalOut-timed gap starts each T/R pattern there and
+    holds it through the preparation with a start delay."""
+    tr = seq.tr
+    hold = (tr.lines["AD3_SPI_CS"] == 1) & (tr.lines["AD3_SPI_SCLK"] == 0) & (tr.lines["AD3_SPI_SDI"] == 0) \
+        & (tr.lines["AD3_TR_GATE"] == 1)
+    r_tx = int(round(tr.tx_edge_s * seq.fs / tr.divider))
+    cand = [r for r in range(r_tx, tr.bits_per_period) if hold[r]] + [r for r in range(r_tx) if hold[r]]
+    if not cand:
+        probs.append("no bit of the T/R frame has every line in its TX hold state")
+        cand = [0]
+    return cand[0]
+
+
+def compile_prep(prep: Preparation, seq: cpmg.CPMGSequence) -> "PrepSegment | TimedPrepSegment | PGSTESegment":
     if prep.kind == "pgste":
         return compile_pgste(prep, seq)
     probs = []
@@ -134,7 +222,13 @@ def compile_prep(prep: Preparation, seq: cpmg.CPMGSequence) -> "PrepSegment | PG
         probs.append("a stimulated-echo read (ste_periods) follows only a pgste preparation")
     if prep.kind not in KINDS:
         probs.append(f"preparation kind {prep.kind!r} is not one of {KINDS}")
-    if seq.grad is not None:
+    if prep.timer not in TIMERS:
+        probs.append(f"timer {prep.timer!r} is not one of {TIMERS}")
+    digital = prep.timer == "digital"
+    if seq.grad is not None and digital:
+        probs.append("the acquisition's gradient lobes are v1's (W2's set-point); v2's come from the gradient "
+                     "controller, which the host does not drive yet (AFE_v2_Controller.md section 9)")
+    elif seq.grad is not None:
         probs.append("a split sequence uses W2 as its timer, so the acquisition can carry no gradient lobes")
     if p.reference == "loopback":
         probs.append("the loopback reference is not supported after a preparation yet")
@@ -166,6 +260,8 @@ def compile_prep(prep: Preparation, seq: cpmg.CPMGSequence) -> "PrepSegment | PG
     run = n_periods * seq.period_s
     if 2 * n_periods > seq.limits.am_samples:
         probs.append(f"the preparation needs {2 * n_periods} gate points; the AM node holds {seq.limits.am_samples}")
+    if digital:
+        return _compile_timed(prep, seq, cells, centres, signs, run, probs)
     wait = centres[-1] + prep.tau_s - seq.c90_s - AO2_LATENCY_S
     if wait < run + prep.min_gap_s:              # the reload can only start once W1 has played the preparation
         probs.append(f"tau = {prep.tau_s * 1e3:.2f} ms leaves a {wait * 1e3:.2f} ms gap: the preparation lasts "
@@ -188,6 +284,57 @@ def compile_prep(prep: Preparation, seq: cpmg.CPMGSequence) -> "PrepSegment | PG
     receivers = tuple(0.0 if sg > 0 else 180.0 for sg in signs)
     return PrepSegment(prep, seq.carrier(seq.steps[0]), tuple(gates), receivers, run, centres, wait,
                        p.tx_amplitude_v, seq.fs)
+
+
+def _gates(prep: Preparation, cells: dict[int, float], signs: tuple[float, ...], n_periods: int) -> list[np.ndarray]:
+    gates = []
+    for sg in signs:
+        gate = np.zeros(2 * n_periods)
+        for cell, v in cells.items():
+            gate[cell] = v
+        if prep.kind == "t2_store":
+            gate[2 * prep.n1] = sg
+        gates.append(gate)
+    return gates
+
+
+def _compile_timed(prep: Preparation, seq: cpmg.CPMGSequence, cells: dict[int, float],
+                   centres: tuple[float, ...], signs: tuple[float, ...], run: float,
+                   probs: list[str]) -> TimedPrepSegment:
+    """The DigitalOut-timed gap (v2).  The acquisition's W1 starts ``big`` system-clock ticks after
+    the PC trigger, so that tau (the preparation's last pulse to the acquisition's 90) is ``tau_s`` to
+    a tick (8 ns): the marker rises DETECTOR_LAG_S earlier, and the T/R frames resume from their TX
+    hold bit as PGSTE's do."""
+    p, fs, tr = seq.params, seq.fs, seq.tr
+    if seq.limits.do_clock_hz != fs:
+        probs.append("DigitalOut's clock is not the system clock: the gap cannot be counted in W1's ticks")
+    big = int(round((centres[-1] + prep.tau_s - seq.c90_s) * fs))
+    wait = big / fs
+    if wait < run + prep.min_gap_s:              # the reload can only start once W1 has played the preparation
+        probs.append(f"tau = {prep.tau_s * 1e3:.2f} ms leaves a {wait * 1e3:.2f} ms gap: the preparation lasts "
+                     f"{run * 1e3:.2f} ms and the host then needs {prep.min_gap_s * 1e3:.0f} ms to reload W1 (min_gap_s)")
+    if p.repetition_s < wait + seq.run_s + 0.05:
+        probs.append(f"repetition_s {p.repetition_s} s is shorter than the gap and the run ({(wait + seq.run_s) * 1e3:.1f} ms) "
+                     "plus 50 ms")
+    if prep.synthetic_factors is not None and len(prep.synthetic_factors) != len(signs):
+        probs.append(f"synthetic_factors needs one factor per preparation step ({len(signs)})")
+    r = _tx_hold_bit(seq, probs)
+    init_tr = big + (r + 1) * tr.divider
+    if init_tr >= 2 ** 31:
+        probs.append(f"the gap ({wait:.1f} s) is past DigitalOut's longest start delay (2^31 ticks)")
+    if probs:
+        raise PrepError(probs)
+    names = cpmg.TR_LINES
+    do_lines: dict[Any, np.ndarray] = {n: np.roll(tr.lines[n], -r) for n in names}
+    do_lines[MARKER_DIO] = np.array([0, 1], np.uint8)
+    do_own: dict[Any, tuple[int, int]] = {MARKER_DIO: (1250, 1)}     # high for 10 us, then back to low
+    do_init = {n: init_tr for n in names}
+    do_init[MARKER_DIO] = big - int(round(DETECTOR_LAG_S * fs))
+    n_periods = (max(cells) // 2) + 1
+    receivers = tuple(0.0 if sg > 0 else 180.0 for sg in signs)
+    return TimedPrepSegment(prep, seq.carrier(seq.steps[0]), tuple(_gates(prep, cells, signs, n_periods)), receivers,
+                            run, centres, wait, p.tx_amplitude_v, fs, do_lines, do_own, do_init,
+                            wait + seq.run_s + 1e-3)
 
 
 # ------------------------------------------------------------------ T1
@@ -231,10 +378,11 @@ class T1Result:
 
 def run_t1(ad3: Any, params: cpmg.CPMGParams, kind: str, taus_s: list[float], n_sum: int = 10,
            synthetic_t1_s: float | None = None, comb_periods: tuple[int, ...] = COMB_PERIODS,
-           progress: Callable[[int, cpmg.CPMGResult], Any] | None = None) -> T1Result:
+           progress: Callable[[int, cpmg.CPMGResult], Any] | None = None, timer: str = "w2") -> T1Result:
     """Inversion or saturation recovery: one CPMG acquisition per tau, after its own preparation.
     ``synthetic_t1_s`` (W1 -> CH1 bench only) scales each point's synthetic echoes by the recovery
-    factor, so the chain down to the T1 fit can be checked with no spins."""
+    factor, so the chain down to the T1 fit can be checked with no spins.  ``timer``: the gap's
+    (``TIMERS``; v2 passes ``V2_TIMER``)."""
     # the longest delay first (the strongest, positive signal): its matched-filter template for the rest
     order = sorted(range(len(taus_s)), key=lambda k: -taus_s[k])
     results: dict[int, cpmg.CPMGResult] = {}
@@ -244,7 +392,7 @@ def run_t1(ad3: Any, params: cpmg.CPMGParams, kind: str, taus_s: list[float], n_
         p = params
         if synthetic_t1_s is not None:
             p = replace(params, synthetic_scale=recovery_factor(kind, tau, synthetic_t1_s))
-        results[k] = cpmg.run_cpmg(ad3, p, prep=Preparation(kind, tau, comb_periods), template=template)
+        results[k] = cpmg.run_cpmg(ad3, p, prep=Preparation(kind, tau, comb_periods, timer=timer), template=template)
         if template is None:
             template = results[k].template
         if progress is not None:
@@ -315,12 +463,13 @@ class T2T2Result:
 
 def run_t2t2(ad3: Any, params: cpmg.CPMGParams, n1_list: list[int], t_mix_s: float, n_sum: int = 10,
              synthetic_t2_s: float | None = None, synthetic_t1_s: float | None = None,
-             progress: Callable[[int, cpmg.CPMGResult], Any] | None = None) -> T2T2Result:
+             progress: Callable[[int, cpmg.CPMGResult], Any] | None = None, timer: str = "w2") -> T2T2Result:
     """T2-T2 exchange: for each n1, a 90 and n1 CPMG echoes, a storing 90 at the n1-th echo, t_mix
     along z, then the CPMG acquisition.  The storing pulse's sign alternates with the receiver (so the
     magnetization that recovers by T1 during t_mix cancels): n_scans must be a whole number of the
     acquisition's cycle times two.  ``synthetic_t2_s`` / ``synthetic_t1_s`` (W1 -> CH1 bench only)
-    scale each step's synthetic echoes as a sample with no exchange would."""
+    scale each step's synthetic echoes as a sample with no exchange would.  ``timer``: the gap's
+    (``TIMERS``; v2 passes ``V2_TIMER``)."""
     order = sorted(range(len(n1_list)), key=lambda k: n1_list[k])          # the shortest first train first
     results: dict[int, cpmg.CPMGResult] = {}
     template = None
@@ -331,7 +480,7 @@ def run_t2t2(ad3: Any, params: cpmg.CPMGParams, n1_list: list[int], t_mix_s: flo
             if te is None:
                 te = cpmg.compile_cpmg(params).period_s
             factors = store_factors(n1_list[k], te, t_mix_s, synthetic_t2_s, synthetic_t1_s)
-        prep = Preparation("t2_store", t_mix_s, n1=n1_list[k], synthetic_factors=factors)
+        prep = Preparation("t2_store", t_mix_s, n1=n1_list[k], synthetic_factors=factors, timer=timer)
         results[k] = cpmg.run_cpmg(ad3, params, prep=prep, template=template)
         if template is None:
             template = results[k].template
@@ -559,14 +708,7 @@ def compile_pgste(prep: Preparation, seq: cpmg.CPMGSequence) -> PGSTESegment:
     # the T/R frames rotated to start at a bit where every line is in its TX hold (CS high, SCLK and
     # SDI low, TR_GATE clamped), held there through the preparation by the start delay
     names = cpmg.TR_LINES
-    hold = (tr.lines["AD3_SPI_CS"] == 1) & (tr.lines["AD3_SPI_SCLK"] == 0) & (tr.lines["AD3_SPI_SDI"] == 0) \
-        & (tr.lines["AD3_TR_GATE"] == 1)
-    r_tx = int(round(tr.tx_edge_s * fs / tr.divider))
-    cand = [r for r in range(r_tx, tr.bits_per_period) if hold[r]] + [r for r in range(r_tx) if hold[r]]
-    if not cand:
-        probs.append("no bit of the T/R frame has every line in its TX hold state")
-        cand = [0]
-    r = cand[0]
+    r = _tx_hold_bit(seq, probs)
     edge = big - int(round(DETECTOR_LAG_S * fs))
     init_tr = big + (r + 1) * tr.divider
     if init_tr >= 2 ** 31:
