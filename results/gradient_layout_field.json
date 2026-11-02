@@ -52,15 +52,15 @@
    }
   },
   "Gy": {
-   "elements_eta_mT_per_m_per_A": 252.4239329155069,
-   "elements_linearity": 0.044746018335796646,
-   "laid_out_eta_mT_per_m_per_A": 247.1664710378162,
-   "laid_out_linearity": 0.07836438846489635,
+   "elements_eta_mT_per_m_per_A": 251.6590372907483,
+   "elements_linearity": 0.04435142221454178,
+   "laid_out_eta_mT_per_m_per_A": 251.73722676325593,
+   "laid_out_linearity": 0.04457166464110377,
    "added_copper_mm": {
     "gy": {
-     "GY_IN": 51.99,
-     "GY_N1": 5.08,
-     "GY_OUT": 55.65
+     "GY_IN": 30.42,
+     "GY_N1": 6.4,
+     "GY_OUT": 32.33
     }
    }
   }

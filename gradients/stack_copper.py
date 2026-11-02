@@ -73,8 +73,11 @@ BOARDS = {
              "prefix": "GZB", "sy": -1.0},
     "aux": {"g": "z", "side": True, "free": "4.26", "layers": {"3.88": "In1.Cu", "4.08": "In2.Cu", "4.26": "B.Cu"},
             "prefix": "GZT", "sy": +1.0},
-    "gx": {"g": "x", "side": False, "free": None, "layers": {"4.29": "F.Cu", "4.48": "B.Cu"}, "prefix": "GX", "sy": -1.0},
-    "gy": {"g": "y", "side": False, "free": None, "layers": {"4.66": "F.Cu", "4.85": "B.Cu"}, "prefix": "GY", "sy": -1.0},
+    # toward: the direction (x, z) the terminal rays should take, to the pins at the near end (+z)
+    "gx": {"g": "x", "side": False, "free": None, "layers": {"4.29": "F.Cu", "4.48": "B.Cu"}, "prefix": "GX", "sy": -1.0,
+           "toward": (0.0, 1.0)},
+    "gy": {"g": "y", "side": False, "free": None, "layers": {"4.66": "F.Cu", "4.85": "B.Cu"}, "prefix": "GY", "sy": -1.0,
+           "toward": (0.0, 1.0)},
 }
 
 
@@ -120,6 +123,16 @@ def ranked_rays(loops, v):
         across = [abs(r[o[i + 1]] - r[o[i]]) * min(sn[o[i]], sn[o[i + 1]]) for i in range(len(o) - 1)]
         out.append((min(across + [r[o[0]] * sn[o[0]]]), d))
     return [d for _, d in sorted(out, key=lambda t: -t[0])]
+
+
+def toward_first(rays, toward):
+    """The rays within 60 degrees of ``toward`` first, each group in its spacing order.  Where the
+    terminals land decides where the leads run: a lead pair over the imaging region costs more than
+    any spacing gains (gradients/check_layout_field.py)."""
+    if toward is None:
+        return rays
+    t = np.asarray(toward, dtype=float)
+    return [d for d in rays if d @ t >= 0.5] + [d for d in rays if d @ t < 0.5]
 
 
 def terminals(A, B, v, d, sa, sb):
@@ -173,15 +186,24 @@ def build(board: str, S, cols, P, M, pw, chosen) -> dict:
         tree = cKDTree(np.vstack(others + coil)) if others or coil else None
         # fewest innermost turns given up first (a crowded stub or jog is an innermost turn's), and for
         # each, the best-spaced ray whose spirals keep off themselves and whose terminals are clear
+        # (with a preferred direction, every drop is tried with the rays toward it before any other ray:
+        # an innermost turn costs less than a lead across the imaging region)
         done, v0 = None, v
-        for da, db in sorted(((i, j) for i in range(3) for j in range(3)), key=lambda t: (t[0] + t[1], max(t))):
+        drops = sorted(((i, j) for i in range(3) for j in range(3)), key=lambda t: (t[0] + t[1], max(t)))
+        passes = (True, False) if cfg.get("toward") is not None else (False,)
+        for (pref, (da, db)) in ((p, dd) for p in passes for dd in drops):
+            if done is not None:
+                break
             if len(A) - da < 1 or len(B) - db < 1:
                 continue
             A2, B2 = A[:len(A) - da], B[:len(B) - db]
             v2, clr = (v0, ct.VIA_KEEP) if (da, db) == (0, 0) else ct.via_site([A2[-1], B2[-1]], [])
             if v2 is None or clr < ct.VIA_KEEP:
                 continue
-            for d in ranked_rays(A2 + B2, v2):
+            rays = toward_first(ranked_rays(A2 + B2, v2), cfg.get("toward"))
+            if pref:
+                rays = [d for d in rays if d @ np.asarray(cfg["toward"]) >= 0.5]
+            for d in rays:
                 sa, sb = ct.spiral(A2, v2, d, True), ct.spiral(B2, v2, d, False)
                 if ct.crowds_itself(sa) or ct.crowds_itself(sb):
                     continue
@@ -192,8 +214,6 @@ def build(board: str, S, cols, P, M, pw, chosen) -> dict:
                 if in_keep and far_from(ends, tree, ct.VIA_KEEP) and far_from(leads, tree, ct.W + ct.CLEAR):
                     done = (d, la_, lb_, t1, t2, v2, A2, B2, da + db)
                     break
-            if done is not None:
-                break
         if done is None:
             dropped += len(A) + len(B)
             continue

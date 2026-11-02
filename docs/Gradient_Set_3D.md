@@ -315,16 +315,26 @@ windings' long-lived Bn on the offset mesh.
   |---|---|---|---|
   | Gz | 123.6 mT/m/A, 5.15 % | 125.3 mT/m/A, 9.87 % | 131 mm |
   | Gx | 325.5 mT/m/A, 4.14 % | 325.5 mT/m/A, 4.14 % | 29 mm |
-  | Gy | 252.4 mT/m/A, 4.47 % | 247.2 mT/m/A, 7.84 % | 113 mm |
+  | Gy | 251.7 mT/m/A, 4.44 % | 251.7 mT/m/A, 4.46 % | 69 mm |
 
-  The cause is where the windings' terminals are, not how they are routed: the terminal ray is
-  chosen for turn spacing alone.  Gy's lobes end at their far end (X = -11), so its lead pair runs
-  45 mm over the imaging region (R_S 2.1 mm, 4.7 mm below it); each lead alone is 19-28 %, and
-  even laid one over the other (a corridor held to |Y| <= 0.3) the pair leaves 3 %.  Gz's four lobes
-  end at their outer ends (X = +-18), so each link to the rings at the centre is a 16 mm radial run;
-  held in adjacent lanes, two inward beside two outward, they still cost 5 %.  Gx ends toward its
-  pins and costs nothing.  Next: choose the ray for where the terminals land as well (Gx/Gy toward
-  the pins, Gz's lobes toward the rings), then lay out and check again.
+  **Gy: fixed by where its terminals are.**  The terminal ray was chosen for turn spacing alone,
+  and Gy's lobes ended at their far end (X = -11), so its lead pair ran 45 mm over the imaging
+  region (R_S 2.1 mm, 4.7 mm below it): each lead alone is 19-28 %, and even laid one over the
+  other the pair left 3 % (7.84 % in all).  `stack_copper` now tries, for Gx and Gy, every ray
+  toward the pins (+X, within 60 degrees) before any other, at every number of innermost turns
+  given up; Gy's lobes end at X = +12 at the cost of one more turn, and its leads add nothing.
+  Gx already ended toward its pins.
+* **Gz: its centre rings, not its terminals.**  Of Gz's 4.7 points, the four radial links (lobe ends
+  at X = +-18 to the rings) are about 1; the six short links between the eight one-turn rings at
+  the centre, right over the region, are the rest (5.15 to 9.25 % on their own).  The rings
+  cannot go: with them closed (the field the elements stand for) Gz is 125.6 mT/m/A, 3.14 %;
+  without them, 8.8 %; and no contour phase avoids them (a scan of 36 phase pairs: the ring-free
+  ones are 7.8-10.4 % even before any link).  What would work is to make each ring act closed:
+  its two vias leave as an antiparallel pair on 4.26, out to a junction column at |X| = 15, and
+  the series joins are made there, far from the region; the one run across the centre (+X side
+  to -X and back) goes out and back as a pair along the board's edge.  Modelled as closed rings
+  plus 0.4 mm pairs to |X| = 15, Gz is 125.5 mT/m/A, 4.05 % (0.8 mm pairs: 4.96 %).  That needs
+  the ring vias at each ring's outer side and every Gz link drawn rather than routed.  Not done.
 * **The y-arms.**  The stack leaves them empty.  Closing them adds aluminium round the diagonal
   pockets; it would change the thermal section and the eddy surface, so it waits for the windings.
 * **Drivers.**  Three gradients need three waveforms.  The AD3 has one AWG free (W2).

@@ -107,7 +107,7 @@ WIND_CLASSES = {
 # other on board 1, where Gz's four links from the lobes' outer ends to the rings at the centre run
 # two inward and two outward.  Free to route, a Gy pair parted to Y = +2.6 and -2.75 past the lobes
 # (6.3 % against 4.5 %), and the Gz links took Gz from 5.2 % to 10.3 %.
-LEAD_CORRIDOR = {"X": (24.5, 32.5), "Y": (-8.0, 36.0)}      # boards 2x, 2y: X range, |Y| <= 0.3
+LEAD_CORRIDOR = {"X": (24.5, 32.5), "Y": (13.5, 36.0)}      # boards 2x, 2y: X range, |Y| <= 0.3 (past the terminals)
 GZ_LANES = (3.5, 16.5)                                     # |X| range; lane_hi at Y 0.2..0.5, lane_lo mirrored
 
 
