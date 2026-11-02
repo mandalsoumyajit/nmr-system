@@ -51,10 +51,20 @@ def test_an_unbound_view_type_is_refused(tmp_path):
     assert any("none bound" in b for b in db.check(root))
 
 
+V2_FIRMWARE_CHANGES = {"nmr_ad3/prep.py"}             # v2's split-sequence timer (DigitalOut)
+V2_FIRMWARE_ADDS = {"tests/test_prep_v2.py"}
+
+
 def test_carried_over_firmware_is_one_design():
-    """v2's firmware is v1's: the same files with the same md5, which is a fact the records state."""
+    """v2's firmware is v1's but for what v2 changed: the bound views agree file for file, md5 for md5,
+    except prep.py (changed) and test_prep_v2.py (added).  v1's cell is still bound to its first,
+    bench-tested views, and v2 still holds them, unbound."""
     a, b = db.read_cell("nmr_v1", "firmware"), db.read_cell("nmr_v2", "firmware")
-    for v in ("firmware", "tools", "checks"):
-        fa = sorted((f["origin"], f["md5"]) for f in a["views"][v]["files"])
-        fb = sorted((f["origin"], f["md5"]) for f in b["views"][v]["files"])
-        assert fa == fb
+    assert a["bound"]["firmware"] == "firmware" and a["bound"]["checks"] == "checks"
+    for t in ("firmware", "tools", "checks"):
+        fa = dict((f["origin"], f["md5"]) for f in a["views"][a["bound"][t]]["files"])
+        fb = dict((f["origin"], f["md5"]) for f in b["views"][b["bound"][t]]["files"])
+        assert set(fb) - set(fa) == (V2_FIRMWARE_ADDS & set(fb)) and not set(fa) - set(fb)
+        differ = {o for o in fa if fa[o] != fb[o]}
+        assert differ == (V2_FIRMWARE_CHANGES & set(fa)), differ
+        assert b["views"][t]["files"] == a["views"][t]["files"] or t == "tools"     # v1's bytes, kept

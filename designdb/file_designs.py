@@ -8,8 +8,9 @@ nmr_v1  the system that was fabricated.  The boards' fabrication and assembly pa
         since then except the procurement lists (10-31) and the fit-check scripts' evidence logs.
 nmr_v2  the eight-bar redesign: magnet, aluminium holder, thermostat and gradient stack, designed and
         checked to the level each record states; the four probe boards laid out and checked (2026-11-02);
-        the firmware is v1's, carried over with the same bytes.  What v2 does not have yet is its top
-        cell's ``pending`` list.
+        the firmware is v1's but for prep.py, whose split sequences v2 times with DigitalOut (its W2 is
+        the gradient drivers' carrier; 2026-11-02).  What v2 does not have yet is its top cell's
+        ``pending`` list.
 A view's bytes never change once filed: when a work file changes, its view is re-filed under a new
 name (``_r2``) and bound in place of the old one, which stays filed and is listed here unbound, or
 (when its bytes no longer exist at HEAD) is left out of the recipe and kept by file_cell.
@@ -74,16 +75,20 @@ def v2_board(lib, cell, d, note, extra_drawings=()) -> None:
     }, bom=[f"{lib}/board_generator", f"{lib}/kicad_libraries"], note=note)
 
 
-def firmware(lib, note) -> None:
+def firmware(lib, note, r="", filed=FILED, extra_tests=()) -> None:
+    """The host software.  ``r``: the re-spin suffix of the views whose bytes changed (firmware and
+    checks); tools, results and doc are unchanged and keep their names."""
     file_cell(lib, "firmware", {
-        "firmware": view("firmware", tracked("nmr_ad3", "pyproject.toml"),
+        "firmware" + r: view("firmware", tracked("nmr_ad3", "pyproject.toml"),
                          "the host package that runs the AD3 (device layer and safe state, record and demodulation, "
                          "CPMG, preparation sequences, 2-D experiments, calibration) and its native record reader "
-                         "(nmr_ad3/native/nmr_record.c); f0 is a parameter, defaulting to v1's 18.292 MHz"),
+                         "(nmr_ad3/native/nmr_record.c); f0 is a parameter, defaulting to v1's 18.292 MHz",
+                         filed=filed),
         "tools": view("tools", tracked("labs"), "bench utilities: probe tuning, receiver check"),
-        "checks": view("checks", tracked(*(f"tests/test_{t}.py" for t in
-                                           ("calib", "cpmg", "device", "pathways", "prep", "record", "twod"))),
-                       "the package's tests (python -m pytest tests)"),
+        "checks" + r: view("checks", tracked(*(f"tests/test_{t}.py" for t in
+                                               ("calib", "cpmg", "device", "pathways", "prep", "record", "twod")
+                                               + tuple(extra_tests))),
+                           "the package's tests (python -m pytest tests)", filed=filed),
         "results": view("results", tracked(*(f"results/{r}" for r in (
             "cpmg_bench.json", "cpmg_loopback_report.json", "cpmg_loopback_verification.png", "cpmg_report_data.json",
             "calib_bench.json", "calib2_bench.json", "hahn_cpmg_bench.json", "pgse_bench.json", "pgste_bench.json",
@@ -153,7 +158,10 @@ def nmr_v1() -> None:
           "The main probe board: the 2929SQ coil, its balanced match at 18.29 MHz, the ADGS5412 duplexer and baluns, "
           "the six-wire z gradient.")
     board(L, "probe_aux_top", "NMR_Probe_Aux_Top", "The probe's top auxiliary board, mirrored across the bore axis.")
-    firmware(L, "The AD3 host software as bench-tested on 2026-10-20 (WP1-WP6).")
+    # firmware: filed 2026-11-01 from the bytes bench-tested on 2026-10-20 (WP1-WP6) and frozen.  nmr_ad3
+    # has moved on for v2 (prep.py's DigitalOut timer), so v1's cell is not re-filed; file_cell would
+    # refuse the new bytes, and the record keeps the old ones.  v1's filed checks pass against the new
+    # package (2026-11-02: 94 passed, 2 skipped), because v1's default timer is unchanged.
     file_cell(L, "nmr_system", {
         "doc": view("doc", ["docs/AD3_NMR_Feasibility_Analysis.md", "docs/Minimal_RF_Frontend_Analysis.md"],
                     "why the system is built this way"),
@@ -174,7 +182,8 @@ def nmr_v2() -> None:
                    "gradient stack in the holder's plus-shaped slot",
         "note": "Magnet, holder, thermostat and gradient stack are designed and checked to the level each record "
                 "states (2026-11-01); the four probe boards are laid out, ERC/DRC/parity clean, and their copper's "
-                "field measured (2026-11-02); the firmware is v1's, with the same bytes.  The top cell's pending "
+                "field measured (2026-11-02); the firmware is v1's but for its split sequences' timer (DigitalOut, "
+                "since v2's W2 is the gradient drivers' carrier).  The top cell's pending "
                 "list is what v2 does not have yet.  Superseded attempts: design/ATTEMPTS.md."})
     mh = "magnet_holder"
     file_cell(L, "halbach_magnet", {
@@ -254,7 +263,11 @@ def nmr_v2() -> None:
              "above and below the coil.")
     v2_board(L, "grad_y", "NMR_v2_Grad_Y", "Board 2y (2 layers, 0.2 mm): the Gy winding and its two pins; one design "
              "above and below the coil.")
-    firmware(L, "v1's host software with the same bytes; v2 runs it at f0 = 16.50 MHz (a parameter).")
+    # (the 2026-11-01 "firmware" and "checks" stay filed, unbound: v1's bytes)
+    firmware(L, "v1's host software, run at f0 = 16.50 MHz (a parameter), but for prep.py: v2's split sequences "
+                "time their gap with DigitalOut and DigitalIn's detector (Preparation(timer=\"digital\")), "
+                "because v2's W2 is the gradient drivers' PWM carrier (docs/AFE_v2_Controller.md section 9).",
+             r="_r2", filed=FILED_R2, extra_tests=("prep_v2",))
     file_cell(L, "nmr_system", {
         # (the 2026-11-01 "doc" stays filed: Gradient_Set_3D.md has changed since)
         "doc_r2": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md"],
