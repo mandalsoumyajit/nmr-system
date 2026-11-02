@@ -33,7 +33,7 @@ import generate_kicad_projects as gk
 G = gk.G
 KI_SYM = gk.KICAD_CLI.parents[1] / "share" / "kicad" / "symbols"
 AFE_LIB = gk.LIB_DIR / "NMR_v2_AFE.kicad_sym"
-RAILS = ("+12V_CTL", "+5V_CTL", "+3V3_CTL", "+3V3_A", "+1V1_CORE")
+RAILS = ("+12V_CTL", "+5V_CTL", "+5V3_DAC", "+3V3_CTL", "+3V3_A", "+1V1_CORE")
 GND = "GND_AD3"                    # the controller sits in the AD3's ground domain (doc section 8)
 
 
@@ -134,6 +134,9 @@ def add_symbols() -> None:
     ic("NMR_v2:L7805", "U", "L78M05CDT", "Package_TO_SOT_SMD:TO-252-2",
        "5 V 500 mA linear regulator, DPAK (linear: no switching near the receiver)", ["1", "2"], ["3"],
        kicad_pins("Regulator_Linear", "L7805"))
+    ic("NMR_v2:MIC5205YM5", "U", "MIC5205YM5", "Package_TO_SOT_SMD:SOT-23-5",
+       "150 mA LDO, adjustable (1.242 V reference), 16 V input", ["1", "3", "2"], ["5", "4"],
+       kicad_pins("Regulator_Linear", "MIC5205YM5"))
     ic("NMR_v2:AP2112K-3.3", "U", "AP2112K-3.3TRG1", "Package_TO_SOT_SMD:SOT-23-5",
        "3.3 V 600 mA LDO", ["1", "3", "2"], ["5", "4"], kicad_pins("Regulator_Linear", "AP2112K-3.3"))
     xt = kicad_pins("Device", "Crystal_GND24")
@@ -238,8 +241,8 @@ def mcu_sheet(P, root, sheet):
 def power_sheet(P, root, sheet):
     s = sheet(P, root, "ctl_power.kicad_sch", "2_Controller_Supplies", "Sheet 3: Controller - supplies", 3,
               "+12V_CTL from the heater's supply (always on): fuse, reverse-polarity P-FET",
-              "+5V_CTL L78M05 (linear: no switching); +3V3_CTL AP2112K; +3V3_A MCP1700")
-    s.add_box(12.0, 14.0, 283.0, 192.0, "12 V in -> fuse -> reverse protection -> +12V_CTL -> +5V_CTL -> +3V3_CTL / +3V3_A")
+              "+5V_CTL L78M05; +5V3_DAC MIC5205; +3V3_CTL AP2112K; +3V3_A MCP1700 (all linear)")
+    s.add_box(12.0, 14.0, 283.0, 192.0, "12 V in -> fuse -> reverse protection -> +12V_CTL -> +5V_CTL, +5V3_DAC -> +3V3")
     s.place("NMR:ScrewTerm_2Pin", "J_PWR_CTL", "12V_Heater_Supply", G(14), G(20), {"1": "V12_RAW", "2": GND})
     s.place("NMR:Fuse", "F_CTL", "PTC_1.5A", G(28), G(20), {"1": "V12_RAW", "2": "V12_FUSED"})
     s.place("NMR:AO3407A", "Q_REV", "AO3407A", G(46), G(20), {"3": "V12_FUSED", "2": "+12V_CTL", "1": "QREV_G"})
@@ -251,11 +254,18 @@ def power_sheet(P, root, sheet):
     caps(s, [("C_3I", "1uF", "+5V_CTL"), ("C_3O", "10uF", "+3V3_CTL")], 44, 48)
     s.place("NMR:MCP1700_3V3", "U_3V3A", "MCP1700-3302E", G(66), G(46), {"3": "+5V_CTL", "1": GND, "2": "+3V3_A"})
     caps(s, [("C_AI", "1uF", "+5V_CTL"), ("C_AO", "1uF", "+3V3_A")], 80, 48)
+    # the DAC's own supply: its 5.0 V full scale needs headroom over a 4.8 V L78M05 (SBAS871C: VDD - 4 mV
+    # unloaded, 5.5 V max).  1.242 V x (1 + 33.2 k / 10.2 k) = 5.29 V; the reference value -- CONFIRM (MIC5205)
+    s.place("NMR_v2:MIC5205YM5", "U_5V3", "MIC5205YM5", G(24), G(66),
+            {"1": "+12V_CTL", "3": "+12V_CTL", "2": GND, "5": "+5V3_DAC", "4": "DAC5_ADJ"})
+    s.place("NMR:R_V", "R_5V3A", "33.2k_1%", G(36), G(60), {"1": "+5V3_DAC", "2": "DAC5_ADJ"})
+    s.place("NMR:R_V", "R_5V3B", "10.2k_1%", G(42), G(70), {"1": "DAC5_ADJ", "2": GND})
+    caps(s, [("C_53I", "1uF_25V", "+12V_CTL"), ("C_53O", "2.2uF_CONFIRM", "+5V3_DAC")], 52, 66)
     # +12V_CTL to the RP2354A's ADC3: 100 k / 22 k, 2.2 V at 12 V
     s.place("NMR:R_V", "R_V12A", "100k", G(96), G(40), {"1": "+12V_CTL", "2": "V12_MON"})
     s.place("NMR:R_V", "R_V12B", "22k", G(96), G(60), {"1": "V12_MON", "2": GND})
     s.place("NMR:C_V", "C_V12", "100nF", G(84), G(60), {"1": "V12_MON", "2": GND})
-    s.labels("V12_RAW", "V12_MON")              # (V12_FUSED and QREV_G are short wires)
+    s.labels("V12_RAW", "V12_MON", "DAC5_ADJ")  # (V12_FUSED and QREV_G are short wires)
     return s
 
 
@@ -268,12 +278,13 @@ def setpoint_sheet(P, root, sheet):
               "EN, CLAMP pass only when SCAN_ACTIVE (AD3) and WDOG_OK (watchdog) are high")
     s.add_box(12.0, 14.0, 283.0, 192.0, "Set-point DAC | hardware enable gating | watchdog | current monitor inputs")
     # GAIN to VIO = x2, RSTSEL low = power-on at zero scale, REFDIV low = 2.5 V undivided, LDAC low with the
-    # SYNC register's reset (asynchronous) = each channel updates on its own CS rising edge (SBAS871C)
+    # SYNC register's reset (asynchronous) = each channel updates on its own CS rising edge (SBAS871C);
+    # VDD from +5V3_DAC so the 5.0 V full scale has headroom (sheet 3)
     s.place("NMR_v2:DAC80504", "U_DAC", "DAC80504RTE", G(26), G(24),
             {"14": "DAC_SDI", "13": "DAC_SCLK", "12": "DAC_CS", "11": GND, "9": GND, "8": "+3V3_CTL", "10": GND,
              "16": "+3V3_CTL", "2": "GZ_SET_DAC", "3": "GX_SET_DAC", "4": "GY_SET_DAC", "5": "DAC_SPARE",
-             "1": "DAC_REF", "7": "+5V_CTL", "6": GND, "17": GND})
-    caps(s, [("C_DREF", "150nF", "DAC_REF"), ("C_DVDD", "100nF", "+5V_CTL"), ("C_DVDDB", "1uF", "+5V_CTL"),
+             "1": "DAC_REF", "7": "+5V3_DAC", "6": GND, "17": GND})
+    caps(s, [("C_DREF", "150nF", "DAC_REF"), ("C_DVDD", "100nF", "+5V3_DAC"), ("C_DVDDB", "1uF", "+5V3_DAC"),
              ("C_DVIO", "100nF", "+3V3_CTL")], 8, 46)
     for k, c in enumerate(CH):
         s.place("NMR:R", f"R_S{c}", "100R", G(46), G(14 + 5 * k), {"1": f"G{c}_SET_DAC", "2": f"G{c}_SET"})

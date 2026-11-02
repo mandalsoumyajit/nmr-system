@@ -37,7 +37,7 @@
 				)
 			)
 		)
-		(symbol "NMR:+5V_CTL"
+		(symbol "NMR:+5V3_DAC"
 			(power global)
 			(pin_numbers (hide yes))
 			(pin_names (offset 0) (hide yes))
@@ -45,18 +45,18 @@
 			(in_bom no)
 			(on_board yes)
 			(property "Reference" "#PWR" (at 0 2.200 0) (effects (font (size 0.85 0.85)) (hide yes)))
-			(property "Value" "+5V_CTL" (at 0 2.200 0) (effects (font (size 0.85 0.85) bold)))
+			(property "Value" "+5V3_DAC" (at 0 2.200 0) (effects (font (size 0.85 0.85) bold)))
 			(property "Footprint" "" (at 0 0 0) (effects (font (size 0.85 0.85)) (hide yes)))
 			(property "Datasheet" "" (at 0 0 0) (effects (font (size 0.85 0.85)) (hide yes)))
-			(property "Description" "Global Power/Ground Symbol for +5V_CTL" (at 0 0 0) (effects (font (size 0.85 0.85)) (hide yes)))
-			(symbol "+5V_CTL_0_1"
+			(property "Description" "Global Power/Ground Symbol for +5V3_DAC" (at 0 0 0) (effects (font (size 0.85 0.85)) (hide yes)))
+			(symbol "+5V3_DAC_0_1"
 				(polyline (pts (xy 0 0) (xy 0 1.524)) (stroke (width 0.254) (type default)) (fill (type none)))
 				(polyline (pts (xy -0.889 1.524) (xy 0.889 1.524)) (stroke (width 0.30) (type default)) (fill (type none)))
 				(polyline (pts (xy -0.635 0.889) (xy 0 1.524) (xy 0.635 0.889)) (stroke (width 0.22) (type default)) (fill (type none)))
 			)
-			(symbol "+5V_CTL_1_1"
+			(symbol "+5V3_DAC_1_1"
 				(pin power_in line (at 0.000 0.000 90) (length 0.00)
-					(name "+5V_CTL" (effects (font (size 1.0 1.0))))
+					(name "+5V3_DAC" (effects (font (size 1.0 1.0))))
 					(number "1" (effects (font (size 0.9 0.9))))
 				)
 			)
@@ -1204,7 +1204,7 @@
 		)
 	)
 	(symbol
-		(lib_id "NMR:+5V_CTL")
+		(lib_id "NMR:+5V3_DAC")
 		(at 38.10 109.22 0)
 		(unit 1)
 		(exclude_from_sim yes)
@@ -1213,7 +1213,7 @@
 		(dnp no)
 		(uuid "1cf0b692-2659-5513-a45a-18c5e700aec3")
 		(property "Reference" "#PWR0407" (at 38.10 107.02 0) (effects (font (size 0.85 0.85)) (hide yes)))
-		(property "Value" "+5V_CTL" (at 38.10 107.02 0) (effects (font (size 0.85 0.85) bold)))
+		(property "Value" "+5V3_DAC" (at 38.10 107.02 0) (effects (font (size 0.85 0.85) bold)))
 		(property "Footprint" "" (at 38.10 109.22 0) (effects (font (size 0.85 0.85)) (hide yes)))
 		(property "Datasheet" "" (at 38.10 109.22 0) (effects (font (size 0.85 0.85)) (hide yes)))
 		(pin "1" (uuid "c830a698-e0c8-5c8a-bc30-4030a4b362d2"))
@@ -1250,7 +1250,7 @@
 		)
 	)
 	(symbol
-		(lib_id "NMR:+5V_CTL")
+		(lib_id "NMR:+5V3_DAC")
 		(at 55.88 109.22 0)
 		(unit 1)
 		(exclude_from_sim yes)
@@ -1259,7 +1259,7 @@
 		(dnp no)
 		(uuid "16e8bcc8-5042-5e04-9622-e546d7b82a4b")
 		(property "Reference" "#PWR0409" (at 55.88 107.02 0) (effects (font (size 0.85 0.85)) (hide yes)))
-		(property "Value" "+5V_CTL" (at 55.88 107.02 0) (effects (font (size 0.85 0.85) bold)))
+		(property "Value" "+5V3_DAC" (at 55.88 107.02 0) (effects (font (size 0.85 0.85) bold)))
 		(property "Footprint" "" (at 55.88 109.22 0) (effects (font (size 0.85 0.85)) (hide yes)))
 		(property "Datasheet" "" (at 55.88 109.22 0) (effects (font (size 0.85 0.85)) (hide yes)))
 		(pin "1" (uuid "90333e86-1ab6-507f-8b92-12eb9859f4fc"))
@@ -1710,7 +1710,7 @@
 		)
 	)
 	(symbol
-		(lib_id "NMR:+5V_CTL")
+		(lib_id "NMR:+5V3_DAC")
 		(at 86.36 66.04 0)
 		(unit 1)
 		(exclude_from_sim yes)
@@ -1719,7 +1719,7 @@
 		(dnp no)
 		(uuid "a89525f3-ece3-5e46-821b-e1c8dbdb460c")
 		(property "Reference" "#PWR0429" (at 86.36 63.84 0) (effects (font (size 0.85 0.85)) (hide yes)))
-		(property "Value" "+5V_CTL" (at 86.36 63.84 0) (effects (font (size 0.85 0.85) bold)))
+		(property "Value" "+5V3_DAC" (at 86.36 63.84 0) (effects (font (size 0.85 0.85) bold)))
 		(property "Footprint" "" (at 86.36 66.04 0) (effects (font (size 0.85 0.85)) (hide yes)))
 		(property "Datasheet" "" (at 86.36 66.04 0) (effects (font (size 0.85 0.85)) (hide yes)))
 		(pin "1" (uuid "4a145cd8-2a30-5184-be8e-186fa50d6b1e"))

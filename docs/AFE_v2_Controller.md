@@ -81,17 +81,19 @@ fourth is a spare on a test point.  Its LDAC is tied low, so each channel update
 own frame.  The three channels then change 0.48 us apart.  That skew is far below the 37 us ramp, so
 the simultaneous update the first draft wanted is not needed.
 
-* **Scale.**  2.5 V reference with gain 2 on a 5 V supply: 0-5 V out.  v1's set-point input takes
+* **Scale.**  2.5 V reference with gain 2: 0-5 V out.  v1's set-point input takes
   0-5 V at 0.90 A/V and is capped at 4.49 A by its divider.  So the DAC drives each channel's divider
   unchanged, and the hardware cap stays.  One step is 69 uA at full scale (16 bits), against the
   loop's 18 mA hysteresis band.
-* **Headroom: the top of the range follows the 5 V rail (found 2026-11-02, SBAS871C).**  The
-  output reaches at most VDD less 4 mV unloaded (0.15 V at 5 mA).  Full scale is 2 x 2.5 V = 5.0 V,
-  but VDD is +5V_CTL from an L78M05, which is 5 V +-4 %.  At a 4.8 V rail, codes above about
-  4.79 V clip, so the highest set-point is about 4.31 A, not 4.49 A.  At a nominal 5.0 V rail the
-  loss is a few mA.  Not resolved; the choices are a firmware ceiling at 95 % of full scale
-  (4.27 A on every board), or a DAC supply of about 5.3 V (the part allows 5.5 V; the 5.0 V full
-  scale, and so the 4.49 A cap, does not move with it).
+* **Headroom: the DAC has its own 5.3 V supply (found and decided 2026-11-02, SBAS871C).**  The
+  output reaches at most VDD less 4 mV unloaded (0.15 V at 5 mA).  Full scale is 2 x 2.5 V = 5.0 V.
+  On +5V_CTL (an L78M05, 5 V +-4 %) a 4.8 V rail would clip the codes above about 4.79 V, so the
+  highest set-point would be about 4.31 A, not 4.49 A.  The DAC's VDD is therefore +5V3_DAC: a
+  MIC5205 adjustable LDO from +12V_CTL, 1.242 V x (1 + 33.2 k / 10.2 k) = 5.29 V.  With the
+  reference's and the resistors' tolerances that stays between about 5.15 V and 5.45 V: above
+  full scale plus headroom, below the DAC's 5.5 V.  The full scale is the reference's, so the
+  4.49 A cap does not move.  (The alternative, a firmware ceiling at 95 %, would have cost 4 % of
+  the gradient on every board.)
 * **Power-up.**  The outputs hold zero scale (RSTSEL low) and the interface accepts frames 250 us
   after VDD is valid.
 * **Rate.**  A 24-bit frame at 50 MHz takes 0.48 us.  The three frames update all three channels
@@ -215,22 +217,21 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
 
 ## 10. Open
 
-* the three values still marked CONFIRM (section 11);
-* the DAC's headroom at the top of its range: a firmware ceiling, or a 5.3 V DAC supply (section 4);
+* the values still marked CONFIRM (section 11);
 * JLCPCB stock of every new part;
 * the bipolar driver logic (the second half-bridge's high side) and its re-simulation;
 * the USB isolator's footprint (fitted only if the receiver needs it).
 
 ## 11. The schematic so far (`kicad/NMR_v2_AFE`)
 
-`afe_v2_schematic.py`, built by `generate_kicad_v2.py afe`: 133 symbols, ERC 0 errors 0 warnings,
+`afe_v2_schematic.py`, built by `generate_kicad_v2.py afe`: 138 symbols, ERC 0 errors 0 warnings,
 the netlist as placed, and no sheet-layout findings.  Every pin number is read from KiCad's own
 library symbol for the part (`KI_SYM`), not typed in.
 
 | Sheet | Contents |
 |---|---|
 | 2 RP2354A | supplies with decoupling; core regulator (L_CORE); 12 MHz crystal; USB-C device (27 R, 5.1 k CC, VBUS sensed); BOOTSEL; SWD |
-| 3 Supplies | 12 V in, fuse, reverse P-FET, +12V_CTL; L78M05, AP2112K, MCP1700; the 12 V monitor |
+| 3 Supplies | 12 V in, fuse, reverse P-FET, +12V_CTL; L78M05, AP2112K, MCP1700; MIC5205 at 5.29 V for the DAC alone (+5V3_DAC); the 12 V monitor |
 | 4 Set-points and gates | DAC80504; the 74LVC08 gating (SAFE = SCAN_ACTIVE and WDOG_OK; each EN and CLAMP AND SAFE; HTR_GATE = HTR_PWM and HTR_OK); 74LVC1G123 watchdog; current-monitor dividers to the ADC |
 | 5 Thermostat | ADS1220; holder and room NTC dividers; LM393 window; heater FET; 4-wire fan; J_GRAD_OUT (the probe's J_GRAD, straight through) |
 | 6 AD3 header | DIO8 to GRAD_TRIG, DIO9 to SCAN_ACTIVE (100 R, 10 k pull-downs); FAULT to DIO11 through a 74LVC1G125 on the AD3's 3.3 V |
@@ -281,3 +282,5 @@ design with RP2350, the Pico 2 datasheet, and TI SBAS871C (DAC80504).
   probe's NTC is not yet a named part.
 * Each driver's current-sense scale.  The 10 k / 20 k dividers to the ADC assume at most 5 V.
   This waits on the driver sheets.
+* MIC5205 (the DAC's supply): the 1.242 V reference and its tolerance, and the minimum output
+  capacitor (2.2 uF drawn).  Its datasheet is not yet downloaded.
