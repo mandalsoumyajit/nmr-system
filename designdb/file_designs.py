@@ -198,7 +198,9 @@ def nmr_v2() -> None:
                                                               "magnet_octet_forces.json", "magnet_long_rods_maps.json",
                                                               "magnet_long_rods_maps.png")],
                         "the recommended ring is magnet_octet_axial.json by_f0['16.5']"),
-        "doc": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md"], "the design write-up (sections 1-10)"),
+        # (the 2026-11-01 "doc" stays filed, unbound: the write-up has changed since)
+        "doc_r2": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md"],
+                       "the design write-up, with the thermostat's hardware as adopted for the AFE v2", filed=FILED_R2),
     }, note="r_ax 13.099 mm, r_dg 13.408 mm: B0 387.5 mT, f0 16.501 MHz, 1,657 ppm over the water.")
     file_cell(L, "magnet_holder", {
         "source": view("source", [f"{mh}/{f}" for f in ("geometry_rev4.py", "build_holder_rev4.py", "check_fit_rev4.py",
@@ -224,7 +226,8 @@ def nmr_v2() -> None:
                "results/gradient_traces.png", "results/gradient_plus_slot.png"]
     file_cell(L, "gradient_stack", {
         # the r2 views add the windings as board elements and the laid-out boards' field; the 2026-11-01
-        # views stay filed (their "doc" is left out here: Gradient_Set_3D.md has changed since)
+        # views stay filed (their "doc" is left out here: Gradient_Set_3D.md has changed since), and so
+        # does "doc_r2" (left out: section 8's drivers have changed since)
         "model_r2": view("model", model + ["gradients/stack_copper.py", "gradients/check_layout_field.py"],
                          "as model, plus the windings cut into board elements with Gz's links drawn half by half "
                          "(stack_copper.py) and Biot-Savart over the laid-out boards' leads and links "
@@ -232,8 +235,8 @@ def nmr_v2() -> None:
         "results_r2": view("results", results + ["results/gradient_copper.json", "results/gradient_layout_field.json"],
                            "as results, plus the elements, pins and links the boards were cut from, and the field with "
                            "every lead and link: Gz 124.8 mT/m/A 4.61 %, Gx 325.6 4.20 %, Gy 251.5 4.42 %", filed=FILED_R2),
-        "doc_r2": view("doc", ["docs/Gradient_Set_3D.md"], "the gradient set's write-up, with the laid-out boards "
-                       "(section 8)", filed=FILED_R2),
+        "doc_r3": view("doc", ["docs/Gradient_Set_3D.md"], "the gradient set's write-up, with the laid-out boards "
+                       "and the drivers as voltage sources (section 8)", filed=FILED_R2),
         "model": view("model", model, "target-field solver, the study, the stack's allocations and eddy currents, the "
                       "traces and their DRC", bound=False),
         "results": view("results", results, "allocation T4 cut into traces: Gz 131, Gx 325, Gy 248 mT/m/A, each within "
@@ -241,15 +244,21 @@ def nmr_v2() -> None:
     }, note="Board 1 (4 layers, with the RF coil) carries Gz; boards 2x and 2y (2 layers each) Gx and Gy.  Laid out as "
             "nmr_v2/probe_main, probe_aux, grad_x and grad_y: with every lead and link each gradient is within 5 %.")
     file_cell(L, "board_generator", {
-        "source": view("source", ["generate_kicad_v2.py", "probe_v2_boards.py", "probe_v2_interface_sketch.py"],
-                       "the four v2 boards' schematics (generate_kicad_v2.py) and layouts (probe_v2_boards.py), on v1's "
-                       "generator, which they import and do not change; the probe-AFE interface sketch", filed=FILED_R2),
+        # (the first "source" stays filed, unbound: generate_kicad_v2.py has since grown the AFE v2)
+        "source_r2": view("source", ["generate_kicad_v2.py", "probe_v2_boards.py", "probe_v2_interface_sketch.py",
+                                     "afe_v2_schematic.py"],
+                          "the four v2 boards' schematics (generate_kicad_v2.py) and layouts (probe_v2_boards.py), "
+                          "on v1's generator, which they import and do not change; the probe-AFE interface sketch; "
+                          "and the AFE v2's schematic so far (afe_v2_schematic.py: the controller block)",
+                          filed=FILED_R2),
     }, bom=["nmr_v1/board_generator", f"{L}/gradient_stack"],
-        note="Run with KiCad's Python: generate_kicad_v2.py [main aux gx gy].  The windings' footprints come from "
-             "results/gradient_copper.json (nmr_v2/gradient_stack).")
+        note="Run with KiCad's Python: generate_kicad_v2.py [main aux gx gy afe].  The windings' footprints come "
+             "from results/gradient_copper.json (nmr_v2/gradient_stack).")
     file_cell(L, "kicad_libraries", {
-        "library": view("library", tracked("kicad/libraries"), "NMR_Custom (v1's, the same bytes) and NMR_v2: the winding "
-                        "elements as net-tie footprints, the M2 slot, the v2 symbols", filed=FILED_R2),
+        # (the first "library" stays filed, unbound: NMR_v2.kicad_sym has since grown the AFE v2's parts)
+        "library_r2": view("library", tracked("kicad/libraries"), "NMR_Custom (v1's, the same bytes), NMR_v2 (the "
+                           "winding elements as net-tie footprints, the M2 slot, the v2 symbols, the AFE v2's "
+                           "parts) and NMR_v2_AFE (v1's symbols plus the controller's rails)", filed=FILED_R2),
     })
     v2_board(L, "probe_main", "NMR_v2_Probe_Main",
              "Board 1 below the coil (4 layers, 0.6 mm): the 2929SQ coil and its balanced match at 16.50 MHz, v1's "
@@ -269,25 +278,31 @@ def nmr_v2() -> None:
                 "because v2's W2 is the gradient drivers' PWM carrier (docs/AFE_v2_Controller.md section 9).",
              r="_r2", filed=FILED_R2, extra_tests=("prep_v2",))
     file_cell(L, "nmr_system", {
-        # (the 2026-11-01 "doc" stays filed: Gradient_Set_3D.md has changed since)
-        "doc_r2": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md"],
-                       "the system's two design write-ups", filed=FILED_R2),
+        # (the 2026-11-01 "doc" and the "doc_r2" stay filed: both write-ups have changed since)
+        "doc_r3": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md",
+                               "docs/AFE_v2_Controller.md"],
+                       "the system's design write-ups, and the AFE v2's controller and gradient drivers",
+                       filed=FILED_R2),
     }, bom=[f"{L}/{c}" for c in ("halbach_magnet", "magnet_holder", "thermostat", "gradient_stack", "probe_main",
                                   "probe_aux", "grad_x", "grad_y", "firmware")],
         pending=[
             {"what": "the probe boards' fabrication and assembly packages",
              "why": "laid out and checked (nmr_v2/probe_main, probe_aux, grad_x, grad_y); no Gerbers, BOM or CPL yet"},
             {"what": "the AFE v2: three gradient drivers, the heater switch and the NTC converter",
-             "why": "v1's AFE drives one gradient (nmr_v1/afe_board); its right edge must mirror the probe's rear "
-                    "interface window, RX at the top (results/probe_v2_interface.png); its transmitter and receiver "
-                    "(15.1-22.3 MHz) cover 16.50 MHz"},
+             "why": "the controller block is drawn (kicad/NMR_v2_AFE, ERC clean, every IC checked against its "
+                    "datasheet) and the drivers are designed and simulated as voltage sources "
+                    "(docs/AFE_v2_Controller.md section 5); the drivers' and RF sheets are not drawn and nothing "
+                    "is laid out.  Its right edge must mirror the probe's rear interface window, RX at the top "
+                    "(results/probe_v2_interface.png); v1's transmitter and receiver (15.1-22.3 MHz) cover 16.50 MHz"},
             {"what": "the base plate for v2: the holder's feet, the probe board's five slots, the AFE v2",
              "why": "nmr_v1/system_base has rev 3's; v2's feet are at x = +-25.98, z = +-24.5 mm, and the probe "
                     "stands on 18 mm standoffs"},
             {"what": "the thermostat's hardware and its loop in the host software",
              "why": "modelled only (nmr_v2/thermostat); the probe carries its pass-throughs"},
-            {"what": "the firmware's three gradient channels and its pre-emphasis",
-             "why": "nmr_v1/firmware drives one gradient channel"},
+            {"what": "the firmware's three gradient channels and its pre-emphasis, and W2 as the drivers' carrier",
+             "why": "nmr_v2/firmware drives v1's one gradient channel; its split sequences already time their gap "
+                    "with DigitalOut, but nothing configures the carrier yet and every scan's safe state puts W2 "
+                    "to 0 V (docs/AFE_v2_Controller.md section 9)"},
         ], note="Designed, not built.")
 
 
