@@ -51,8 +51,8 @@ gradient segment, by construction rather than by careful interrupt priorities.
 
 * **Core 1: the gradient engine.**  It expands each segment into DAC frames, scaling stored shapes by
   the segment's amplitudes, into a double buffer that DMA feeds to a PIO state machine.  The PIO
-  writes the frames to the DAC and drives each channel's EN, IDLE_CLAMP and DIR lines in the same
-  instruction stream.  So the frames and the gates are cycle-exact against each other.  The
+  writes the frames to the DAC and drives each channel's EN and IDLE_CLAMP lines in the same
+  instruction stream (DIR now comes from each driver's own loop, section 5).  So the frames and the gates are cycle-exact against each other.  The
   segment's start waits on the AD3's trigger edge inside the PIO.
 * **Core 0: everything slow.**  It runs the USB link, the thermostat loop, the fan, the current
   monitor's logging, and the watchdogs.
@@ -115,8 +115,7 @@ the simultaneous update the first draft wanted is not needed.
 
 * **Tables.**  The host uploads, before the run:
   * a few stored shapes (ramp, plateau, ramp, pre-emphasis tail; normalised);
-  * a segment list: for each segment a shape, three channel amplitudes, a direction per channel, and
-    the gate timing.
+  * a segment list: for each segment a shape, three channel amplitudes, and the gate timing.
 
   A phase-encode table costs one amplitude per step, not one waveform per step.
 * **One trigger per segment.**  The AD3's DigitalOut, on the same pattern as the T/R lines, gives one
@@ -133,15 +132,15 @@ the simultaneous update the first draft wanted is not needed.
   after each scan and repeats a scan that missed one, as the record helper does with its samples.
 * **Bipolar (designed and simulated 2026-11-02, `simulate_bipolar_gradient_driver.py`,
   `results/bipolar_gradient_driver.png`, `.json`).**  v1's bridge logic is one-directional
-  (`HSIN_B` tied low).  Phase encoding and readout need both signs.  Each driver keeps v1's loop, and
-  DIR picks which leg switches:
-  * DIR = 0: leg B holds its low side and leg A follows the comparator, as in v1: +VIN while the
-    current is below the set-point, otherwise a coast through both low sides.
-  * DIR = 1: leg A holds its low side and leg B follows the comparator's inverse: -VIN while the
-    current is above the set-point, otherwise the same coast.
+  (`HSIN_B` tied low).  Phase encoding and readout need both signs.  Each driver keeps v1's bridge,
+  and DIR picks which leg switches:
+  * DIR = 0: leg B holds its low side and leg A switches: +VIN while K is high, otherwise a coast
+    through both low sides.
+  * DIR = 1: leg A holds its low side and leg B switches: -VIN while K is low, otherwise the same
+    coast.
 
-  The comparator and its sense keep one meaning in both: high means the current is below the
-  set-point.
+  K and DIR come from the continuous-time loop below (adopted 2026-11-02), which replaced v1's
+  hysteretic comparator; the logic, the shunts and the scale here are the same for both.
   * **Logic.**  HSIN_A = EN.~DIR.K, HSIN_B = EN.DIR.~K, and each low side is (EN + CLAMP) AND NOT its
     own high side.  So no input state can command both FETs of one leg on, and the EPC2152's own
     lockout is a second guard.  EN low is v1's two safe states: all off, or with CLAMP both low sides
@@ -165,24 +164,66 @@ the simultaneous update the first draft wanted is not needed.
     side would have reached only 2.5 A, and Gz needs 3.1 A.  Both the set-point and the sense then
     centre on the DAC's own reference, so the AD8410A's supply tolerance does not matter.  The load on
     GRAD_ZERO is under 1.5 mA: six AD8410As at 30 k each and three divider legs.
-  * **Which DIR a segment needs.**  DIR = 0 offers +VIN and the coast; DIR = 1 offers -VIN and the
-    coast.  The coast's slope is -I R / L.  So the set-point's slope s must lie between the two
-    slopes of the DIR chosen, and **DIR = 1 exactly when s < -I_set R / L**.  On a plateau that is the
-    sign of the current.  On a ramp it is not: from +3 A down through zero, the coast is the faster
-    fall until 2.0 A, and only below that does the drive need -VIN.  The host compiler applies the
-    rule per sample with each channel's measured R and L, and the PIO writes DIR with the frames.
-    Simulated on Gz (T4: 2.07 ohm, 4.9 uH, 100 uH ballast, 12 V), the rule tracked +3 A -> -3 A and
-    -3 A -> 0 within 26 mA.  DIR set by the set-point's sign alone missed by 750 and 660 mA.
+  * **Why not v1's hysteretic loop.**  A hysteretic loop's frequency is set by the coil:
+    f = (VIN - I R) I R / (VIN L dI).  The v2 coils' 2.0-2.3 ohm make it about 890 kHz on Gz, against
+    411 kHz for v1's 0.5 ohm coil, and it wanders with the current and the supply.  v1 never
+    switched while it listened (its PGSE lobes blank the receiver); v2's readout gradient switches
+    through the acquisition.  The hysteretic design is kept for the record
+    (`simulate_bipolar_gradient_driver.py`).  Its result that matters here: DIR must follow the
+    drive the loop wants, not the set-point's sign; scheduled by sign, a ramp through zero missed by
+    750 mA.
+  * **The loop (`simulate_pwm_gradient_driver.py`, `results/pwm_gradient_driver.png`, `.json`).**
+    An error amplifier compares the set-point with the selected AD8410A.  It is a PI with its zero at
+    the plant's R / L and a pole at 3 f_c to keep the sensed ripple off the modulator, clamped at
+    +-1.05 V and reset while EN is low.  Its output u drives sign-magnitude PWM on a 0-1 V triangle:
+    * DIR is a comparator on u with 10 mV of hysteresis, so the direction follows the loop.  The
+      host no longer schedules it, and the PIO no longer drives the three DIR lines;
+    * K = (u > tri) OR (DIR AND u > -tri), into the unchanged gate network.  Leg A switches with
+      duty u, or leg B with duty -u, and the gain is linear through zero.
+
+    The compensation is one network for all three channels: gm Rz = 4.57, Rz = 10 k, Cz = 4.76 nF,
+    Cp = 133 pF.  The ballast dominates L, and R is 2.0-2.3 ohm on all three, so Gx's zero fits the
+    others within 10 %.
+  * **The switching frequency is chosen, not found.**  f_sw = f0 / 41.5 = 397.6 kHz puts the
+    Larmor frequency midway between harmonics 41 and 42: the nearest switching line is 199 kHz from
+    f0, outside the readout's +-58 kHz.  f0 moves 22 kHz/K, so the triangle's clock comes from the
+    controller and the firmware sets f_sw from each magnet's f0.  The ripple's own sidebands, at
+    +-f_sw, fall outside the field of view as long as f_sw exceeds twice the readout half-band.
+  * **Simulated (Gx T4: 2.16 ohm, 9.2 uH; Gz T4: 2.07 ohm, 4.9 uH; 100 uH ballast, 12 V):**
+    * switching 398.6 kHz measured, fixed, the same on both legs and every plateau;
+    * Gx readout at 1.92 A: mean 1.9203 A; ripple 65 mA peak-to-peak (Gz at +-3 A: 71 mA);
+    * a 4.0 us lag, 1 / (2 pi f_c), the same through every ramp.  The compiler advances the
+      set-points by it, as it does the trigger latency;
+    * settled to 5 mA 8 us after the readout's ramp.  A 0.1 A step rose 10-90 % in 5.5 us with
+      2.7 % overshoot;
+    * Gz +3 A -> -3 A tracked to the lagged set-point; DIR toggled only through zero.  Both
+      bootstraps stayed at 11.9 V.
+  * **The loop's speed does not depend on the current (`--sweep`,
+    `results/pwm_gradient_driver_sweep.json`).**  A linear current source whose output device sets
+    its transconductance (a BJT's Ic / VT, a MOSFET's square root of I) loses loop gain as the current
+    falls.  This loop's gain is VIN / V_tri x H / (R + s L): no factor in it moves with the current.
+    The bridge is synchronous, so it never enters the discontinuous mode where a PWM loop's gain does
+    fall at low current.  On Gz, a 50 mA step up and back at -3, -1, -0.05, 0, 0.02, 0.05, 0.2, 1 and
+    3 A rose 10-90 % in 4.8-6.7 us at every level, through zero included.  Overshoot was under 1.7 %,
+    except 3.9 % and 7.3 % at 0.02 A, the edge of DIR's 10 mV dead band.  What does move it:
+    * VIN: f_c is proportional to it (8 % for a 1 V sag), unless the triangle's amplitude is made to
+      track VIN;
+    * the ballast: Murata gives no inductance-current curve for the 1410475C, only that its 7.5 A
+      rating is where L has fallen to 60 %.  So f_c rises at high current, by at most 1 / 0.6.  The
+      simulation's inductor is linear and does not show this;
+    * near zero, the real comparators' and gates' delays and the EPC2152's 15 ns minimum pulse
+      (0.6 % of duty at 397.6 kHz) make a dead zone the ideal comparators here do not have.
+  * **The readout's image (the set-point's ripple and drift, 32 pixels, +-58 kHz, 276 us).**  The
+    image error is -66 dB, and it is not the ripple.  Over the window the averaged current drifts
+    1.5 mA (0.08 %): the tail of the plant's 48 us time constant, which the PI's zero cancels only
+    approximately (the EPC2152's on-resistance is in R).  That drift alone gives -66 dB; the 65 mA of
+    ripple alone gives -89 dB filtered and -80 dB if the receiver picks samples at the readout's own
+    rate.  Moving the zero above the plant's pole would shorten that tail, if it ever matters.
   * **Safe state.**  EN dropped at -2 A: the current discharged into the supply in 12 us.  SW_A rose
-    to 13.7 V and SW_B fell to -1.7 V, inside the AD8410A's -2 V to 70 V input range.  A mismatched
-    DIR is safe too: it offers only the coast toward zero, so the current falls to zero.
-  * **Found by the run: Gz switches at about 890 kHz**, with 32 mA peak-to-peak on an 18 mA band.
-    That is a property of the coil, not of the bipolar logic, and the plateaus are the same at +3 A
-    and -3 A.  Gz's 2.2 ohm loop coasts at 66 mA/us; v1's 0.5 ohm coil gave 411 kHz.  The ballast
-    and band were chosen for v1's coil, so they are to revisit for the v2 coils before the driver
-    sheets are drawn.
-  * **A firmware limit.**  A set-point the supply cannot reach (|I_set| R near VIN) leaves one high
-    side on.  That is the drain above, so the compiler refuses one; Gz's 3.1 A needs 6.8 V of 12.
+    to 13.7 V and SW_B fell to -1.7 V, inside the AD8410A's -2 V to 70 V input range.
+  * **A firmware limit.**  A set-point the supply cannot reach (|I_set| R near VIN) saturates u and
+    leaves one high side on.  That is the bootstrap drain above, so the compiler refuses one; Gz's
+    3.1 A needs 6.8 V of 12.
 * **What the AD3 then gives up and gets back.**  DIO8/9 change from GRAD_EN/IDLE_CLAMP to
   GRAD_TRIG/SCAN_ACTIVE.  W2 is free again (the split sequences' timer).  DIO3-6 and DIO11 are no
   longer needed for the thermostat.
@@ -281,7 +322,8 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
 * the values still to confirm (section 11);
 * JLCPCB stock of every new part;
 * for the driver sheets (the bipolar logic itself is settled, section 5):
-  * the switching frequency on the v2 coils (Gz about 890 kHz): the ballast and the band;
+  * the continuous-time loop's parts against their datasheets: the error amplifier, the PWM and
+    DIR comparators, and the triangle generator clocked from the controller (section 5);
   * the parts the bipolar driver adds, against their datasheets: 74LVC00, 74LVC1G32, the analog
     switch (SN74LVC1G3157 proposed), and the TLV3501's own hysteresis at 0.5 V/A (v1's 249 k was
     sized for 1.0 V/A);
@@ -314,7 +356,9 @@ v1's own library is not changed.
 **GPIO map.**
 * GP0-2: the DAC (SDI, SCLK, CS).
 * GP3: VBUS_DET.
-* GP4-12: EN, CLAMP and DIR for Gz, Gx, Gy.
+* GP4-12: EN, CLAMP and DIR for Gz, Gx, Gy.  With the continuous-time loop (section 5) the three DIR
+  pins are free; one of them clocks the drivers' triangle at f0 / 41.5.  The schematic is not yet
+  changed.
 * GP13: GRAD_TRIG.  GP14: SCAN_ACTIVE.  GP15: WDOG_KICK.
 * GP16-19: SPI0 to the ADS1220 (RX, CS, SCK, TX).  GP20: its DRDY.
 * GP21: HTR_PWM.  GP22: FAN_PWM.  GP23: FAN_TACH.  GP24: FAULT.  GP25: HTR_OK read back.
