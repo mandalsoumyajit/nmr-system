@@ -89,9 +89,14 @@ the simultaneous update the first draft wanted is not needed.
   output reaches at most VDD less 4 mV unloaded (0.15 V at 5 mA).  Full scale is 2 x 2.5 V = 5.0 V.
   On +5V_CTL (an L78M05, 5 V +-4 %) a 4.8 V rail would clip the codes above about 4.79 V, so the
   highest set-point would be about 4.31 A, not 4.49 A.  The DAC's VDD is therefore +5V3_DAC: a
-  MIC5205 adjustable LDO from +12V_CTL, 1.242 V x (1 + 33.2 k / 10.2 k) = 5.29 V.  With the
-  reference's and the resistors' tolerances that stays between about 5.15 V and 5.45 V: above
-  full scale plus headroom, below the DAC's 5.5 V.  The full scale is the reference's, so the
+  MIC5205 adjustable LDO from +12V_CTL.  Its 1.242 V reference sits between OUT and ADJ, so
+  10.2 k goes from OUT to ADJ and 33.2 k from ADJ to ground: 1.242 V x (1 + 33.2 k / 10.2 k) =
+  5.29 V (DS20005785A, 4.8).  With the reference's 2 % over temperature and 1 % resistors it stays
+  between about 5.10 V and 5.47 V.  That is above full scale plus the few mV of headroom the
+  dividers' sub-mA load needs, and below the DAC's 5.5 V.  470 pF on ADJ quiets the reference,
+  which sets a 2.2 uF minimum on the output.  The datasheet asks for about 5 R of ESR or less, but
+  warns that ultra-low ESR can oscillate.  So the output capacitor is a 4.7 uF tantalum placed at
+  the DAC, and the DAC keeps only its 100 nF ceramic.  The full scale is the reference's, so the
   4.49 A cap does not move.  (The alternative, a firmware ceiling at 95 %, would have cost 4 % of
   the gradient on every board.)
 * **Power-up.**  The outputs hold zero scale (RSTSEL low) and the interface accepts frames 250 us
@@ -166,7 +171,11 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
   * a short reads as hot, and the hot threshold catches it.
 
   So J_GRAD needs no second pair.  1 M from HTR_OK to the hot threshold gives about 0.4 K of
-  hysteresis.  The comparator's input current shifts the converter's reading by under 0.1 K, and the
+  hysteresis.  The open threshold is 2.41 V (10 k / 27 k), so an NTC above 27 k (below about -2 C)
+  reads as open.  It was 3.0 V until the LM393 datasheet showed the input range ends at VCC - 2 V,
+  2.8 V on a 4.8 V rail.  At 3.0 V both inputs of an open NTC would be out of range and the result
+  undefined.  At 2.41 V the threshold input stays in range, and the datasheet then guarantees a
+  low output (SLCS005AH, 7.2.2).  The comparator's input current shifts the converter's reading by under 0.1 K, and the
   f0 trim takes that out.  No bimetal cut-off: their discs are nickel-iron, and this one would sit on
   the magnet.
 * **It runs without the host.**  The controller and the heater are powered from the heater's 12 V
@@ -217,7 +226,7 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
 
 ## 10. Open
 
-* the values still marked CONFIRM (section 11);
+* the values still to confirm (section 11);
 * JLCPCB stock of every new part;
 * the bipolar driver logic (the second half-bridge's high side) and its re-simulation;
 * the USB isolator's footprint (fitted only if the receiver needs it).
@@ -274,13 +283,33 @@ design with RP2350, the Pico 2 datasheet, and TI SBAS871C (DAC80504).
     on its own CS rising edge.
   * the REF capacitor is 150 nF, the stated minimum.
   * settling is 5 us; the headroom finding is in section 4.
+  * the thermal pad goes to ground.
 
-**Still to confirm (CONFIRM in the schematic):**
-* 74LVC1G123: the timing constant for 100 k and 100 nF (about 10 ms).  Nexperia's server refused
-  the download.
-* The holder NTC's B value: the 45 C threshold assumes B 3435.  This is a part to choose, since the
-  probe's NTC is not yet a named part.
+**Every IC's pins against its datasheet (2026-11-02).**  Each pin of each IC was compared with the
+netlist.  The netlist lists each pin's number, its name in the symbol and its net.  Agree:
+* ADS1220 (SBAS501D, TSSOP-16): all 16.  AIN2 and AIN3 are left floating, as its unused-input
+  section asks; CLK goes to ground for the internal oscillator.
+* 74LVC08 (SCAS283W, SOIC-14), 74LVC1G125 (SCES223U, SOT-23-5), 74LVC1G123 (SCES586E, VSSOP-8),
+  LM393 (SLCS005AH, SOIC-8).
+* AP2112K (SOT-23-5: IN, GND, EN, NC, OUT), MCP1700 (SOT-23: GND, OUT, IN), MIC5205YM5 (IN, GND,
+  EN, ADJ, OUT; EN may be tied to IN).
+* AO3400A and AO3407A (SOT-23: gate, source, drain).
+* ABM8-272-T3 (crystal on 1 and 3, ground on 2 and 4).
+
+Corrected by the check:
+* **MIC5205 divider, swapped.**  The two resistors were drawn the way round of a regulator whose
+  reference is to ground.  That would have made 1.62 V, not 5.29 V.  It is now 10.2 k from OUT
+  to ADJ and 33.2 k from ADJ to ground (section 4), with the output capacitor and the ADJ capacitor
+  its datasheet asks for.
+* **LM393 open-NTC threshold.**  3.0 V was above the input range; it is now 2.41 V (section 7).
+* **74LVC1G123 timing confirmed.**  TI's table gives 1.0-1.1 ms for 10 k and 0.1 uF, so 100 k and
+  100 nF time out in 10-11 ms.  The datasheet's curves run to 200 k.
+
+**Still to confirm:**
+* L78M05 (DPAK: 1 in, 2 and the tab ground, 3 out).  KiCad's symbol and footprint agree with that,
+  but ST's server timed out, so it is not checked against ST's own drawing.
+* The holder NTC's B value (CONFIRM in the schematic): the 45 C threshold assumes B 3435.  This
+  is a part to choose, since the probe's NTC is not yet a named part.
 * Each driver's current-sense scale.  The 10 k / 20 k dividers to the ADC assume at most 5 V.
   This waits on the driver sheets.
-* MIC5205 (the DAC's supply): the 1.242 V reference and its tolerance, and the minimum output
-  capacitor (2.2 uF drawn).  Its datasheet is not yet downloaded.
+* The connectors (USB-C, Micro-Fit, headers) were not part of this check.

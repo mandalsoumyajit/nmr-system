@@ -872,7 +872,7 @@
 		(dnp no)
 		(uuid "e338b4b6-c46c-5e73-b40f-6d17ec37d2dd")
 		(property "Reference" "R_TO2" (at 139.98 151.10 0) (effects (font (size 1.15 1.15) bold) (justify left)))
-		(property "Value" "100k" (at 139.98 153.70 0) (effects (font (size 1.0 1.0)) (justify left)))
+		(property "Value" "27k" (at 139.98 153.70 0) (effects (font (size 1.0 1.0)) (justify left)))
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 137.16 152.40 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(property "Datasheet" "~" (at 137.16 152.40 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(pin "1" (uuid "9a06ddd6-a0e4-5ad1-846f-3a29db9d4702"))

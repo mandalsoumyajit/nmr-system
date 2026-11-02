@@ -137,6 +137,8 @@ def add_symbols() -> None:
     ic("NMR_v2:MIC5205YM5", "U", "MIC5205YM5", "Package_TO_SOT_SMD:SOT-23-5",
        "150 mA LDO, adjustable (1.242 V reference), 16 V input", ["1", "3", "2"], ["5", "4"],
        kicad_pins("Regulator_Linear", "MIC5205YM5"))
+    ic("NMR_v2:CP_Tant", "C", "4.7uF_16V_Tant", "Capacitor_Tantalum_SMD:CP_EIA-3216-18_Kemet-A",
+       "Tantalum capacitor, polarized, pad 1 positive", ["1"], ["2"], {"1": "+", "2": "-"}, bw=10.16)
     ic("NMR_v2:AP2112K-3.3", "U", "AP2112K-3.3TRG1", "Package_TO_SOT_SMD:SOT-23-5",
        "3.3 V 600 mA LDO", ["1", "3", "2"], ["5", "4"], kicad_pins("Regulator_Linear", "AP2112K-3.3"))
     xt = kicad_pins("Device", "Crystal_GND24")
@@ -255,12 +257,16 @@ def power_sheet(P, root, sheet):
     s.place("NMR:MCP1700_3V3", "U_3V3A", "MCP1700-3302E", G(66), G(46), {"3": "+5V_CTL", "1": GND, "2": "+3V3_A"})
     caps(s, [("C_AI", "1uF", "+5V_CTL"), ("C_AO", "1uF", "+3V3_A")], 80, 48)
     # the DAC's own supply: its 5.0 V full scale needs headroom over a 4.8 V L78M05 (SBAS871C: VDD - 4 mV
-    # unloaded, 5.5 V max).  1.242 V x (1 + 33.2 k / 10.2 k) = 5.29 V; the reference value -- CONFIRM (MIC5205)
+    # unloaded, 5.5 V max).  The MIC5205's 1.242 V sits between OUT and ADJ (DS20005785A, 4.8): R1 OUT-ADJ,
+    # R2 ADJ-GND, 1.242 V x (1 + 33.2 k / 10.2 k) = 5.29 V.  470 pF on ADJ (its figure 4-3), so 2.2 uF
+    # minimum out, with about 5 R or less of ESR and not ultra-low: a tantalum, placed at the DAC
     s.place("NMR_v2:MIC5205YM5", "U_5V3", "MIC5205YM5", G(24), G(66),
             {"1": "+12V_CTL", "3": "+12V_CTL", "2": GND, "5": "+5V3_DAC", "4": "DAC5_ADJ"})
-    s.place("NMR:R_V", "R_5V3A", "33.2k_1%", G(36), G(60), {"1": "+5V3_DAC", "2": "DAC5_ADJ"})
-    s.place("NMR:R_V", "R_5V3B", "10.2k_1%", G(42), G(70), {"1": "DAC5_ADJ", "2": GND})
-    caps(s, [("C_53I", "1uF_25V", "+12V_CTL"), ("C_53O", "2.2uF_CONFIRM", "+5V3_DAC")], 52, 66)
+    s.place("NMR:R_V", "R_5V3A", "10.2k_1%", G(36), G(60), {"1": "+5V3_DAC", "2": "DAC5_ADJ"})
+    s.place("NMR:R_V", "R_5V3B", "33.2k_1%", G(42), G(70), {"1": "DAC5_ADJ", "2": GND})
+    s.place("NMR:C_V", "C_5V3N", "470pF", G(48), G(70), {"1": "DAC5_ADJ", "2": GND})
+    caps(s, [("C_53I", "1uF_25V", "+12V_CTL")], 56, 66)
+    s.place("NMR_v2:CP_Tant", "C_53O", "4.7uF_16V_Tant", G(64), G(58), {"1": "+5V3_DAC", "2": GND})
     # +12V_CTL to the RP2354A's ADC3: 100 k / 22 k, 2.2 V at 12 V
     s.place("NMR:R_V", "R_V12A", "100k", G(96), G(40), {"1": "+12V_CTL", "2": "V12_MON"})
     s.place("NMR:R_V", "R_V12B", "22k", G(96), G(60), {"1": "V12_MON", "2": GND})
@@ -284,7 +290,7 @@ def setpoint_sheet(P, root, sheet):
             {"14": "DAC_SDI", "13": "DAC_SCLK", "12": "DAC_CS", "11": GND, "9": GND, "8": "+3V3_CTL", "10": GND,
              "16": "+3V3_CTL", "2": "GZ_SET_DAC", "3": "GX_SET_DAC", "4": "GY_SET_DAC", "5": "DAC_SPARE",
              "1": "DAC_REF", "7": "+5V3_DAC", "6": GND, "17": GND})
-    caps(s, [("C_DREF", "150nF", "DAC_REF"), ("C_DVDD", "100nF", "+5V3_DAC"), ("C_DVDDB", "1uF", "+5V3_DAC"),
+    caps(s, [("C_DREF", "150nF", "DAC_REF"), ("C_DVDD", "100nF", "+5V3_DAC"),
              ("C_DVIO", "100nF", "+3V3_CTL")], 8, 46)
     for k, c in enumerate(CH):
         s.place("NMR:R", f"R_S{c}", "100R", G(46), G(14 + 5 * k), {"1": f"G{c}_SET_DAC", "2": f"G{c}_SET"})
@@ -298,10 +304,11 @@ def setpoint_sheet(P, root, sheet):
              "9": "GY_CLAMP_MCU", "10": "GRAD_SAFE", "8": "GY_CLAMP", "12": "HTR_PWM", "13": "HTR_OK", "11": "HTR_GATE",
              "7": GND, "14": "+3V3_CTL"})
     caps(s, [("C_AND1", "100nF", "+3V3_CTL"), ("C_AND2", "100nF", "+3V3_CTL"), ("C_WDTV", "100nF", "+3V3_CTL")], 40, 66)
-    # watchdog: retriggered by every rising WDOG_KICK; Q falls ~10 ms after the last (Rext 100 k, Cext 100 nF -- CONFIRM)
+    # watchdog: retriggered by every rising WDOG_KICK; Q falls 10-11 ms after the last (Rext 100 k, Cext 100 nF;
+    # SCES586E gives 1.0-1.1 ms for 10 k and 0.1 uF)
     s.place("NMR_v2:74LVC1G123", "U_WDT", "74LVC1G123DCU", G(20), G(62),
             {"1": GND, "2": "WDOG_KICK", "3": "+3V3_CTL", "4": GND, "5": "WDOG_OK", "6": "WDT_C", "7": "WDT_RC", "8": "+3V3_CTL"})
-    s.place("NMR:C", "C_WDT", "100nF_C0G_CONFIRM", G(40), G(56), {"1": "WDT_C", "2": "WDT_RC"})
+    s.place("NMR:C", "C_WDT", "100nF_C0G", G(40), G(56), {"1": "WDT_C", "2": "WDT_RC"})
     s.place("NMR:R_V", "R_WDT", "100k", G(52), G(58), {"1": "+3V3_CTL", "2": "WDT_RC"})
     # current monitors: each driver's sense output (scale per its sheet) through 10 k / 20 k to the ADC
     for k, c in enumerate(CH):
@@ -347,14 +354,16 @@ def thermostat_sheet(P, root, sheet):
     s.place("NMR_v2:NTC_V", "RT_ROOM", "NTC_10k_B3435", G(58), G(30), {"1": "NTC_ROOM", "2": GND})
     s.place("NMR:C_V", "C_NR", "100nF", G(62), G(42), {"1": "NTC_ROOM", "2": GND})
     # window: A releases HTR_OK while NTC_HOLDER > VT_HOT (cooler than 45 C, B3435 -- CONFIRM the holder NTC's B),
-    # B while NTC_HOLDER < VT_OPEN (a sensor is there); 1 M from HTR_OK to VT_HOT gives about 0.4 K of hysteresis
+    # B while NTC_HOLDER < VT_OPEN (a sensor is there); 1 M from HTR_OK to VT_HOT gives about 0.4 K of hysteresis.
+    # VT_OPEN 2.41 V (an NTC above 27 k, below about -2 C, reads as open): inside the LM393's common-mode range
+    # (VCC - 2 V = 2.8 V at a 4.8 V rail), so an open NTC's 3.3 V on IN- alone still pulls B low (SLCS005AH 7.2.2)
     s.place("NMR_v2:LM393", "U_CMP", "LM393DR", G(26), G(62),
             {"3": "NTC_HOLDER", "2": "VT_HOT", "5": "VT_OPEN", "6": "NTC_HOLDER", "4": GND,
              "1": "HTR_OK", "7": "HTR_OK", "8": "+5V_CTL"})
     s.place("NMR:R_V", "R_TH1", "20k", G(44), G(46), {"1": "+3V3_A", "2": "VT_HOT"})
     s.place("NMR:R_V", "R_TH2", "9.76k", G(44), G(60), {"1": "VT_HOT", "2": GND})
     s.place("NMR:R_V", "R_TO1", "10k", G(54), G(46), {"1": "+3V3_A", "2": "VT_OPEN"})
-    s.place("NMR:R_V", "R_TO2", "100k", G(54), G(60), {"1": "VT_OPEN", "2": GND})
+    s.place("NMR:R_V", "R_TO2", "27k", G(54), G(60), {"1": "VT_OPEN", "2": GND})
     s.place("NMR:C_V", "C_TO", "100nF", G(64), G(60), {"1": "VT_OPEN", "2": GND})
     s.place("NMR:R", "R_HYS", "1M", G(44), G(70), {"1": "HTR_OK", "2": "VT_HOT"})
     s.place("NMR:R_V", "R_HOK", "10k", G(64), G(46), {"1": "+3V3_CTL", "2": "HTR_OK"})
