@@ -37,8 +37,8 @@
 		)
 	)
 	(text "NMR_v2_Probe_Main (nmr_v2): v1's probe main board grown to the gradient stack's board 1" (exclude_from_sim yes) (at 25.40 18.00 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "3bed5ed4-81f0-5b59-bd34-81789c3838a2"))
-	(text "Interface to the AFE: TX+, TX-, RX (SMA), control IDC (as v1), three gradient terminals" (exclude_from_sim yes) (at 25.40 142.00 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "2b7748e0-e035-5659-87c1-000b024d6af2"))
-	(text "(Gz, Gx, Gy), the heater terminal and the NTC terminal.  Stacking headers: one 2x2 per gradient." (exclude_from_sim yes) (at 25.40 148.00 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "38231654-1864-5f5d-9391-16f91632f14f"))
+	(text "Interface to the AFE, all on the rear edge: TX+, TX-, RX (SMA), control IDC (as v1)," (exclude_from_sim yes) (at 25.40 142.00 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "2b7748e0-e035-5659-87c1-000b024d6af2"))
+	(text "J_GRAD (Micro-Fit 2x5: Gz, Gx, Gy, heater, NTC pairs).  Stacking headers: one 2x2 per gradient." (exclude_from_sim yes) (at 25.40 148.00 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "38231654-1864-5f5d-9391-16f91632f14f"))
 	(text "Retuned for f0 = 16.50 MHz (design_balanced_100ohm_match)." (exclude_from_sim yes) (at 25.40 154.00 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "0e6d68c9-b661-5bed-a9c6-7cff9b2c8a30"))
 	(sheet
 		(at 25.40 30.48)

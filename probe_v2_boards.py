@@ -48,6 +48,19 @@ Y_STK = 5.6
 X_AUX_END = 58.6                  # the aux board ends 0.9 mm past the last header's pads
 DX = X_AUX_END - 31.0             # v1's RF block (pcbgen/probe_boards.py) moved back as far as the aux grew
 Y_RF_EDGE, Y_GRAD_EDGE, X_END = 18.0, -25.0, 122.0
+# The interface to the AFE is one window on the rear edge (X_END), facing the AFE across the gap:
+# from +Y, the TX+, TX-, RX SMAs, the control IDC (long axis across the bore, so its ribbon runs
+# straight to the AFE) and J_GRAD (Micro-Fit 2x5: Gz, Gx, Gy, heater, NTC, a pair per column).  The
+# AFE mirrors it on its right edge (probe_v2_interface_sketch.py, results/probe_v2_interface.png).
+# J_GRAD needs the -Y edge to widen aft of X_WIDEN, and the RF half to reach down past the IDC in a
+# strip along the rear (X >= X_RS, Y >= Y_SPLIT).
+Y_REAR, X_WIDEN = -38.9, 80.0
+X_RS, Y_SPLIT = 109.4, -27.6
+SMA_X = X_END - 4.6               # as the AFE's edge SMAs: their four legs clear the edge
+# v1's 8.5 mm pitch (courtyards 0.16 apart), RX outermost: its line (F.Cu only, under the +5V pour's
+# B.Cu) comes from the clamp at the RF edge, above U1, and the TX pair from U1's side below it, so
+# none of the three crosses another on the way to the rear edge
+Y_SMA = {"J_RX": 13.5, "J_TX_P": 5.0, "J_TX_N": -3.5}
 
 _load_fp = B.load_fp
 
@@ -232,16 +245,17 @@ def build_aux(pcb_path: pathlib.Path, proj: str, insts: list[dict], short_map: d
 
 def main_outline() -> list[tuple[float, float]]:
     """The paddle, then 45-degree flares to the base: wider on the gradient side (-Y), which carries
-    three channels and the thermostat's pass-throughs."""
-    return [(X_TIP, -HALF), (X_FLARE, -HALF), (X_FLARE + (-Y_GRAD_EDGE - HALF), Y_GRAD_EDGE), (X_END, Y_GRAD_EDGE),
+    three channels and the thermostat's pass-throughs, and wider again aft of X_WIDEN for J_GRAD."""
+    return [(X_TIP, -HALF), (X_FLARE, -HALF), (X_FLARE + (-Y_GRAD_EDGE - HALF), Y_GRAD_EDGE), (X_WIDEN, Y_GRAD_EDGE),
+            (X_WIDEN + (Y_GRAD_EDGE - Y_REAR), Y_REAR), (X_END, Y_REAR),
             (X_END, Y_RF_EDGE), (X_FLARE + (Y_RF_EDGE - HALF), Y_RF_EDGE), (X_FLARE, HALF), (X_TIP, HALF)]
 
 
-# the gradient half: per channel a terminal on the -Y edge and its four beads on the back above it,
-# FB1/FB2 (the drive pair) next to the terminal, FB3/FB4 (to and from the aux) toward the headers;
-# every bead beyond 45 mm from the coil (Minimal_RF_Frontend_Analysis.md section 8.3)
-CH_XC = {"Z": 63.0, "X": 74.4, "Y": 85.8, "H": 97.2, "N": 108.6}   # 11.4 apart: the terminals' courtyards are 11.17 wide
-Y_TERM = Y_GRAD_EDGE + 0.7 + 10.81 / 2          # the terminal's courtyard centre, 0.7 mm in from the edge
+# the gradient half: per channel four beads on the back, in a column: FB1/FB2 (the drive pair, to
+# J_GRAD) in the near row, FB3/FB4 (to and from the aux) toward the headers; the heater's and the
+# NTC's pairs likewise; every bead beyond 45 mm from the coil (Minimal_RF_Frontend_Analysis.md 8.3).
+# The columns run in J_GRAD's pin order, so the pairs reach it without crossing.
+CH_XC = {"Z": 63.0, "X": 72.5, "Y": 82.0, "H": 91.5, "N": 101.0}   # Z's FB4 clears the Gy header (X 55.6)
 Y_FB_NEAR, Y_FB_FAR = -13.0, -6.5               # bead rows (rotated 90 deg: 6 mm courtyards along Y)
 BEAD_DX = 2.3
 
@@ -298,27 +312,29 @@ def build_main(pcb_path: pathlib.Path, proj: str, insts: list[dict], short_map: 
     L.place("C_CLAMP_DEC", 59.5 + DX, 12.3, 0, center=True)
     L.place("R_BLEED_P", 36.0 + DX, 10.4, 0, bottom=True, center=True)
     L.place("R_BLEED_N", 38.0 + DX, 1.6, 0, bottom=True, center=True)
-    L.place("J_TX_P", 41.5 + DX, 13.9, 0)
-    L.place("J_TX_N", 50.0 + DX, 13.9, 0)
-    L.place("J_RX", 69.5 + DX, 13.9, 0)
-    L.place("J_AFE_CTRL", 72.0 + DX, 2.2, 270, center=True)
+    # --- the interface window on the rear edge -----------------------------------------------
+    for ref, y in Y_SMA.items():
+        L.place(ref, SMA_X, y, 0)
+    # unturned: pin 1 (+12 V) on the inner column at the -Y end, the SPI pins and TR_GATE toward the SMAs
+    # (turned 180 deg KiCad reports the footprint as differing from its library copy)
+    L.place("J_AFE_CTRL", X_END - 6.0, -17.4, 0, center=True)
+    # pins 1-5 (each pair's first) along the edge, 6-10 inboard; Gz's pair at the front
+    L.place("J_GRAD", X_END - 0.7 - 10.08, Y_REAR + 0.6 + 4.89, 0, center=True)
     # base holes: slots along the bore, so the flange alone locates the block along it (Option C)
-    # (H1 clear of the TX+ SMA's courtyard and inside the In1 plane, 0.5 mm in from its edge)
-    for h, (x, y) in {"H1": (61.0, 14.8), "H2": (X_END - 4.0, 14.8), "H3": (53.0, Y_GRAD_EDGE + 3.5),
-                      "H4": (X_END - 4.0, Y_GRAD_EDGE + 3.0)}.items():
+    # (H1 clear of the TX+ SMA's courtyard and inside the In1 plane, 0.5 mm in from its edge; H2 just
+    # forward of the SMAs and H5 between the IDC and J_GRAD take the plugs' mating force)
+    for h, (x, y) in {"H1": (61.0, 14.8), "H2": (106.0, 14.8), "H3": (53.0, Y_GRAD_EDGE + 3.5),
+                      "H4": (97.0, Y_REAR + 3.7), "H5": (104.5, -23.5)}.items():
         L.place(h, x, y, 0)
 
     # --- the gradient half ------------------------------------------------------------------
     for ch in "ZXY":
         xc = CH_XC[ch]
-        L.place(f"J_G{ch}_IN", xc, Y_TERM, 180, center=True)       # wire entry faces the edge
-        # turned 180 deg the terminal has pin 1 (DRV_P) on the +X side: FB1 there, FB3 above it
         L.place(f"FB_{ch}1", xc + BEAD_DX, Y_FB_NEAR, 90, bottom=True, center=True)
         L.place(f"FB_{ch}2", xc - BEAD_DX, Y_FB_NEAR, 90, bottom=True, center=True)
         L.place(f"FB_{ch}3", xc + BEAD_DX, Y_FB_FAR, 90, bottom=True, center=True)
         L.place(f"FB_{ch}4", xc - BEAD_DX, Y_FB_FAR, 90, bottom=True, center=True)
-    for term, beads, xc in (("J_HTR_IN", ("FB_H1", "FB_H2"), CH_XC["H"]), ("J_NTC_OUT", ("FB_N1", "FB_N2"), CH_XC["N"])):
-        L.place(term, xc, Y_TERM, 180, center=True)
+    for beads, xc in ((("FB_H1", "FB_H2"), CH_XC["H"]), (("FB_N1", "FB_N2"), CH_XC["N"])):
         L.place(beads[0], xc + BEAD_DX, Y_FB_NEAR, 90, bottom=True, center=True)
         L.place(beads[1], xc - BEAD_DX, Y_FB_NEAR, 90, bottom=True, center=True)
     # the films' and the NTC's wires land on the flare, beside the holder and clear of the aux
@@ -332,7 +348,8 @@ def build_main(pcb_path: pathlib.Path, proj: str, insts: list[dict], short_map: 
 def finish_main(L: Layout, pcb_path: pathlib.Path) -> pathlib.Path:
     x0 = X_AUX_END + 0.6
     xe = X_END - 0.6
-    rf = [(x0, -2.6), (81.4 + DX, -2.6), (81.4 + DX, 17.4), (x0, 17.4)]
+    # the RF half: v1's block, and the strip along the rear edge down past the control IDC
+    rf = [(x0, -2.6), (X_RS, -2.6), (X_RS, Y_SPLIT), (xe, Y_SPLIT), (xe, 17.4), (x0, 17.4)]
     paddle = [(X_TIP - 1, -HALF - 1), (X_FLARE, -HALF - 1), (X_FLARE, HALF + 1), (X_TIP - 1, HALF + 1)]
     h3_pour = [(49.4, Y_GRAD_EDGE - 1), (x0, Y_GRAD_EDGE - 1), (x0, Y_GRAD_EDGE + 7.6), (49.4, Y_GRAD_EDGE + 7.6)]
 
@@ -340,15 +357,19 @@ def finish_main(L: Layout, pcb_path: pathlib.Path) -> pathlib.Path:
         for layer in ("F.Cu", "In1.Cu", "In2.Cu", "B.Cu"):
             L.keepout_classes(RF_CLASSES + ("grad", "htr"), layer, paddle)     # the paddle: Gz, its leads, the coil pair
             # the gradient and the thermostat stay out of the RF half, and RF out of the gradient half
-            L.keepout_classes(GRAD_CLASSES + ("htr",), layer, [(X_FLARE, -3.4), (X_END + 1, -3.4), (X_END + 1, 19.0), (X_FLARE, 19.0)])
-            L.keepout_classes(("sig", "rf", "rf_hv", "rf_top"), layer, [(x0 - 0.4, Y_GRAD_EDGE - 1), (X_END + 1, Y_GRAD_EDGE - 1),
-                                                                       (X_END + 1, -4.6), (x0 - 0.4, -4.6)])
+            L.keepout_classes(GRAD_CLASSES + ("htr",), layer, [(X_FLARE, -3.4), (X_RS + 0.8, -3.4), (X_RS + 0.8, Y_SPLIT + 0.8),
+                                                                (X_END + 1, Y_SPLIT + 0.8), (X_END + 1, 19.0), (X_FLARE, 19.0)])
+            L.keepout_classes(("sig", "rf", "rf_hv", "rf_top"), layer, [(x0 - 0.4, Y_REAR - 1), (X_END + 1, Y_REAR - 1),
+                                                                       (X_END + 1, Y_SPLIT - 1.2), (X_RS - 1.2, Y_SPLIT - 1.2),
+                                                                       (X_RS - 1.2, -4.6), (x0 - 0.4, -4.6)])
         L.keepout("In1.Cu", rf, vias_ok=True)
         L.keepout("In2.Cu", rf, vias_ok=True)
         L.keepout_classes(("sig", "rf", "rf_hv"), "B.Cu", [(65.0 + DX, -2.8), (78.4 + DX, -2.8), (78.4 + DX, 0.0), (65.0 + DX, 0.0)])
-        L.keepout_classes(("lead_g", "htr"), "F.Cu", [(x0 - 0.8, Y_GRAD_EDGE - 1), (X_END + 1, Y_GRAD_EDGE - 1),
+        L.keepout_classes(("lead_g", "htr"), "F.Cu", [(x0 - 0.8, Y_REAR - 1), (X_END + 1, Y_REAR - 1),
                                                      (X_END + 1, 19.0), (x0 - 0.8, 19.0)])
         L.keepout_classes(("lead_g", "htr"), "F.Cu", h3_pour)
+        # the rear strip's B.Cu is the +5V pour that reaches the IDC's pin 3: its signals stay on F.Cu
+        L.keepout_classes(("sig", "rf"), "B.Cu", [(X_RS, Y_SPLIT - 1), (X_END + 1, Y_SPLIT - 1), (X_END + 1, 19.0), (X_RS, 19.0)])
 
     # the coil pair and Gz's links are fixed geometry: drawn first.  Then Gz's leads on a 0.05 mm grid
     # (its pins are 0.7 mm apart), and the rest on v1's 0.1 mm grid: at 0.05 the router's search limit
@@ -361,21 +382,25 @@ def finish_main(L: Layout, pcb_path: pathlib.Path) -> pathlib.Path:
     L.start_router(v2_classes(), grid=0.1, edge_clearance=0.4, net_clearance=v2_clearances())
     keepouts()
     L.escape("U1", {"GND_AFE", "+12V_AFE", "-12V_AFE", "+5V_AFE"})
-    x1, y1 = L.pad_xy("J_AFE_CTRL", "1")
-    t0, t1 = x1 - 1.21, x1 + 1.29
-    n0, n1 = x1 - 1.61, x1 + 1.69
-    assert t1 < 78.6 + DX - 0.4 and n1 < 77.8 + DX, "IDC pin 1 too close to the +12V rear strip"
-    p12 = [(49.0 + DX, 8.4), (78.6 + DX, 8.4), (78.6 + DX, -0.5), (t1, -0.5), (t1, y1 + 1.27), (t0, y1 + 1.27), (t0, -0.5),
-           (65.0 + DX, -0.5), (65.0 + DX, -2.6), (81.4 + DX, -2.6), (81.4 + DX, 17.4), (49.0 + DX, 17.4)]
-    pm12 = [(44.0 + DX, -0.6), (64.6 + DX, -0.6), (64.6 + DX, 0.3), (n0, 0.3), (n0, y1 + 1.47), (n1, y1 + 1.47), (n1, 0.3),
-            (77.8 + DX, 0.3), (77.8 + DX, 7.6), (44.0 + DX, 7.6)]
-    # GND_AFE: F.Cu over the base (round the gradient terminals too, as v1) and the In1 plane under the RF half
+    # +-12 V on In2: an island each under the RF block (U1's escapes, C3/C6 and C4/C7 land in them),
+    # and a drawn In2 track from each down the rear strip to the IDC (between the SMAs' legs and the
+    # strip's edge, to pin 1 on the inner column from the side; pin 2, outboard, from below its row)
+    p12 = [(49.0 + DX, 8.4), (81.4 + DX, 8.4), (81.4 + DX, 17.4), (49.0 + DX, 17.4)]
+    pm12 = [(44.0 + DX, -0.6), (77.8 + DX, -0.6), (77.8 + DX, 7.6), (44.0 + DX, 7.6)]
+    (x1, y1), (x2, y2) = L.pad_xy("J_AFE_CTRL", "1"), L.pad_xy("J_AFE_CTRL", "2")
+    sx = min(L.pad_xy(r, "1")[0] for r in Y_SMA) - 2.54            # the SMAs' inner legs
+    yr = min(Y_SMA.values()) - 2.54                                  # the lowest SMA's lower legs
+    assert x1 < x2 and abs(y1 - y2) < 1e-3 and y1 < yr - 4.0, "IDC pin 1 must sit inboard of pin 2, both below the SMAs"
+    L.draw("+12V_AFE", "In2.Cu", [(100.0, 10.5), (sx - 2.3, 10.5), (sx - 2.3, y1), (x1, y1)], 0.6)
+    L.draw("-12V_AFE", "In2.Cu", [(100.0, 3.0), (sx - 4.4, 3.0), (sx - 4.4, y2 - 2.3), (x2, y2 - 2.3), (x2, y2)], 0.6)
+    # GND_AFE: F.Cu over the base (round the gradient half too, as v1) and the In1 plane under the RF half
     # (and round H3, which sits short of it: F.Cu between the two carries the header and thermostat routes)
-    base = [(x0, 17.4), (xe, 17.4), (xe, Y_GRAD_EDGE + 0.6), (h3_pour[0][0], Y_GRAD_EDGE + 0.6), (h3_pour[0][0], h3_pour[2][1]),
+    base = [(x0, 17.4), (xe, 17.4), (xe, Y_REAR + 0.6), (h3_pour[0][0], Y_REAR + 0.6), (h3_pour[0][0], h3_pour[2][1]),
             (x0, h3_pour[2][1])]
     # (In1's plane starts 3 mm short of the RF half at the RF edge, round H1)
-    L.zone("In1.Cu", "GND_AFE", [(x0, -3.6), (81.4 + DX, -3.6), (81.4 + DX, 17.4), (x0 - 3.2, 17.4), (x0 - 3.2, 11.0), (x0, 11.0)],
-           priority=1)
+    # (and 1 mm past the rear strip's two inner sides, under its fence)
+    L.zone("In1.Cu", "GND_AFE", [(x0, -3.6), (X_RS - 1.0, -3.6), (X_RS - 1.0, Y_SPLIT - 1.0), (xe, Y_SPLIT - 1.0), (xe, 17.4),
+                                 (x0 - 3.2, 17.4), (x0 - 3.2, 11.0), (x0, 11.0)], priority=1)
     L.zone("F.Cu", "GND_AFE", base, priority=1, thermal=False)
     L.zone("B.Cu", "+5V_AFE", rf, priority=1, thermal=False)
     L.zone("In2.Cu", "+12V_AFE", p12, priority=2, clearance=0.4, min_width=0.3, thermal=False)
@@ -387,34 +412,40 @@ def finish_main(L: Layout, pcb_path: pathlib.Path) -> pathlib.Path:
         # each block's own short connections first, kept while the rest routes: the long routes from
         # the outer blocks (the Gx/Gy leads, the headers', the thermostat's) otherwise wall them in on
         # every layer, and the rip-up passes end on an order that leaves them unrouted
-        unrouted = L.route_all([(f"G{c}_{s}", "grad") for c in "ZXY" for s in ("RET_MID", "DRV_P", "DRV_N")]
+        # (the drive pairs into J_GRAD at 0.5 mm, as the leads to the aux: a 1.2 mm track cannot pass
+        # between its 3 mm-pitch pads to the edge row)
+        unrouted = L.route_all([(f"G{c}_RET_MID", "grad") for c in "ZXY"]
+                               + [(f"G{c}_{s}", "lead_g") for c in "ZXY" for s in ("DRV_P", "DRV_N")]
                                + [(s, "htr") for s in ("HTR_P_IN", "HTR_N_IN", "NTC_A_OUT", "NTC_B_OUT")])
-        unrouted += L.route_all(
-            [("RX_BAL_P", "rf_top"), ("RX_BAL_N", "rf_top"), ("RX_50_OUT", "rf_top"), ("TR_GATE_ISO", "sig"),
-               ("MATCH_P", "rf"), ("MATCH_N", "rf"), ("TX_IN_P", "rf"), ("TX_IN_N", "rf"),
-               ("SPI_CS_ISO", "sig"), ("SPI_SCLK_ISO", "sig"), ("SPI_SDI_ISO", "sig"), ("ADGS_SDO", "sig")]
-            + [(f"G{c}B_{d}", "lead") for c in "XY" for d in ("IN", "OUT")]
-            # (to and from the aux: 0.5 mm, as on the aux, into the headers' inner row beside the RF half)
-            + [(f"G{c}_{s}", "lead_g") for c in "ZXY" for s in ("TO_AUX", "FROM_AUX")]
-            + [(s, "htr") for s in ("HTR_P", "HTR_N", "NTC_A", "NTC_B")])
+        # then the RF block's own nets round U1 and its decoupling's vias, before the runs to the rear
+        # edge (TX_IN, RX_50_OUT, the IDC's SPI) take the room beside U1
+        unrouted += L.route_all([("RX_BAL_P", "rf_top"), ("RX_BAL_N", "rf_top"), ("MATCH_P", "rf"), ("MATCH_N", "rf"),
+                                 ("ADGS_SDO", "sig"), ("RX_50_OUT", "rf_top")])
         L.fanout("GND_AFE", skip={"U1"})
         L.fanout("+12V_AFE", skip={"U1", "J_AFE_CTRL"}, tht=True, region=p12, max_dist=3.2)
         L.fanout("-12V_AFE", skip={"U1", "J_AFE_CTRL"}, region=pm12, max_dist=3.2)
         L.fanout("+5V_AFE", skip={"U1", "J_AFE_CTRL", "C5", "C8"}, region=rf)
+        unrouted += L.route_all(
+            [("TR_GATE_ISO", "sig"), ("TX_IN_P", "rf"), ("TX_IN_N", "rf"),
+             ("SPI_CS_ISO", "sig"), ("SPI_SCLK_ISO", "sig"), ("SPI_SDI_ISO", "sig")]
+            + [(f"G{c}B_{d}", "lead") for c in "XY" for d in ("IN", "OUT")]
+            # (to and from the aux: 0.5 mm, as on the aux, into the headers' inner row beside the RF half)
+            + [(f"G{c}_{s}", "lead_g") for c in "ZXY" for s in ("TO_AUX", "FROM_AUX")]
+            + [(s, "htr") for s in ("HTR_P", "HTR_N", "NTC_A", "NTC_B")])
         return unrouted
     L.secure_pours(stage)
-    L.fence("GND_AFE", [(x0 + 0.6, -3.1), (81.0 + DX, -3.1)], pitch=1.6)
-    L.fence("GND_AFE", [(64.6, 16.9), (81.0 + DX, 16.9)], pitch=2.0)              # from past H1
-    L.fence("GND_AFE", [(80.9 + DX, -2.8), (80.9 + DX, 16.6)], pitch=2.0)
-    L.label_pins("J_AFE_CTRL", {"1": "+12V", "2": "-12V", "3": "+5V", "4": "GND", "5": "CS", "6": "SCK", "7": "SDI", "8": "nc"})
+    # GND fences round the RF half: under the block, down the rear strip's inboard side, along its foot,
+    # and along the RF edge from past H1 to short of H2
+    L.fence("GND_AFE", [(x0 + 0.6, -3.1), (X_RS - 0.5, -3.1), (X_RS - 0.5, Y_SPLIT - 0.5), (xe - 0.4, Y_SPLIT - 0.5)],
+            pitch=1.6)
+    L.fence("GND_AFE", [(64.6, 16.9), (102.0, 16.9)], pitch=2.0)
+    # (on the rear edge there is no room for a label per pin: the pinouts are on the schematic)
+    L.label_part("J_AFE_CTRL", "CTRL")
     L.label_part("J_TX_P", "TX+")
     L.label_part("J_TX_N", "TX-")
     L.label_part("J_RX", "RX")
     L.label_part("C_TRIM", "TUNE", 0.7)
-    for ch in "ZXY":
-        L.label_part(f"J_G{ch}_IN", f"G{ch.lower()}")
-    L.label_part("J_HTR_IN", "HEAT")
-    L.label_part("J_NTC_OUT", "NTC")
+    L.label_part("J_GRAD", "Gz Gx Gy HTR NTC", 0.7)
     # the top of the gradient half above the bead rows (the beads are on the back) is free
     L.text("NMR v2 PROBE - MAIN (below the coil)", 80.0, -6.0, 1.0, bold=True)
     L.text("EECS 397 NMR  rev 2.0", 80.0, -8.0, 0.8)

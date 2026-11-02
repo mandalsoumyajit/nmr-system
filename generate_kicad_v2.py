@@ -8,11 +8,13 @@ docs/Gradient_Set_3D.md (allocation T4).  Four projects:
 
 * NMR_v2_Probe_Main  board 1 below the coil (4 layers): the 2929SQ coil and its balanced match,
                      retuned to f0 = 16.50 MHz; v1's duplexer, RX balun, clamp and control header;
-                     the THREE gradient channels, each with its own terminal and four RF chokes as
-                     v1's one; the bottom Gz winding; the pins to the Gx and Gy boards below; and
-                     the thermostat's pass-throughs: heater power to the two films, the NTC's pair
-                     out to its converter.  Heater switching and the NTC converter are on the AFE
-                     side.
+                     the THREE gradient channels, each with four RF chokes as v1's one; the bottom
+                     Gz winding; the pins to the Gx and Gy boards below; and the thermostat's
+                     pass-throughs: heater power to the two films, the NTC's pair out to its
+                     converter.  Heater switching and the NTC converter are on the AFE side.  The
+                     three channels, the heater and the NTC leave by ONE Micro-Fit 2x5 (J_GRAD, a
+                     pair per column), beside the SMAs and the control IDC on the board's rear edge
+                     (results/probe_v2_interface.png).
 * NMR_v2_Probe_Aux   board 1 above the coil: the top Gz winding, the three stacking headers, the
                      pins to the Gx and Gy boards above.
 * NMR_v2_Grad_X/_Y   boards 2x and 2y (2 layers, about 0.2 mm): one winding and its two pins each,
@@ -67,6 +69,16 @@ def add_v2_symbols() -> None:
                  "descr": "Gradient lobe pair in board copper: spiral in, centre via (pin 3), spiral out",
                  "pins": list(w["pins"]) + [("3", "C", 0.0, -5.08, 90, "passive")]})
     gk.MASTER_SYMBOLS["NMR_v2:L_Lobe"] = lobe
+    # the probe's gradient and thermostat interface: Micro-Fit 3.0 2x5, pins k and k + 5 one pair
+    # (one column of the connector, one twisted pair of the cable), listed pair by pair
+    conn = copy.deepcopy(gk.MASTER_SYMBOLS["NMR:Conn_8Pin_R"])
+    order = [p for k in range(1, 6) for p in (str(k), str(k + 5))]
+    conn.update({"sym_id": "NMR_v2:Conn_10Pin_R", "default_val": "Conn_10Pin",
+                 "default_fp": "Connector_Molex:Molex_Micro-Fit_3.0_43045-1012_2x05_P3.00mm_Vertical",
+                 "descr": "10-pin interface header, five pairs (Micro-Fit 3.0 2x5, vertical; right-facing)",
+                 "pins": [(p, f"P{p}", 10.16, (4.5 - i) * 5.08, 180, "passive") for i, p in enumerate(order)],
+                 "box_h": 50.8})
+    gk.MASTER_SYMBOLS["NMR_v2:Conn_10Pin_R"] = conn
 
 
 def write_v2_library() -> pathlib.Path:
@@ -260,28 +272,34 @@ def duplexer_sheet(P, root):
                              ("C5", "100nF_VL", 70, "+5V_AFE"), ("C8", "1.0uF_VL", 80, "+5V_AFE")):
         s.place("NMR:C_V", ref, val, G(x), G(54), {"1": net, "2": "GND_AFE"})
     hole = f"{FP_LIB}:{SLOT_FP}"                      # slots along the bore (Option C); v1's were round
-    for h, y, nm in (("H1", 46, "TL"), ("H2", 50, "TR"), ("H3", 54, "BL"), ("H4", 58, "BR")):
+    # (H5 between the control IDC and J_GRAD: their mating force on the 0.6 mm board)
+    for h, y, nm in (("H1", 46, "TL"), ("H2", 50, "TR"), ("H3", 54, "BL"), ("H4", 58, "BR"), ("H5", 62, "Rear")):
         s.place("NMR:MountingHole_M3", h, f"M2_Standoff_{nm}", G(102), G(y), {"1": "GND_AFE"}, fp_override=hole)
     return s
 
 
+INTERFACE = {"1": "GZ_DRV_P", "6": "GZ_DRV_N", "2": "GX_DRV_P", "7": "GX_DRV_N", "3": "GY_DRV_P", "8": "GY_DRV_N",
+             "4": "HTR_P_IN", "9": "HTR_N_IN", "5": "NTC_A_OUT", "10": "NTC_B_OUT"}
+
+
 def gradient_sheet(P, root):
-    """Three channels, each as v1's one: terminal -> FB1 -> bottom winding -> FB3 -> stacking header
-    (to the aux board's top winding and back) -> FB4 -> FB2 -> terminal.  The beads sit beyond 45 mm
-    from the coil (Minimal_RF_Frontend_Analysis.md section 8.3) and bound the aux board's group too."""
+    """Three channels, each as v1's one: J_GRAD -> FB1 -> bottom winding -> FB3 -> stacking header
+    (to the aux board's top winding and back) -> FB4 -> FB2 -> J_GRAD.  The beads sit beyond 45 mm
+    from the coil (Minimal_RF_Frontend_Analysis.md section 8.3) and bound the aux board's group too.
+    J_GRAD (INTERFACE) also carries the thermostat's two pairs, which its own sheet takes by label."""
     s = sheet(P, root, "probe_gradients.kicad_sch", "3_Three_Gradient_Channels_And_RF_Ferrites",
               "Sheet 4: Gz, Gx, Gy Loops & 6A RF Ferrite Beads", 4,
               "Gz: board 1's copper (3.88/4.08, leads 4.26); Gx, Gy: boards 2x, 2y by pins",
-              "Per channel: terminal, 4x 6A beads >= 45 mm out, 2x2 header to the aux")
-    s.add_box(10.0, 14.0, 287.0, 192.0, "Three Gradient Loops, each: Terminal -> FB1 -> Bottom Winding -> FB3 "
-              "-> Header (Aux / Top Winding) -> FB4 -> FB2 -> Terminal")
+              "Per channel: a J_GRAD pair, 4x 6A beads >= 45 mm out, 2x2 header to the aux")
+    s.add_box(10.0, 14.0, 287.0, 192.0, "Three Gradient Loops, each: J_GRAD -> FB1 -> Bottom Winding -> FB3 "
+              "-> Header (Aux / Top Winding) -> FB4 -> FB2 -> J_GRAD")
+    s.place("NMR_v2:Conn_10Pin_R", "J_GRAD", "MicroFit_2x5_Grad_Heater_NTC", G(10), G(38), INTERFACE)
+    s.labels(*INTERFACE.values())
     for k, ch in enumerate(CHANNELS):
-        y0 = 12 + 22 * k                       # forward row; terminal at y0 + 3; return row at y0 + 8
+        y0 = 12 + 22 * k                       # forward row; return row at y0 + 8
         c = ch.lower()
         fwd_in, b_in, b_out, to_aux, from_aux, ret = (f"G{ch}_DRV_P", f"G{ch}B_IN", f"G{ch}B_OUT", f"G{ch}_TO_AUX",
                                                       f"G{ch}_FROM_AUX", f"G{ch}_RET_MID")
-        s.place("NMR:ScrewTerm_2Pin_R", f"J_G{ch}_IN", f"ScrewTerm_G{c}_From_AFE", G(14), G(y0 + 3),
-                {"1": fwd_in, "2": f"G{ch}_DRV_N"})
         s.place("NMR:FerriteBead", f"FB_{ch}1", BEAD, G(30), G(y0), {"1": fwd_in, "2": b_in})
         if ch == "Z":
             s.labels(b_in, b_out)                    # to the Gz winding's own sheet
@@ -306,12 +324,11 @@ def thermostat_sheet(P, root):
               "NTC: 10 k, read by a 24-bit converter on the AFE side; isolated from GND_AFE")
     s.add_box(12.0, 14.0, 283.0, 170.0, "Heater Power In -> 2x 6A RF Chokes -> Two Films in Parallel (x faces)  |  "
               "NTC Pair In Holder -> 2x RF Chokes -> Out to Converter")
-    s.place("NMR:ScrewTerm_2Pin_R", "J_HTR_IN", "ScrewTerm_Heater_From_AFE", G(14), G(22), {"1": "HTR_P_IN", "2": "HTR_N_IN"})
+    s.labels("HTR_P_IN", "HTR_N_IN", "NTC_A_OUT", "NTC_B_OUT")     # from J_GRAD (sheet 4)
     s.place("NMR:FerriteBead", "FB_H1", BEAD, G(32), G(18), {"1": "HTR_P_IN", "2": "HTR_P"})
     s.place("NMR:FerriteBead", "FB_H2", BEAD, G(32), G(26), {"1": "HTR_N_IN", "2": "HTR_N"})
     s.place("NMR:Conn_2Pin", "J_HTR_A", "Heater_Film_A_+x_Face", G(60), G(20), {"1": "HTR_P", "2": "HTR_N"})
     s.place("NMR:Conn_2Pin", "J_HTR_B", "Heater_Film_B_-x_Face", G(60), G(30), {"1": "HTR_P", "2": "HTR_N"})
-    s.place("NMR:ScrewTerm_2Pin_R", "J_NTC_OUT", "ScrewTerm_NTC_To_AFE", G(14), G(48), {"1": "NTC_A_OUT", "2": "NTC_B_OUT"})
     s.place("NMR:FerriteBead", "FB_N1", BEAD, G(32), G(44), {"1": "NTC_A_OUT", "2": "NTC_A"})
     s.place("NMR:FerriteBead", "FB_N2", BEAD, G(32), G(52), {"1": "NTC_B_OUT", "2": "NTC_B"})
     s.place("NMR:Conn_2Pin", "J_NTC", "NTC_10k_In_Holder", G(60), G(48), {"1": "NTC_A", "2": "NTC_B"})
@@ -332,8 +349,8 @@ def build_main() -> dict:
                   [(25.4, 30.48, 91.44, 22.86), (162.56, 30.48, 91.44, 22.86),
                    (25.4, 71.12, 91.44, 22.86), (162.56, 71.12, 91.44, 22.86), (25.4, 111.76, 91.44, 17.78)],
                   [(25.4, 18.0, "NMR_v2_Probe_Main (nmr_v2): v1's probe main board grown to the gradient stack's board 1"),
-                   (25.4, 142.0, "Interface to the AFE: TX+, TX-, RX (SMA), control IDC (as v1), three gradient terminals"),
-                   (25.4, 148.0, "(Gz, Gx, Gy), the heater terminal and the NTC terminal.  Stacking headers: one 2x2 per gradient."),
+                   (25.4, 142.0, "Interface to the AFE, all on the rear edge: TX+, TX-, RX (SMA), control IDC (as v1),"),
+                   (25.4, 148.0, "J_GRAD (Micro-Fit 2x5: Gz, Gx, Gy, heater, NTC pairs).  Stacking headers: one 2x2 per gradient."),
                    (25.4, 154.0, "Retuned for f0 = 16.50 MHz (design_balanced_100ohm_match).")],
                   left={1})
 

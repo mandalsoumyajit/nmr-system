@@ -296,9 +296,9 @@ windings' long-lived Bn on the offset mesh.
 * **The probe boards: laid out, and the copper they add measured.**  `generate_kicad_v2.py`
   (KiCad's Python) writes four projects beside v1's, which it imports and does not change:
   `NMR_v2_Probe_Main` (board 1 below the coil: the coil and match retuned to 16.50 MHz, v1's duplexer
-  and control header, three gradient channels each with its terminal and four RF chokes, the pins to
-  the Gx/Gy boards, three 2x2 stacking headers, and pass-throughs for the heater films and the NTC,
-  switched and read on the AFE side), `NMR_v2_Probe_Aux` (board 1 above it), and `NMR_v2_Grad_X` /
+  and control header, three gradient channels each with four RF chokes, the pins to the Gx/Gy
+  boards, three 2x2 stacking headers, and pass-throughs for the heater films and the NTC, switched
+  and read on the AFE side), `NMR_v2_Probe_Aux` (board 1 above it), and `NMR_v2_Grad_X` /
   `_Y` (boards 2x and 2y, one design each above and below).  The windings are their elements
   (`gradients/stack_copper.py`), each a net-tie footprint, so every node between two is a net DRC
   checks; `probe_v2_boards.py` places them, draws Gz's links as stack_copper gives them, and routes
@@ -306,7 +306,22 @@ windings' long-lived Bn on the offset mesh.
   finding accepted, by name: 16 Gz ring vias inside the coil's courtyard (under its body; tented,
   and 0.8 mm clear of its pads, past the coil's 0.6).  Mechanics, Option C: two M2 bolts at X = 30
   through every board and the near-end flange's spacer, none inside the magnet; the main board's
-  four base holes are slots along the bore.  `gradients/check_layout_field.py` puts every lead and
+  base holes are slots along the bore.  **The interface to the AFE** is one window on the main board's
+  rear edge, which faces the AFE's right edge across the 15 mm gap as v1's did
+  (`probe_v2_interface_sketch.py`, `results/probe_v2_interface.png`).  As first laid out, the
+  connectors sat 13-59 mm in from the rear on both long edges, the terminals facing sideways: nine
+  cables, 32-81 mm of plan span each, the coax loops 105-148 mm and unequal.  Now, from the RF edge:
+  the RX, TX+ and TX- SMAs (RX outermost: its F.Cu-only line from the clamp then crosses neither TX
+  line), the control IDC with its long axis across the bore (the ribbon runs straight), and J_GRAD,
+  a Micro-Fit 3.0 2x5 that replaces the five screw terminals: pins k and k + 5 are one pair (one
+  twisted pair of the cable), 1/6 Gz, 2/7 Gx, 3/8 Gy, 4/9 heater, 5/10 NTC.  Five cables, 24-37 mm of
+  span, the three coax loops alike (about 71 mm: one 100 mm SMA-SMA jumper each).  To make room the
+  -Y edge widens from -25.0 to -38.9 aft of X = 80, the RF half reaches down the rear edge to
+  Y = -27.6 past the IDC (its +-12 V come from the In2 islands under the RF block by two drawn In2
+  tracks), the drive pairs run at 0.5 mm into J_GRAD's 3 mm pitch (as the leads to the aux already
+  do), and two of the five base holes (H2, and H5, new) stand beside the plugs.  The AFE v2 mirrors
+  the window on its right edge, RX at the top; its floor plan is not drawn yet.
+  `gradients/check_layout_field.py` puts every lead and
   routed link (X <= 40 mm) into the Biot-Savart sum, each net walked pad to pad in the direction its
   current runs:
 
