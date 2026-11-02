@@ -11,7 +11,7 @@
   "nmr_v2/firmware"
  ],
  "bound": {
-  "doc": "doc_r2"
+  "doc": "doc_r3"
  },
  "cell": "nmr_system",
  "library": "nmr_v2",
@@ -23,7 +23,7 @@
   },
   {
    "what": "the AFE v2: three gradient drivers, the heater switch and the NTC converter",
-   "why": "v1's AFE drives one gradient (nmr_v1/afe_board); its right edge must mirror the probe's rear interface window, RX at the top (results/probe_v2_interface.png); its transmitter and receiver (15.1-22.3 MHz) cover 16.50 MHz"
+   "why": "the controller block is drawn (kicad/NMR_v2_AFE, ERC clean, every IC checked against its datasheet) and the drivers are designed and simulated as voltage sources (docs/AFE_v2_Controller.md section 5); the drivers' and RF sheets are not drawn and nothing is laid out.  Its right edge must mirror the probe's rear interface window, RX at the top (results/probe_v2_interface.png); v1's transmitter and receiver (15.1-22.3 MHz) cover 16.50 MHz"
   },
   {
    "what": "the base plate for v2: the holder's feet, the probe board's five slots, the AFE v2",
@@ -34,8 +34,8 @@
    "why": "modelled only (nmr_v2/thermostat); the probe carries its pass-throughs"
   },
   {
-   "what": "the firmware's three gradient channels and its pre-emphasis",
-   "why": "nmr_v1/firmware drives one gradient channel"
+   "what": "the firmware's three gradient channels and its pre-emphasis, and W2 as the drivers' carrier",
+   "why": "nmr_v2/firmware drives v1's one gradient channel; its split sequences already time their gap with DigitalOut, but nothing configures the carrier yet and every scan's safe state puts W2 to 0 V (docs/AFE_v2_Controller.md section 9)"
   }
  ],
  "views": {
@@ -82,6 +82,36 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-02",
     "note": "the system's two design write-ups"
+   },
+   "type": "doc"
+  },
+  "doc_r3": {
+   "files": [
+    {
+     "bytes": 55088,
+     "commit": "ac82c1b 2026-11-02",
+     "md5": "8fc446ab8bf7d5dfdc6853ccd6ca4c32",
+     "origin": "docs/Magnet_Rev4_Eight_Bar_Halbach.md",
+     "path": "nmr_v2/nmr_system/doc_r3/docs/Magnet_Rev4_Eight_Bar_Halbach.md"
+    },
+    {
+     "bytes": 24633,
+     "commit": "ae1a01d 2026-11-02",
+     "md5": "33004c9b7ce6d9e8684db3811c6ed931",
+     "origin": "docs/Gradient_Set_3D.md",
+     "path": "nmr_v2/nmr_system/doc_r3/docs/Gradient_Set_3D.md"
+    },
+    {
+     "bytes": 32134,
+     "commit": "dddd01f 2026-11-02",
+     "md5": "1088c47f1e30832c349f615480bde5a4",
+     "origin": "docs/AFE_v2_Controller.md",
+     "path": "nmr_v2/nmr_system/doc_r3/docs/AFE_v2_Controller.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02",
+    "note": "the system's design write-ups, and the AFE v2's controller and gradient drivers"
    },
    "type": "doc"
   }

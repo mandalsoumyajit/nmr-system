@@ -1,0 +1,435 @@
+# AFE v2: a controller for the three gradients and the thermostat
+
+**Status:** proposal, 2026-11-02.  It settles the AFE v2's split between the Analog Discovery 3 and a
+small dual-core microcontroller on the board.  The controller block is drawn (section 11): six sheets
+of `kicad/NMR_v2_AFE` (`afe_v2_schematic.py`), ERC clean, with the values still to check against the
+vendors' documents listed there.
+
+The v2 system needs three gradient channels (`docs/Gradient_Set_3D.md`) and a thermostat
+(`docs/Magnet_Rev4_Eight_Bar_Halbach.md` section 13).  v1 drove its one gradient from the AD3: W2
+set the current, and DIO8/9 gated the bridge (`docs/Software_Interface_Scope.md`).  The v2
+thermostat was planned the same way: a converter on DIO3-6, the heater on DIO11, and the loop in the
+host software.  This note moves both onto a controller on the AFE v2.  The AD3 keeps the RF, the
+receiver, the T/R switch and the timing of the sequence.
+
+## 1. Why not the AD3 alone
+
+* **No analog output is left.**  W1 is the RF.  W2 is v1's one gradient set-point, and in the split
+  sequences it is also the timer (`docs/Preparation_Acquisition_Sequences.md`, `nmr_ad3/prep.py`).
+  Three gradients need three set-points that move: ramps, the eddy currents' pre-emphasis tails, and
+  a new amplitude every phase-encode step.
+* **DigitalOut cannot stand in for them.**  The AD3 could feed an SPI DAC with frames from
+  DigitalOut, as it feeds the T/R switch.  But every point of a ramp is a frame per channel.  A
+  custom DigitalOut channel holds about 2,048 bits (S6), so the pattern runs out within a lobe or
+  two, and a pre-emphasis tail is out of reach.
+* **The thermostat would run only while the software does.**  The loop is slow: a 10-minute plant,
+  a 2-minute closed loop.  But it must run continuously.  From the AD3 it runs only while the host
+  software has the device open, and the magnet, 7 K above the room, drifts every time the software
+  closes.  Its largest gain is the gradient-power feedforward: imaging drift falls from 2.9 to
+  0.10 kHz, and a CPMG run from 11.9 to 0.41 kHz.  That needs the gradient power, which only the
+  thing playing the gradients knows.
+
+The AD3's DIO count is not the problem; its analog outputs, its pattern depth and its session are.
+
+## 2. The split
+
+| Who | What |
+|---|---|
+| **AD3** | W1 RF, CH1 receiver, the T/R SPI frames (DIO0-2), TR_GATE (DIO10), and the sequence's timing: a trigger edge per gradient segment and a SCAN_ACTIVE level; W2 the drivers' PWM carrier, phase-locked to W1 (section 5) |
+| **Controller** (new) | three gradient set-points and their gates; the three gradient currents monitored; the thermostat (sensor, heater, fan, loop with feedforward); the host link for tables and telemetry |
+| **Voltage-mode drivers** (x3) | each channel's v1 `EPC2152` bridge as a filtered, voltage-regulated source (section 5); the coil's resistance makes the current, and an `AD8410A` on a shunt monitors it.  The controller sets the voltage; calibration learns the rest |
+
+The fast loop stays analog: each driver's voltage loop, at 80 kHz (section 5).  The controller
+supplies its command and its enable, as W2 and DIO8/9 did in v1.
+
+## 3. The controller: RP2350, dual core
+
+Dual-core as suggested (2026-11-02): one core plays the gradients, the other runs the thermostat and
+the USB link.  A table upload, a USB transfer or a thermostat calculation then never delays a
+gradient segment, by construction rather than by careful interrupt priorities.
+
+* **Core 1: the gradient engine.**  It expands each segment into DAC frames, scaling stored shapes by
+  the segment's amplitudes, into a double buffer that DMA feeds to a PIO state machine.  The PIO
+  writes the frames to the DAC and drives each channel's EN and IDLE_CLAMP lines in the same
+  instruction stream (the voltage-mode driver has no DIR line, section 5).  So the frames and the gates are cycle-exact against each other.  The
+  segment's start waits on the AD3's trigger edge inside the PIO.
+* **Core 0: everything slow.**  It runs the USB link, the thermostat loop, the fan, the current
+  monitor's logging, and the watchdogs.
+* **Why the RP2350 (Pico 2's chip) and not the RP2040.**  The RP2350 has Cortex-M33 cores with a
+  floating-point unit, for the loop and the feedforward.  It has 520 KB of SRAM for tables, and three
+  PIO blocks (twelve state machines).  Its USB bootloader (BOOTSEL, drag-and-drop UF2) updates the
+  firmware with no programmer.
+* **Against the alternative weighed, the STM32G474.**  The G474 has three 12-bit DACs on chip and a
+  better ADC.  With DMA its CPU is not in the timing path either, so one core would do.  The RP2350
+  costs one external DAC.  For that it buys:
+  * the core isolation;
+  * PIO for the gate lines;
+  * the USB bootloader;
+  * 16 bits instead of 12, and a 0-5 V output about mid-scale for a bipolar command (section 4).
+* **On the board: the RP2354A** (decided 2026-11-02).  It is the RP2350A with 2 MB of flash in the
+  package, so no external flash.  It sits on the AFE v2 with the Pico 2's support circuit (12 MHz
+  crystal, BOOTSEL button, SWD header, USB-C), and JLCPCB assembles it with the rest.  The other
+  option was a Pico 2 module soldered by its castellations; it was not chosen.  JLCPCB stock is still
+  to check.
+
+## 4. The set-point DAC
+
+TI's `DAC80504`: four 16-bit channels, a 2.5 V internal reference and SPI.  It is the 4-channel part
+of the `DAC80508` family, and KiCad carries it.  Three channels are the gradient set-points; the
+fourth is GRAD_ZERO, the drivers' zero at mid-scale (section 5, "The driver"; on a test point
+until the driver sheets are drawn).  Its LDAC is tied low, so each channel updates at the end of its
+own frame.  The three channels then change 0.48 us apart.  That skew is far below the 37 us ramp, so
+the simultaneous update the first draft wanted is not needed.
+
+* **Scale.**  2.5 V reference with gain 2: 0-5 V out.  Each channel's output is the driver's
+  voltage command about GRAD_ZERO: 0-5 V sets -11 to +11 V across the coil (section 5).  One step
+  is 336 uV, 151 uA in Gx's 2.2 ohm.
+* **Headroom: the DAC has its own 5.3 V supply (found and decided 2026-11-02, SBAS871C).**  The
+  output reaches at most VDD less 4 mV unloaded (0.15 V at 5 mA).  Full scale is 2 x 2.5 V = 5.0 V.
+  On +5V_CTL (an L78M05, 5 V +-4 %) a 4.8 V rail would clip the codes above about 4.79 V, so the
+  highest command would have been 4 % short of full scale.  The DAC's VDD is therefore +5V3_DAC: a
+  MIC5205 adjustable LDO from +12V_CTL.  Its 1.242 V reference sits between OUT and ADJ, so
+  10.2 k goes from OUT to ADJ and 33.2 k from ADJ to ground: 1.242 V x (1 + 33.2 k / 10.2 k) =
+  5.29 V (DS20005785A, 4.8).  With the reference's 2 % over temperature and 1 % resistors it stays
+  between about 5.10 V and 5.47 V.  That is above full scale plus the few mV of headroom its
+  sub-mA loads need, and below the DAC's 5.5 V.  470 pF on ADJ quiets the reference,
+  which sets a 2.2 uF minimum on the output.  The datasheet asks for about 5 R of ESR or less, but
+  warns that ultra-low ESR can oscillate.  So the output capacitor is a 4.7 uF tantalum placed at
+  the DAC, and the DAC keeps only its 100 nF ceramic.  (The alternative, a firmware ceiling at
+  95 %, would have cost 4 % of the full scale on every board.)
+* **Power-up.**  The outputs hold zero scale (RSTSEL low) and the interface accepts frames 250 us
+  after VDD is valid.
+* **Rate.**  A 24-bit frame at 50 MHz takes 0.48 us.  The three frames update all three channels
+  about every 1.5 us.  The DAC settles in 5 us typical, quarter to three-quarter scale, and slews
+  at 1.8 V/us (SBAS871C, at 5.5 V, gain 2): inside the voltage loop's 80 kHz and the coils'
+  2-4 us L/R, so the command leads the coil.
+* **Pre-emphasis.**  The host computes each gradient's correction: the eddy currents
+  (`Gradient_Set_3D.md` section 6) and the self-heating within a pulse, both learnt at
+  calibration (section 5).  It bakes the correction into the stored voltage shapes.  The
+  controller only scales and plays them.
+
+## 5. Gradient segments and timing against the AD3
+
+* **Tables.**  The host uploads, before the run:
+  * a few stored shapes (ramp, plateau, ramp, pre-emphasis tail; normalised);
+  * a segment list: for each segment a shape, three channel amplitudes, and the gate timing.
+
+  A phase-encode table costs one amplitude per step, not one waveform per step.
+* **One trigger per segment.**  The AD3's DigitalOut, on the same pattern as the T/R lines, gives one
+  edge on GRAD_TRIG (DIO8) per segment.  DigitalOut's latency is a fixed 112 ns, measured.  The PIO
+  waits on the edge, so the controller adds about 20 ns, with one clock of jitter (6.7 ns at
+  150 MHz).  The DAC's frame and settling add a fixed few microseconds.  The total is constant: it
+  is calibrated once against the measured current, and the compiler advances each trigger by it.
+* **No clock lock needed.**  Each segment is short: a lobe of 0.3 ms to a few ms (PGSE's are 2 ms;
+  its 20 ms is the spacing between two segments, each started by its own edge).  Between the
+  controller's crystal and the AD3's clock, 50 ppm over a 5 ms segment is 0.25 us, and every segment
+  starts on the AD3's own edge.  So drift cannot build up over a train, and the AD3's Trigger IO 1 stays free
+  for the receiver's phase-locked LO (option B, `Software_Interface_Scope.md` F4).
+* **Accounting.**  The controller counts the segments it has played.  The host checks the count
+  after each scan and repeats a scan that missed one, as the record helper does with its samples.
+* **The driver: a voltage source (adopted 2026-11-02, `simulate_voltage_gradient_driver.py`,
+  `results/voltage_gradient_driver.json`).**  The v2 coils' L/R is 2.2-4.1 us (2.0-2.3 ohm,
+  4.9-9.2 uH), so beyond a few microseconds each coil is a resistor and I = V / R.  v1's bang-bang
+  loop existed for the opposite case, a low-loss coil whose long L/R the loop had to force through
+  its rise times.  So each channel's bridge is now a filtered, voltage-regulated source:
+  * **Bridge:** v1's two EPC2152s, unipolar PWM, both legs switching about 50 % duty, so the
+    EPC2152's 15 ns minimum pulse makes no dead zone near zero output.  Both legs switch every
+    cycle, so each recharges its own bootstrap; none is held high.
+  * **Carrier: the AD3's W2 (adopted 2026-11-02).**  A +-1 V triangle at f_sw = f0 / 10.5 =
+    1.571 MHz, buffered once on GND_AD3 to the three drivers' six PWM comparators.
+    * **Locked to the RF.**  W1, W2 and the receiver's sampling share the AD3's clock, so f_sw
+      is exactly f0 / 10.5.  Every switching line sits at f0 +- (k + 1/2) f_sw, 786 kHz from f0 at
+      the nearest, outside the whole +-0.5 MHz echo band, and stays there as f0 moves (22 kHz/K):
+      the host sets W2 from the same f0 it gives W1.
+    * **Coherent.**  The spurs repeat identically every scan, so the receiver's phase cycling can
+      cancel them, as it cancels W1's AM leak and the offset.  A local crystal would drift
+      against the AD3 by up to 50 ppm and repeat nothing.
+    * **Clear of f0 itself.**  f0 is a half-integer multiple of f_sw, so none of the triangle's
+      own odd harmonics lands on it either (9 and 11 f_sw are 14.1 and 17.3 MHz).
+    * **An exact gain.**  W2's amplitude is set to +-10 mV +- 0.5 %, so the modulator's gain
+      VIN / V_tri is known.  Scaled with the measured 12 V, it stops tracking the supply.
+    * **Within the AD3's reach** (Digilent's AD3 specifications, saved in docs/): +-5 V,
+      14 bits, 125 MS/s (80 samples per period), 9 MHz at -3 dB through the flywire cable,
+      30 mA, 400 V/us.  The 9 MHz bandwidth rounds the triangle's tips: estimated at about
+      0.1-0.2 V of the +-1 V, so only commands above about 10.5 V see it, and the voltage loop
+      corrects them.  Not simulated.
+    * **Its cost:** see the carrier guard (safe state, below) and W2's timer role (section 9).
+      It also rules out option T2 of `Low_IF_Translator_Scope.md`, which wanted W1 and W2 as an
+      I/Q pair and was already the costliest.
+  * **Filter:** per leg 4.7 uH in series and 86 nF to ground at each coil terminal (250 kHz), with
+    an R-C damper on each terminal (7.4 ohm + 345 nF).  It damps the common mode, which the coil
+    cannot, and keeps an open coil safe.  The 100 uH ballast is gone.
+  * **Voltage loop:** an integrator (184 uS into 1 nF) on the filtered differential voltage,
+    +-11 V full scale onto +-2.5 V about GRAD_ZERO, crossing over at 80 kHz; clamped, and reset
+    while EN is low.  It makes the source independent of VIN, the filter's DCR and the FETs.
+  * **One shunt after the filter,** 25 mOhm with its AD8410A: the monitor (section 6) and the
+    overcurrent trip.  Its common mode is the filtered terminal voltage (0.3 V of smooth ripple), so
+    the AD8410A's 1 us deglitch never fires and one shunt serves both polarities.
+  * **Gate network:** per leg HSIN = EN.PWM and LSIN = (EN + CLAMP).~HSIN: 74LVC08, 74LVC2G04,
+    74LVC1G32, v1's own part set.  The script checks all 16 input states; no state commands both
+    FETs of a leg on.  EN low is v1's two safe states.  DIR is gone.
+  * **What the host does:** each segment's command is V(t) = R^ I(t) + L^ dI/dt, from the
+    calibrated R and L.  Calibration also learns what repeats: the eddy currents and the
+    self-heating within a pulse.  It measures the current (the shunt and ADC) on a calibration
+    scan and corrects the command, V <- V + Q[R^ e + L^ de/dt], with e against the target's corners
+    rounded by Q, a zero-phase low-pass (3 us).  Slow temperature drift is corrected per scan from the
+    same monitor.  Without Q each pass sharpened what the loop cannot follow and the overshoot grew.
+
+  **Simulated** (LTspice, EPC's EPC2152 model; Gx T4 2.16 ohm, 9.2 uH; a -1.92 A prephaser, 40 us
+  through zero, a +1.92 A readout of 276 us starting 60 us after the ramp):
+
+  | case | readout mean | slope | ramp end: overshoot, to 5 mA | image error |
+  |---|---|---|---|---|
+  | nominal, calibrated command | -0.045 % | 0.18 mA/ms | 65 mA, 19 us | -88 dB |
+  | coil R +20 % and heating 0.4 %/ms, uncorrected | -16.7 % | -6.6 mA/ms | (low by 320 mA) | -84 dB |
+  | the same, one learning pass | -0.10 % | -0.97 mA/ms | 43 mA, 22 us | -85 dB |
+  | the same, two passes | -0.0013 % | 0.06 mA/ms | 30 mA, 28 us | -84 dB |
+
+  * The coil's ripple is 0.53 mA peak-to-peak; the terminals' common mode carries 0.3 V of smooth
+    ripple, against 12 V edges before the filter.
+  * Switching is 1.572 MHz measured; both bootstraps stay at 11.8 V.
+  * A 0.1 A step rises 10-90 % in 4.5 us with 7 % overshoot.
+  * The heating rate is Gz's 1 K/ms (the gradient doc), on Gx's readout as a worst case.  Gx at
+    1.92 A heats at about 0.4 K/ms if its traces are the same width.
+  * Not monotonic from a good start: one pass on the already calibrated nominal coil left a
+    -0.82 mA/ms slope (-77 dB).  The rule is to learn from the uncorrected command and to stop
+    when the plateau error stops falling.
+  * Not modelled: the eddy currents (learnt the same way, but not in this plant), the real
+    comparators' and amplifiers' delays, and the filter parts' own losses.
+* **Earlier drivers, kept for the record.**
+  * A bipolar hysteretic loop (`simulate_bipolar_gradient_driver.py`).  Its frequency is set by
+    the coil, f = (VIN - I R) I R / (VIN L dI): about 890 kHz on Gz, wandering with current and
+    supply, and its 32 mA ripple runs through v2's readouts.
+  * An average-current loop with fixed PWM (`simulate_pwm_gradient_driver.py`).  Its speed did not
+    depend on the current (4.8-6.7 us at every level from -3 to +3 A).  But cancelling the plant's
+    R / L pole with the PI's zero is exact only on the nominal coil: 20 % of R raised the readout
+    drift from 1.5 to 14.3 mA (`--robust`).  However the zero is placed, an error in R moves the
+    residual by dR / (w_c L).
+  * What carried over: the AD8410A's 1 us deglitch, so the shunt sits where its common mode is
+    smooth (now after the filter); the bootstrap's 9 mA drain, so no high side is held on; and
+    GRAD_ZERO as the drivers' zero.
+* **Carrier guard.**  If W2 stalls or is misconfigured while SCAN_ACTIVE is high, the PWM
+  comparators freeze with one leg on.  The full supply is then across the coil, heading for
+  VIN / R (5.3 A on Gx), and only the 4.49 A trip would stop it.  So a retriggerable one-shot on
+  the squared carrier, like the 74LVC1G123 watchdog, gives CARRIER_OK, and SAFE becomes
+  SCAN_ACTIVE AND WDOG_OK AND CARRIER_OK.  A closed AD3 already pulls SCAN_ACTIVE low.
+* **Safe state and limits.**  EN low, from SAFE or the overcurrent trip, turns every FET off.  The
+  current then discharges through the FETs' reverse conduction into the supply (12 us from 2 A in
+  the earlier runs) and through the filter's dampers.  The 4.49 A cap that v1's divider gave moves
+  to the trip: a window comparator on the AD8410A at +-4.49 A.  The compiler refuses a command above
+  the 11 V full scale; Gz's 3.1 A needs 6.8 V.
+* **What the AD3 then gives up and gets back.**  DIO8/9 change from GRAD_EN/IDLE_CLAMP to
+  GRAD_TRIG/SCAN_ACTIVE.  W2 stops being a set-point and becomes the drivers' carrier, so the
+  split sequences' timer moves to DigitalOut (section 9).  DIO3-6 and DIO11 are no longer needed
+  for the thermostat.
+
+## 6. Current monitor
+
+Each channel's `AD8410A`, on the shunt after the filter, goes to the RP2350's ADC and to the
+overcurrent trip.  It is GRAD_ZERO + 0.5 V/A, 0.26-4.75 V over +-4.49 A, and the 10 k / 20 k divider makes that
+0.17-3.16 V, inside the ADC's 3.3 V.  The ADC has four inputs, 12 bits and 500 kS/s shared, so about
+166 kS/s per channel.  This is for the controller's own use:
+* the I^2 R power for the thermostat's feedforward, with each winding's resistance measured;
+* a log of what each segment actually played, sent to the host with the scan;
+* faults: an open or shorted coil, a current that does not follow its set-point.
+
+The precise gradient calibration still uses the AD3's CH2, in a separate calibration scan.
+
+## 7. Thermostat
+
+* **Sensors.**  The 10 k NTC in the holder's sensor hole, read ratiometrically by an `ADS1220`
+  (24 bits, about 0.5 mK per 1 s reading) on the controller's second SPI.  The ADS1220's second input
+  reads a room NTC on the AFE (adopted 2026-11-02).  The room is the larger disturbance (1.1-2.3 kHz,
+  magnet doc section 13), and a room reading allows it to be fed forward too.  Both NTCs sit in 10 k,
+  0.1 % dividers from +3V3_A, which is also the converter's reference.
+* **Heater.**  The two films in parallel, 12 V, 4 W, switched by a logic-level MOSFET.  The heater is
+  time-proportioned over about 10 s.  Its edges move only while SCAN_ACTIVE is low, so no switching
+  edge lands in an acquisition.  If SCAN_ACTIVE stays high past a limit (provisionally 30 s), the
+  loop switches anyway and logs it.
+* **Loop.**  PI with the gradient-power feedforward, on core 0, at about 1 Hz.  The host sends the
+  set point and the slow f0 trim (the WP6 tracker, once a minute).  The MPC option (option B) can
+  run in the host and send a heater power instead.
+* **Fan.**  PWM at a fixed speed, with its tachometer read: a stopped fan is an alarm.
+* **Hardware heater cut-off, independent of the firmware.**  An `LM393` window comparator on the
+  holder NTC's own divider releases HTR_OK only while the holder is below 45 C and the NTC is present.
+  HTR_OK is ANDed with the controller's heater PWM, and the firmware reads it back.  One window covers
+  the failures:
+  * an NTC that has come loose or been unplugged reads as cold, and the open threshold catches it;
+  * a short reads as hot, and the hot threshold catches it.
+
+  So J_GRAD needs no second pair.  1 M from HTR_OK to the hot threshold gives about 0.4 K of
+  hysteresis.  The open threshold is 2.41 V (10 k / 27 k), so an NTC above 27 k (below about -2 C)
+  reads as open.  It was 3.0 V until the LM393 datasheet showed the input range ends at VCC - 2 V,
+  2.8 V on a 4.8 V rail.  At 3.0 V both inputs of an open NTC would be out of range and the result
+  undefined.  At 2.41 V the threshold input stays in range, and the datasheet then guarantees a
+  low output (SLCS005AH, 7.2.2).  The comparator's input current shifts the converter's reading by under 0.1 K, and the
+  f0 trim takes that out.  No bimetal cut-off: their discs are nickel-iron, and this one would sit on
+  the magnet.
+* **It runs without the host.**  The controller and the heater are powered from the heater's 12 V
+  supply, not from the AD3's V+, which the software switches off at close.  So the magnet stays at
+  its set point between sessions.
+
+## 8. Interfaces, power and safety
+
+| Line | From - to | What |
+|---|---|---|
+| GRAD_TRIG | AD3 DIO8 -> controller | one rising edge per gradient segment |
+| SCAN_ACTIVE | AD3 DIO9 -> controller | high for a scan: gradients may be enabled; heater edges wait |
+| FAULT (optional) | controller -> AD3 DIO (a spare) | a gradient or thermostat fault, captured by DigitalIn, for the sequence to abort on |
+| USB | controller -> host PC | tables, arm, segment count, current logs, thermostat telemetry, firmware updates |
+| EN, IDLE_CLAMP, x3 | controller -> each driver | the bridge gates, as DIO8/9 were |
+| SET, x3 | DAC -> each driver's voltage loop | the voltage command, 0-5 V for -11 to +11 V across the coil |
+| GRAD_ZERO | DAC -> every driver | mid-scale, 2.5 V: the zero of the voltage sense and of the AD8410A |
+| GRAD_CARRIER | AD3 W2 -> every driver | the +-1 V PWM triangle at f0 / 10.5, phase-locked to W1; its presence gates SAFE |
+
+* **Power.**  The controller domain runs from the heater's 12 V supply, which is always on, through a
+  fuse and a reverse-polarity P-FET (+12V_CTL).  The heater and the fan run from the same supply.  The
+  regulators are linear, so nothing switches near the receiver; the load is about 60 mA, so 0.4 W:
+  * an `L78M05` for +5V_CTL (the DAC's VDD, the comparator);
+  * an `AP2112K` for +3V3_CTL (the RP2354A, the logic);
+  * an `MCP1700` for +3V3_A (the ADS1220 and the NTC dividers).
+
+  The RP2354A makes its 1.1 V core on its own switching regulator, through an external inductor.
+  USB is sensed only (VBUS_DET), never a supply, so firmware updates need the 12 V supply on.
+* **The AD3 lines.**  Pull-downs hold them low on the controller's side, so an unpowered or closed
+  AD3 reads as "no scan".  A line driven back to the AD3 goes through an Ioff buffer powered from the
+  AD3's V+, so a powered controller never back-feeds an unpowered AD3.
+* **Ground.**  The AD3's ground is the PC's USB ground.  The controller sits in the same domain
+  (GND_AD3, where v1's gradient logic already is), so its own USB to the same PC adds only a parallel
+  return through the PC.  The gradient's battery current stays in its local loop.  If the receiver
+  shows that loop, a USB isolator goes in; leave room for one.
+* **Gradient enable.**  The gradients are enabled only when, in hardware, the controller's EN AND
+  SCAN_ACTIVE AND a watchdog the controller must keep toggling AND the carrier's presence are all
+  true.  A hung controller, a closed AD3 or a stopped W2 leaves the bridges in their safe state.  The 4.49 A cap is each driver's
+  overcurrent trip (section 5).
+
+## 9. What changes in the software
+
+* **WP7 (`nmr_ad3`).**  The gradient program compiles to the controller's shapes and segment list.
+  DigitalOut carries GRAD_TRIG edges, advanced by the calibrated latency, and SCAN_ACTIVE.  The
+  validator keeps its checks: current, duty, eddy settling, and b reported.  The scan fails when the
+  controller's segment count is wrong.
+* **W2 is the drivers' carrier** (to do).  The session configures it once at open, a triangle at
+  f0 / 10.5 from the same f0 as W1, and leaves it running; nothing reconfigures W2 per segment.
+  Each scan checks it is running before it raises SCAN_ACTIVE.  This is a v2 device-layer change:
+  today every scan ends in `AD3.safe_state()`, which puts W1 and W2 to 0 V as v1's must, and would
+  stop the carrier.
+* **The split sequences' timer moved to DigitalOut, in v2 only (done 2026-11-02).**  IR, SR and
+  T2-store (`nmr_ad3/prep.py`) timed their gap with W2's wait.  `Preparation(timer="digital")`
+  (`prep.V2_TIMER`; `run_t1` and `run_t2t2` take `timer=`) uses PGSTE's timer instead, which the S9
+  bench proved: a DigitalOut run holding the T/R lines in TX through the preparation, and DigitalIn's
+  detector firing W1 and the record 0.13 us after its marker (`Preparation_Acquisition_Sequences.md`
+  section 12).  The preparation never touches W2.  The default stays `timer="w2"`, v1's path as
+  bench-tested.
+  * Checks: `tests/test_prep_v2.py` covers the same pulses and cycle as v1's, tau to a tick, the
+    T/R lines held in TX, W2 untouched (checked to fail on v1's timer), and T1 end to end on the
+    mock.  v1's filed checks, run unmodified from `design_store`, pass against the new package
+    (94 passed, 2 skipped).
+  * The record: `nmr_v1/firmware` stays bound to its bench-tested views and is no longer re-filed.
+    `nmr_v2/firmware` is the re-spin `firmware_r2` / `checks_r2`, and `tests/test_designdb.py`
+    asserts it differs from v1's only in `prep.py` and the new test.
+  * Not done: a v2 acquisition's gradient lobes.  They come from the controller, which the host does
+    not drive yet, so `compile_prep` refuses them with that reason.
+* **The thermostat moves out of the host.**  The host only sets, trims and logs it, over the
+  controller's USB.
+* **A new firmware** for the RP2350, in this repository (C, Pico SDK): the segment player (core 1 and
+  PIO), the thermostat and USB (core 0), and a host-side mock as for the AD3 (WP9).
+
+## 10. Open
+
+* the values still to confirm (section 11);
+* JLCPCB stock of every new part;
+* for the driver sheets (section 5):
+  * the voltage-mode driver's parts against their datasheets: the filter inductor (4.5 A, 4.7 uH)
+    and capacitors, the integrator and difference amplifiers, the PWM comparators at 1.571 MHz,
+    W2's buffer and the carrier guard, and the trip comparator;
+  * the EPC2152 at 1.571 MHz: its switching and bootstrap losses against the datasheet;
+  * W2's triangle on the bench: its tips' rounding at 1.571 MHz through the cable, and its
+    harmonics at the receiver;
+  * the gradient supply: one battery for three channels, or one each;
+* the USB isolator's footprint (fitted only if the receiver needs it).
+
+## 11. The schematic so far (`kicad/NMR_v2_AFE`)
+
+`afe_v2_schematic.py`, built by `generate_kicad_v2.py afe`: 138 symbols, ERC 0 errors 0 warnings,
+the netlist as placed, and no sheet-layout findings.  Every pin number is read from KiCad's own
+library symbol for the part (`KI_SYM`), not typed in.
+
+| Sheet | Contents |
+|---|---|
+| 2 RP2354A | supplies with decoupling; core regulator (L_CORE); 12 MHz crystal; USB-C device (27 R, 5.1 k CC, VBUS sensed); BOOTSEL; SWD |
+| 3 Supplies | 12 V in, fuse, reverse P-FET, +12V_CTL; L78M05, AP2112K, MCP1700; MIC5205 at 5.29 V for the DAC alone (+5V3_DAC); the 12 V monitor |
+| 4 Set-points and gates | DAC80504; the 74LVC08 gating (SAFE = SCAN_ACTIVE and WDOG_OK; each EN and CLAMP AND SAFE; HTR_GATE = HTR_PWM and HTR_OK); 74LVC1G123 watchdog; current-monitor dividers to the ADC |
+| 5 Thermostat | ADS1220; holder and room NTC dividers; LM393 window; heater FET; 4-wire fan; J_GRAD_OUT (the probe's J_GRAD, straight through) |
+| 6 AD3 header | DIO8 to GRAD_TRIG, DIO9 to SCAN_ACTIVE (100 R, 10 k pull-downs); FAULT to DIO11 through a 74LVC1G125 on the AD3's 3.3 V |
+| 7 Test points | each controller-to-driver line on a pad |
+
+Until the RF sheets and the drivers are drawn:
+* the AD3 header's RF, T/R and -5 V pins, and J_GRAD_OUT's gradient pairs, are no-connects;
+* the controller-to-driver lines end on their test points, which stay for bring-up.
+
+The controller's rails are rail symbols in v1's NMR namespace.  This project's "NMR" library is
+`kicad/libraries/NMR_v2_AFE.kicad_sym`: v1's symbols plus these rails, written by v1's own writer.
+v1's own library is not changed.
+
+**GPIO map.**
+* GP0-2: the DAC (SDI, SCLK, CS).
+* GP3: VBUS_DET.
+* GP4-12: EN, CLAMP and DIR for Gz, Gx, Gy.  With the voltage-mode driver and W2 as its carrier
+  (section 5) the three DIR pins are free.  The schematic is not yet changed: sheet 6 still leaves
+  W2 a no-connect, and SAFE has no CARRIER_OK term yet.
+* GP13: GRAD_TRIG.  GP14: SCAN_ACTIVE.  GP15: WDOG_KICK.
+* GP16-19: SPI0 to the ADS1220 (RX, CS, SCK, TX).  GP20: its DRDY.
+* GP21: HTR_PWM.  GP22: FAN_PWM.  GP23: FAN_TACH.  GP24: FAULT.  GP25: HTR_OK read back.
+* GP26-28 (ADC0-2): the three current monitors.  GP29 (ADC3): the 12 V monitor.
+
+**Checked against the vendors' documents (2026-11-02).**  Sources: the RP2350 datasheet, Hardware
+design with RP2350, the Pico 2 datasheet, and TI SBAS871C (DAC80504).
+* RP2354A:
+  * identical to the RP2350A in pinout and package.  The six QSPI pads reach the in-package flash
+    and the package pins both, so the pins stay unconnected.  BOOTSEL still works by pulling
+    QSPI_SS low.  QSPI_IOVDD must be 3.3 V, as drawn (RP2350 datasheet 14.3, 14.9).
+  * every supply and system pin number on sheet 2 agrees with the QFN-60 pinout.
+  * the core regulator is 4.7 uF on VREG_VIN and on its output, 33 R / 4.7 uF on VREG_AVDD, and
+    3.3 uH (Hardware design with RP2350, 2.1).  The inductor is now the named part,
+    Abracon AOTA-B201610S3R3-101-T.  It is polarity-dotted, and the guide finds a reversed winding
+    upsets the regulator, so the layout must copy the Pico 2's orientation.
+  * the crystal circuit is the ABM8-272-T3 with 15 pF loads and 1 k in series.  The guide
+    recommends that crystal only; any other needs testing over temperature (section 4.1).
+* DAC80504 (SBAS871C):
+  * pin numbers 1-16 agree.
+  * GAIN to VIO is gain 2; RSTSEL low resets to zero scale; REFDIV low leaves 2.5 V undivided.
+  * LDAC may be tied low.  With the SYNC register at reset every channel is asynchronous and updates
+    on its own CS rising edge.
+  * the REF capacitor is 150 nF, the stated minimum.
+  * settling is 5 us; the headroom finding is in section 4.
+  * the thermal pad goes to ground.
+
+**Every IC's pins against its datasheet (2026-11-02).**  Each pin of each IC was compared with the
+netlist.  The netlist lists each pin's number, its name in the symbol and its net.  Agree:
+* ADS1220 (SBAS501D, TSSOP-16): all 16.  AIN2 and AIN3 are left floating, as its unused-input
+  section asks; CLK goes to ground for the internal oscillator.
+* 74LVC08 (SCAS283W, SOIC-14), 74LVC1G125 (SCES223U, SOT-23-5), 74LVC1G123 (SCES586E, VSSOP-8),
+  LM393 (SLCS005AH, SOIC-8).
+* AP2112K (SOT-23-5: IN, GND, EN, NC, OUT), MCP1700 (SOT-23: GND, OUT, IN), MIC5205YM5 (IN, GND,
+  EN, ADJ, OUT; EN may be tied to IN).
+* AO3400A and AO3407A (SOT-23: gate, source, drain).
+* ABM8-272-T3 (crystal on 1 and 3, ground on 2 and 4).
+
+Corrected by the check:
+* **MIC5205 divider, swapped.**  The two resistors were drawn the way round of a regulator whose
+  reference is to ground.  That would have made 1.62 V, not 5.29 V.  It is now 10.2 k from OUT
+  to ADJ and 33.2 k from ADJ to ground (section 4), with the output capacitor and the ADJ capacitor
+  its datasheet asks for.
+* **LM393 open-NTC threshold.**  3.0 V was above the input range; it is now 2.41 V (section 7).
+* **74LVC1G123 timing confirmed.**  TI's table gives 1.0-1.1 ms for 10 k and 0.1 uF, so 100 k and
+  100 nF time out in 10-11 ms.  The datasheet's curves run to 200 k.
+
+**Still to confirm:**
+* L78M05 (DPAK: 1 in, 2 and the tab ground, 3 out).  KiCad's symbol and footprint agree with that,
+  but ST's server timed out, so it is not checked against ST's own drawing.
+* The holder NTC's B value (CONFIRM in the schematic): the 45 C threshold assumes B 3435.  This
+  is a part to choose, since the probe's NTC is not yet a named part.
+* Each driver's current-sense scale: 0.5 V/A about GRAD_ZERO (section 6), so the 10 k / 20 k
+  dividers stay.  DAC channel D becomes GRAD_ZERO on the driver sheets.
+* The connectors (USB-C, Micro-Fit, headers) were not part of this check.

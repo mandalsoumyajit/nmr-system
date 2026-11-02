@@ -4,11 +4,11 @@
   "nmr_v2/gradient_stack"
  ],
  "bound": {
-  "source": "source"
+  "source": "source_r2"
  },
  "cell": "board_generator",
  "library": "nmr_v2",
- "note": "Run with KiCad's Python: generate_kicad_v2.py [main aux gx gy].  The windings' footprints come from results/gradient_copper.json (nmr_v2/gradient_stack).",
+ "note": "Run with KiCad's Python: generate_kicad_v2.py [main aux gx gy afe].  The windings' footprints come from results/gradient_copper.json (nmr_v2/gradient_stack).",
  "pending": [],
  "views": {
   "source": {
@@ -38,6 +38,43 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-02",
     "note": "the four v2 boards' schematics (generate_kicad_v2.py) and layouts (probe_v2_boards.py), on v1's generator, which they import and do not change; the probe-AFE interface sketch"
+   },
+   "type": "source"
+  },
+  "source_r2": {
+   "files": [
+    {
+     "bytes": 31667,
+     "commit": "fae1bd7 2026-11-02",
+     "md5": "a69f6d4c38300061f73c598620896a9f",
+     "origin": "generate_kicad_v2.py",
+     "path": "nmr_v2/board_generator/source_r2/generate_kicad_v2.py"
+    },
+    {
+     "bytes": 29838,
+     "commit": "c2f01d3 2026-11-02",
+     "md5": "6b801042985061652b79ad9f8d11c64c",
+     "origin": "probe_v2_boards.py",
+     "path": "nmr_v2/board_generator/source_r2/probe_v2_boards.py"
+    },
+    {
+     "bytes": 19099,
+     "commit": "c2f01d3 2026-11-02",
+     "md5": "7f7f0cb0f2857689a0b61110b064c393",
+     "origin": "probe_v2_interface_sketch.py",
+     "path": "nmr_v2/board_generator/source_r2/probe_v2_interface_sketch.py"
+    },
+    {
+     "bytes": 31290,
+     "commit": "76633e9 2026-11-02",
+     "md5": "8d3d646b0f94ddc3feb88695883c8de1",
+     "origin": "afe_v2_schematic.py",
+     "path": "nmr_v2/board_generator/source_r2/afe_v2_schematic.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02",
+    "note": "the four v2 boards' schematics (generate_kicad_v2.py) and layouts (probe_v2_boards.py), on v1's generator, which they import and do not change; the probe-AFE interface sketch; and the AFE v2's schematic so far (afe_v2_schematic.py: the controller block)"
    },
    "type": "source"
   }

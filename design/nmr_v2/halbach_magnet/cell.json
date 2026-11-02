@@ -1,7 +1,7 @@
 {
  "bom": [],
  "bound": {
-  "doc": "doc",
+  "doc": "doc_r2",
   "model": "model",
   "results": "results"
  },
@@ -23,6 +23,22 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-01",
     "note": "the design write-up (sections 1-10)"
+   },
+   "type": "doc"
+  },
+  "doc_r2": {
+   "files": [
+    {
+     "bytes": 55088,
+     "commit": "ac82c1b 2026-11-02",
+     "md5": "8fc446ab8bf7d5dfdc6853ccd6ca4c32",
+     "origin": "docs/Magnet_Rev4_Eight_Bar_Halbach.md",
+     "path": "nmr_v2/halbach_magnet/doc_r2/docs/Magnet_Rev4_Eight_Bar_Halbach.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02",
+    "note": "the design write-up, with the thermostat's hardware as adopted for the AFE v2"
    },
    "type": "doc"
   },

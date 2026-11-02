@@ -85,22 +85,28 @@ slot, and the four probe boards that carry it and the RF coil, laid out and chec
 
 | Cell | What | Views |
 |---|---|---|
-| `nmr_system` | the top, and what v2 does not have yet (`pending`) | doc |
-| `halbach_magnet` | the eight-bar ring and its models | model, results, doc |
+| `nmr_system` | the top, and what v2 does not have yet (`pending`); its write-ups include the AFE v2's controller and drivers | doc_r3 |
+| `halbach_magnet` | the eight-bar ring and its models | model, results, doc_r2 |
 | `magnet_holder` | the wire-EDM aluminium body and PA12 end plates (167 checks pass) | source, cad, drawing, checks |
 | `thermostat` | heaters, fan, NTC and loop, modelled | model, results |
-| `gradient_stack` | Gz, Gx, Gy on three boards: traces, board elements and links, the laid-out field (Gz 4.61, Gx 4.20, Gy 4.42 %) | model, results, doc |
+| `gradient_stack` | Gz, Gx, Gy on three boards: traces, board elements and links, the laid-out field (Gz 4.61, Gx 4.20, Gy 4.42 %) | model_r2, results_r2, doc_r3 |
 | `probe_main` | board 1 below the coil: the coil and match at 16.50 MHz, duplexer, bottom Gz, chokes, the AFE interface on its rear edge | kicad, checks, drawing |
 | `probe_aux` | board 1 above the coil: the top Gz, the stacking headers | kicad, checks, drawing |
 | `grad_x`, `grad_y` | boards 2x and 2y: the Gx and Gy windings | kicad, checks, drawing |
-| `board_generator` | `generate_kicad_v2.py`, `probe_v2_boards.py` (on v1's generator) and the interface sketch | source |
-| `kicad_libraries` | NMR_Custom (v1's bytes) and NMR_v2: the winding elements, the M2 slot, the v2 symbols | library |
+| `board_generator` | `generate_kicad_v2.py`, `probe_v2_boards.py` (on v1's generator), the interface sketch, and the AFE v2's schematic so far (`afe_v2_schematic.py`) | source_r2 |
+| `kicad_libraries` | NMR_Custom (v1's bytes), NMR_v2 (the winding elements, the M2 slot, the v2 symbols and the AFE v2's parts) and NMR_v2_AFE | library_r2 |
 | `firmware` | v1's, run at f0 = 16.50 MHz, but for its split sequences' timer (DigitalOut: v2's W2 is the gradient drivers' carrier) | firmware_r2, tools, checks_r2, results, doc |
 
 `gradient_stack` and `nmr_system` were re-filed on 2026-11-02 as new views (`model_r2`, `results_r2`,
-`doc_r2`), bound in place of the 2026-11-01 ones, which stay filed.
+`doc_r2`), bound in place of the 2026-11-01 ones, which stay filed.  Later the same day the AFE v2's
+work changed more of v2's files, so `halbach_magnet` (`doc_r2`), `gradient_stack` and `nmr_system`
+(`doc_r3`), `board_generator` (`source_r2`), `kicad_libraries` (`library_r2`) and `firmware`
+(`firmware_r2`, `checks_r2`) were re-filed again; every earlier view stays filed, unbound.  The one
+bound file behind its work file is v1's `nmr_ad3/prep.py`, on purpose: v1's firmware is kept as
+bench-tested.
 
 Pending in `nmr_v2/nmr_system`: the probe boards' fabrication and assembly packages; the AFE v2 (three
 gradient drivers, the heater switch and the NTC converter, its right edge mirroring the probe's
-interface); the base plate for v2; the thermostat's hardware and loop; and the firmware's gradient
-channels and pre-emphasis.
+interface: the controller is drawn and the drivers simulated, `docs/AFE_v2_Controller.md`); the base
+plate for v2; the thermostat's hardware and loop; and the firmware's gradient channels, pre-emphasis
+and W2 as the drivers' carrier.

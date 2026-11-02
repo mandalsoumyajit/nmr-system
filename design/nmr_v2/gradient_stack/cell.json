@@ -1,7 +1,7 @@
 {
  "bom": [],
  "bound": {
-  "doc": "doc_r2",
+  "doc": "doc_r3",
   "model": "model_r2",
   "results": "results_r2"
  },
@@ -39,6 +39,22 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-02",
     "note": "the gradient set's write-up, with the laid-out boards (section 8)"
+   },
+   "type": "doc"
+  },
+  "doc_r3": {
+   "files": [
+    {
+     "bytes": 24633,
+     "commit": "ae1a01d 2026-11-02",
+     "md5": "33004c9b7ce6d9e8684db3811c6ed931",
+     "origin": "docs/Gradient_Set_3D.md",
+     "path": "nmr_v2/gradient_stack/doc_r3/docs/Gradient_Set_3D.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02",
+    "note": "the gradient set's write-up, with the laid-out boards and the drivers as voltage sources (section 8)"
    },
    "type": "doc"
   },
