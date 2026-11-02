@@ -676,6 +676,11 @@ gradient adds, the heater gives back, so the magnet sees the same total power ev
 
 ### The hardware, through the AD3
 
+*Superseded in part (2026-11-02): the loop, the converter, the heater switch and the fan move to a
+controller on the AFE v2, powered on its own, so the thermostat runs between sessions too
+([AFE_v2_Controller.md](AFE_v2_Controller.md) section 7).  The heater, the fan and the sensor below
+are unchanged.*
+
 * **Heater.**  Two 30 x 50 mm polyimide film heaters, one on each x face, about 72 ohm each,
   wired in parallel from their own 12 V supply: 4 W at full power.
   * A free DIO line (DIO11) drives a logic-level MOSFET.
