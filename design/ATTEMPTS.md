@@ -43,6 +43,8 @@ the git history at the commit named.  Nothing below is in `design_store/`; the f
 | Front-end alternatives: minimal, ADGS5412, balanced-isolated | `model_minimal_frontend.py`, `model_adgs5412_frontend.py`, `model_balanced_isolated_frontend.py`; `docs/Minimal_RF_Frontend_Analysis.md` | analyses that chose v1's front end |
 | Coil candidates, Murata inductors, washer coils | `model_coil_candidates.py`, `analyze_murata_1400_inductors.py`, `verify_washer_b1_confinement.py`; their results | analyses that chose the 2929SQ and the gradient inductor |
 | A low-IF translator | `docs/Low_IF_Translator_Scope.md`, `simulate_low_if.py` | scoped, not built |
+| v2 probe boards with Gz's links routed element to element, and Gy's terminals at its lobes' far end | git `a779c8d` | the links made a current loop round the imaging region (Gz 10.88 %) and Gy's lead pair crossed it (7.84 %); fixed in `45a9659` and `1276776` |
+| v2 main probe board with the AFE connectors on both long edges (five screw terminals, the SMAs on the RF edge) | git `1276776`; `results/probe_v2_interface.png` panel (a) | nine cables of 32-81 mm span, each turning along the probe; the rear-edge window (`c2f01d3`) is filed |
 | LTspice studies of the transmitter, receiver and gradient driver | `ltspice_sim/`, `simulate_*.py` | analyses behind v1's boards |
 
 ## Firmware

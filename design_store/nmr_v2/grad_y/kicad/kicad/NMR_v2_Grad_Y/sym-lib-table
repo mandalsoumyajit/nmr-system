@@ -1,0 +1,5 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "NMR")(type "KiCad")(uri "${KIPRJMOD}/../libraries/NMR_Custom.kicad_sym")(options "")(descr "EECS 397 NMR symbols"))
+  (lib (name "NMR_v2")(type "KiCad")(uri "${KIPRJMOD}/../libraries/NMR_v2.kicad_sym")(options "")(descr "EECS 397 NMR v2 symbols"))
+)

@@ -1,0 +1,25 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-01T22:10:39",
+    "ignored_checks": [],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.6",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/6a8b5a33-f537-502c-8c5b-f2ea88f0553f",
+            "violations": []
+        },
+        {
+            "path": "/1_Gx_Winding/",
+            "uuid_path": "/6a8b5a33-f537-502c-8c5b-f2ea88f0553f/64d33d22-b728-5e83-a629-cab0e0f4622f",
+            "violations": []
+        }
+    ],
+    "source": "NMR_v2_Grad_X.kicad_sch"
+}

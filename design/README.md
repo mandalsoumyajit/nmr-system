@@ -78,8 +78,8 @@ design file is unchanged since.
 ### `nmr_v2`: the eight-bar redesign (designed, not built)
 
 Eight 1/4 x 1/4 x 2 in N45 bars on two radii in an aluminium holder (B0 387.5 mT, f0 16.50 MHz,
-1,657 ppm over the water), a thermostat, and a laminated 3-D gradient stack in the holder's
-plus-shaped slot.
+1,657 ppm over the water), a thermostat, a laminated 3-D gradient stack in the holder's plus-shaped
+slot, and the four probe boards that carry it and the RF coil, laid out and checked (2026-11-02).
 
 | Cell | What | Views |
 |---|---|---|
@@ -87,9 +87,18 @@ plus-shaped slot.
 | `halbach_magnet` | the eight-bar ring and its models | model, results, doc |
 | `magnet_holder` | the wire-EDM aluminium body and PA12 end plates (167 checks pass) | source, cad, drawing, checks |
 | `thermostat` | heaters, fan, NTC and loop, modelled | model, results |
-| `gradient_stack` | Gz, Gx, Gy on three boards, cut into traces, design-rule checked | model, results, doc |
+| `gradient_stack` | Gz, Gx, Gy on three boards: traces, board elements and links, the laid-out field (Gz 4.61, Gx 4.20, Gy 4.42 %) | model, results, doc |
+| `probe_main` | board 1 below the coil: the coil and match at 16.50 MHz, duplexer, bottom Gz, chokes, the AFE interface on its rear edge | kicad, checks, drawing |
+| `probe_aux` | board 1 above the coil: the top Gz, the stacking headers | kicad, checks, drawing |
+| `grad_x`, `grad_y` | boards 2x and 2y: the Gx and Gy windings | kicad, checks, drawing |
+| `board_generator` | `generate_kicad_v2.py`, `probe_v2_boards.py` (on v1's generator) and the interface sketch | source |
+| `kicad_libraries` | NMR_Custom (v1's bytes) and NMR_v2: the winding elements, the M2 slot, the v2 symbols | library |
 | `firmware` | v1's, the same bytes, run at f0 = 16.50 MHz | firmware, tools, checks, results, doc |
 
-Pending in `nmr_v2/nmr_system`: the RF coil board and the match at 16.50 MHz, the gradient stack as
-KiCad projects, three gradient drivers, the base plate's inserts for the v2 feet, the thermostat's
-hardware and loop, and the firmware's gradient channels and pre-emphasis.
+`gradient_stack` and `nmr_system` were re-filed on 2026-11-02 as new views (`model_r2`, `results_r2`,
+`doc_r2`), bound in place of the 2026-11-01 ones, which stay filed.
+
+Pending in `nmr_v2/nmr_system`: the probe boards' fabrication and assembly packages; the AFE v2 (three
+gradient drivers, the heater switch and the NTC converter, its right edge mirroring the probe's
+interface); the base plate for v2; the thermostat's hardware and loop; and the firmware's gradient
+channels and pre-emphasis.

@@ -1,0 +1,156 @@
+{
+ "bom": [
+  "nmr_v2/board_generator",
+  "nmr_v2/kicad_libraries"
+ ],
+ "bound": {
+  "checks": "checks",
+  "drawing": "drawing",
+  "kicad": "kicad"
+ },
+ "cell": "grad_x",
+ "library": "nmr_v2",
+ "note": "Board 2x (2 layers, 0.2 mm): the Gx winding and its two pins; one design above and below the coil.",
+ "pending": [],
+ "views": {
+  "checks": {
+   "files": [
+    {
+     "bytes": 316,
+     "commit": "a779c8d 2026-11-01",
+     "md5": "9494d2bac85b63be0956333d20a26336",
+     "origin": "kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.pcb_check.json",
+     "path": "nmr_v2/grad_x/checks/kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.pcb_check.json"
+    },
+    {
+     "bytes": 100,
+     "commit": "11103cf 2026-11-01",
+     "md5": "d26aa8297b9d5b81293ddedf9f138279",
+     "origin": "kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.sch_check.json",
+     "path": "nmr_v2/grad_x/checks/kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.sch_check.json"
+    },
+    {
+     "bytes": 393,
+     "commit": "1276776 2026-11-01",
+     "md5": "e252c73741032072325135f51af2942c",
+     "origin": "kicad/NMR_v2_Grad_X/NMR_v2_Grad_X_drc.json",
+     "path": "nmr_v2/grad_x/checks/kicad/NMR_v2_Grad_X/NMR_v2_Grad_X_drc.json"
+    },
+    {
+     "bytes": 668,
+     "commit": "1276776 2026-11-01",
+     "md5": "be7bc80197f1a206f8a5405a60bc05a8",
+     "origin": "kicad/NMR_v2_Grad_X/NMR_v2_Grad_X_erc.json",
+     "path": "nmr_v2/grad_x/checks/kicad/NMR_v2_Grad_X/NMR_v2_Grad_X_erc.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02",
+    "note": "ERC, DRC with schematic parity, the schematic-layout check and their counts (.sch_check.json, .pcb_check.json)"
+   },
+   "type": "checks"
+  },
+  "drawing": {
+   "files": [
+    {
+     "bytes": 235735,
+     "commit": "1276776 2026-11-01",
+     "md5": "a1fa601008f79d40ac265c22178105bf",
+     "origin": "kicad/NMR_v2_Grad_X/NMR_v2_Grad_X-1_Gx_Winding.svg",
+     "path": "nmr_v2/grad_x/drawing/kicad/NMR_v2_Grad_X/NMR_v2_Grad_X-1_Gx_Winding.svg"
+    },
+    {
+     "bytes": 166010,
+     "commit": "1276776 2026-11-01",
+     "md5": "aed6b947070ea49ef07b523804a08473",
+     "origin": "kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.svg",
+     "path": "nmr_v2/grad_x/drawing/kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.svg"
+    },
+    {
+     "bytes": 47932,
+     "commit": "1276776 2026-11-01",
+     "md5": "ce950e4356a725bc8d848b86c7dc5492",
+     "origin": "kicad/NMR_v2_Grad_X/NMR_v2_Grad_X_pcb.pdf",
+     "path": "nmr_v2/grad_x/drawing/kicad/NMR_v2_Grad_X/NMR_v2_Grad_X_pcb.pdf"
+    },
+    {
+     "bytes": 172265,
+     "commit": "1276776 2026-11-01",
+     "md5": "0b9ea43d19058da2745eb93a5d79adef",
+     "origin": "kicad/NMR_v2_Grad_X/NMR_v2_Grad_X_pcb.svg",
+     "path": "nmr_v2/grad_x/drawing/kicad/NMR_v2_Grad_X/NMR_v2_Grad_X_pcb.svg"
+    },
+    {
+     "bytes": 96926,
+     "commit": "1276776 2026-11-01",
+     "md5": "68a7dd3606dc98d177a0a0c1e402ebdd",
+     "origin": "kicad/NMR_v2_Grad_X/NMR_v2_Grad_X_schematic.pdf",
+     "path": "nmr_v2/grad_x/drawing/kicad/NMR_v2_Grad_X/NMR_v2_Grad_X_schematic.pdf"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02",
+    "note": "schematic and layout plots"
+   },
+   "type": "drawing"
+  },
+  "kicad": {
+   "files": [
+    {
+     "bytes": 214,
+     "commit": "a779c8d 2026-11-01",
+     "md5": "110655a1c14aca2508eaf66c4255b901",
+     "origin": "kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.kicad_dru",
+     "path": "nmr_v2/grad_x/kicad/kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.kicad_dru"
+    },
+    {
+     "bytes": 472719,
+     "commit": "1276776 2026-11-01",
+     "md5": "6476332ae34addac9c4b05922f59bd55",
+     "origin": "kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.kicad_pcb",
+     "path": "nmr_v2/grad_x/kicad/kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.kicad_pcb"
+    },
+    {
+     "bytes": 11240,
+     "commit": "385f099 2026-11-01",
+     "md5": "c5994a22608d5d6d1147af29661c8594",
+     "origin": "kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.kicad_pro",
+     "path": "nmr_v2/grad_x/kicad/kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.kicad_pro"
+    },
+    {
+     "bytes": 2408,
+     "commit": "11103cf 2026-11-01",
+     "md5": "e39f929cd7e8e112eb869e11d67b1320",
+     "origin": "kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.kicad_sch",
+     "path": "nmr_v2/grad_x/kicad/kicad/NMR_v2_Grad_X/NMR_v2_Grad_X.kicad_sch"
+    },
+    {
+     "bytes": 355,
+     "commit": "11103cf 2026-11-01",
+     "md5": "db1305eb58ae9a93f5356c3c0240b8ee",
+     "origin": "kicad/NMR_v2_Grad_X/fp-lib-table",
+     "path": "nmr_v2/grad_x/kicad/kicad/NMR_v2_Grad_X/fp-lib-table"
+    },
+    {
+     "bytes": 7290,
+     "commit": "385f099 2026-11-01",
+     "md5": "7206216736d97fa0b1cef6454368972c",
+     "origin": "kicad/NMR_v2_Grad_X/grad_x_winding.kicad_sch",
+     "path": "nmr_v2/grad_x/kicad/kicad/NMR_v2_Grad_X/grad_x_winding.kicad_sch"
+    },
+    {
+     "bytes": 293,
+     "commit": "11103cf 2026-11-01",
+     "md5": "a06d362f6382957e4688343cf865a451",
+     "origin": "kicad/NMR_v2_Grad_X/sym-lib-table",
+     "path": "nmr_v2/grad_x/kicad/kicad/NMR_v2_Grad_X/sym-lib-table"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02",
+    "note": "the KiCad project as generated by generate_kicad_v2.py (nmr_v2/board_generator); fp-lib-table points at kicad/libraries by absolute path (nmr_v2/kicad_libraries)"
+   },
+   "type": "kicad"
+  }
+ }
+}

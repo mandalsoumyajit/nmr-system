@@ -1,0 +1,45 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-02T06:49:40",
+    "ignored_checks": [],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.6",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/2764fc9e-4e8d-562f-9083-0754b44aee5d",
+            "violations": []
+        },
+        {
+            "path": "/1_RF_Probe_And_Balanced_100Ohm_Match/",
+            "uuid_path": "/2764fc9e-4e8d-562f-9083-0754b44aee5d/1268dae5-7222-58c1-bdbd-35e1833f7139",
+            "violations": []
+        },
+        {
+            "path": "/2_ADGS5412_Duplexer_And_PWB2010L_Baluns/",
+            "uuid_path": "/2764fc9e-4e8d-562f-9083-0754b44aee5d/d4635ce2-2cd6-5ccc-b476-7f2eedadd946",
+            "violations": []
+        },
+        {
+            "path": "/3_Three_Gradient_Channels_And_RF_Ferrites/",
+            "uuid_path": "/2764fc9e-4e8d-562f-9083-0754b44aee5d/7ae2383c-10e1-53cc-aba2-77ef7466e41a",
+            "violations": []
+        },
+        {
+            "path": "/4_Thermostat_Heater_And_NTC/",
+            "uuid_path": "/2764fc9e-4e8d-562f-9083-0754b44aee5d/89bb7063-a5ae-5fc9-9f34-96fbb9f07fd7",
+            "violations": []
+        },
+        {
+            "path": "/5_Gz_Winding_Elements/",
+            "uuid_path": "/2764fc9e-4e8d-562f-9083-0754b44aee5d/5bd8b672-fe5a-53be-90c4-b8bb00db61e4",
+            "violations": []
+        }
+    ],
+    "source": "NMR_v2_Probe_Main.kicad_sch"
+}

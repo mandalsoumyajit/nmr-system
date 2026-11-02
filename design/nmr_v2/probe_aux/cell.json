@@ -1,0 +1,170 @@
+{
+ "bom": [
+  "nmr_v2/board_generator",
+  "nmr_v2/kicad_libraries"
+ ],
+ "bound": {
+  "checks": "checks",
+  "drawing": "drawing",
+  "kicad": "kicad"
+ },
+ "cell": "probe_aux",
+ "library": "nmr_v2",
+ "note": "Board 1 above the coil, mounted turned over: the top Gz winding, the three stacking headers, the pins to the Gx and Gy boards above.",
+ "pending": [],
+ "views": {
+  "checks": {
+   "files": [
+    {
+     "bytes": 316,
+     "commit": "a779c8d 2026-11-01",
+     "md5": "9494d2bac85b63be0956333d20a26336",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.pcb_check.json",
+     "path": "nmr_v2/probe_aux/checks/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.pcb_check.json"
+    },
+    {
+     "bytes": 101,
+     "commit": "385f099 2026-11-01",
+     "md5": "1fdd0881ab844593f92d678e3186b14b",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.sch_check.json",
+     "path": "nmr_v2/probe_aux/checks/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.sch_check.json"
+    },
+    {
+     "bytes": 396,
+     "commit": "1276776 2026-11-01",
+     "md5": "93d77cd81f000a67180295822bdbe95e",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux_drc.json",
+     "path": "nmr_v2/probe_aux/checks/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux_drc.json"
+    },
+    {
+     "bytes": 894,
+     "commit": "1276776 2026-11-01",
+     "md5": "0a9f9099cf753f752340419156150cc9",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux_erc.json",
+     "path": "nmr_v2/probe_aux/checks/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux_erc.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02",
+    "note": "ERC, DRC with schematic parity, the schematic-layout check and their counts (.sch_check.json, .pcb_check.json)"
+   },
+   "type": "checks"
+  },
+  "drawing": {
+   "files": [
+    {
+     "bytes": 368286,
+     "commit": "1276776 2026-11-01",
+     "md5": "33e4a7b127c1e3fcaa9b939965753986",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux-1_Top_Windings_And_Stacking_Headers.svg",
+     "path": "nmr_v2/probe_aux/drawing/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux-1_Top_Windings_And_Stacking_Headers.svg"
+    },
+    {
+     "bytes": 346876,
+     "commit": "1276776 2026-11-01",
+     "md5": "49576e48e2632b1d08955bef4418d98c",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux-2_Gz_Winding_Elements.svg",
+     "path": "nmr_v2/probe_aux/drawing/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux-2_Gz_Winding_Elements.svg"
+    },
+    {
+     "bytes": 262505,
+     "commit": "1276776 2026-11-01",
+     "md5": "957754ef1e5c8b4a4b9d3a532eae9e8a",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.svg",
+     "path": "nmr_v2/probe_aux/drawing/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.svg"
+    },
+    {
+     "bytes": 93382,
+     "commit": "1276776 2026-11-01",
+     "md5": "e833400d7860e0699c5fdfdaccf550ef",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux_pcb.pdf",
+     "path": "nmr_v2/probe_aux/drawing/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux_pcb.pdf"
+    },
+    {
+     "bytes": 276094,
+     "commit": "1276776 2026-11-01",
+     "md5": "fe9f0eaa7fad52be99be0ab7b61b5ed7",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux_pcb.svg",
+     "path": "nmr_v2/probe_aux/drawing/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux_pcb.svg"
+    },
+    {
+     "bytes": 183585,
+     "commit": "1276776 2026-11-01",
+     "md5": "936217de2a74615ddaa90f1af8dade88",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux_schematic.pdf",
+     "path": "nmr_v2/probe_aux/drawing/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux_schematic.pdf"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02",
+    "note": "schematic and layout plots"
+   },
+   "type": "drawing"
+  },
+  "kicad": {
+   "files": [
+    {
+     "bytes": 214,
+     "commit": "a779c8d 2026-11-01",
+     "md5": "110655a1c14aca2508eaf66c4255b901",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.kicad_dru",
+     "path": "nmr_v2/probe_aux/kicad/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.kicad_dru"
+    },
+    {
+     "bytes": 749748,
+     "commit": "1276776 2026-11-01",
+     "md5": "2cbd8144ef98e5c420c13c24470a421c",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.kicad_pcb",
+     "path": "nmr_v2/probe_aux/kicad/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.kicad_pcb"
+    },
+    {
+     "bytes": 11243,
+     "commit": "385f099 2026-11-01",
+     "md5": "73b82b64e8deecf09846bee3d7e6ae64",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.kicad_pro",
+     "path": "nmr_v2/probe_aux/kicad/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.kicad_pro"
+    },
+    {
+     "bytes": 3452,
+     "commit": "385f099 2026-11-01",
+     "md5": "fb6fc25fe45fddf4fe2f709616c28650",
+     "origin": "kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.kicad_sch",
+     "path": "nmr_v2/probe_aux/kicad/kicad/NMR_v2_Probe_Aux/NMR_v2_Probe_Aux.kicad_sch"
+    },
+    {
+     "bytes": 15543,
+     "commit": "385f099 2026-11-01",
+     "md5": "f2207992e14480aa9bac37d49234aa7c",
+     "origin": "kicad/NMR_v2_Probe_Aux/aux_gradients.kicad_sch",
+     "path": "nmr_v2/probe_aux/kicad/kicad/NMR_v2_Probe_Aux/aux_gradients.kicad_sch"
+    },
+    {
+     "bytes": 25146,
+     "commit": "385f099 2026-11-01",
+     "md5": "8471ce7ee5b66bafa19a6d2a2a74eb02",
+     "origin": "kicad/NMR_v2_Probe_Aux/aux_gz_winding.kicad_sch",
+     "path": "nmr_v2/probe_aux/kicad/kicad/NMR_v2_Probe_Aux/aux_gz_winding.kicad_sch"
+    },
+    {
+     "bytes": 355,
+     "commit": "11103cf 2026-11-01",
+     "md5": "db1305eb58ae9a93f5356c3c0240b8ee",
+     "origin": "kicad/NMR_v2_Probe_Aux/fp-lib-table",
+     "path": "nmr_v2/probe_aux/kicad/kicad/NMR_v2_Probe_Aux/fp-lib-table"
+    },
+    {
+     "bytes": 293,
+     "commit": "11103cf 2026-11-01",
+     "md5": "a06d362f6382957e4688343cf865a451",
+     "origin": "kicad/NMR_v2_Probe_Aux/sym-lib-table",
+     "path": "nmr_v2/probe_aux/kicad/kicad/NMR_v2_Probe_Aux/sym-lib-table"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02",
+    "note": "the KiCad project as generated by generate_kicad_v2.py (nmr_v2/board_generator); fp-lib-table points at kicad/libraries by absolute path (nmr_v2/kicad_libraries)"
+   },
+   "type": "kicad"
+  }
+ }
+}

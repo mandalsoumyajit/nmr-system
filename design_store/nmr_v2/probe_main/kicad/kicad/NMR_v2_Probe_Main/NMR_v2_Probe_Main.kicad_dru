@@ -1,0 +1,7 @@
+(version 1)
+(rule "fine pitch U1"
+  (condition "A.intersectsArea('ESC_U1') && B.intersectsArea('ESC_U1')")
+  (constraint clearance (min 0.15mm)))
+(rule "windings and their leads"
+  (condition "(A.memberOfFootprint('L_G*') || A.hasNetclass('WIND')) && (B.memberOfFootprint('L_G*') || B.hasNetclass('WIND'))")
+  (constraint clearance (min 0.127mm)))
