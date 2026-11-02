@@ -47,6 +47,7 @@ import tempfile
 
 os.environ["NMR_SCH_ONLY"] = "1"                     # v1's builders stop before any board
 import generate_kicad_projects as gk  # noqa: E402
+import afe_v2_schematic as afe  # noqa: E402
 
 G = gk.G
 F0_MHZ = 16.50
@@ -79,6 +80,7 @@ def add_v2_symbols() -> None:
                  "pins": [(p, f"P{p}", 10.16, (4.5 - i) * 5.08, 180, "passive") for i, p in enumerate(order)],
                  "box_h": 50.8})
     gk.MASTER_SYMBOLS["NMR_v2:Conn_10Pin_R"] = conn
+    afe.add_symbols()                                  # the AFE v2's controller parts and rails
 
 
 def write_v2_library() -> pathlib.Path:
@@ -138,8 +140,11 @@ RULES = dict(pj.DESIGN_RULES, min_clearance=0.127)
 FINE_PITCH = {"NMR_v2_Probe_Main": ["U1"]}
 
 
-def tables(proj_dir: pathlib.Path, proj_name: str) -> None:
-    pj.write_project(proj_dir, proj_name, gk.LIB_DIR / "NMR_Custom.kicad_sym", gk.FP_LIB_DIR, NETCLASSES, PATTERNS, RULES)
+def tables(proj_dir: pathlib.Path, proj_name: str, nmr_lib: pathlib.Path | None = None) -> None:
+    """``nmr_lib``: the file the project's "NMR" symbols come from (v1's NMR_Custom unless the project
+    needs rails v1 does not have: afe_v2_schematic.AFE_LIB)."""
+    pj.write_project(proj_dir, proj_name, nmr_lib or gk.LIB_DIR / "NMR_Custom.kicad_sym", gk.FP_LIB_DIR, NETCLASSES,
+                     PATTERNS, RULES)
     pj.write_dru(proj_dir, proj_name, FINE_PITCH.get(proj_name, []))
     # a winding's copper has no net (net-tie graphics) and its centre pad KiCad's unconnected net, both
     # in the Default class: between the windings and their leads the WIND class's 5 mil holds
@@ -157,10 +162,10 @@ def tables(proj_dir: pathlib.Path, proj_name: str) -> None:
             t.write_text(text.rstrip().rstrip(")") + entry + ")\n", encoding="utf-8")
 
 
-def new_project(name: str):
+def new_project(name: str, nmr_lib: pathlib.Path | None = None):
     d = gk.KICAD_ROOT / name
     d.mkdir(parents=True, exist_ok=True)
-    tables(d, name)
+    tables(d, name, nmr_lib)
     return d, gk.det_uuid(f"{name}_root")
 
 
@@ -463,24 +468,26 @@ def layout(p: dict) -> dict:
 
 
 def main() -> None:
-    """python generate_kicad_v2.py [main aux gx gy] [--sch]: the named projects (default all); --sch
-    stops at the schematics."""
+    """python generate_kicad_v2.py [main aux gx gy afe] [--sch]: the named projects (default all); --sch
+    stops at the schematics.  The AFE (afe_v2_schematic.py) has no layout yet."""
     import sys
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     sch_only = "--sch" in sys.argv
     gk.SCH_REV, gk.SCH_DATE = REV, DATE
     add_v2_symbols()
     write_v2_library()
+    afe.write_library()
     write_slot_footprint()
     bad = 0
-    builders = {"main": build_main, "aux": build_aux, "gx": lambda: build_grad("X"), "gy": lambda: build_grad("Y")}
+    builders = {"main": build_main, "aux": build_aux, "gx": lambda: build_grad("X"), "gy": lambda: build_grad("Y"),
+                "afe": lambda: afe.build(new_project, sheet, finish)}
     for key, build in builders.items():
         if args and key not in args:
             continue
         p = build()
         r = check(p)
         bad += r["erc_errors"] + r["erc_warnings"] + r["sch_layout"] + r["ignored_erc_checks"]
-        if not sch_only:
+        if not sch_only and key != "afe":
             r = layout(p)
             bad += r["drc_errors"] + r["drc_warnings"] + r["unconnected"] + r["parity"]
     print("v2 projects: " + ("clean" if not bad else f"{bad} problems"))

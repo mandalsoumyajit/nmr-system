@@ -1,0 +1,50 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-02T08:43:09",
+    "ignored_checks": [],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.6",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3",
+            "violations": []
+        },
+        {
+            "path": "/1_Controller_RP2354A/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/a75f95fd-1572-5d87-8d93-e7d4ad511ccb",
+            "violations": []
+        },
+        {
+            "path": "/2_Controller_Supplies/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/1a7ed594-3386-5ce3-bf54-505227de95b6",
+            "violations": []
+        },
+        {
+            "path": "/3_Gradient_Setpoints_And_Gates/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/27ecf9b7-4a66-5e2b-b738-de37c5123a11",
+            "violations": []
+        },
+        {
+            "path": "/4_Thermostat/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/b89d6394-df31-5b0b-a360-6ae468960e8c",
+            "violations": []
+        },
+        {
+            "path": "/5_AD3_Controller_Lines/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/362dd830-4857-5a44-a1a3-886f1b1d478f",
+            "violations": []
+        },
+        {
+            "path": "/6_Controller_Test_Points/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/36f71ea9-4c92-5f07-807d-f9855ff65c2c",
+            "violations": []
+        }
+    ],
+    "source": "NMR_v2_AFE.kicad_sch"
+}

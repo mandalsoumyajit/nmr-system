@@ -1,7 +1,9 @@
 # AFE v2: a controller for the three gradients and the thermostat
 
-**Status:** proposal, 2026-11-02.  Nothing here is drawn yet.  It settles the AFE v2's split between
-the Analog Discovery 3 and a small dual-core microcontroller on the board, before its schematic.
+**Status:** proposal, 2026-11-02.  It settles the AFE v2's split between the Analog Discovery 3 and a
+small dual-core microcontroller on the board.  The controller block is drawn (section 11): six sheets
+of `kicad/NMR_v2_AFE` (`afe_v2_schematic.py`), ERC clean, with the values still to check against the
+vendors' documents listed there.
 
 The v2 system needs three gradient channels (`docs/Gradient_Set_3D.md`) and a thermostat
 (`docs/Magnet_Rev4_Eight_Bar_Halbach.md` section 13).  v1 drove its one gradient from the AD3: W2
@@ -65,26 +67,26 @@ gradient segment, by construction rather than by careful interrupt priorities.
   * PIO for the gate lines;
   * the USB bootloader;
   * 16 bits instead of 12, and a 0-5 V output that fits v1's set-point divider unchanged (section 4).
-* **On the board or as a module.**  Two ways:
-  * The chip on the AFE v2 with the Pico 2's reference circuit (QSPI flash, 12 MHz crystal, BOOTSEL
-    button, SWD pads, USB): JLCPCB assembles it with the rest.  The RP2354A, with its flash in the
-    package, would save a part.
-  * A Pico 2 module soldered down by its castellations: a proven board, but hand-soldered.
-
-  JLCPCB stock of each is still to check.
+* **On the board: the RP2354A** (decided 2026-11-02).  It is the RP2350A with 2 MB of flash in the
+  package, so no external flash.  It sits on the AFE v2 with the Pico 2's support circuit (12 MHz
+  crystal, BOOTSEL button, SWD header, USB-C), and JLCPCB assembles it with the rest.  The other
+  option was a Pico 2 module soldered by its castellations; it was not chosen.  JLCPCB stock is still
+  to check.
 
 ## 4. The set-point DAC
 
-One 8-channel 16-bit SPI DAC with an internal reference and a simultaneous-update (LDAC) input:
-TI `DAC80508` or ADI `AD5676R` (datasheet figures to confirm before the schematic).  Three channels
-are the gradient set-points; five are spare.
+TI's `DAC80504`: four 16-bit channels, a 2.5 V internal reference and SPI.  It is the 4-channel part
+of the `DAC80508` family, and KiCad carries it.  Three channels are the gradient set-points; the
+fourth is a spare on a test point.  Its LDAC is tied low, so each channel updates at the end of its
+own frame.  The three channels then change 0.48 us apart.  That skew is far below the 37 us ramp, so
+the simultaneous update the first draft wanted is not needed.
 
 * **Scale.**  2.5 V reference with gain 2 on a 5 V supply: 0-5 V out.  v1's set-point input takes
   0-5 V at 0.90 A/V and is capped at 4.49 A by its divider.  So the DAC drives each channel's divider
   unchanged, and the hardware cap stays.  One step is 69 uA at full scale (16 bits), against the
   loop's 18 mA hysteresis band.
-* **Rate.**  A 24-bit frame at 50 MHz takes 0.48 us.  Three frames and an LDAC update all three
-  channels together about every 1.6 us.  The DAC settles in about 5 us (to confirm).  Both are well
+* **Rate.**  A 24-bit frame at 50 MHz takes 0.48 us.  The three frames update all three channels
+  about every 1.5 us.  The DAC settles in about 5 us (to confirm).  Both are well
   inside the coil current's own slew: 12 V across 100 uH is 0.12 A/us, about 37 us from zero to
   4.49 A.  The set-point therefore leads the current; it never limits it.
 * **Pre-emphasis.**  The host computes each gradient's correction (a sum of exponentials identified
@@ -131,10 +133,11 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
 
 ## 7. Thermostat
 
-* **Sensor.**  The 10 k NTC in the holder's sensor hole, read ratiometrically by an `ADS1220`
-  (24 bits, about 0.5 mK per 1 s reading) on the controller's second SPI.  Its second input pair can
-  read a room NTC on the AFE.  That is optional, but the room is the larger disturbance (1.1-2.3 kHz,
-  magnet doc section 13), and a room reading would allow it to be fed forward too.
+* **Sensors.**  The 10 k NTC in the holder's sensor hole, read ratiometrically by an `ADS1220`
+  (24 bits, about 0.5 mK per 1 s reading) on the controller's second SPI.  The ADS1220's second input
+  reads a room NTC on the AFE (adopted 2026-11-02).  The room is the larger disturbance (1.1-2.3 kHz,
+  magnet doc section 13), and a room reading allows it to be fed forward too.  Both NTCs sit in 10 k,
+  0.1 % dividers from +3V3_A, which is also the converter's reference.
 * **Heater.**  The two films in parallel, 12 V, 4 W, switched by a logic-level MOSFET.  The heater is
   time-proportioned over about 10 s.  Its edges move only while SCAN_ACTIVE is low, so no switching
   edge lands in an acquisition.  If SCAN_ACTIVE stays high past a limit (provisionally 30 s), the
@@ -143,9 +146,17 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
   set point and the slow f0 trim (the WP6 tracker, once a minute).  The MPC option (option B) can
   run in the host and send a heater power instead.
 * **Fan.**  PWM at a fixed speed, with its tachometer read: a stopped fan is an alarm.
-* **Hardware heater cut-off, independent of the firmware.**  A second NTC on the holder feeds a
-  comparator that removes the MOSFET's gate drive above a fixed temperature.  No bimetal cut-off:
-  their discs are nickel-iron, and this one would sit on the magnet.
+* **Hardware heater cut-off, independent of the firmware.**  An `LM393` window comparator on the
+  holder NTC's own divider releases HTR_OK only while the holder is below 45 C and the NTC is present.
+  HTR_OK is ANDed with the controller's heater PWM, and the firmware reads it back.  One window covers
+  the failures:
+  * an NTC that has come loose or been unplugged reads as cold, and the open threshold catches it;
+  * a short reads as hot, and the hot threshold catches it.
+
+  So J_GRAD needs no second pair.  1 M from HTR_OK to the hot threshold gives about 0.4 K of
+  hysteresis.  The comparator's input current shifts the converter's reading by under 0.1 K, and the
+  f0 trim takes that out.  No bimetal cut-off: their discs are nickel-iron, and this one would sit on
+  the magnet.
 * **It runs without the host.**  The controller and the heater are powered from the heater's 12 V
   supply, not from the AD3's V+, which the software switches off at close.  So the magnet stays at
   its set point between sessions.
@@ -161,9 +172,15 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
 | EN, IDLE_CLAMP, DIR, x3 | controller -> each driver | the bridge gates, as DIO8/9 were, plus the direction |
 | SET, x3 | DAC -> each driver's divider | the current set-point, 0-5 V for 0-4.49 A |
 
-* **Power.**  The controller domain takes 5 V from a buck on the heater's 12 V supply, which is always
-  on.  The heater and the fan run from the same supply.  The RP2350 makes its 3.3 V on its own
-  regulator.
+* **Power.**  The controller domain runs from the heater's 12 V supply, which is always on, through a
+  fuse and a reverse-polarity P-FET (+12V_CTL).  The heater and the fan run from the same supply.  The
+  regulators are linear, so nothing switches near the receiver; the load is about 60 mA, so 0.4 W:
+  * an `L78M05` for +5V_CTL (the DAC's VDD, the comparator);
+  * an `AP2112K` for +3V3_CTL (the RP2354A, the logic);
+  * an `MCP1700` for +3V3_A (the ADS1220 and the NTC dividers).
+
+  The RP2354A makes its 1.1 V core on its own switching regulator, through an external inductor.
+  USB is sensed only (VBUS_DET), never a supply, so firmware updates need the 12 V supply on.
 * **The AD3 lines.**  Pull-downs hold them low on the controller's side, so an unpowered or closed
   AD3 reads as "no scan".  A line driven back to the AD3 goes through an Ioff buffer powered from the
   AD3's V+, so a powered controller never back-feeds an unpowered AD3.
@@ -188,8 +205,52 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
 
 ## 10. Open
 
-* the DAC part (`DAC80508` or `AD5676R`) and its settling, from the datasheets;
-* the RP2350A or RP2354A on the board, or a Pico 2 module, and JLCPCB stock;
+* the values marked CONFIRM (section 11), against the vendors' documents;
+* JLCPCB stock of every new part;
 * the bipolar driver logic (the second half-bridge's high side) and its re-simulation;
-* the room NTC and the FAULT line (optional);
 * the USB isolator's footprint (fitted only if the receiver needs it).
+
+## 11. The schematic so far (`kicad/NMR_v2_AFE`)
+
+`afe_v2_schematic.py`, built by `generate_kicad_v2.py afe`: 133 symbols, ERC 0 errors 0 warnings,
+the netlist as placed, and no sheet-layout findings.  Every pin number is read from KiCad's own
+library symbol for the part (`KI_SYM`), not typed in.
+
+| Sheet | Contents |
+|---|---|
+| 2 RP2354A | supplies with decoupling; core regulator (L_CORE); 12 MHz crystal; USB-C device (27 R, 5.1 k CC, VBUS sensed); BOOTSEL; SWD |
+| 3 Supplies | 12 V in, fuse, reverse P-FET, +12V_CTL; L78M05, AP2112K, MCP1700; the 12 V monitor |
+| 4 Set-points and gates | DAC80504; the 74LVC08 gating (SAFE = SCAN_ACTIVE and WDOG_OK; each EN and CLAMP AND SAFE; HTR_GATE = HTR_PWM and HTR_OK); 74LVC1G123 watchdog; current-monitor dividers to the ADC |
+| 5 Thermostat | ADS1220; holder and room NTC dividers; LM393 window; heater FET; 4-wire fan; J_GRAD_OUT (the probe's J_GRAD, straight through) |
+| 6 AD3 header | DIO8 to GRAD_TRIG, DIO9 to SCAN_ACTIVE (100 R, 10 k pull-downs); FAULT to DIO11 through a 74LVC1G125 on the AD3's 3.3 V |
+| 7 Test points | each controller-to-driver line on a pad |
+
+Until the RF sheets and the drivers are drawn:
+* the AD3 header's RF, T/R and -5 V pins, and J_GRAD_OUT's gradient pairs, are no-connects;
+* the controller-to-driver lines end on their test points, which stay for bring-up.
+
+The controller's rails are rail symbols in v1's NMR namespace.  This project's "NMR" library is
+`kicad/libraries/NMR_v2_AFE.kicad_sym`: v1's symbols plus these rails, written by v1's own writer.
+v1's own library is not changed.
+
+**GPIO map.**
+* GP0-2: the DAC (SDI, SCLK, CS).
+* GP3: VBUS_DET.
+* GP4-12: EN, CLAMP and DIR for Gz, Gx, Gy.
+* GP13: GRAD_TRIG.  GP14: SCAN_ACTIVE.  GP15: WDOG_KICK.
+* GP16-19: SPI0 to the ADS1220 (RX, CS, SCK, TX).  GP20: its DRDY.
+* GP21: HTR_PWM.  GP22: FAN_PWM.  GP23: FAN_TACH.  GP24: FAULT.  GP25: HTR_OK read back.
+* GP26-28 (ADC0-2): the three current monitors.  GP29 (ADC3): the 12 V monitor.
+
+**Values to confirm (CONFIRM in the schematic), and what each comes from:**
+* RP2354A:
+  * pin-compatible with the RP2350A, with its QSPI pins left unconnected and BOOTSEL still on
+    QSPI_SS (RP2350 datasheet);
+  * the core regulator's inductor (3.3 uH, and its part and orientation), the 4.7 uF on VREG_VIN and
+    DVDD, and the 33 R / 4.7 uF filter on VREG_AVDD (Hardware design with RP2350);
+  * the crystal's 15 pF loads and 1 k series resistor (Pico 2 schematic).
+* DAC80504: the senses of the GAIN, RSTSEL, REFDIV and LDAC pins, the REF capacitor (150 nF), and
+  the settling time.
+* 74LVC1G123: the timing constant for 100 k and 100 nF (about 10 ms).
+* The holder NTC's B value: the 45 C threshold assumes B 3435.
+* Each driver's current-sense scale.  The 10 k / 20 k dividers to the ADC assume at most 5 V.
