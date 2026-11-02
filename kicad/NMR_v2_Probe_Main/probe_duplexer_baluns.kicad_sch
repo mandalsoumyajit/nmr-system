@@ -960,7 +960,7 @@
 		(uuid "fa7aed99-5e89-532d-bd52-214d649343ab")
 		(property "Reference" "H1" (at 259.08 113.03 0) (effects (font (size 1.2 1.2) bold)))
 		(property "Value" "M2_Standoff_TL" (at 259.08 120.65 0) (effects (font (size 1.0 1.0))))
-		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_Pad_Via" (at 259.08 116.84 0) (effects (font (size 1.0 1.0)) (hide yes)))
+		(property "Footprint" "NMR_v2_Custom:MountingSlot_M2_2.2x4.2_Pad" (at 259.08 116.84 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(property "Datasheet" "~" (at 259.08 116.84 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(pin "1" (uuid "15a207c7-e790-5c4f-aa3f-a3d31a062774"))
 		(instances
@@ -983,7 +983,7 @@
 		(uuid "f9144777-0963-5dcd-b96a-219037cbb80a")
 		(property "Reference" "H2" (at 259.08 123.19 0) (effects (font (size 1.2 1.2) bold)))
 		(property "Value" "M2_Standoff_TR" (at 259.08 130.81 0) (effects (font (size 1.0 1.0))))
-		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_Pad_Via" (at 259.08 127.00 0) (effects (font (size 1.0 1.0)) (hide yes)))
+		(property "Footprint" "NMR_v2_Custom:MountingSlot_M2_2.2x4.2_Pad" (at 259.08 127.00 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(property "Datasheet" "~" (at 259.08 127.00 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(pin "1" (uuid "b3e315a3-5a4e-56f5-9739-aab7a8eee3f2"))
 		(instances
@@ -1006,7 +1006,7 @@
 		(uuid "398a5f6f-3236-58f9-a243-003b47a222dc")
 		(property "Reference" "H3" (at 259.08 133.35 0) (effects (font (size 1.2 1.2) bold)))
 		(property "Value" "M2_Standoff_BL" (at 259.08 140.97 0) (effects (font (size 1.0 1.0))))
-		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_Pad_Via" (at 259.08 137.16 0) (effects (font (size 1.0 1.0)) (hide yes)))
+		(property "Footprint" "NMR_v2_Custom:MountingSlot_M2_2.2x4.2_Pad" (at 259.08 137.16 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(property "Datasheet" "~" (at 259.08 137.16 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(pin "1" (uuid "39f60c8f-3356-5362-b7fb-e817ed212fb1"))
 		(instances
@@ -1029,7 +1029,7 @@
 		(uuid "a0740cdd-b1fa-5f9e-9f22-4401685eeb40")
 		(property "Reference" "H4" (at 259.08 143.51 0) (effects (font (size 1.2 1.2) bold)))
 		(property "Value" "M2_Standoff_BR" (at 259.08 151.12 0) (effects (font (size 1.0 1.0))))
-		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_Pad_Via" (at 259.08 147.32 0) (effects (font (size 1.0 1.0)) (hide yes)))
+		(property "Footprint" "NMR_v2_Custom:MountingSlot_M2_2.2x4.2_Pad" (at 259.08 147.32 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(property "Datasheet" "~" (at 259.08 147.32 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(pin "1" (uuid "ab781f91-d2f7-520d-b5a9-5b1ee3455d96"))
 		(instances

@@ -62,9 +62,11 @@ KEEP_Y, KEEP_X = st.X_WIDE, st.L / 2                    # copper keep-in (m)
 # board 1's F.Cu under the magnet: the coil's two pads (2929SQ, at its ends along the bore) keep
 # vias off; board-frame mm, (x0, y0, x1, y1)
 COIL_PADS = [(-6.4, -2.6, -3.6, 2.6), (3.6, -2.6, 6.4, 2.6)]
+COIL_KEEP = 0.60          # mm: the coil's net class (RF_HV) clearance, which a via's pad on F.Cu must keep
 # where the Gx and Gy boards' pins go through the stack (board-frame mm): each board gets clearance
-# holes for the other's
-PINS = {"gx": [(33.0, -4.32), (33.0, -6.86)], "gy": [(35.5, -4.32), (35.5, -6.86)]}
+# holes for the other's.  Outside the near-end flange's bolts at X = 30 (probe_v2_boards.py): each 1x2
+# header's courtyard clears the bolt's and the other header's
+PINS = {"gx": [(34.4, -4.32), (34.4, -6.86)], "gy": [(38.2, -4.32), (38.2, -6.86)]}
 HOLE = 1.30
 BOARDS = {
     "main": {"g": "z", "side": False, "free": "4.26", "layers": {"3.88": "In1.Cu", "4.08": "In2.Cu", "4.26": "B.Cu"},
@@ -159,8 +161,10 @@ def build(board: str, S, cols, P, M, pw, chosen) -> dict:
     all_turns = [ct.resample(t, 0.05e-3)[0] for t in ta + tb]
     coil = []
     if cfg["free"]:
+        # grown so that a via the turn checks keep (VIA_KEEP) clears the pad by the coil's RF_HV clearance
+        g_ = COIL_KEEP + PAD / 2 - ct.VIA_KEEP * 1e3
         for x0, y0, x1, y1 in COIL_PADS:
-            xs, ys = np.meshgrid(np.linspace(x0, x1, 12), np.linspace(y0, y1, 12))
+            xs, ys = np.meshgrid(np.linspace(x0 - g_, x1 + g_, 14), np.linspace(y0 - g_, y1 + g_, 14))
             coil.append(np.column_stack([cfg["sy"] * ys.ravel() * 1e-3, xs.ravel() * 1e-3]))   # board (X, Y) -> (x, z)
     for A, B, v, _ in pairs:
         A, B = list(A), list(B)
@@ -202,7 +206,8 @@ def build(board: str, S, cols, P, M, pw, chosen) -> dict:
         for ly, alone, same, pierced in ((la, alone_a, ta, tb), (lb, alone_b, tb, ta)):
             for lobe in alone:
                 if len(lobe["loops"]) == 1 and not lobe["children"]:
-                    r_ = ct.two_via(lobe["loops"][0], [x for x in same if x is not lobe["loops"][0]] + list(pierced))
+                    # its vias pierce F.Cu too: the coil's pads are among what they must clear
+                    r_ = ct.two_via(lobe["loops"][0], [x for x in same if x is not lobe["loops"][0]] + list(pierced) + coil)
                     if r_ is not None:
                         path, (v1, v2), _ = r_
                         elements.append({"kind": "ring", "paths": {ly: path}, "pins": {"1": v1, "2": v2}})
@@ -315,6 +320,24 @@ def choose_gz(S, cols, P, M, pw, chosen):
 
 
 # ------------------------------------------------------------------ footprints
+def trim_ends(p, pads):
+    """A path that ends on a pad leaves it straight: the vertices within a via's keep radius of the
+    pad it ends on go, and one segment joins the pad's centre to the first vertex beyond.  A turn that
+    curls into its own via otherwise leaves segments that overlap the pad without touching its
+    centre, which KiCad checks as copper of another net (0.05 mm on the rings' second vias).  The
+    segment stays inside that keep circle, which the other turns already clear."""
+    keep = ct.VIA_KEEP * 1e3 + 0.01
+    for end in (0, 1):
+        q = p if end == 0 else p[::-1]
+        on = [v for v in pads if np.hypot(*(q[0] - v)) < 1e-3]
+        if on:
+            far = np.hypot(*(q - on[0]).T) > keep
+            j = int(np.argmax(far)) if far.any() else len(q) - 1
+            q = np.vstack([q[:1], q[j:]])
+        p = q if end == 0 else q[::-1]
+    return p
+
+
 def footprint_text(name, el, layers, holes=()) -> str:
     import uuid as _uuid
     u = lambda tag: str(_uuid.uuid5(_uuid.NAMESPACE_URL, f"{name}/{tag}"))
@@ -325,11 +348,13 @@ def footprint_text(name, el, layers, holes=()) -> str:
              "\t\t(effects (font (size 0.5 0.5) (thickness 0.08)))", "\t)",
              f'\t(property "Value" "{name}" (at {el["pins"]["1"][0]:.3f} {el["pins"]["1"][1] + 1.0:.3f} 0) (layer "F.Fab") (uuid "{u("val")}")',
              "\t\t(effects (font (size 0.5 0.5) (thickness 0.08)))", "\t)",
-             "\t(attr through_hole board_only exclude_from_pos_files exclude_from_bom)",
+             # in the schematic (so parity checks it); copper art with no body, so no courtyard
+             "\t(attr through_hole exclude_from_pos_files exclude_from_bom allow_missing_courtyard)",
              f'\t(net_tie_pad_groups "{",".join(sorted(el["pins"]))}")']
     k = 0
     for ly, p in el["paths"].items():
         layer = layers[ly]
+        p = trim_ends(np.asarray(p, dtype=float), [np.asarray(v, dtype=float) for v in el["pins"].values()])
         for (x1, y1), (x2, y2) in zip(p[:-1], p[1:]):
             if math.hypot(x2 - x1, y2 - y1) < 1e-4:
                 continue
@@ -337,7 +362,8 @@ def footprint_text(name, el, layers, holes=()) -> str:
             lines.append(f'\t(fp_line (start {x1:.4f} {y1:.4f}) (end {x2:.4f} {y2:.4f}) (stroke (width {ct.W * 1e3:.3f}) (type solid)) '
                          f'(layer "{layer}") (uuid "{u(f"s{k}")}"))')
     for pn, (x, y) in sorted(el["pins"].items()):
-        lines.append(f'\t(pad "{pn}" thru_hole circle (at {x:.4f} {y:.4f}) (size {PAD} {PAD}) (drill {DRILL}) (layers "*.Cu" "*.Mask") '
+        # tented (no mask opening): they are vias, and on board 1 some sit under the coil's body
+        lines.append(f'\t(pad "{pn}" thru_hole circle (at {x:.4f} {y:.4f}) (size {PAD} {PAD}) (drill {DRILL}) (layers "*.Cu") '
                      f'(uuid "{u(f"p{pn}")}"))')
     for j, (x, y) in enumerate(holes):
         lines.append(f'\t(pad "" np_thru_hole circle (at {x:.4f} {y:.4f}) (size {HOLE} {HOLE}) (drill {HOLE}) (layers "*.Cu" "*.Mask") '

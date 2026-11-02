@@ -85,7 +85,28 @@ def write_v2_library() -> pathlib.Path:
 
 
 FP_LIB = "NMR_v2_Custom"
-COPPER = json.loads((pathlib.Path(__file__).resolve().parent / "results" / "gradient_copper.json").read_text(encoding="ascii"))
+SLOT_FP = "MountingSlot_M2_2.2x4.2_Pad"
+
+
+def write_slot_footprint() -> None:
+    """The main board's base holes as slots along the bore (Option C): the near-end flange alone
+    locates the block along z, and the base only holds it down.  A plated pad on GND_AFE, as v1's
+    round holes were."""
+    d = gk.LIB_DIR / f"{FP_LIB}.pretty"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"{SLOT_FP}.kicad_mod").write_text(
+        f'(footprint "{SLOT_FP}"\n\t(version 20241229)\n\t(generator "pcbnew")\n\t(generator_version "10.0")\n'
+        '\t(layer "F.Cu")\n\t(descr "M2 slot 2.2 x 4.2 mm along X (2 mm of travel), plated, pad 6.2 x 4.2 mm")\n'
+        '\t(property "Reference" "REF**" (at 0 -3.2 0) (layer "F.SilkS")\n\t\t(effects (font (size 0.8 0.8) (thickness 0.12)))\n\t)\n'
+        f'\t(property "Value" "{SLOT_FP}" (at 0 3.2 0) (layer "F.Fab")\n\t\t(effects (font (size 0.8 0.8) (thickness 0.12)))\n\t)\n'
+        '\t(attr exclude_from_pos_files exclude_from_bom)\n'
+        '\t(fp_rect (start -3.35 -2.35) (end 3.35 2.35) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))\n'
+        '\t(fp_rect (start -3.35 -2.35) (end 3.35 2.35) (stroke (width 0.05) (type solid)) (fill no) (layer "B.CrtYd"))\n'
+        '\t(pad "1" thru_hole oval (at 0 0) (size 6.2 4.2) (drill oval 4.2 2.2) (layers "*.Cu" "*.Mask"))\n)\n',
+        encoding="ascii")
+
+
+COPPER =json.loads((pathlib.Path(__file__).resolve().parent / "results" / "gradient_copper.json").read_text(encoding="ascii"))
 
 # net classes and rules: v1's, plus the windings' (a trace and 5 mil, as stack_copper.py cut them);
 # the drive, header and bead nets stay in v1's GRAD class.  First match wins.
@@ -108,6 +129,12 @@ FINE_PITCH = {"NMR_v2_Probe_Main": ["U1"]}
 def tables(proj_dir: pathlib.Path, proj_name: str) -> None:
     pj.write_project(proj_dir, proj_name, gk.LIB_DIR / "NMR_Custom.kicad_sym", gk.FP_LIB_DIR, NETCLASSES, PATTERNS, RULES)
     pj.write_dru(proj_dir, proj_name, FINE_PITCH.get(proj_name, []))
+    # a winding's copper has no net (net-tie graphics) and its centre pad KiCad's unconnected net, both
+    # in the Default class: between the windings and their leads the WIND class's 5 mil holds
+    dru = proj_dir / f"{proj_name}.kicad_dru"
+    wind = "(A.memberOfFootprint('L_G*') || A.hasNetclass('WIND'))"
+    dru.write_text(dru.read_text(encoding="utf-8") + f'(rule "windings and their leads"\n  (condition "{wind} && '
+                   f'{wind.replace("A.", "B.")}")\n  (constraint clearance (min 0.127mm)))\n', encoding="utf-8")
     for table, nick, uri, descr in (
             ("sym-lib-table", "NMR_v2", (gk.LIB_DIR / "NMR_v2.kicad_sym").as_posix(), "EECS 397 NMR v2 symbols"),
             ("fp-lib-table", FP_LIB, (gk.LIB_DIR / f"{FP_LIB}.pretty").as_posix(), "EECS 397 NMR v2 footprints (windings)")):
@@ -142,7 +169,8 @@ def finish(proj, d, root, subsheets, title, c1, c2, positions, notes, left=None)
     bad = gk.netlist.verify_intent(insts, pins)
     if bad:
         raise SystemExit(f"{proj}: the schematic does not connect what the generator placed:\n  " + "\n  ".join(bad))
-    return {"name": proj, "sch": sch, "dir": d, "insts": insts}
+    short_map = gk.netlist.apply(insts, pins)           # the board takes the schematic's full net names
+    return {"name": proj, "sch": sch, "dir": d, "insts": insts, "short_map": short_map}
 
 
 # ------------------------------------------------------------------ windings
@@ -231,7 +259,7 @@ def duplexer_sheet(P, root):
                              ("C4", "100nF_VSS", 46, "-12V_AFE"), ("C7", "4.7uF_25V_X7R_VSS", 56, "-12V_AFE"),
                              ("C5", "100nF_VL", 70, "+5V_AFE"), ("C8", "1.0uF_VL", 80, "+5V_AFE")):
         s.place("NMR:C_V", ref, val, G(x), G(54), {"1": net, "2": "GND_AFE"})
-    hole = "MountingHole:MountingHole_2.2mm_M2_Pad_Via"
+    hole = f"{FP_LIB}:{SLOT_FP}"                      # slots along the bore (Option C); v1's were round
     for h, y, nm in (("H1", 46, "TL"), ("H2", 50, "TR"), ("H3", 54, "BL"), ("H4", 58, "BR")):
         s.place("NMR:MountingHole_M3", h, f"M2_Standoff_{nm}", G(102), G(y), {"1": "GND_AFE"}, fp_override=hole)
     return s
@@ -399,15 +427,46 @@ def check(p: dict) -> dict:
     return res
 
 
+def layout(p: dict) -> dict:
+    """The board (probe_v2_boards.py), then the project file again -- saving a board rewrites it with
+    KiCad's default rules, as v1's generator also finds -- then DRC with schematic parity."""
+    import probe_v2_boards as pb
+    name, d = p["name"], p["dir"]
+    pcb = d / f"{name}.kicad_pcb"
+    if name.startswith("NMR_v2_Grad_"):
+        pb.build_grad(pcb, name, p["insts"], p["short_map"], name[-1])
+    elif name == "NMR_v2_Probe_Aux":
+        pb.build_aux(pcb, name, p["insts"], p["short_map"])
+    else:
+        pb.build_main(pcb, name, p["insts"], p["short_map"])
+    tables(d, name)
+    res = pb.drc(name, pcb, str(gk.KICAD_CLI))
+    (d / f"{name}.pcb_check.json").write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
+    return res
+
+
 def main() -> None:
+    """python generate_kicad_v2.py [main aux gx gy] [--sch]: the named projects (default all); --sch
+    stops at the schematics."""
+    import sys
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    sch_only = "--sch" in sys.argv
     gk.SCH_REV, gk.SCH_DATE = REV, DATE
     add_v2_symbols()
     write_v2_library()
+    write_slot_footprint()
     bad = 0
-    for build in (build_main, build_aux, lambda: build_grad("X"), lambda: build_grad("Y")):
-        r = check(build())
+    builders = {"main": build_main, "aux": build_aux, "gx": lambda: build_grad("X"), "gy": lambda: build_grad("Y")}
+    for key, build in builders.items():
+        if args and key not in args:
+            continue
+        p = build()
+        r = check(p)
         bad += r["erc_errors"] + r["erc_warnings"] + r["sch_layout"] + r["ignored_erc_checks"]
-    print("v2 schematics: " + ("clean" if not bad else f"{bad} problems"))
+        if not sch_only:
+            r = layout(p)
+            bad += r["drc_errors"] + r["drc_warnings"] + r["unconnected"] + r["parity"]
+    print("v2 projects: " + ("clean" if not bad else f"{bad} problems"))
 
 
 if __name__ == "__main__":

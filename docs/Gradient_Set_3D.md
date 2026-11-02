@@ -286,24 +286,45 @@ windings' long-lived Bn on the offset mesh.
 * **Current density.**  At need, Gz's 3.1 A in a 0.20 mm trace is 440 A/mm^2, heating it about 1 K
   per ms of pulse before it sheds any, where the turns are dense and the traces stay 0.20 mm.
   Gradient pulses last milliseconds.
-* **Not done: links and leads.**  Each lobe pair leaves two outer ends, each one-turn lobe two vias:
-  24 ends per side for Gz, 2 for Gx, 4 for Gy.  They are joined in series and led out to the near
-  end, on board 1's free 4.26 for Gz; Gx's and Gy's 2-layer boards have no free layer, so their
-  links must run where the outermost turns leave room.
+* **Links and leads: laid out, and they cost linearity (section 8).**  Each lobe pair leaves two
+  outer ends, each one-turn lobe two vias: 24 ends per side for Gz, 2 for Gx, 4 for Gy.  They are
+  joined in series and led out to the near end, on board 1's free 4.26 for Gz; Gx's and Gy's
+  2-layer boards have no free layer, so their links run where the outermost turns leave room.
 
 ## 8. Open
 
-* **Links and leads.**  Join each gradient's lobes in series and lead them to the near end (section
-  7, Traces), then check the whole circuit by Biot-Savart with them, and export the layers to the
-  board tool.
-* **The probe boards: schematics drawn, layout next.**  `generate_kicad_v2.py` (KiCad's Python) writes
-  four projects beside v1's, which it imports and does not change: `NMR_v2_Probe_Main` (board 1 below
-  the coil: the coil and match retuned to 16.50 MHz, v1's duplexer and control header, three gradient
-  channels each with its terminal and four RF chokes, the pins to the Gx/Gy boards, three 2x2 stacking
-  headers, and pass-throughs for the heater films and the NTC, switched and read on the AFE side),
-  `NMR_v2_Probe_Aux` (board 1 above it), and `NMR_v2_Grad_X` / `_Y` (boards 2x and 2y, one design
-  each above and below).  ERC clean, the schematic layout check clean.  The windings' footprints are
-  placeholders until the layout generates them from the traces.
+* **The probe boards: laid out; the routed links cost Gz and Gy linearity.**  `generate_kicad_v2.py`
+  (KiCad's Python) writes four projects beside v1's, which it imports and does not change:
+  `NMR_v2_Probe_Main` (board 1 below the coil: the coil and match retuned to 16.50 MHz, v1's duplexer
+  and control header, three gradient channels each with its terminal and four RF chokes, the pins to
+  the Gx/Gy boards, three 2x2 stacking headers, and pass-throughs for the heater films and the NTC,
+  switched and read on the AFE side), `NMR_v2_Probe_Aux` (board 1 above it), and `NMR_v2_Grad_X` /
+  `_Y` (boards 2x and 2y, one design each above and below).  The windings are their elements
+  (`gradients/stack_copper.py`), each a net-tie footprint, so every node between two is a net DRC
+  checks; `probe_v2_boards.py` places them and routes the links and leads.  All four: ERC 0, DRC 0
+  errors 0 warnings, 0 unconnected, schematic parity 0.  The one finding accepted, by name: 16 Gz
+  ring vias inside the coil's courtyard (under its body; tented, and 0.8 mm clear of its pads, past
+  the coil's 0.6).  Mechanics, Option C: two M2 bolts at X = 30 through every board and the near-end
+  flange's spacer, none inside the magnet; the main board's four base holes are slots along the bore.
+  The ring vias were moved off the coil's pads for this (they kept only the via clearance before):
+  Gz's elements are now 123.6 mT/m/A, 5.15 % (were 124.7, 5.0 %).
+  `gradients/check_layout_field.py` then puts the routed copper (X <= 40 mm) into the Biot-Savart
+  sum, each net walked pad to pad in the direction its current runs:
+
+  | | elements alone | with the links and leads | routed copper per half |
+  |---|---|---|---|
+  | Gz | 123.6 mT/m/A, 5.15 % | 125.3 mT/m/A, 9.87 % | 131 mm |
+  | Gx | 325.5 mT/m/A, 4.14 % | 325.5 mT/m/A, 4.14 % | 29 mm |
+  | Gy | 252.4 mT/m/A, 4.47 % | 247.2 mT/m/A, 7.84 % | 113 mm |
+
+  The cause is where the windings' terminals are, not how they are routed: the terminal ray is
+  chosen for turn spacing alone.  Gy's lobes end at their far end (X = -11), so its lead pair runs
+  45 mm over the imaging region (R_S 2.1 mm, 4.7 mm below it); each lead alone is 19-28 %, and
+  even laid one over the other (a corridor held to |Y| <= 0.3) the pair leaves 3 %.  Gz's four lobes
+  end at their outer ends (X = +-18), so each link to the rings at the centre is a 16 mm radial run;
+  held in adjacent lanes, two inward beside two outward, they still cost 5 %.  Gx ends toward its
+  pins and costs nothing.  Next: choose the ray for where the terminals land as well (Gx/Gy toward
+  the pins, Gz's lobes toward the rings), then lay out and check again.
 * **The y-arms.**  The stack leaves them empty.  Closing them adds aluminium round the diagonal
   pockets; it would change the thermal section and the eddy surface, so it waits for the windings.
 * **Drivers.**  Three gradients need three waveforms.  The AD3 has one AWG free (W2).
