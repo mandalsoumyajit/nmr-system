@@ -37,10 +37,10 @@
 		)
 	)
 	(text "NMR_v2_Probe_Aux (nmr_v2): the top half of every gradient loop" (exclude_from_sim yes) (at 40.64 28.00 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "563f993c-7afd-52f9-b70c-14276cbed608"))
-	(text "Joins NMR_v2_Probe_Main through J_STKx_TOP <-> J_STKx_BOT outside the magnet, pins soldered through both boards." (exclude_from_sim yes) (at 40.64 96.00 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "3b6bd729-4aee-53f2-aea5-7f16d25c36cf"))
+	(text "Joins NMR_v2_Probe_Main through J_STKx_TOP <-> J_STKx_BOT outside the magnet, pins soldered through both boards." (exclude_from_sim yes) (at 40.64 128.00 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "3b6bd729-4aee-53f2-aea5-7f16d25c36cf"))
 	(sheet
 		(at 40.64 45.72)
-		(size 116.84 30.48)
+		(size 116.84 22.86)
 		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
@@ -50,7 +50,7 @@
 		(fill (color 245 248 255 1.0000))
 		(uuid "a8ae0aa6-68f1-5718-86bb-3eabb950ad4b")
 		(property "Sheetname" "1_Top_Windings_And_Stacking_Headers" (at 40.64 44.22 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
-		(property "Sheetfile" "aux_gradients.kicad_sch" (at 40.64 77.70 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(property "Sheetfile" "aux_gradients.kicad_sch" (at 40.64 70.08 0) (effects (font (size 1.15 1.15)) (justify left top)))
 		(instances
 			(project "NMR_v2_Probe_Aux"
 				(path "/b197bf36-ed8d-5902-aee1-6a32968484f5"
@@ -59,8 +59,30 @@
 			)
 		)
 	)
+	(sheet
+		(at 40.64 86.36)
+		(size 116.84 22.86)
+		(exclude_from_sim yes)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.254) (type solid))
+		(fill (color 245 248 255 1.0000))
+		(uuid "9cd240cd-1a30-5170-9371-4c58c61962c4")
+		(property "Sheetname" "2_Gz_Winding_Elements" (at 40.64 84.86 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "aux_gz_winding.kicad_sch" (at 40.64 110.72 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(instances
+			(project "NMR_v2_Probe_Aux"
+				(path "/b197bf36-ed8d-5902-aee1-6a32968484f5"
+					(page "3")
+				)
+			)
+		)
+	)
 	(sheet_instances
 		(path "/" (page "1"))
 		(path "/a8ae0aa6-68f1-5718-86bb-3eabb950ad4b" (page "2"))
+		(path "/9cd240cd-1a30-5170-9371-4c58c61962c4" (page "3"))
 	)
 )
