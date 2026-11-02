@@ -61,13 +61,22 @@ def plant(coil):
     return r + 0.035 + R_BALLAST + 2 * bip.R_SHUNT + 0.020, L_BALLAST + l
 
 
-def compensation():
-    """One network for every channel: the ballast dominates L and R is 2.0-2.3 ohm on all three,
-    so the zero is placed at Gx's R/L (the readout channel) and the others sit within 10 %."""
+F_ZERO = F_C / 5                       # 8 kHz: the PI zero, set by the crossover, not by the coil
+
+
+def compensation(zero="cancel"):
+    """One network for every channel; the ballast dominates L on all three.
+
+    'cancel' put the zero at Gx's R/L (3.3 kHz), making the loop first order if R/L is right.  It
+    is not known ahead of time and moves with temperature: a mismatch leaves a tail of about
+    (w_z - R/L) / w_c of every step, decaying at w_z (48 us), across the readout.
+    'fixed' puts the zero at f_c / 5.  The closed-loop poles are then the roots of
+    L s^2 + (R + Kp') s + Kp' w_z with Kp' = w_c L = 27 ohm, so R enters only beside Kp': a
+    +-20 % R moves them about 2 %, and no pole sits at the plant's own slow R/L."""
     rt, lt = plant("Gx")
     rz = 10e3
     gm = 2 * math.pi * F_C * lt / (KM * H * rz)
-    cz = lt / (rt * rz)
+    cz = lt / (rt * rz) if zero == "cancel" else 1 / (2 * math.pi * F_ZERO * rz)
     cp = 1 / (2 * math.pi * 3 * F_C * rz)
     return gm, rz, cz, cp
 
@@ -130,9 +139,13 @@ def iset_fn(bp):
 
 
 # --- netlist ---------------------------------------------------------------------------------
-def netlist(name, coil, bp, t_stop, t_abort=None, t_reclamp=None):
+def netlist(name, coil, bp, t_stop, t_abort=None, t_reclamp=None, zero="cancel", r_scale=1.0, l_scale=1.0):
+    """r_scale scales the coil's resistance (its temperature) and l_scale the ballast's inductance
+    (its fall with current); the compensation is always designed on the nominal plant."""
     r, l, _ = COILS[coil]
-    gm, rz, cz, cp = compensation()
+    r *= r_scale
+    l_ballast = L_BALLAST * l_scale
+    gm, rz, cz, cp = compensation(zero)
     t_en = 40e-6
     pts = [(t, VMID + H * i) for t, i in bp if t < t_stop]
     vref = bip.pwl(pts + [(t_stop, VMID + H * float(iset_fn(bp)(t_stop)))])
@@ -159,7 +172,7 @@ CbootA vboota swa 4.7u
 XU2 hsin_b lsin_b swb vbootb vdd vin 0 EPC2152_model
 CbootB vbootb swb 4.7u
 RshA swa na {bip.R_SHUNT}
-Lext na nm {L_BALLAST} Rser={R_BALLAST}
+Lext na nm {l_ballast} Rser={R_BALLAST}
 Lgrad nm nc {l} Rser={r + 0.035}
 RshB nc swb {bip.R_SHUNT}
 RsnubA swa snA 100
@@ -302,6 +315,7 @@ def measure_readout(t, d):
         "step_rise_10_90_us": float((t90 - t10) * 1e6),
         "step_overshoot_pct": float(100 * (np.max(step) - 0.1) / 0.1),
         "dir_toggles": int(np.count_nonzero(np.diff((dirv > 2.5).astype(int)))),
+        "readout_drift_mA_pp": float(1e3 * np.ptp(im[(tu >= READOUT_WINDOW[0]) & (tu <= READOUT_WINDOW[1])])),
         "readout_half_band_kHz": half_bw / 1e3,
         "readout_artefact_filtered_dB": art["filtered"], "readout_artefact_picked_dB": art["picked"],
     }
@@ -393,6 +407,23 @@ def figure(ro, bp):
 def main():
     gm, rz, cz, cp = compensation()
     print(f"f_sw {F_SW/1e3:.2f} kHz, gm {gm*1e6:.1f} uS, Rz {rz:.0f}, Cz {cz*1e9:.2f} nF, Cp {cp*1e12:.0f} pF")
+    if "--robust" in sys.argv:
+        # the plant the compensation was not designed on: coil R +-20 % (about +-50 K of copper),
+        # ballast L -30 % (its fall with current); the old R/L-cancelling zero for comparison
+        rows = {}
+        for key, zero, rs, ls in (("cancel_nominal", "cancel", 1.0, 1.0), ("cancel_R+20", "cancel", 1.2, 1.0),
+                                  ("fixed_nominal", "fixed", 1.0, 1.0), ("fixed_R+20", "fixed", 1.2, 1.0),
+                                  ("fixed_R-20", "fixed", 0.8, 1.0), ("fixed_L-30", "fixed", 1.0, 0.7)):
+            t, d = simulate(f"pwm_gx_robust_{key}", "Gx", readout_setpoint(), 1000e-6, zero=zero,
+                            r_scale=rs, l_scale=ls)
+            r = measure_readout(t, d)[0]
+            rows[key] = {k: r[k] for k in ("readout_mean_A", "readout_drift_mA_pp", "settle_to_5mA_after_ramp_us",
+                                            "step_rise_10_90_us", "step_overshoot_pct", "lag_us",
+                                            "readout_artefact_filtered_dB", "readout_artefact_picked_dB")}
+            print(f"  [{key}] " + ", ".join(f"{k}={v:.4g}" if isinstance(v, float) else f"{k}={v}"
+                                          for k, v in rows[key].items()))
+        (RESULTS / "pwm_gradient_driver_robust.json").write_text(json.dumps(rows, indent=2), encoding="ascii")
+        return 0
     if "--sweep" in sys.argv:
         bp = sweep_setpoint()
         t, d = simulate("pwm_gz_level_sweep", "Gz", bp, bp[-1][0])

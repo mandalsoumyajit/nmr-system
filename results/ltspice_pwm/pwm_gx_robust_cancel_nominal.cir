@@ -1,0 +1,81 @@
+* Continuous-time gradient loop, dual EPC2152, Gx (pwm_gx_robust_cancel_nominal)
+.inc "../../docs/EPC2152_LTSPICE/EPC2152_Behavioral_Model_LTSPICE/EPC2152_model.net"
+.model DIDEAL D(Ron=0.1 Roff=1G Vfwd=0)
+.model SHOLD SW(Ron=1 Roff=1G Vt=2.5 Vh=0)
+.model SRST SW(Ron=10 Roff=1G Vt=2.5 Vh=0)
+VDD vdd 0 DC 12
+VIN vin 0 DC 12.0
+XU1 hsin_a lsin_a swa vboota vdd vin 0 EPC2152_model
+CbootA vboota swa 4.7u
+XU2 hsin_b lsin_b swb vbootb vdd vin 0 EPC2152_model
+CbootB vbootb swb 4.7u
+RshA swa na 0.025
+Lext na nm 0.0001 Rser=0.028
+Lgrad nm nc 9.2e-06 Rser=2.1950000000000003
+RshB nc swb 0.025
+RsnubA swa snA 100
+CsnubA snA 0 2.2n
+RsnubB swb snB 100
+CsnubB snB 0 2.2n
+
+EA sA_raw 0 VALUE={ 2.5 + 20*V(swa,na) }
+RAf sA_raw sA_f 100
+CAf sA_f 0 723p
+CAd swa dA 10p
+RAd dA 0 1k
+BAe eA 0 V=if(abs(V(dA))>2,5,0)
+DAo eA oA DIDEAL
+CAo oA 0 1n
+RAo oA 0 1442.7
+BAt trkA 0 V=5-V(oA)
+SAh sA_f sA_h trkA 0 SHOLD
+CAh sA_h 0 100p
+
+EB sB_raw 0 VALUE={ 2.5 + 20*V(nc,swb) }
+RBf sB_raw sB_f 100
+CBf sB_f 0 723p
+CBd swb dB 10p
+RBd dB 0 1k
+BBe eB 0 V=if(abs(V(dB))>2,5,0)
+DBo eB oB DIDEAL
+CBo oB 0 1n
+RBo oB 0 1442.7
+BBt trkB 0 V=5-V(oB)
+SBh sB_f sB_h trkB 0 SHOLD
+CBh sB_h 0 100p
+Bvs vsense 0 V=if(V(dir)>2.5, V(sa_h), V(sb_h))
+Vref vref 0 PWL(0 2.5 6e-05 2.5 0.0001 1.54 0.00025 1.54 0.00033 3.46 0.00066 3.46 0.0007 2.5 0.00076 2.5 0.00076001 2.55 0.00086 2.55 0.00086001 2.5 0.001 2.5)
+* error amplifier: OTA into Rz + Cz, Cp across; clamped; reset while EN is low
+Gpi 0 u vref vsense 4.574159e-04
+Rz u nz 10000.0
+Cz nz 0 4.762320e-09
+Cp u 0 1.326291e-10
+Vcp vcp 0 1.05
+Vcn vcn 0 -1.05
+Dcp u vcp DIDEAL
+Dcn vcn u DIDEAL
+Ben_n en_n 0 V=5-V(en)
+Srst1 u 0 en_n 0 SRST
+Srst2 nz 0 en_n 0 SRST
+* modulator: 0-1 V triangle at 397.6 kHz, sign-magnitude
+Vtri tri 0 PULSE(0 1.0 0 1.257576e-06 1.257576e-06 0 2.515152e-06)
+Bpos pwm_pos 0 V=if(V(u)>V(tri),5,0)
+Bneg cneg 0 V=if(V(u)>-V(tri),5,0)
+Adir 0 u 0 0 0 0 dir 0 SCHMITT Vt=0 Vh=0.01 Td=5n Trise=2n Tfall=2n Vhigh=5 Vlow=0
+Bk cmp_out 0 V=if((V(pwm_pos)>2.5) | ((V(dir)>2.5) & (V(cneg)>2.5)),5,0)
+Ven en 0 PWL(0 0 3.999e-05 0 4e-05 5 0.001 5)
+Vclamp clamp 0 PWL(0 5 3.989e-05 5 3.99e-05 0 0.001 0)
+B_dir_n dir_n 0 V=if(!(V(dir)>2.5),5,0)
+B_cmp_n cmp_n 0 V=if(!(V(cmp_out)>2.5),5,0)
+B_en_fwd en_fwd 0 V=if((V(en)>2.5) & (V(dir_n)>2.5),5,0)
+B_en_rev en_rev 0 V=if((V(en)>2.5) & (V(dir)>2.5),5,0)
+B_hsa_n hsa_n 0 V=if(!((V(en_fwd)>2.5) & (V(cmp_out)>2.5)),5,0)
+B_hsin_a hsin_a 0 V=if(!((V(hsa_n)>2.5) & (V(hsa_n)>2.5)),5,0)
+B_hsb_n hsb_n 0 V=if(!((V(en_rev)>2.5) & (V(cmp_n)>2.5)),5,0)
+B_hsin_b hsin_b 0 V=if(!((V(hsb_n)>2.5) & (V(hsb_n)>2.5)),5,0)
+B_active active 0 V=if((V(en)>2.5) | (V(clamp)>2.5),5,0)
+B_lsin_a lsin_a 0 V=if((V(active)>2.5) & (V(hsa_n)>2.5),5,0)
+B_lsin_b lsin_b 0 V=if((V(active)>2.5) & (V(hsb_n)>2.5),5,0)
+.save V(swa) V(swb) V(vboota) V(vbootb) V(u) V(dir) V(en) I(Lgrad)
+.tran 0 0.001 0 0.2u
+.end

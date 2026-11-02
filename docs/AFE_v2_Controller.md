@@ -219,6 +219,26 @@ the simultaneous update the first draft wanted is not needed.
     approximately (the EPC2152's on-resistance is in R).  That drift alone gives -66 dB; the 65 mA of
     ripple alone gives -89 dB filtered and -80 dB if the receiver picks samples at the readout's own
     rate.  Moving the zero above the plant's pole would shorten that tail, if it ever matters.
+  * **Open: R/L is not known ahead of time, and R moves with temperature (`--robust`,
+    `results/pwm_gradient_driver_robust.json`).**  Gx readout, compensation designed on the nominal
+    coil:
+
+    | zero | plant | drift in the readout | settled to 5 mA | image error |
+    |---|---|---|---|---|
+    | at R/L (as above) | nominal | 1.5 mA | 8 us | -66 dB |
+    | at R/L | coil R +20 % (about 50 K) | 14.3 mA | 91 us | -47 dB |
+    | fixed, f_c / 5 | nominal | 18.7 mA | 62 us | -48 dB |
+    | fixed, f_c / 5 | coil R +20 % / -20 % | 16.7 / 20.4 mA | 60 / 63 us | -49 / -48 dB |
+    | fixed, f_c / 5 | ballast L -30 % | 10.0 mA | 53 us | -53 dB |
+
+    Cancelling the plant's pole is exact only on the nominal coil: 20 % of R costs ten times the
+    drift.  A fixed zero makes the response insensitive to R, but its own tail is as large.  To
+    first order, what follows a ramp is a residual of about (w_z - R / L) / w_c of the step, decaying
+    at w_z.  However the zero is placed, an error in R moves that residual by dR / (w_c L), with
+    w_c L = 27 ohm here.  So R's uncertainty is reduced only by raising w_c L (a higher f_sw, or a
+    larger ballast), by measuring R in operation, or by making the tail R-independent and taking it
+    out in the pre-emphasis the host already computes.  On a plateau the integrator's output is
+    u = V_tri I R / VIN, so each coil's R is observable without extra parts if u reaches an ADC.
   * **Safe state.**  EN dropped at -2 A: the current discharged into the supply in 12 us.  SW_A rose
     to 13.7 V and SW_B fell to -1.7 V, inside the AD8410A's -2 V to 70 V input range.
   * **A firmware limit.**  A set-point the supply cannot reach (|I_set| R near VIN) saturates u and
