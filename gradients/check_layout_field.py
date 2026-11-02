@@ -1,7 +1,7 @@
 """Biot-Savart over the laid-out v2 probe boards: the windings' elements AND the copper the layout added
-(the leads from the pins or beads and the links between elements), each in the direction its current
-runs.  stack_copper.py checks the elements alone, joined pin to pin by straight lines; this checks what
-will be built.
+(the leads from the pins or beads, and Gx's and Gy's links between elements), each in the direction
+its current runs.  stack_copper.py checks the elements and Gz's links, which it draws itself; this
+checks what will be built.
 
     python -m gradients.check_layout_field      (after generate_kicad_v2.py)
 
@@ -88,6 +88,21 @@ def net_path(segs, start: np.ndarray, end: np.ndarray | None):
     return chain[::-1]
 
 
+def fine(paths: list[np.ndarray], ds: float = 0.05e-3) -> list[np.ndarray]:
+    """Each path cut into pieces no longer than ds.  targetfield.biot_savart takes each segment at its
+    midpoint, which is exact only for short ones: the router's tracks run up to 20 mm straight, and
+    taken whole they understated Gz's routed copper by a point (9.87 % for 10.88 %)."""
+    out = []
+    for p in paths:
+        p = np.asarray(p, float)
+        pts = [p[:1]]
+        for a, b in zip(p[:-1], p[1:]):
+            n = max(1, int(np.ceil(np.linalg.norm(b - a) / ds)))
+            pts.append(a + (b - a) * (np.arange(1, n + 1)[:, None] / n))
+        out.append(np.vstack(pts))
+    return out
+
+
 def to3d(chain, board: str, top: bool) -> list[np.ndarray]:
     """Each run of one layer as a polyline in the magnet frame (m), as stack_copper.field maps a board."""
     s = 1.0 if top else -1.0
@@ -95,7 +110,7 @@ def to3d(chain, board: str, top: bool) -> list[np.ndarray]:
     for a, b, layer in chain:
         h = HEIGHTS[board][layer]
         out.append(np.array([[s * a[1], s * h, a[0]], [s * b[1], s * h, b[0]]]) * 1e-3)
-    return out
+    return fine(out)
 
 
 def added_copper(board: str, bd: dict, top: bool) -> tuple[list[np.ndarray], dict]:
@@ -104,7 +119,8 @@ def added_copper(board: str, bd: dict, top: bool) -> tuple[list[np.ndarray], dic
     tr = tracks(board)
     pin = lambda k, n: np.asarray(els[k]["pins"][n], dtype=float)
     jobs = [(f"{pre}_IN", None, pin(0, "1"), True)]                          # from the far end into element 1
-    jobs += [(f"{pre}_N{k}", pin(k - 1, "2"), pin(k, "1"), False) for k in range(1, len(els))]
+    if not bd.get("links"):              # Gz's links are stack_copper's own, in its field already
+        jobs += [(f"{pre}_N{k}", pin(k - 1, "2"), pin(k, "1"), False) for k in range(1, len(els))]
     jobs += [(f"{pre}_OUT", pin(len(els) - 1, "2"), None, False)]
     paths, lengths = [], {}
     for net, a, b, reverse in jobs:
@@ -129,9 +145,10 @@ def main() -> None:
             # stack_copper.field runs each element from its pin 1 to its pin 2, as the series chain does
             ps = list(e["paths"].values())
             assert math.dist(ps[0][0], e["pins"]["1"]) < 1e-3 and math.dist(ps[-1][-1], e["pins"]["2"]) < 1e-3, (b, rec["name"])
-    out = {"note": "elements as stack_copper.field; leads and links read from the boards, X <= 40 mm", "gradients": {}}
+    out = {"note": "elements (and Gz's drawn links) as stack_copper.field; leads and the other links read from "
+                   "the boards, X <= 40 mm; every path cut to 0.05 mm", "gradients": {}}
     for g, (below, above) in sc.HALVES.items():
-        base = sc.field(bds[below], False) + sc.field(bds[above], True)
+        base = fine(sc.field(bds[below], False) + sc.field(bds[above], True))
         G0, lin0 = ct.field_check(P, base, g)
         add_b, len_b = added_copper(below, bds[below], False)
         add_t, len_t = added_copper(above, bds[above], True)

@@ -97,18 +97,13 @@ WIND_CLASSES = {
     "wind": NetClass("wind", 0.25, 0.127, via_dia=0.6, via_drill=0.3, layers=(0, 3)),
     "wind_f": NetClass("wind_f", 0.25, 0.127, via_dia=0.6, via_drill=0.3, layers=(0,)),
     "wind_b": NetClass("wind_b", 0.25, 0.127, via_dia=0.6, via_drill=0.3, layers=(3,)),
-    # Gz's radial links (B.Cu), each held to a lane beside the link that carries the current back
-    "lane_hi": NetClass("lane_hi", 0.25, 0.127, via_dia=0.6, via_drill=0.3, layers=(3,)),
-    "lane_lo": NetClass("lane_lo", 0.25, 0.127, via_dia=0.6, via_drill=0.3, layers=(3,)),
 }
 
-# Current the layout adds must not add field (gradients/check_layout_field.py measures it).  A lead
-# and its return run as a pair along a corridor, one over the other on boards 2x, 2y; beside each
-# other on board 1, where Gz's four links from the lobes' outer ends to the rings at the centre run
-# two inward and two outward.  Free to route, a Gy pair parted to Y = +2.6 and -2.75 past the lobes
-# (6.3 % against 4.5 %), and the Gz links took Gz from 5.2 % to 10.3 %.
+# Current the layout adds must not add field (gradients/check_layout_field.py measures it).  On boards
+# 2x, 2y a lead and its return run one over the other along a corridor: free to route, a Gy pair
+# parted to Y = +2.6 and -2.75 past the lobes.  Gz's links are not routed at all: stack_copper.py
+# draws them (gz_series, results/gradient_copper.json) and they are drawn here as given.
 LEAD_CORRIDOR = {"X": (24.5, 32.5), "Y": (13.5, 36.0)}      # boards 2x, 2y: X range, |Y| <= 0.3 (past the terminals)
-GZ_LANES = (3.5, 16.5)                                     # |X| range; lane_hi at Y 0.2..0.5, lane_lo mirrored
 
 
 def lead_corridor(L: Layout, ch: str) -> None:
@@ -118,21 +113,11 @@ def lead_corridor(L: Layout, ch: str) -> None:
         L.keepout_class(cls, layer, [(xa, -HALF - 1), (xb, -HALF - 1), (xb, -0.3), (xa, -0.3)])
 
 
-def gz_lanes(L: Layout) -> None:
-    a, b = GZ_LANES
-    for x0, x1 in ((a, b), (-b, -a)):
-        L.keepout_class("lane_hi", "B.Cu", [(x0, -HALF - 1), (x1, -HALF - 1), (x1, 0.2), (x0, 0.2)])
-        L.keepout_class("lane_hi", "B.Cu", [(x0, 0.5), (x1, 0.5), (x1, HALF + 1), (x0, HALF + 1)])
-        L.keepout_class("lane_lo", "B.Cu", [(x0, HALF + 1), (x1, HALF + 1), (x1, -0.2), (x0, -0.2)])
-        L.keepout_class("lane_lo", "B.Cu", [(x0, -0.5), (x1, -0.5), (x1, -HALF - 1), (x0, -HALF - 1)])
-
-
-def gz_link_jobs(prefix: str, n: int) -> list[tuple[str, str]]:
-    """Gz's links in series order; the four radial ones (lobe to ring and back: N1, N5 on the +Y side,
-    N7, N11 on the -Y side, as stack_copper orders the elements by angle) in their lanes."""
-    lane = {1: "lane_hi", 5: "lane_hi", 7: "lane_lo", 11: "lane_lo"}
-    assert n == 12, "the lanes are for stack_copper's 4 lobe pairs and 8 rings"
-    return [(f"{prefix}_N{k}", lane.get(k, "wind_b")) for k in range(1, n)]
+def draw_gz_links(L: Layout, board: str) -> None:
+    """Gz's links as stack_copper drew them: link k (net <P>_Nk) on B.Cu, a winding trace wide."""
+    bd = COPPER["boards"][board]
+    for k, pts in enumerate(bd["links"], start=1):
+        L.draw(f"{bd['prefix']}_N{k}", "B.Cu", [tuple(q) for q in pts], 0.20)
 
 
 def place_elements(L: Layout, prefix: str) -> list[str]:
@@ -213,7 +198,7 @@ def v2_classes() -> dict[str, NetClass]:
             "htr": NetClass("htr", 0.40, 0.20, via_dia=0.6, via_drill=0.3, layers=(0, 1, 2, 3), via_cost=4.0)}
 
 
-GRAD_CLASSES = ("grad", "lead", "lead_g", "htr", "wind", "wind_b", "wind_f", "lane_hi", "lane_lo")
+GRAD_CLASSES = ("grad", "lead", "lead_g", "htr", "wind", "wind_b", "wind_f")
 RF_CLASSES = ("sig", "rf", "rf_top", "rf_hv", "stub", "stitch")
 
 
@@ -234,9 +219,8 @@ def build_aux(pcb_path: pathlib.Path, proj: str, insts: list[dict], short_map: d
     flange_holes(L)
     L.check_all_placed()
     L.start_router(v2_classes(), grid=0.05, net_clearance=v2_clearances())
-    gz_lanes(L)
-    n = len(COPPER["boards"]["aux"]["elements"])
-    L.route_all(gz_link_jobs("GZT", n) + [("GZT_IN", "lead"), ("GZT_OUT", "lead")]
+    draw_gz_links(L, "aux")
+    L.route_all([("GZT_IN", "lead"), ("GZT_OUT", "lead")]
                 # (a 1.2 mm track cannot reach the headers' outer row between their pads: 0.5 mm, wider
                 # than the windings' own 0.2 mm)
                 + [(f"G{c}T_{d}", "lead") for c in "XY" for d in ("IN", "OUT")])
@@ -366,15 +350,14 @@ def finish_main(L: Layout, pcb_path: pathlib.Path) -> pathlib.Path:
                                                      (X_END + 1, 19.0), (x0 - 0.8, 19.0)])
         L.keepout_classes(("lead_g", "htr"), "F.Cu", h3_pour)
 
-    # the coil pair is fixed geometry: drawn first.  Then Gz's links and leads on a 0.05 mm grid (its
-    # pins are 0.7 mm apart), and the rest on v1's 0.1 mm grid: at 0.05 the router's search limit
+    # the coil pair and Gz's links are fixed geometry: drawn first.  Then Gz's leads on a 0.05 mm grid
+    # (its pins are 0.7 mm apart), and the rest on v1's 0.1 mm grid: at 0.05 the router's search limit
     # stops the long RF and header routes short (MATCH_P, G?_FROM_AUX)
-    n = len(COPPER["boards"]["main"]["elements"])
     L.start_router(v2_classes(), grid=0.05, edge_clearance=0.4, net_clearance=v2_clearances())
     keepouts()
-    gz_lanes(L)
     coil_pair_v2(L)
-    L.route_all(gz_link_jobs("GZB", n) + [("GZB_IN", "lead"), ("GZB_OUT", "lead")])
+    draw_gz_links(L, "main")
+    L.route_all([("GZB_IN", "lead"), ("GZB_OUT", "lead")])
     L.start_router(v2_classes(), grid=0.1, edge_clearance=0.4, net_clearance=v2_clearances())
     keepouts()
     L.escape("U1", {"GND_AFE", "+12V_AFE", "-12V_AFE", "+5V_AFE"})

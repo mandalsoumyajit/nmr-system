@@ -286,14 +286,14 @@ windings' long-lived Bn on the offset mesh.
 * **Current density.**  At need, Gz's 3.1 A in a 0.20 mm trace is 440 A/mm^2, heating it about 1 K
   per ms of pulse before it sheds any, where the turns are dense and the traces stay 0.20 mm.
   Gradient pulses last milliseconds.
-* **Links and leads: laid out, and they cost linearity (section 8).**  Each lobe pair leaves two
+* **Links and leads: laid out and measured (section 8).**  Each lobe pair leaves two
   outer ends, each one-turn lobe two vias: 24 ends per side for Gz, 2 for Gx, 4 for Gy.  They are
   joined in series and led out to the near end, on board 1's free 4.26 for Gz; Gx's and Gy's
   2-layer boards have no free layer, so their links run where the outermost turns leave room.
 
 ## 8. Open
 
-* **The probe boards: laid out; the routed links cost Gz and Gy linearity.**  `generate_kicad_v2.py`
+* **The probe boards: laid out, and the copper they add measured.**  `generate_kicad_v2.py`
   (KiCad's Python) writes four projects beside v1's, which it imports and does not change:
   `NMR_v2_Probe_Main` (board 1 below the coil: the coil and match retuned to 16.50 MHz, v1's duplexer
   and control header, three gradient channels each with its terminal and four RF chokes, the pins to
@@ -301,40 +301,48 @@ windings' long-lived Bn on the offset mesh.
   switched and read on the AFE side), `NMR_v2_Probe_Aux` (board 1 above it), and `NMR_v2_Grad_X` /
   `_Y` (boards 2x and 2y, one design each above and below).  The windings are their elements
   (`gradients/stack_copper.py`), each a net-tie footprint, so every node between two is a net DRC
-  checks; `probe_v2_boards.py` places them and routes the links and leads.  All four: ERC 0, DRC 0
-  errors 0 warnings, 0 unconnected, schematic parity 0.  The one finding accepted, by name: 16 Gz
-  ring vias inside the coil's courtyard (under its body; tented, and 0.8 mm clear of its pads, past
-  the coil's 0.6).  Mechanics, Option C: two M2 bolts at X = 30 through every board and the near-end
-  flange's spacer, none inside the magnet; the main board's four base holes are slots along the bore.
-  The ring vias were moved off the coil's pads for this (they kept only the via clearance before):
-  Gz's elements are now 123.6 mT/m/A, 5.15 % (were 124.7, 5.0 %).
-  `gradients/check_layout_field.py` then puts the routed copper (X <= 40 mm) into the Biot-Savart
-  sum, each net walked pad to pad in the direction its current runs:
+  checks; `probe_v2_boards.py` places them, draws Gz's links as stack_copper gives them, and routes
+  the rest.  All four: ERC 0, DRC 0 errors 0 warnings, 0 unconnected, schematic parity 0.  The one
+  finding accepted, by name: 16 Gz ring vias inside the coil's courtyard (under its body; tented,
+  and 0.8 mm clear of its pads, past the coil's 0.6).  Mechanics, Option C: two M2 bolts at X = 30
+  through every board and the near-end flange's spacer, none inside the magnet; the main board's
+  four base holes are slots along the bore.  `gradients/check_layout_field.py` puts every lead and
+  routed link (X <= 40 mm) into the Biot-Savart sum, each net walked pad to pad in the direction its
+  current runs:
 
-  | | elements alone | with the links and leads | routed copper per half |
+  | | elements (Gz: with its drawn links) | with every lead and link | added copper per half |
   |---|---|---|---|
-  | Gz | 123.6 mT/m/A, 5.15 % | 125.3 mT/m/A, 9.87 % | 131 mm |
-  | Gx | 325.5 mT/m/A, 4.14 % | 325.5 mT/m/A, 4.14 % | 29 mm |
-  | Gy | 251.7 mT/m/A, 4.44 % | 251.7 mT/m/A, 4.46 % | 69 mm |
+  | Gz | 124.7 mT/m/A, 4.60 % | 124.8 mT/m/A, 4.61 % | 31 mm |
+  | Gx | 325.6 mT/m/A, 4.20 % | 325.6 mT/m/A, 4.20 % | 29 mm |
+  | Gy | 251.4 mT/m/A, 4.39 % | 251.5 mT/m/A, 4.42 % | 69 mm |
 
-  **Gy: fixed by where its terminals are.**  The terminal ray was chosen for turn spacing alone,
+  Every path is cut into 0.05 mm pieces first: `targetfield.biot_savart` takes each segment at its
+  midpoint, and the router's straight tracks (up to 20 mm) taken whole misstated Gz's first layout
+  by a point (9.87 % for 10.88 %); the elements move by at most 0.06 points.  How the layout got here:
+* **Gy: fixed by where its terminals are.**  The terminal ray was chosen for turn spacing alone,
   and Gy's lobes ended at their far end (X = -11), so its lead pair ran 45 mm over the imaging
   region (R_S 2.1 mm, 4.7 mm below it): each lead alone is 19-28 %, and even laid one over the
   other the pair left 3 % (7.84 % in all).  `stack_copper` now tries, for Gx and Gy, every ray
   toward the pins (+X, within 60 degrees) before any other, at every number of innermost turns
   given up; Gy's lobes end at X = +12 at the cost of one more turn, and its leads add nothing.
   Gx already ended toward its pins.
-* **Gz: its centre rings, not its terminals.**  Of Gz's 4.7 points, the four radial links (lobe ends
-  at X = +-18 to the rings) are about 1; the six short links between the eight one-turn rings at
-  the centre, right over the region, are the rest (5.15 to 9.25 % on their own).  The rings
-  cannot go: with them closed (the field the elements stand for) Gz is 125.6 mT/m/A, 3.14 %;
-  without them, 8.8 %; and no contour phase avoids them (a scan of 36 phase pairs: the ring-free
-  ones are 7.8-10.4 % even before any link).  What would work is to make each ring act closed:
-  its two vias leave as an antiparallel pair on 4.26, out to a junction column at |X| = 15, and
-  the series joins are made there, far from the region; the one run across the centre (+X side
-  to -X and back) goes out and back as a pair along the board's edge.  Modelled as closed rings
-  plus 0.4 mm pairs to |X| = 15, Gz is 125.5 mT/m/A, 4.05 % (0.8 mm pairs: 4.96 %).  That needs
-  the ring vias at each ring's outer side and every Gz link drawn rather than routed.  Not done.
+* **Gz: joined half by half, in pairs along the bore.**  Joined element to element in order of
+  angle, Gz's links ran out along the bore on the +Y side and back on the -Y side: a current loop
+  round the imaging region, 10.88 % against the elements' 5.09 % (the two ring-to-ring links that
+  crossed the centre were most of it: alone, 13 %).  Only current along the bore (board X) makes
+  Bx; a run across it costs nothing.  So `stack_copper.gz_series` joins each Y half on its own:
+  from the lobe at +X+Y along an inner lane (Y = 3.65, 0.58 mm past the rings' outermost vias) to
+  -X, diving into each quadrant's two rings and back onto the lane, to the lobe at -X+Y; back along
+  an outer lane (4.01) to the +X end, across, and along the -Y outer lane to the lobe at -X-Y; then
+  the -Y half's inner lane to +X through its quadrants to the lobe at +X-Y.  The lanes pair
+  everywhere but over each excursion; each excursion is the first of a small search (ring order,
+  L shapes, dive and return offsets, passes under the rings) that keeps a trace and the 5 mil
+  clearance from every pad and from each other, with the least span along the lane (0.5-2.5 mm).
+  The phase choice now scores each candidate with its links, and keeps (0.3, 0.5).  Gz is 4.61 %
+  with everything: better than its elements alone, whose open rings it now nearly closes (closed
+  rings would be 3.14 %).  Two things this does not do: pair the lanes over the excursions, and
+  move a ring's gap to where its turn runs across the bore (both would leave less; neither is
+  needed for the 5 % the stack was chosen for).
 * **The y-arms.**  The stack leaves them empty.  Closing them adds aluminium round the diagonal
   pockets; it would change the thermal section and the eddy surface, so it waits for the windings.
 * **Drivers.**  Three gradients need three waveforms.  The AD3 has one AWG free (W2).

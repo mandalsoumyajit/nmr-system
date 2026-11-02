@@ -1,49 +1,27 @@
 {
- "note": "elements as stack_copper.field; leads and links read from the boards, X <= 40 mm",
+ "note": "elements (and Gz's drawn links) as stack_copper.field; leads and the other links read from the boards, X <= 40 mm; every path cut to 0.05 mm",
  "gradients": {
   "Gz": {
-   "elements_eta_mT_per_m_per_A": 123.59427825467114,
-   "elements_linearity": 0.05146191252331472,
-   "laid_out_eta_mT_per_m_per_A": 125.29210123286869,
-   "laid_out_linearity": 0.0986831884430207,
+   "elements_eta_mT_per_m_per_A": 124.74292732255351,
+   "elements_linearity": 0.04597523312490902,
+   "laid_out_eta_mT_per_m_per_A": 124.75027995659089,
+   "laid_out_linearity": 0.0461093728095032,
    "added_copper_mm": {
     "main": {
-     "GZB_IN": 18.7,
-     "GZB_N1": 18.44,
-     "GZB_N2": 3.53,
-     "GZB_N3": 4.1,
-     "GZB_N4": 3.53,
-     "GZB_N5": 16.8,
-     "GZB_N6": 5.24,
-     "GZB_N7": 19.31,
-     "GZB_N8": 3.63,
-     "GZB_N9": 4.14,
-     "GZB_N10": 3.42,
-     "GZB_N11": 16.58,
+     "GZB_IN": 17.57,
      "GZB_OUT": 13.25
     },
     "aux": {
      "GZT_IN": 19.6,
-     "GZT_N1": 16.69,
-     "GZT_N2": 1.08,
-     "GZT_N3": 4.92,
-     "GZT_N4": 0.91,
-     "GZT_N5": 18.2,
-     "GZT_N6": 4.57,
-     "GZT_N7": 19.13,
-     "GZT_N8": 1.1,
-     "GZT_N9": 4.96,
-     "GZT_N10": 0.78,
-     "GZT_N11": 18.18,
      "GZT_OUT": 16.95
     }
    }
   },
   "Gx": {
-   "elements_eta_mT_per_m_per_A": 325.53146344226803,
-   "elements_linearity": 0.04135573056381316,
-   "laid_out_eta_mT_per_m_per_A": 325.531505796389,
-   "laid_out_linearity": 0.041355524564342855,
+   "elements_eta_mT_per_m_per_A": 325.56223435814275,
+   "elements_linearity": 0.0419903533162396,
+   "laid_out_eta_mT_per_m_per_A": 325.5623190523912,
+   "laid_out_linearity": 0.041990047613068224,
    "added_copper_mm": {
     "gx": {
      "GX_IN": 13.59,
@@ -52,10 +30,10 @@
    }
   },
   "Gy": {
-   "elements_eta_mT_per_m_per_A": 251.6590372907483,
-   "elements_linearity": 0.04435142221454178,
-   "laid_out_eta_mT_per_m_per_A": 251.73722676325593,
-   "laid_out_linearity": 0.04457166464110377,
+   "elements_eta_mT_per_m_per_A": 251.40675144390178,
+   "elements_linearity": 0.04390026931604438,
+   "laid_out_eta_mT_per_m_per_A": 251.4882484570643,
+   "laid_out_linearity": 0.04417238154556809,
    "added_copper_mm": {
     "gy": {
      "GY_IN": 30.42,
