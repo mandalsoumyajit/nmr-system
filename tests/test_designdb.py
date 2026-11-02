@@ -67,4 +67,5 @@ def test_carried_over_firmware_is_one_design():
         assert set(fb) - set(fa) == (V2_FIRMWARE_ADDS & set(fb)) and not set(fa) - set(fb)
         differ = {o for o in fa if fa[o] != fb[o]}
         assert differ == (V2_FIRMWARE_CHANGES & set(fa)), differ
-        assert b["views"][t]["files"] == a["views"][t]["files"] or t == "tools"     # v1's bytes, kept
+        old = lambda c: sorted((f["origin"], f["md5"]) for f in c["views"][t]["files"])  # noqa: E731
+        assert old(b) == old(a)                         # v2 still holds v1's first views, as filed

@@ -1,6 +1,6 @@
 {
  "library": "nmr_v2",
- "note": "Magnet, holder, thermostat and gradient stack are designed and checked to the level each record states (2026-11-01); the four probe boards are laid out, ERC/DRC/parity clean, and their copper's field measured (2026-11-02); the firmware is v1's, with the same bytes.  The top cell's pending list is what v2 does not have yet.  Superseded attempts: design/ATTEMPTS.md.",
+ "note": "Magnet, holder, thermostat and gradient stack are designed and checked to the level each record states (2026-11-01); the four probe boards are laid out, ERC/DRC/parity clean, and their copper's field measured (2026-11-02); the firmware is v1's but for its split sequences' timer (DigitalOut, since v2's W2 is the gradient drivers' carrier).  The top cell's pending list is what v2 does not have yet.  Superseded attempts: design/ATTEMPTS.md.",
  "project": "the eight-bar redesign: eight 1/4 x 1/4 x 2 in N45 bars on two radii in an aluminium holder (B0 387.5 mT, f0 16.50 MHz, 1,657 ppm over the water), a thermostat, and a laminated 3-D gradient stack in the holder's plus-shaped slot",
  "status": "designed, not built"
 }

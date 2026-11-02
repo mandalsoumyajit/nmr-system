@@ -309,14 +309,27 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
   DigitalOut carries GRAD_TRIG edges, advanced by the calibrated latency, and SCAN_ACTIVE.  The
   validator keeps its checks: current, duty, eddy settling, and b reported.  The scan fails when the
   controller's segment count is wrong.
-* **W2 is the drivers' carrier.**  The session configures it once at open, a triangle at f0 / 10.5
-  from the same f0 as W1, and leaves it running; nothing reconfigures W2 per segment.  Each scan
-  checks it is running before it raises SCAN_ACTIVE.
-* **The split sequences' timer moves to DigitalOut.**  IR and SR (`nmr_ad3/prep.py`) time their gap
-  with W2's wait today.  They take PGSTE's timer instead, which the S9 bench proved: a DigitalOut
-  channel's start delay, and DigitalIn's detector firing W1 and the record 0.13 us after its edge
-  (`Preparation_Acquisition_Sequences.md` section 12).  Split sequences can then carry gradient
-  lobes, which W2 as the timer forbade.
+* **W2 is the drivers' carrier** (to do).  The session configures it once at open, a triangle at
+  f0 / 10.5 from the same f0 as W1, and leaves it running; nothing reconfigures W2 per segment.
+  Each scan checks it is running before it raises SCAN_ACTIVE.  This is a v2 device-layer change:
+  today every scan ends in `AD3.safe_state()`, which puts W1 and W2 to 0 V as v1's must, and would
+  stop the carrier.
+* **The split sequences' timer moved to DigitalOut, in v2 only (done 2026-11-02).**  IR, SR and
+  T2-store (`nmr_ad3/prep.py`) timed their gap with W2's wait.  `Preparation(timer="digital")`
+  (`prep.V2_TIMER`; `run_t1` and `run_t2t2` take `timer=`) uses PGSTE's timer instead, which the S9
+  bench proved: a DigitalOut run holding the T/R lines in TX through the preparation, and DigitalIn's
+  detector firing W1 and the record 0.13 us after its marker (`Preparation_Acquisition_Sequences.md`
+  section 12).  The preparation never touches W2.  The default stays `timer="w2"`, v1's path as
+  bench-tested.
+  * Checks: `tests/test_prep_v2.py` covers the same pulses and cycle as v1's, tau to a tick, the
+    T/R lines held in TX, W2 untouched (checked to fail on v1's timer), and T1 end to end on the
+    mock.  v1's filed checks, run unmodified from `design_store`, pass against the new package
+    (94 passed, 2 skipped).
+  * The record: `nmr_v1/firmware` stays bound to its bench-tested views and is no longer re-filed.
+    `nmr_v2/firmware` is the re-spin `firmware_r2` / `checks_r2`, and `tests/test_designdb.py`
+    asserts it differs from v1's only in `prep.py` and the new test.
+  * Not done: a v2 acquisition's gradient lobes.  They come from the controller, which the host does
+    not drive yet, so `compile_prep` refuses them with that reason.
 * **The thermostat moves out of the host.**  The host only sets, trims and logs it, over the
   controller's USB.
 * **A new firmware** for the RP2350, in this repository (C, Pico SDK): the segment player (core 1 and

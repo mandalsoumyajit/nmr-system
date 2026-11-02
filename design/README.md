@@ -13,7 +13,9 @@ The same as the spec2si repositories' (ADR 0003 in `spec2si-tsmc65`, adopted in 
 * **Identity is library / cell / view.**  A library is one system generation; a cell name repeats
   across libraries and means a different design in each; a view is one kind of file of that design.
 * **A part carried over unchanged appears in both libraries with ONE md5.**  The firmware is filed in
-  `nmr_v1` and `nmr_v2` with the same bytes, which the test suite asserts.
+  `nmr_v1` and `nmr_v2` with the same bytes but for what v2 changed (`nmr_ad3/prep.py`, its split
+  sequences' DigitalOut timer, and `tests/test_prep_v2.py`), which the test suite asserts.  v1's
+  firmware stays bound to its bench-tested views; v2's is the re-spin `firmware_r2` / `checks_r2`.
 * **Nothing filed is edited.**  `file_cell` refuses to change a filed view's bytes; a re-spin is a new
   view (and binding it, a deliberate edit of `bound`).
 * **A bill of materials is fully qualified** (`nmr_v1/afe_board`), with no search order.
@@ -93,7 +95,7 @@ slot, and the four probe boards that carry it and the RF coil, laid out and chec
 | `grad_x`, `grad_y` | boards 2x and 2y: the Gx and Gy windings | kicad, checks, drawing |
 | `board_generator` | `generate_kicad_v2.py`, `probe_v2_boards.py` (on v1's generator) and the interface sketch | source |
 | `kicad_libraries` | NMR_Custom (v1's bytes) and NMR_v2: the winding elements, the M2 slot, the v2 symbols | library |
-| `firmware` | v1's, the same bytes, run at f0 = 16.50 MHz | firmware, tools, checks, results, doc |
+| `firmware` | v1's, run at f0 = 16.50 MHz, but for its split sequences' timer (DigitalOut: v2's W2 is the gradient drivers' carrier) | firmware_r2, tools, checks_r2, results, doc |
 
 `gradient_stack` and `nmr_system` were re-filed on 2026-11-02 as new views (`model_r2`, `results_r2`,
 `doc_r2`), bound in place of the 2026-11-01 ones, which stay filed.
