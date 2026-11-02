@@ -361,8 +361,10 @@ windings' long-lived Bn on the offset mesh.
 * **The y-arms.**  The stack leaves them empty.  Closing them adds aluminium round the diagonal
   pockets; it would change the thermal section and the eddy surface, so it waits for the windings.
 * **Drivers.**  Three gradients need three waveforms.  The AD3 has one AWG free (W2).  Proposed
-  (2026-11-02): a dual-core RP2350 controller on the AFE v2 sets three 16-bit set-points for three of
-  v1's analog current loops, one trigger from the AD3 per segment ([AFE_v2_Controller.md](AFE_v2_Controller.md)).
+  (2026-11-02): a dual-core RP2350 controller on the AFE v2 sets three 16-bit voltage commands, one
+  trigger from the AD3 per segment.  Each drives v1's EPC2152 bridge as a filtered voltage source:
+  these coils' L/R is 2-4 us, so beyond that each is a resistor, and calibration learns R, the eddy
+  currents and the self-heating ([AFE_v2_Controller.md](AFE_v2_Controller.md) section 5).
 * **Pre-emphasis.**  A time-domain model of the eddy currents' decay, per gradient.
 * **RF.**  The nearest gradient layer is 0.26 mm above the coil: loading and coupling, to be checked
   by an EM model or on the bench.
