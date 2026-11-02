@@ -469,7 +469,7 @@
 		(dnp no)
 		(uuid "35fb07d7-7600-5065-b5ac-6777d2117fbf")
 		(property "Reference" "C_DREF" (at 24.41 115.54 0) (effects (font (size 1.15 1.15) bold) (justify left)))
-		(property "Value" "150nF_CONFIRM" (at 24.41 118.14 0) (effects (font (size 1.0 1.0)) (justify left)))
+		(property "Value" "150nF" (at 24.41 118.14 0) (effects (font (size 1.0 1.0)) (justify left)))
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 20.32 116.84 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(property "Datasheet" "~" (at 20.32 116.84 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(pin "1" (uuid "7fd6b98d-dcdf-5b3a-8deb-2213f3fe6f4e"))

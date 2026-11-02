@@ -85,8 +85,18 @@ the simultaneous update the first draft wanted is not needed.
   0-5 V at 0.90 A/V and is capped at 4.49 A by its divider.  So the DAC drives each channel's divider
   unchanged, and the hardware cap stays.  One step is 69 uA at full scale (16 bits), against the
   loop's 18 mA hysteresis band.
+* **Headroom: the top of the range follows the 5 V rail (found 2026-11-02, SBAS871C).**  The
+  output reaches at most VDD less 4 mV unloaded (0.15 V at 5 mA).  Full scale is 2 x 2.5 V = 5.0 V,
+  but VDD is +5V_CTL from an L78M05, which is 5 V +-4 %.  At a 4.8 V rail, codes above about
+  4.79 V clip, so the highest set-point is about 4.31 A, not 4.49 A.  At a nominal 5.0 V rail the
+  loss is a few mA.  Not resolved; the choices are a firmware ceiling at 95 % of full scale
+  (4.27 A on every board), or a DAC supply of about 5.3 V (the part allows 5.5 V; the 5.0 V full
+  scale, and so the 4.49 A cap, does not move with it).
+* **Power-up.**  The outputs hold zero scale (RSTSEL low) and the interface accepts frames 250 us
+  after VDD is valid.
 * **Rate.**  A 24-bit frame at 50 MHz takes 0.48 us.  The three frames update all three channels
-  about every 1.5 us.  The DAC settles in about 5 us (to confirm).  Both are well
+  about every 1.5 us.  The DAC settles in 5 us typical, quarter to three-quarter scale, and slews
+  at 1.8 V/us (SBAS871C, at 5.5 V, gain 2).  Both are well
   inside the coil current's own slew: 12 V across 100 uH is 0.12 A/us, about 37 us from zero to
   4.49 A.  The set-point therefore leads the current; it never limits it.
 * **Pre-emphasis.**  The host computes each gradient's correction (a sum of exponentials identified
@@ -205,7 +215,8 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
 
 ## 10. Open
 
-* the values marked CONFIRM (section 11), against the vendors' documents;
+* the three values still marked CONFIRM (section 11);
+* the DAC's headroom at the top of its range: a firmware ceiling, or a 5.3 V DAC supply (section 4);
 * JLCPCB stock of every new part;
 * the bipolar driver logic (the second half-bridge's high side) and its re-simulation;
 * the USB isolator's footprint (fitted only if the receiver needs it).
@@ -242,15 +253,31 @@ v1's own library is not changed.
 * GP21: HTR_PWM.  GP22: FAN_PWM.  GP23: FAN_TACH.  GP24: FAULT.  GP25: HTR_OK read back.
 * GP26-28 (ADC0-2): the three current monitors.  GP29 (ADC3): the 12 V monitor.
 
-**Values to confirm (CONFIRM in the schematic), and what each comes from:**
+**Checked against the vendors' documents (2026-11-02).**  Sources: the RP2350 datasheet, Hardware
+design with RP2350, the Pico 2 datasheet, and TI SBAS871C (DAC80504).
 * RP2354A:
-  * pin-compatible with the RP2350A, with its QSPI pins left unconnected and BOOTSEL still on
-    QSPI_SS (RP2350 datasheet);
-  * the core regulator's inductor (3.3 uH, and its part and orientation), the 4.7 uF on VREG_VIN and
-    DVDD, and the 33 R / 4.7 uF filter on VREG_AVDD (Hardware design with RP2350);
-  * the crystal's 15 pF loads and 1 k series resistor (Pico 2 schematic).
-* DAC80504: the senses of the GAIN, RSTSEL, REFDIV and LDAC pins, the REF capacitor (150 nF), and
-  the settling time.
-* 74LVC1G123: the timing constant for 100 k and 100 nF (about 10 ms).
-* The holder NTC's B value: the 45 C threshold assumes B 3435.
+  * identical to the RP2350A in pinout and package.  The six QSPI pads reach the in-package flash
+    and the package pins both, so the pins stay unconnected.  BOOTSEL still works by pulling
+    QSPI_SS low.  QSPI_IOVDD must be 3.3 V, as drawn (RP2350 datasheet 14.3, 14.9).
+  * every supply and system pin number on sheet 2 agrees with the QFN-60 pinout.
+  * the core regulator is 4.7 uF on VREG_VIN and on its output, 33 R / 4.7 uF on VREG_AVDD, and
+    3.3 uH (Hardware design with RP2350, 2.1).  The inductor is now the named part,
+    Abracon AOTA-B201610S3R3-101-T.  It is polarity-dotted, and the guide finds a reversed winding
+    upsets the regulator, so the layout must copy the Pico 2's orientation.
+  * the crystal circuit is the ABM8-272-T3 with 15 pF loads and 1 k in series.  The guide
+    recommends that crystal only; any other needs testing over temperature (section 4.1).
+* DAC80504 (SBAS871C):
+  * pin numbers 1-16 agree.
+  * GAIN to VIO is gain 2; RSTSEL low resets to zero scale; REFDIV low leaves 2.5 V undivided.
+  * LDAC may be tied low.  With the SYNC register at reset every channel is asynchronous and updates
+    on its own CS rising edge.
+  * the REF capacitor is 150 nF, the stated minimum.
+  * settling is 5 us; the headroom finding is in section 4.
+
+**Still to confirm (CONFIRM in the schematic):**
+* 74LVC1G123: the timing constant for 100 k and 100 nF (about 10 ms).  Nexperia's server refused
+  the download.
+* The holder NTC's B value: the 45 C threshold assumes B 3435.  This is a part to choose, since the
+  probe's NTC is not yet a named part.
 * Each driver's current-sense scale.  The 10 k / 20 k dividers to the ADC assume at most 5 V.
+  This waits on the driver sheets.

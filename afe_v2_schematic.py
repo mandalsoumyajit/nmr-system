@@ -198,22 +198,23 @@ def mcu_sheet(P, root, sheet):
     pw.update({p: "+1V1_CORE" for p in ("6", "23", "39", "50")})
     pw.update({"46": "VREG_AVDD", "48": "VREG_LX", "47": GND, "61": GND, "21": "XIN", "22": "XOUT",
                "26": "RUN", "24": "SWCLK", "25": "SWDIO", "52": "USB_DP", "51": "USB_DM", "60": "QSPI_SS"})
-    # (QSPI_SCLK, SD0-SD3: the flash is in the package; left unconnected -- CONFIRM, doc section 11)
+    # (QSPI_SCLK, SD0-SD3 reach the in-package flash too; left unconnected, RP2350 datasheet 14.3)
     s.place("NMR_v2:RP2354A", "U_MCU", "RP2354A", G(50), G(34), {**pw, **io})
     caps(s, [(f"C_IO{k}", "100nF", "+3V3_CTL") for k in range(1, 7)]
          + [(f"C_DV{k}", "100nF", "+1V1_CORE") for k in range(1, 4)]
-         + [("C_DVB", "4.7uF_CONFIRM", "+1V1_CORE"), ("C_VIN", "4.7uF_CONFIRM", "+3V3_CTL"),
+         + [("C_DVB", "4.7uF", "+1V1_CORE"), ("C_VIN", "4.7uF", "+3V3_CTL"),
             ("C_ADC", "100nF", "+3V3_CTL"), ("C_OTP", "100nF", "+3V3_CTL"),
             ("C_QSPI", "100nF", "+3V3_CTL"), ("C_3V3B", "10uF", "+3V3_CTL")], 8, 60, per_row=9)
-    s.place("NMR:C_V", "C_VAV", "4.7uF_CONFIRM", G(74), G(12), {"1": "VREG_AVDD", "2": GND})
-    # 12 MHz crystal: 1 k in series with XOUT, 15 pF loads (the Pico 2's values -- CONFIRM)
+    s.place("NMR:C_V", "C_VAV", "4.7uF", G(74), G(12), {"1": "VREG_AVDD", "2": GND})
+    # 12 MHz crystal: 1 k in series with XOUT, 15 pF loads; this crystal only (Hardware design with RP2350, 4.1)
     s.place("NMR_v2:Crystal_4P", "Y1", "12MHz_ABM8-272-T3", G(14), G(26), {"1": "XIN", "2": GND, "3": "XOUT_R", "4": GND})
     s.place("NMR:R", "R_XO", "1k", G(14), G(34), {"1": "XOUT", "2": "XOUT_R"})
     s.place("NMR:C_V", "C_XI", "15pF_C0G", G(8), G(42), {"1": "XIN", "2": GND})
     s.place("NMR:C_V", "C_XO", "15pF_C0G", G(20), G(42), {"1": "XOUT_R", "2": GND})
     s.place("NMR_v2:Conn_SWD", "J_SWD", "SWD", G(14), G(52), {"1": "SWCLK", "2": GND, "3": "SWDIO"})
-    s.place("NMR:R", "R_VAV", "33R_CONFIRM", G(84), G(10), {"1": "+3V3_CTL", "2": "VREG_AVDD"})
-    s.place("NMR_v2:L", "L_CORE", "3.3uH_CONFIRM", G(84), G(16), {"1": "VREG_LX", "2": "+1V1_CORE"})
+    s.place("NMR:R", "R_VAV", "33R", G(84), G(10), {"1": "+3V3_CTL", "2": "VREG_AVDD"})
+    # the polarity-dotted Abracon part, dot oriented as the Pico 2's layout: a reversed winding upsets the regulator
+    s.place("NMR_v2:L", "L_CORE", "3.3uH_AOTA-B201610S3R3", G(84), G(16), {"1": "VREG_LX", "2": "+1V1_CORE"})
     s.place("NMR:R_V", "R_RUN", "10k", G(84), G(26), {"1": "+3V3_CTL", "2": "RUN"})
     # BOOTSEL: QSPI_SS pulled low through 1 k at reset (the Pico 2's circuit)
     s.place("NMR:R", "R_BOOT", "1k", G(84), G(36), {"1": "QSPI_SS", "2": "BOOT_N"})
@@ -266,13 +267,13 @@ def setpoint_sheet(P, root, sheet):
               "DAC80504 OUT0-2: Gz, Gx, Gy set-points, 0-5 V into v1's divider (4.49 A cap)",
               "EN, CLAMP pass only when SCAN_ACTIVE (AD3) and WDOG_OK (watchdog) are high")
     s.add_box(12.0, 14.0, 283.0, 192.0, "Set-point DAC | hardware enable gating | watchdog | current monitor inputs")
-    # GAIN high = x2, RSTSEL low = power-on at zero scale, REFDIV low, LDAC low = each channel updates
-    # at the end of its own frame (three frames 1.4 us apart: below the drivers' ~37 us ramps) -- CONFIRM pin senses
+    # GAIN to VIO = x2, RSTSEL low = power-on at zero scale, REFDIV low = 2.5 V undivided, LDAC low with the
+    # SYNC register's reset (asynchronous) = each channel updates on its own CS rising edge (SBAS871C)
     s.place("NMR_v2:DAC80504", "U_DAC", "DAC80504RTE", G(26), G(24),
             {"14": "DAC_SDI", "13": "DAC_SCLK", "12": "DAC_CS", "11": GND, "9": GND, "8": "+3V3_CTL", "10": GND,
              "16": "+3V3_CTL", "2": "GZ_SET_DAC", "3": "GX_SET_DAC", "4": "GY_SET_DAC", "5": "DAC_SPARE",
              "1": "DAC_REF", "7": "+5V_CTL", "6": GND, "17": GND})
-    caps(s, [("C_DREF", "150nF_CONFIRM", "DAC_REF"), ("C_DVDD", "100nF", "+5V_CTL"), ("C_DVDDB", "1uF", "+5V_CTL"),
+    caps(s, [("C_DREF", "150nF", "DAC_REF"), ("C_DVDD", "100nF", "+5V_CTL"), ("C_DVDDB", "1uF", "+5V_CTL"),
              ("C_DVIO", "100nF", "+3V3_CTL")], 8, 46)
     for k, c in enumerate(CH):
         s.place("NMR:R", f"R_S{c}", "100R", G(46), G(14 + 5 * k), {"1": f"G{c}_SET_DAC", "2": f"G{c}_SET"})
