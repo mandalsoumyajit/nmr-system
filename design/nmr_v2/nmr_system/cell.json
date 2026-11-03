@@ -12,7 +12,7 @@
   "nmr_v2/firmware"
  ],
  "bound": {
-  "doc": "doc_r4"
+  "doc": "doc_r5"
  },
  "cell": "nmr_system",
  "library": "nmr_v2",
@@ -23,8 +23,8 @@
    "why": "laid out and checked (nmr_v2/probe_main, probe_aux, grad_x, grad_y); no Gerbers, BOM or CPL yet"
   },
   {
-   "what": "the AFE v2's layout, fabrication and assembly packages",
-   "why": "the schematic is drawn and checked (nmr_v2/afe: controller, gradient drivers, RF); nothing is laid out.  Its right edge must mirror the probe's rear interface window, RX at the top (results/probe_v2_interface.png).  v1's receiver did not carry over as it was: its A2 band-pass is 9 dB low at 16.50 MHz, so it is retuned (docs/AFE_v2_Controller.md section 12); CONFIRM values remain (section 11)"
+   "what": "the AFE v2's fabrication and assembly packages",
+   "why": "the board is laid out and routed on six layers (nmr_v2/afe: DRC 0 errors, 0 unconnected, parity 0); no Gerbers, BOM or CPL yet.  Open: the CONFIRM values (docs/AFE_v2_Controller.md section 11), the six-layer cost, the Micro-Fit's rating against Gz's 3.1 A with 0.6 mm necks into its GX and GY pins, and DRC's nine warnings (section 13)"
   },
   {
    "what": "the base plate for v2: the holder's feet, the probe board's five slots, the AFE v2",
@@ -143,6 +143,36 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-02, the AFE v2 drawn",
     "note": "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn"
+   },
+   "type": "doc"
+  },
+  "doc_r5": {
+   "files": [
+    {
+     "bytes": 55088,
+     "commit": "ac82c1b 2026-11-02",
+     "md5": "8fc446ab8bf7d5dfdc6853ccd6ca4c32",
+     "origin": "docs/Magnet_Rev4_Eight_Bar_Halbach.md",
+     "path": "nmr_v2/nmr_system/doc_r5/docs/Magnet_Rev4_Eight_Bar_Halbach.md"
+    },
+    {
+     "bytes": 24633,
+     "commit": "ae1a01d 2026-11-02",
+     "md5": "33004c9b7ce6d9e8684db3811c6ed931",
+     "origin": "docs/Gradient_Set_3D.md",
+     "path": "nmr_v2/nmr_system/doc_r5/docs/Gradient_Set_3D.md"
+    },
+    {
+     "bytes": 48616,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "879e633a78925dd78afd263c0f208ce1",
+     "origin": "docs/AFE_v2_Controller.md",
+     "path": "nmr_v2/nmr_system/doc_r5/docs/AFE_v2_Controller.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-03, the AFE v2 laid out",
+    "note": "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, and its board as laid out and routed (section 13)"
    },
    "type": "doc"
   }

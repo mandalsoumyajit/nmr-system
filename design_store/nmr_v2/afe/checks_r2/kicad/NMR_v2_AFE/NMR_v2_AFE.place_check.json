@@ -1,0 +1,41 @@
+{
+ "not_placed": [],
+ "unrouted": [],
+ "stray_fail": [],
+ "probe_interface": {
+  "J_TX_N": [
+   4.6,
+   42.57
+  ],
+  "J_AFE_CTRL": [
+   6.0,
+   56.47
+  ],
+  "J_TX_P": [
+   4.6,
+   34.07
+  ],
+  "J_RX": [
+   4.6,
+   25.57
+  ],
+  "J_GRAD": [
+   10.78,
+   72.48
+  ]
+ },
+ "header_pin_miss_mm": {
+  "J_PROBE_CTRL": 0.0,
+  "J_GRAD_OUT": 0.0
+ },
+ "header_rotation": {
+  "J_PROBE_CTRL": 180.0,
+  "J_GRAD_OUT": 180.0
+ },
+ "violations": {
+  "clearance": 378,
+  "track_not_centered_on_via": 7,
+  "lib_footprint_mismatch": 2
+ },
+ "unconnected": 0
+}

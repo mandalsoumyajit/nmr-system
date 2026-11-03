@@ -1,0 +1,110 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-03T09:01:32",
+    "ignored_checks": [],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.6",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3",
+            "violations": []
+        },
+        {
+            "path": "/1_Controller_RP2354A/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/a75f95fd-1572-5d87-8d93-e7d4ad511ccb",
+            "violations": []
+        },
+        {
+            "path": "/2_Controller_Supplies/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/1a7ed594-3386-5ce3-bf54-505227de95b6",
+            "violations": []
+        },
+        {
+            "path": "/3_Gradient_Setpoints_And_Gates/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/27ecf9b7-4a66-5e2b-b738-de37c5123a11",
+            "violations": []
+        },
+        {
+            "path": "/4_Thermostat/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/b89d6394-df31-5b0b-a360-6ae468960e8c",
+            "violations": []
+        },
+        {
+            "path": "/5_AD3_Controller_Lines/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/362dd830-4857-5a44-a1a3-886f1b1d478f",
+            "violations": []
+        },
+        {
+            "path": "/6_Controller_Test_Points/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/36f71ea9-4c92-5f07-807d-f9855ff65c2c",
+            "violations": []
+        },
+        {
+            "path": "/7_Gradient_Supply/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/6be818fb-c781-5cc2-a09c-cd9d422dfbc5",
+            "violations": []
+        },
+        {
+            "path": "/8_Gradient_Carrier_And_Safety/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/7632260b-78be-5e6a-aafa-0191c664b33f",
+            "violations": []
+        },
+        {
+            "path": "/9_GZ_Power_Stage/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/359597a2-0939-5efb-a530-43538a7d1033",
+            "violations": []
+        },
+        {
+            "path": "/10_GZ_Loop_And_Gates/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/7e607299-e378-57e9-856d-fbeaac72fe13",
+            "violations": []
+        },
+        {
+            "path": "/11_GX_Power_Stage/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/8e056f60-b4a6-5260-b8ea-ca613b3e22b1",
+            "violations": []
+        },
+        {
+            "path": "/12_GX_Loop_And_Gates/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/f9d0d016-e528-58c5-8caa-d1155d6e1e10",
+            "violations": []
+        },
+        {
+            "path": "/13_GY_Power_Stage/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/b411366c-549e-50fe-89ca-04f3ce3331f5",
+            "violations": []
+        },
+        {
+            "path": "/14_GY_Loop_And_Gates/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/2268ca0f-e69c-56d1-8e8d-3a129cb3803f",
+            "violations": []
+        },
+        {
+            "path": "/15_Isolated_THS3092_BTL_RF_Transmitter/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/25c6aefc-6de2-5c67-9866-6c683f33f258",
+            "violations": []
+        },
+        {
+            "path": "/16_RF_Receiver_16p50MHz/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/dc6d774c-5dec-5d59-939b-431757fc0a11",
+            "violations": []
+        },
+        {
+            "path": "/17_AFE_Battery_LT3042_And_ISO7740/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/53d70184-8d18-5c4b-97f3-226476016146",
+            "violations": []
+        },
+        {
+            "path": "/18_AD3_Analog_Interface_Matched_50R/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/99d5c51f-e394-5292-9470-6a156ae875f4",
+            "violations": []
+        }
+    ],
+    "source": "NMR_v2_AFE.kicad_sch"
+}

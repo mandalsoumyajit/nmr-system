@@ -61,8 +61,10 @@ filed as evidence were run with the CAD environment:
 
 Four K&J BX044-N52 bars in a printed Halbach holder (B0 429.6 mT, f0 18.29 MHz).  The boards'
 fabrication and assembly packages were exported on 2026-10-20 and 21 (JLCPCB's assembly order record is
-dated 10-21 and is not filed: it holds a contact's details) and the printed parts' on 10-22; every
-design file is unchanged since.
+dated 10-21 and is not filed: it holds a contact's details) and the printed parts' on 10-22; the
+records hold those bytes.  The generator (`pcbgen`) has since moved on for the AFE v2 and the build
+rewrote the three boards' work files (2026-11-03): their copper is unchanged, track by track, and
+`board_generator` and the boards are not re-filed.
 
 | Cell | What | Views |
 |---|---|---|
@@ -82,11 +84,12 @@ design file is unchanged since.
 Eight 1/4 x 1/4 x 2 in N45 bars on two radii in an aluminium holder (B0 387.5 mT, f0 16.50 MHz,
 1,657 ppm over the water), a thermostat, a laminated 3-D gradient stack in the holder's plus-shaped
 slot, and the four probe boards that carry it and the RF coil, laid out and checked (2026-11-02).
-The AFE v2's schematic is drawn and checked, not laid out (2026-11-02).
+The AFE v2's schematic is drawn and checked (2026-11-02), and its board laid out and routed on six
+layers: DRC 0 errors, 0 unconnected, parity 0 (2026-11-03).
 
 | Cell | What | Views |
 |---|---|---|
-| `nmr_system` | the top, and what v2 does not have yet (`pending`); its write-ups include the AFE v2: controller, drivers, RF | doc_r4 |
+| `nmr_system` | the top, and what v2 does not have yet (`pending`); its write-ups include the AFE v2: controller, drivers, RF, layout | doc_r5 |
 | `halbach_magnet` | the eight-bar ring and its models | model, results, doc_r2 |
 | `magnet_holder` | the wire-EDM aluminium body and PA12 end plates (167 checks pass) | source, cad, drawing, checks |
 | `thermostat` | heaters, fan, NTC and loop, modelled | model, results |
@@ -94,8 +97,8 @@ The AFE v2's schematic is drawn and checked, not laid out (2026-11-02).
 | `probe_main` | board 1 below the coil: the coil and match at 16.50 MHz, duplexer, bottom Gz, chokes, the AFE interface on its rear edge | kicad, checks, drawing |
 | `probe_aux` | board 1 above the coil: the top Gz, the stacking headers | kicad, checks, drawing |
 | `grad_x`, `grad_y` | boards 2x and 2y: the Gx and Gy windings | kicad, checks, drawing |
-| `afe` | the AFE v2's schematic, not laid out: controller, three voltage-mode gradient drivers, v1's RF with the receiver retuned to 16.50 MHz; the drivers' and receiver's simulations | kicad, checks, drawing, model, results |
-| `board_generator` | `generate_kicad_v2.py`, `probe_v2_boards.py` (on v1's generator), the interface sketch, and the AFE v2's schematic (`afe_v2_schematic.py`) | source_r3 |
+| `afe` | the AFE v2: controller, three voltage-mode gradient drivers, v1's RF with the receiver retuned to 16.50 MHz, laid out and routed on six layers; the drivers' and receiver's simulations | kicad_r2, checks_r2, drawing_r2, model, results |
+| `board_generator` | `generate_kicad_v2.py`, `probe_v2_boards.py`, the interface sketch, the AFE v2's schematic and layout (`afe_v2_schematic.py`, `afe_v2_layout.py`), and `pcbgen` as it now is (six layers, search windows) | source_r4 |
 | `kicad_libraries` | NMR_Custom (v1's bytes), NMR_v2 (the winding elements, the M2 slot, the v2 symbols and the AFE v2's parts) and NMR_v2_AFE | library_r3 |
 | `firmware` | v1's, run at f0 = 16.50 MHz, but for its split sequences' timer (DigitalOut: v2's W2 is the gradient drivers' carrier) | firmware_r2, tools, checks_r2, results, doc |
 
@@ -103,13 +106,15 @@ The AFE v2's schematic is drawn and checked, not laid out (2026-11-02).
 `doc_r2`), bound in place of the 2026-11-01 ones, which stay filed.  Later the same day the AFE v2's
 work changed more of v2's files, so `halbach_magnet` (`doc_r2`), `gradient_stack` and `nmr_system`
 (`doc_r3`), `board_generator` (`source_r2`), `kicad_libraries` (`library_r2`) and `firmware`
-(`firmware_r2`, `checks_r2`) were re-filed again; every earlier view stays filed, unbound.  The one
-bound file behind its work file is v1's `nmr_ad3/prep.py`, on purpose: v1's firmware is kept as
-bench-tested.  Drawing the AFE v2's drivers and RF then re-filed `board_generator` (`source_r3`),
-`kicad_libraries` (`library_r3`) and `nmr_system` (`doc_r4`) and added the `afe` cell.
+(`firmware_r2`, `checks_r2`) were re-filed again; every earlier view stays filed, unbound.  The bound
+files behind their work files are all v1's, on purpose: `nmr_ad3/prep.py` (v1's firmware is kept as
+bench-tested) and, since 2026-11-03, `pcbgen` and the three boards' files (kept as fabricated).  Drawing the AFE v2's drivers and RF then re-filed `board_generator` (`source_r3`),
+`kicad_libraries` (`library_r3`) and `nmr_system` (`doc_r4`) and added the `afe` cell.  Laying the
+AFE v2 out (2026-11-03) re-filed `afe` (`kicad_r2`, `checks_r2`, `drawing_r2`), `board_generator`
+(`source_r4`, which now carries `pcbgen`) and `nmr_system` (`doc_r5`).
 
 Pending in `nmr_v2/nmr_system`: the probe boards' fabrication and assembly packages; the AFE v2's
-layout and packages (its schematic is drawn; its right edge must mirror the probe's interface, and
-v1's receiver needed retuning to 16.50 MHz, `docs/AFE_v2_Controller.md` section 12); the base
+packages (its board is laid out and routed; the CONFIRM values, the six-layer cost and the
+Micro-Fit's current rating remain, `docs/AFE_v2_Controller.md` sections 11 and 13); the base
 plate for v2; the thermostat's hardware and loop; and the firmware's gradient channels, pre-emphasis
 and W2 as the drivers' carrier.

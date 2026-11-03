@@ -4,15 +4,15 @@
   "nmr_v2/kicad_libraries"
  ],
  "bound": {
-  "checks": "checks",
-  "drawing": "drawing",
-  "kicad": "kicad",
+  "checks": "checks_r2",
+  "drawing": "drawing_r2",
+  "kicad": "kicad_r2",
   "model": "model",
   "results": "results"
  },
  "cell": "afe",
  "library": "nmr_v2",
- "note": "The AFE v2's schematic, not laid out: the RP2354A controller, its supplies, set-point DAC, safety gating and thermostat; three voltage-mode gradient drivers on W2's carrier; v1's RF with the receiver's band-pass retuned to 16.50 MHz.  453 symbols on 18 sheets, ERC 0/0, every new IC's pins checked against its datasheet (docs/AFE_v2_Controller.md sections 5, 11, 12).",
+ "note": "The AFE v2: the RP2354A controller, its supplies, set-point DAC, safety gating and thermostat; three voltage-mode gradient drivers on W2's carrier; v1's RF with the receiver's band-pass retuned to 16.50 MHz.  453 parts on 18 sheets, ERC 0/0, every new IC's pins checked against its datasheet (docs/AFE_v2_Controller.md sections 5, 11, 12).  Laid out on 134 x 186 mm, six layers, and routed: DRC 0 errors, 0 unconnected, parity 0 (section 13).",
  "pending": [],
  "views": {
   "checks": {
@@ -34,6 +34,57 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-02, the AFE v2 drawn",
+    "note": "ERC, DRC with schematic parity, the schematic-layout check and their counts (.sch_check.json, .pcb_check.json)"
+   },
+   "type": "checks"
+  },
+  "checks_r2": {
+   "files": [
+    {
+     "bytes": 316,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "bcde635c94bc4e923b65bf491e570637",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE.pcb_check.json",
+     "path": "nmr_v2/afe/checks_r2/kicad/NMR_v2_AFE/NMR_v2_AFE.pcb_check.json"
+    },
+    {
+     "bytes": 536,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "bed08a7706958648cbea231cf7150cd2",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE.place_check.json",
+     "path": "nmr_v2/afe/checks_r2/kicad/NMR_v2_AFE/NMR_v2_AFE.place_check.json"
+    },
+    {
+     "bytes": 102,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "c5e1dbf0cf90bbcd74fc18c8e58f7362",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE.sch_check.json",
+     "path": "nmr_v2/afe/checks_r2/kicad/NMR_v2_AFE/NMR_v2_AFE.sch_check.json"
+    },
+    {
+     "bytes": 7142,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "f7bcc5d442c24dc11626bf6bdbae0e9b",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE_drc.json",
+     "path": "nmr_v2/afe/checks_r2/kicad/NMR_v2_AFE/NMR_v2_AFE_drc.json"
+    },
+    {
+     "bytes": 4110,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "673c80113738ed15d06ae58ec631cf42",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE_erc.json",
+     "path": "nmr_v2/afe/checks_r2/kicad/NMR_v2_AFE/NMR_v2_AFE_erc.json"
+    },
+    {
+     "bytes": 321628,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "ed685a2c428cde81eabd3a04deef3487",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE_place_drc.json",
+     "path": "nmr_v2/afe/checks_r2/kicad/NMR_v2_AFE/NMR_v2_AFE_place_drc.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-03, the AFE v2 laid out",
     "note": "ERC, DRC with schematic parity, the schematic-layout check and their counts (.sch_check.json, .pcb_check.json)"
    },
    "type": "checks"
@@ -183,6 +234,176 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-02, the AFE v2 drawn",
+    "note": "schematic and layout plots"
+   },
+   "type": "drawing"
+  },
+  "drawing_r2": {
+   "files": [
+    {
+     "bytes": 858371,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "8f74ff5cb46ed0dbd84a1fda86c0097e",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-10_GZ_Loop_And_Gates.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-10_GZ_Loop_And_Gates.svg"
+    },
+    {
+     "bytes": 809070,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "4499974117fcac3752bf23072fafcc1c",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-11_GX_Power_Stage.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-11_GX_Power_Stage.svg"
+    },
+    {
+     "bytes": 854061,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "3de3fdf0bf9e56131d0649b2eecdc4ba",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-12_GX_Loop_And_Gates.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-12_GX_Loop_And_Gates.svg"
+    },
+    {
+     "bytes": 812374,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "e8e273a925b4a4e2e25abf6c5bff45bd",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-13_GY_Power_Stage.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-13_GY_Power_Stage.svg"
+    },
+    {
+     "bytes": 858631,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "20c22a77114ec94e8ee580c057226d6b",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-14_GY_Loop_And_Gates.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-14_GY_Loop_And_Gates.svg"
+    },
+    {
+     "bytes": 518729,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "874bebd82e3cf725a605ae6adf63c67f",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-15_Isolated_THS3092_BTL_RF_Transmitter.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-15_Isolated_THS3092_BTL_RF_Transmitter.svg"
+    },
+    {
+     "bytes": 980079,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "9c7dda7f0112d13752771abcb88f9a65",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-16_RF_Receiver_16p50MHz.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-16_RF_Receiver_16p50MHz.svg"
+    },
+    {
+     "bytes": 848507,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "480b571c9872a1f6ee2ce13c6c04ff90",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-17_AFE_Battery_LT3042_And_ISO7740.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-17_AFE_Battery_LT3042_And_ISO7740.svg"
+    },
+    {
+     "bytes": 628918,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "ab3d265a62f3beff35ad32e434ab1641",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-18_AD3_Analog_Interface_Matched_50R.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-18_AD3_Analog_Interface_Matched_50R.svg"
+    },
+    {
+     "bytes": 1713107,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "c6bd07c0ee613002b91116b83b2a9e52",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-1_Controller_RP2354A.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-1_Controller_RP2354A.svg"
+    },
+    {
+     "bytes": 623877,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "025f419a54280d629a98f2698ddae49f",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-2_Controller_Supplies.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-2_Controller_Supplies.svg"
+    },
+    {
+     "bytes": 845196,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "3a2ee9700afb428339e5f3aa40ceb2da",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-3_Gradient_Setpoints_And_Gates.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-3_Gradient_Setpoints_And_Gates.svg"
+    },
+    {
+     "bytes": 786765,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "b735c29bcdadbd5934c2eb613ca3f99d",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-4_Thermostat.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-4_Thermostat.svg"
+    },
+    {
+     "bytes": 653044,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "eda4aeffe6de6dc192b18f9783a32c89",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-5_AD3_Controller_Lines.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-5_AD3_Controller_Lines.svg"
+    },
+    {
+     "bytes": 373551,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "1ec0dade076cb8712e77e5f40e711caf",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-6_Controller_Test_Points.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-6_Controller_Test_Points.svg"
+    },
+    {
+     "bytes": 367756,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "2513db0a033928321d53d16e19b2cee8",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-7_Gradient_Supply.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-7_Gradient_Supply.svg"
+    },
+    {
+     "bytes": 948485,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "e49d30f7173c3c1c01e94718f4ad3b0d",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-8_Gradient_Carrier_And_Safety.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-8_Gradient_Carrier_And_Safety.svg"
+    },
+    {
+     "bytes": 814190,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "d8b5f93ed7b9a6b2c46365078fca93df",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-9_GZ_Power_Stage.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE-9_GZ_Power_Stage.svg"
+    },
+    {
+     "bytes": 620915,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "d5d6fce32abe8556674d22c745f81686",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE.svg"
+    },
+    {
+     "bytes": 1115635,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "31d7afb2285a08f535b88489e0a8e1a4",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE_pcb.pdf",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE_pcb.pdf"
+    },
+    {
+     "bytes": 3360593,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "d4650356a3ac87e3a2e8eedeb16f0c83",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE_pcb.svg",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE_pcb.svg"
+    },
+    {
+     "bytes": 398582,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "4e3c2355e2c9dd2ebb5b6037adff7932",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE_placement.pdf",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE_placement.pdf"
+    },
+    {
+     "bytes": 1618388,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "5f3048b7f7e54f28fc4f476439b1bb5d",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE_schematic.pdf",
+     "path": "nmr_v2/afe/drawing_r2/kicad/NMR_v2_AFE/NMR_v2_AFE_schematic.pdf"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-03, the AFE v2 laid out",
     "note": "schematic and layout plots"
    },
    "type": "drawing"
@@ -353,6 +574,183 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-02, the AFE v2 drawn",
+    "note": "the KiCad project as generated by generate_kicad_v2.py (nmr_v2/board_generator); fp-lib-table points at kicad/libraries by absolute path (nmr_v2/kicad_libraries)"
+   },
+   "type": "kicad"
+  },
+  "kicad_r2": {
+   "files": [
+    {
+     "bytes": 3393,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "62a7ade2fe4d9d810e2148beb51647c4",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_dru",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_dru"
+    },
+    {
+     "bytes": 7313613,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "170ccb1fe9395b4c250c8dcb8d0a2953",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_pcb",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_pcb"
+    },
+    {
+     "bytes": 12075,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "f3d8a4e9628a5122c585495bd8531390",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_pro",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_pro"
+    },
+    {
+     "bytes": 14719,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "e17ac584919b73236e787b9b18a9f0c6",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_sch"
+    },
+    {
+     "bytes": 71924,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "d77a0f114fd46bf13aa70cbff0848047",
+     "origin": "kicad/NMR_v2_AFE/ctl_ad3.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/ctl_ad3.kicad_sch"
+    },
+    {
+     "bytes": 158609,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "c24de98e80dcdecbc15eddc5f9c9c71b",
+     "origin": "kicad/NMR_v2_AFE/ctl_mcu.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/ctl_mcu.kicad_sch"
+    },
+    {
+     "bytes": 93827,
+     "commit": "76633e9 2026-11-02",
+     "md5": "8d252256381aa17499ceee3b2d3b6c4c",
+     "origin": "kicad/NMR_v2_AFE/ctl_power.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/ctl_power.kicad_sch"
+    },
+    {
+     "bytes": 104867,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "39df4d6cc94c40b1432aa7d41ace3ee9",
+     "origin": "kicad/NMR_v2_AFE/ctl_setpoints.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/ctl_setpoints.kicad_sch"
+    },
+    {
+     "bytes": 32674,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "f91523be3e2a77df4792ac0fd109ce38",
+     "origin": "kicad/NMR_v2_AFE/ctl_testpoints.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/ctl_testpoints.kicad_sch"
+    },
+    {
+     "bytes": 111899,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "3b37519ea3e9be3552f58878087d3e9e",
+     "origin": "kicad/NMR_v2_AFE/ctl_thermostat.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/ctl_thermostat.kicad_sch"
+    },
+    {
+     "bytes": 117183,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "c85717772bd2203c4f04364ca3ba9d08",
+     "origin": "kicad/NMR_v2_AFE/drv_gx_loop.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/drv_gx_loop.kicad_sch"
+    },
+    {
+     "bytes": 99641,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "4d134628f3679ecd00ffb1d874d3d170",
+     "origin": "kicad/NMR_v2_AFE/drv_gx_stage.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/drv_gx_stage.kicad_sch"
+    },
+    {
+     "bytes": 117183,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "74e611a7b5cc211e7d1e0835c18fd22a",
+     "origin": "kicad/NMR_v2_AFE/drv_gy_loop.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/drv_gy_loop.kicad_sch"
+    },
+    {
+     "bytes": 99641,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "686746c7fe031a8b9c2d341c98a43b27",
+     "origin": "kicad/NMR_v2_AFE/drv_gy_stage.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/drv_gy_stage.kicad_sch"
+    },
+    {
+     "bytes": 117183,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "8305846ed331e4b479bf8a9e5675c278",
+     "origin": "kicad/NMR_v2_AFE/drv_gz_loop.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/drv_gz_loop.kicad_sch"
+    },
+    {
+     "bytes": 99641,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "81b66a9b5a40bf252335d4cfc8766581",
+     "origin": "kicad/NMR_v2_AFE/drv_gz_stage.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/drv_gz_stage.kicad_sch"
+    },
+    {
+     "bytes": 355,
+     "commit": "fae1bd7 2026-11-02",
+     "md5": "db1305eb58ae9a93f5356c3c0240b8ee",
+     "origin": "kicad/NMR_v2_AFE/fp-lib-table",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/fp-lib-table"
+    },
+    {
+     "bytes": 131223,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "afe0f2eade8af3ced991a8c01de95341",
+     "origin": "kicad/NMR_v2_AFE/grad_carrier.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/grad_carrier.kicad_sch"
+    },
+    {
+     "bytes": 33081,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "793921f0fec27da027c1df65dc5d730d",
+     "origin": "kicad/NMR_v2_AFE/grad_supply.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/grad_supply.kicad_sch"
+    },
+    {
+     "bytes": 80862,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "f4d4dc6b11ff3096d332c77583451d8b",
+     "origin": "kicad/NMR_v2_AFE/rf_ad3_analog.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/rf_ad3_analog.kicad_sch"
+    },
+    {
+     "bytes": 103527,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "66f1494094abc1c98e6dedc4a1604225",
+     "origin": "kicad/NMR_v2_AFE/rf_power_isolation.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/rf_power_isolation.kicad_sch"
+    },
+    {
+     "bytes": 101023,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "47337a3390ecd6df0f9676e632c7b70d",
+     "origin": "kicad/NMR_v2_AFE/rf_receiver.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/rf_receiver.kicad_sch"
+    },
+    {
+     "bytes": 64488,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "c63926ebd26850f45bd2c1cf9afdeeb3",
+     "origin": "kicad/NMR_v2_AFE/rf_transmitter.kicad_sch",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/rf_transmitter.kicad_sch"
+    },
+    {
+     "bytes": 293,
+     "commit": "fae1bd7 2026-11-02",
+     "md5": "b31d4b70c05b8d64f33678b73a712c9e",
+     "origin": "kicad/NMR_v2_AFE/sym-lib-table",
+     "path": "nmr_v2/afe/kicad_r2/kicad/NMR_v2_AFE/sym-lib-table"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-03, the AFE v2 laid out",
     "note": "the KiCad project as generated by generate_kicad_v2.py (nmr_v2/board_generator); fp-lib-table points at kicad/libraries by absolute path (nmr_v2/kicad_libraries)"
    },
    "type": "kicad"
