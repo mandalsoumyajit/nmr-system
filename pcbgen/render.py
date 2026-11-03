@@ -17,10 +17,12 @@ KICAD_CLI = __import__("os").environ.get("ProgramFiles", "/") + "/KiCad/10.0/bin
 VIEWS = {
     "top": "F.Cu,F.SilkS,F.Fab,Edge.Cuts",
     "bottom": "B.Cu,B.SilkS,B.Fab,Edge.Cuts",
-    "inner": "In1.Cu,In2.Cu,Edge.Cuts",
+    "inner": "In1.Cu,In2.Cu,Edge.Cuts",          # a six-layer board passes its own views (VIEWS6)
     "all": "F.Cu,In1.Cu,In2.Cu,B.Cu,F.SilkS,Edge.Cuts",
     "silk": "F.SilkS,F.Mask,Edge.Cuts",
 }
+VIEWS6 = {**VIEWS, "inner": "In1.Cu,In4.Cu,Edge.Cuts", "signal": "In2.Cu,In3.Cu,Edge.Cuts",
+          "all": "F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.SilkS,Edge.Cuts"}
 
 
 def plot(pcb: pathlib.Path, prefix: pathlib.Path, dpi: int = 300, views=VIEWS) -> list[pathlib.Path]:

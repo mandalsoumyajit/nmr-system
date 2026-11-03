@@ -283,22 +283,6 @@
     },
     "netclass_patterns": [
       {
-        "netclass": "RF_HV",
-        "pattern": "COIL_*"
-      },
-      {
-        "netclass": "RF_HV",
-        "pattern": "*/COIL_*"
-      },
-      {
-        "netclass": "RF",
-        "pattern": "MATCH_*"
-      },
-      {
-        "netclass": "RF",
-        "pattern": "*/MATCH_*"
-      },
-      {
         "netclass": "RF",
         "pattern": "TX_*"
       },
@@ -315,76 +299,140 @@
         "pattern": "*/RX_*"
       },
       {
-        "netclass": "GRAD",
-        "pattern": "G?_DRV_*"
+        "netclass": "RF",
+        "pattern": "LNA_*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "*/LNA_*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "BPF*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "*/BPF*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "RXF_*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "*/RXF_*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "W1_RF*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "*/W1_RF*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "CH1_*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "*/CH1_*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "CHD_*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "*/CHD_*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "TXD_*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "*/TXD_*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "BAT_*"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "*/BAT_*"
       },
       {
         "netclass": "GRAD",
-        "pattern": "*/G?_DRV_*"
+        "pattern": "G?_SW_?"
       },
       {
         "netclass": "GRAD",
-        "pattern": "G?_TO_AUX"
+        "pattern": "*/G?_SW_?"
       },
       {
         "netclass": "GRAD",
-        "pattern": "*/G?_TO_AUX"
+        "pattern": "G?_FA"
       },
       {
         "netclass": "GRAD",
-        "pattern": "G?_FROM_AUX"
+        "pattern": "*/G?_FA"
       },
       {
         "netclass": "GRAD",
-        "pattern": "*/G?_FROM_AUX"
+        "pattern": "G?_DRV_?"
       },
       {
         "netclass": "GRAD",
-        "pattern": "G?_RET_MID"
+        "pattern": "*/G?_DRV_?"
       },
       {
         "netclass": "GRAD",
-        "pattern": "*/G?_RET_MID"
+        "pattern": "G?_DA"
       },
       {
-        "netclass": "WIND",
-        "pattern": "G?B_*"
+        "netclass": "GRAD",
+        "pattern": "*/G?_DA"
       },
       {
-        "netclass": "WIND",
-        "pattern": "*/G?B_*"
+        "netclass": "GRAD",
+        "pattern": "G?_DB"
       },
       {
-        "netclass": "WIND",
-        "pattern": "G?T_*"
+        "netclass": "GRAD",
+        "pattern": "*/G?_DB"
       },
       {
-        "netclass": "WIND",
-        "pattern": "*/G?T_*"
+        "netclass": "GRAD",
+        "pattern": "V12G_*"
       },
       {
-        "netclass": "WIND",
-        "pattern": "GX_*"
+        "netclass": "GRAD",
+        "pattern": "*/V12G_*"
       },
       {
-        "netclass": "WIND",
-        "pattern": "*/GX_*"
+        "netclass": "GRAD",
+        "pattern": "+12V_GRAD"
       },
       {
-        "netclass": "WIND",
-        "pattern": "GY_*"
-      },
-      {
-        "netclass": "WIND",
-        "pattern": "*/GY_*"
+        "netclass": "GRAD",
+        "pattern": "*/+12V_GRAD"
       },
       {
         "netclass": "HTR",
-        "pattern": "HTR_*"
+        "pattern": "HTR_P_IN"
       },
       {
         "netclass": "HTR",
-        "pattern": "*/HTR_*"
+        "pattern": "*/HTR_P_IN"
+      },
+      {
+        "netclass": "HTR",
+        "pattern": "HTR_N_IN"
+      },
+      {
+        "netclass": "HTR",
+        "pattern": "*/HTR_N_IN"
       },
       {
         "netclass": "PWR",

@@ -1,6 +1,6 @@
 {
  "board": "NMR_AFE_Transceiver_Gradient",
- "board_sha256": "ea13646d7ef1651a622fd887610befe876953abaa4dfdf6488434eb98a721341",
+ "board_sha256": "3e7e4647037f420981699418fdb93eb608a467df191fb8ffde471a094b382b57",
  "board_sha256_note": "sha256 of the .kicad_pcb with line endings normalised, as in assembly-validation.json",
  "title": "NMR AFE (transceiver and gradient driver)",
  "kicad": "10.0.6",
@@ -210,21 +210,21 @@
  "problems": [],
  "ready_files": true,
  "files": {
-  "NMR_AFE_Transceiver_Gradient-F_Paste.gtp": "7a4bc70ca634daa76363d7cc195a318ea4e50980f91aecd065ebc26a608ec771",
-  "NMR_AFE_Transceiver_Gradient-F_Silkscreen.gto": "933cfd7827c8ae5a9570652270dd303f07a1bb4d23ae098062b5f09f89bb1501",
-  "NMR_AFE_Transceiver_Gradient-F_Mask.gts": "3c612ccbb3043756f58cdc01e9190eece93e06e2a421c2225af779ac5df62143",
-  "NMR_AFE_Transceiver_Gradient-F_Cu.gtl": "f33b61a533f8788f46593d637047cf9ad8b3fe81a23ce4325cc9be6baba170fd",
-  "NMR_AFE_Transceiver_Gradient-In1_Cu.g1": "3f6e10d2fce526189462f9ceb765dde618ed15b04ec8e27c2cb978e7c5daad3c",
-  "NMR_AFE_Transceiver_Gradient-In2_Cu.g2": "19d5f83f633879e3b7244554168ec9f93f5332aa2ac5ba29ebec733588c40d12",
-  "NMR_AFE_Transceiver_Gradient-B_Cu.gbl": "1e42cfd48c5fe4fc142acd38f5cd62bbe35559bc551ab4f21cdd62f01584f7d9",
-  "NMR_AFE_Transceiver_Gradient-B_Mask.gbs": "834aa5d1890a249bfce66d34e99d3332949d37fc202fa044815292410a31b5a1",
-  "NMR_AFE_Transceiver_Gradient-B_Silkscreen.gbo": "e2e406236bb50c032fe62ee1eb4e799c6a870e3c55019841facfb445698e7e80",
-  "NMR_AFE_Transceiver_Gradient-B_Paste.gbp": "e9b1d4b48f4cd342869c1318251274382bd16f7bbdcef231c296af8dd00f0210",
+  "NMR_AFE_Transceiver_Gradient-F_Paste.gtp": "e11c6cc4fc2712faff3049c25fab5e97b9e6de5c27b32faa004efc75ab89c988",
+  "NMR_AFE_Transceiver_Gradient-F_Silkscreen.gto": "0c36c42d1b7056dc9bfa884c350f7a6c69ab6ec2428f03b6efa2cd8b4da2e8e9",
+  "NMR_AFE_Transceiver_Gradient-F_Mask.gts": "d69b2a5fddbe15c2a96e5522f740223d0f639dd6310669cdee1ccb36be992faa",
+  "NMR_AFE_Transceiver_Gradient-F_Cu.gtl": "d9b1ecf281550ac76ea07bd46442763cc513df9f494a6709e3411d6c33f4a6a5",
+  "NMR_AFE_Transceiver_Gradient-In1_Cu.g1": "a37c98b07bbc6e1113600ea6ed069bc227651192e81a34c43e3e64f31ddddce1",
+  "NMR_AFE_Transceiver_Gradient-In2_Cu.g2": "89f076aa963e1c511f8bf9e448131385a8aadb2323c847fbe5aaf945a5eb96cb",
+  "NMR_AFE_Transceiver_Gradient-B_Cu.gbl": "45a83f5dae044270e7e28f602ede215e209b5d94f2e71e0f2d1d8c21bf2b3029",
+  "NMR_AFE_Transceiver_Gradient-B_Mask.gbs": "4fecb7f133346df7779d61f3b5aa5dfda9f1d96dae94ae268d99b4cda5641112",
+  "NMR_AFE_Transceiver_Gradient-B_Silkscreen.gbo": "4a5e6b85f71051537d7dd59965a2b1cfe4adf01114788d87cfde56092cdae758",
+  "NMR_AFE_Transceiver_Gradient-B_Paste.gbp": "e9bb23ecbcd90f22d1a32e8ceceec6e280a0987743b3c86559df8040040303f6",
   "NMR_AFE_Transceiver_Gradient-Edge_Cuts.gm1": "8c14bcd8663f58906a9e7588a34a02e7e4f257808c291247b4c690a30597ab2d",
   "NMR_AFE_Transceiver_Gradient-job.gbrjob": "a368f15b9f14afe7d959295a5036b10a95a7703be440ce8d16828f889317cba0",
   "NMR_AFE_Transceiver_Gradient-NPTH.drl": "46977f501f7045d8799b0f023321fd9fe3918fed420e42a45a73b33f94e4c0ce",
   "NMR_AFE_Transceiver_Gradient-PTH.drl": "377a1039aa858d40ca75c375d4f581f103c040dca91bcd4b03f951c5678c44e7",
   "drill-report.txt": "48f9c119fd0561322d3c8f5eadbb0549df0573d5a342a5d6e5e6dd1abe6c545f",
-  "FABRICATION-README.txt": "d447f83f097f133cc2f0066fa0c830cf0030d640c4ce788963ed99e848b53251"
+  "FABRICATION-README.txt": "3dc6cdd786236fa91835536353e6b7d7c82c2ebd302ed40a43dc01f9d0c9211e"
  }
 }

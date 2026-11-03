@@ -49,15 +49,36 @@ from pcbgen.project import DATE
 ROOT = fab.ROOT
 KICAD_CLI = fab.KICAD_CLI
 PROJECTS = fab.PROJECTS
-LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
-# top to bottom, by the job file's FileFunction (the outline last)
-STACK = [("SolderPaste,Top", "top paste (SMT stencil only)"), ("Legend,Top", "top silkscreen"),
-         ("SolderMask,Top", "top solder mask"), ("Copper,L1,Top", "L1 top copper"),
-         ("Copper,L2,Inr", "L2 inner copper"), ("Copper,L3,Inr", "L3 inner copper"),
-         ("Copper,L4,Bot", "L4 bottom copper"), ("SolderMask,Bot", "bottom solder mask"),
-         ("Legend,Bot", "bottom silkscreen"), ("SolderPaste,Bot", "bottom paste (SMT stencil only)"),
-         ("Profile", "board outline")]
-COPPER = ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]
+
+
+def copper_names(n: int) -> list[str]:
+    """The copper layers of an ``n``-layer board, top to bottom."""
+    return ["F.Cu"] + [f"In{k}.Cu" for k in range(1, n - 1)] + ["B.Cu"]
+
+
+def gerber_layers(n: int) -> str:
+    return ",".join(copper_names(n) + ["F.Paste", "B.Paste", "F.SilkS", "B.SilkS", "F.Mask", "B.Mask", "Edge.Cuts"])
+
+
+def stack(n: int) -> list[tuple[str, str]]:
+    """Top to bottom, by the job file's FileFunction (the outline last)."""
+    cu = ([("Copper,L1,Top", "L1 top copper")] + [(f"Copper,L{k},Inr", f"L{k} inner copper") for k in range(2, n)]
+          + [(f"Copper,L{n},Bot", f"L{n} bottom copper")])
+    return ([("SolderPaste,Top", "top paste (SMT stencil only)"), ("Legend,Top", "top silkscreen"),
+             ("SolderMask,Top", "top solder mask")] + cu
+            + [("SolderMask,Bot", "bottom solder mask"), ("Legend,Bot", "bottom silkscreen"),
+               ("SolderPaste,Bot", "bottom paste (SMT stencil only)"), ("Profile", "board outline")])
+
+
+def copper_count(pcb: pathlib.Path) -> int:
+    """The board's copper layers, from the layer table of its .kicad_pcb."""
+    import re
+    return len(set(re.findall(r'\(\d+ "((?:F|B|In\d+)\.Cu)"', pcb.read_text(encoding="utf-8"))))
+
+
+LAYERS = gerber_layers(4)
+STACK = stack(4)
+COPPER = copper_names(4)
 STAMP = f"{DATE}T00:00:00+00:00"
 FIXED = ("FABRICATION-README.txt", "export-manifest.json", "drill-report.txt")
 TOL_MM = 0.001
@@ -205,6 +226,7 @@ def export_fabrication(proj_dir: pathlib.Path, name: str, checks: dict | None = 
                        kicad_cli: pathlib.Path = KICAD_CLI, out_dir: pathlib.Path | None = None) -> dict:
     """Write the board's Gerber and drill package and return its manifest (also written)."""
     pcb = proj_dir / f"{name}.kicad_pcb"
+    n_cu = copper_count(pcb)
     out = out_dir or proj_dir / "fabrication"
     out.mkdir(parents=True, exist_ok=True)
     for f in out.iterdir():
@@ -230,7 +252,7 @@ def export_fabrication(proj_dir: pathlib.Path, name: str, checks: dict | None = 
         def run(*args: str) -> None:
             subprocess.run([str(kicad_cli), *args], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-        run("pcb", "export", "gerbers", "-l", LAYERS, "--subtract-soldermask", "--precision", "6", "-o", str(g), str(src))
+        run("pcb", "export", "gerbers", "-l", gerber_layers(n_cu), "--subtract-soldermask", "--precision", "6", "-o", str(g), str(src))
         run("pcb", "export", "drill", "--format", "excellon", "--drill-origin", "absolute", "--excellon-units", "mm",
             "--excellon-zeros-format", "decimal", "--excellon-oval-format", "alternate", "--excellon-separate-th",
             "--generate-report", "--report-path", str(g / "drill-report.txt"), "-o", str(g), str(src))
@@ -246,7 +268,7 @@ def export_fabrication(proj_dir: pathlib.Path, name: str, checks: dict | None = 
     job = json.loads((out / job_name).read_text(encoding="utf-8"))
     by_func = {a["FileFunction"]: a["Path"] for a in job["FilesAttributes"]}
     layers = []
-    for func, what in STACK:
+    for func, what in stack(n_cu):
         path = by_func.pop(func, None)
         if path is None or not (out / path).exists():
             problems.append(f"no Gerber for {func} ({what})")
@@ -270,7 +292,7 @@ def export_fabrication(proj_dir: pathlib.Path, name: str, checks: dict | None = 
                 zone_nets.setdefault(ln, set()).add(net[0])
     for la in layers:
         if la["function"].startswith("Copper"):
-            cu = COPPER[int(la["function"].split(",")[1][1:]) - 1]
+            cu = copper_names(n_cu)[int(la["function"].split(",")[1][1:]) - 1]
             la["layer"] = cu
             nets = sorted(zone_nets.get(cu, set()) | zone_nets.get("*.Cu", set()))
             if nets:
@@ -378,7 +400,7 @@ def readme(man: dict) -> str:
     L = [f"{man['title']} ({name}): PCB fabrication files", f"Exported with KiCad {man['kicad']} by pcbgen/fabrication.py.", "",
          f"Upload {man['zip']}; it holds every file named below.", "",
          f"Board: {size['width']:g} x {size['height']:g} mm (outline extent), {size['thickness']:g} mm thick, "
-         f"{len(COPPER)} copper layers.", "",
+         f"{sum(la['function'].startswith('Copper') for la in man['layers'])} copper layers.", "",
          "Layer stack, TOP TO BOTTOM:"]
     w = max(len(la["file"]) for la in man["layers"]) if man["layers"] else 0
     for la in man["layers"]:

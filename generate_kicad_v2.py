@@ -140,12 +140,14 @@ RULES = dict(pj.DESIGN_RULES, min_clearance=0.127)
 FINE_PITCH = {"NMR_v2_Probe_Main": ["U1"]}
 
 
-def tables(proj_dir: pathlib.Path, proj_name: str, nmr_lib: pathlib.Path | None = None) -> None:
+def tables(proj_dir: pathlib.Path, proj_name: str, nmr_lib: pathlib.Path | None = None,
+           patterns: list[dict] | None = None, fine: list[str] | None = None) -> None:
     """``nmr_lib``: the file the project's "NMR" symbols come from (v1's NMR_Custom unless the project
-    needs rails v1 does not have: afe_v2_schematic.AFE_LIB)."""
+    needs rails v1 does not have: afe_v2_schematic.AFE_LIB).  ``patterns``, ``fine``: the project's
+    own net-class patterns and fine-pitch parts (the AFE's: afe_v2_layout), else the probe boards'."""
     pj.write_project(proj_dir, proj_name, nmr_lib or gk.LIB_DIR / "NMR_Custom.kicad_sym", gk.FP_LIB_DIR, NETCLASSES,
-                     PATTERNS, RULES)
-    pj.write_dru(proj_dir, proj_name, FINE_PITCH.get(proj_name, []))
+                     patterns or PATTERNS, RULES)
+    pj.write_dru(proj_dir, proj_name, fine if fine is not None else FINE_PITCH.get(proj_name, []))
     # a winding's copper has no net (net-tie graphics) and its centre pad KiCad's unconnected net, both
     # in the Default class: between the windings and their leads the WIND class's 5 mil holds
     dru = proj_dir / f"{proj_name}.kicad_dru"
@@ -494,11 +496,16 @@ def main() -> None:
         if key == "afe" and "--afe-pcb" in sys.argv:
             import afe_v2_layout as al
             pcb = p["dir"] / f"{p['name']}.kicad_pcb"
-            res = al.build(pcb, p["name"], p["insts"], p["short_map"])
-            tables(p["dir"], p["name"], afe.AFE_LIB)
+            tables(p["dir"], p["name"], afe.AFE_LIB, al.PATTERNS, al.FINE)
+            res = al.build(pcb, p["name"], p["insts"], p["short_map"], do_route="--place-only" not in sys.argv)
+            tables(p["dir"], p["name"], afe.AFE_LIB, al.PATTERNS, al.FINE)
             res.update(al.placement_check(p["name"], pcb, str(gk.KICAD_CLI)))
             (p["dir"] / f"{p['name']}.place_check.json").write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
             print(f"   not placed: {res['not_placed']}")
+            if "--place-only" not in sys.argv:
+                import probe_v2_boards as pb
+                r = pb.drc(p["name"], pcb, str(gk.KICAD_CLI))
+                (p["dir"] / f"{p['name']}.pcb_check.json").write_text(json.dumps(r, indent=1) + "\n", encoding="utf-8")
     print("v2 projects: " + ("clean" if not bad else f"{bad} problems"))
 
 

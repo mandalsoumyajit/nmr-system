@@ -537,19 +537,24 @@ assumption until the ring's own tolerance is modelled.
   and W1 is a little stronger at 16.50 MHz, so the drive margin grows.
 
 
-## 13. The layout: placement, first pass (`afe_v2_layout.py`)
+## 13. The layout (`afe_v2_layout.py`)
 
-`generate_kicad_v2.py afe --afe-pcb` places all 453 parts on `kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_pcb`;
-nothing is routed yet.  The placement check (`NMR_v2_AFE.place_check.json`, DRC without the
-unrouted connections) has no courtyard overlaps and no silk or edge findings.
+`generate_kicad_v2.py afe --afe-pcb` places all 453 parts on `kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_pcb`
+and routes them: every net routed, DRC 0 errors with every check on, 0 unconnected, schematic parity
+0.  A build takes about 13 minutes.
 
-* **Outline: 134 x 186 mm, four layers.**  The width is v1's, so the AD3 -> AFE -> probe line keeps
+* **Outline: 134 x 186 mm, six layers.**  The width is v1's, so the AD3 -> AFE -> probe line keeps
   its length and v1's socket position.  The height comes from the parts: their courtyards cover
-  7,760 mm2, 31 % of the board.  v1's AFE routed at 35 % on four layers with the inner two as
-  planes, and the probe sketch's assumed 134 x 156 would have been 37 % with far more logic.  The
-  height decides the v2 base plate's AFE footprint (pending).
+  7,760 mm2, 31 % of the board.  On four layers (signals on F.Cu and B.Cu, the planes inside, as
+  v1) the routing left 26 nets unrouted, nearly all of them the controller's.
+* **The stack:** F.Cu; In1 ground; In2 and In3 signal; In4 the rails as islands (+3V3_CTL, +5V_CTL,
+  +5V_AD3, +12V_GRAD; +12V_AFE, +10V_LT3042, +5V_AFE in the RF block); B.Cu.  The thin nets may take
+  F.Cu, In2, In3 and B.Cu.  The gradient current and RF stay on the outer layers.  In the RF block,
+  In2 and In3 are ground, not signal, so its signals keep v1's four-layer arrangement, and B.Cu is
+  -12V_AFE, as on v1.
 * **Domains:** as v1, GND_AFE (the RF block, top right) and GND_AD3 (the rest) split by a 2 mm
-  moat that the three isolators span: T_RX_ISO, T_TX_ISO and U_ISO, top to bottom.
+  moat that no copper crosses on any layer.  The three isolators span it: T_RX_ISO, T_TX_ISO and
+  U_ISO, top to bottom.
 * **The probe end mirrors the probe's rear window, read from its board file:** the RX, TX+ and TX-
   SMAs at y = 25.6, 34.1 and 42.6, the control IDC at 56.5 and the Micro-Fit at 72.5, each straight
   across the 15 mm gap.  The two headers are turned so that every pin lies where a straight cable
@@ -574,10 +579,55 @@ unrouted connections) has no courtyard overlaps and no silk or edge findings.
   already down, and puts it at the nearest free spot to those pins inside its block.  A decoupler
   goes beside the least-served supply pin of its block's ICs.
 
+**How it is routed** (`route_board`, on v1's router, `pcbgen.router`).  Each step takes its room
+before the next one runs:
+
+1. **Fan-outs:** every pin of the fine-pitch ICs (the RP2354A, the DAC, the ADC, the watchdog, the
+   clock and carrier parts, the comparators and op-amps) goes to its own via before anything is
+   routed (`fan_escape`).  Each net then starts outside the package on every layer.  Routed one net
+   at a time without this, the RP2354A's nets ran round the package and boxed in the pins routed
+   after them.
+2. **The gradient current paths** at 1.2 mm (`route_power`).  The two pins of J_GRAD_OUT that a
+   1.2 mm track cannot reach neck down to 0.6 mm at the header (GX_DRV_N, GY_DRV_N).
+3. **Every rail pad to its plane:** the grounds on In1, the rails on their In4 islands, -12V_AFE on
+   the RF block's B.Cu.  Then an **escape via** goes at each pad, inside a module, of a net that
+   leaves that module (`escape_vias`), so the module's own routing cannot wall it in.  Then **the
+   supply pads that stand off their rail's island** (the gradient rows' 3.3 V logic stands in the
+   +5V_CTL island) are routed to the nearest pad of their rail.
+4. **Module by module:** each block's own nets are routed inside its own box (`split_modules`,
+   `Layout.route_all(window=...)`).  A search there is small and cannot wander into another
+   block's room.  Every module routes completely.
+5. **Between modules:** the nets that join blocks are routed first in a corridor 10 mm round each
+   net's pads, then across the board for any that did not fit.
+6. **The pours** are filled and checked for pieces cut off from their pour (`Layout.secure_pours`).
+   A first round finds -12V_AFE cut along the RF block's bottom edge; the second round keeps B.Cu
+   routing out of that strip and the pour joins up.  The vias that the routing did not use are
+   then taken out.
+
+Routed in one shot on four layers, the board took 112 minutes and left 26 nets.  Six layers and the
+order above take about 6 minutes per round.  On the way there, these looked like a full board but
+were not:
+* **Half the RP2354A's pins got no fan-out via.**  Each stub was checked against the router's
+  0.1 mm raster, with its neighbours' stubs already drawn.  Two 45 degree stubs 0.19 mm apart
+  (rule 0.15) read about 0.07 mm closer, so every second pin of each side was skipped.  A part's
+  fan is now checked against the board first, and against itself exactly.
+* **A 0.5 mm-pitch pin read as blocked from end to end** (the watchdog's eight).  The raster's
+  0.04 mm margin and the pads' half-cell offset take 0.09 mm off a 0.225 mm gap.  A stub's run
+  over its own pad is not checked, since it adds no copper edge.
+* **Pins walled in by their own modules:** a between-module net's pad inside a module, or a supply
+  pad's route to its rail wrapped round a signal pin.  Hence the escape vias, placed before the
+  supplies are joined.
+* **Router fixes found on the way, in `pcbgen`** (v1's copper unchanged, compared track by track):
+  the layer count is a parameter (`Layout(copper=6)`); `route_all` takes a window, a corridor
+  margin and an expansion cap; and a path that changes layer at a via now checks that the wider
+  track fits on the new layer (`Router.check_via_landing`, on for this board only).  Without that
+  check, a 1.2 mm track came off a 1.0 mm via 0.33 mm from a pad that needed 0.35.
+
 Still to do or to settle:
-* the routing, with v1's tools (`pcbgen.router`, planes, fences);
-* the six 0.5 mm-pitch parts (LT1715 x 4, 74LVC1G123 x 2) need v1's fine-pitch rule areas: their
-  own pads are closer than the board's clearance (37 findings, all inside those parts);
-* DRC calls two footprints different from their library copies (the IDC, the USB-C).  Placed alone
-  at every rotation they are not, so something done to them on this board is the cause;
-* the board's height and layer count against the base plate and the fabrication cost.
+* DRC's nine warnings: seven tracks end inside a via of their own net, off its centre (four of v1's escape stubs at the
+  LDOs, and three gradient paths where a sense tap's via sits 0.1-0.2 mm from the path's end), and the IDC
+  and the USB-C differ from their library copies, as before routing (placed alone, at every rotation, they
+  do not);
+* the fabrication and assembly packages (the export now reads the board's layer count);
+* the board's height against the base plate, and the six-layer cost at the board house;
+* the Micro-Fit's current rating against Gz's 3.1 A, and the 0.6 mm necks into its GX and GY pins.

@@ -15,20 +15,30 @@ import pcbnew
 
 from . import board as B
 from .planes import partition
-from .router import LAYERS, NetClass, Router, Shape
+from .router import NetClass, Router, Shape, copper_stack
 
-LAYER_IDX = {"F.Cu": 0, "In1.Cu": 1, "In2.Cu": 2, "B.Cu": 3}
+
+
+def layer_index(n: int) -> dict[str, int]:
+    """Copper layer name -> index into an ``n``-layer stack (the router's layer numbering)."""
+    return {"F.Cu": 0, **{f"In{k}.Cu": k for k in range(1, n - 1)}, "B.Cu": n - 1}
+
+
+LAYER_IDX = layer_index(4)
 
 
 class Layout:
     def __init__(self, name: str, insts: list[dict], outline: list[tuple[float, float]], *,
                  origin: tuple[float, float] = (100.0, 100.0), thickness: float = 1.6, fillet: float = 1.0,
-                 short_map: dict[str, str] | None = None) -> None:
+                 short_map: dict[str, str] | None = None, copper: int = 4) -> None:
         self.name = name
+        self.copper = copper
+        self.layer_idx = layer_index(copper)
+        self.cu_ids = copper_stack(copper)
         self.short_map = short_map or {}
         self.ox, self.oy = origin
         self.board = pcbnew.CreateEmptyBoard()
-        self.board.SetCopperLayerCount(4)
+        self.board.SetCopperLayerCount(copper)
         ds = self.board.GetDesignSettings()
         ds.SetBoardThickness(pcbnew.FromMM(thickness))
         self.insts = {i["ref"]: i for i in insts}
@@ -131,7 +141,7 @@ class Layout:
         self._router_args = (classes, grid, edge_clearance, net_clearance)
         self._ko_calls: list = []
         self.router = Router(self.board, self.outline, classes, grid=grid, edge_clearance=edge_clearance,
-                             no_extra=self._no_extra)
+                             n_layers=self.copper, no_extra=self._no_extra)
         for full, code in self.router.net_codes.items():
             short = full.rsplit("/", 1)[-1]
             for pat, c in (net_clearance or {}).items():
@@ -143,11 +153,11 @@ class Layout:
 
     def keepout(self, layer: str, pts: list[tuple[float, float]], vias_ok: bool = False) -> None:
         self._ko_calls.append(("poly", layer, pts, vias_ok))
-        self.router.keepout_poly(LAYER_IDX[layer], self.poly(pts), vias_ok=vias_ok)
+        self.router.keepout_poly(self.layer_idx[layer], self.poly(pts), vias_ok=vias_ok)
 
     def keepout_class(self, cls: str, layer: str, pts: list[tuple[float, float]]) -> None:
         self._ko_calls.append(("class", cls, layer, pts))
-        self.router.keepout_class(cls, LAYER_IDX[layer], self.poly(pts))
+        self.router.keepout_class(cls, self.layer_idx[layer], self.poly(pts))
 
     def keepout_classes(self, classes, layer: str, pts: list[tuple[float, float]]) -> None:
         for cls in classes:
@@ -163,10 +173,36 @@ class Layout:
             xa, ya, xb, yb = xa - ux * h, ya - uy * h, xb + ux * h, yb + uy * h
             self.keepout_classes(classes, layer, [(xa + nx, ya + ny), (xb + nx, yb + ny), (xb - nx, yb - ny), (xa - nx, ya - ny)])
 
-    def route_all(self, jobs: list[tuple[str, str]], passes: int = 5) -> list[str]:
+    def route_all(self, jobs: list[tuple[str, str]], passes: int = 5,
+                  window: tuple[float, float, float, float] | None = None, margin: float | None = None,
+                  max_expand: int | None = None) -> list[str]:
         """Route ``jobs`` [(net, class)], ripping everything up and putting the failures first
         when a pass leaves nets unrouted.  Copper that existed before (escapes, drawn links)
-        is kept.  Returns the nets still unrouted after the last pass."""
+        is kept.  Returns the nets still unrouted after the last pass.
+
+        ``window`` (local x0, y0, x1, y1 mm) holds every search inside one module's box, and
+        ``margin`` each net's inside its own pads' box grown by that much; ``max_expand`` caps
+        each search.  None of them outlives the call."""
+        try:
+            self._route_limits = (window, margin, max_expand)
+            self._apply_limits()
+            return self._route_all(jobs, passes)
+        finally:
+            self._route_limits = (None, None, None)
+            self._apply_limits()
+
+    def _apply_limits(self) -> None:
+        window, margin, max_expand = getattr(self, "_route_limits", (None, None, None))
+        R = self.router
+        if window is None:
+            R.window = None
+        else:
+            x0, y0 = R.to_idx(*self.g(window[0], window[1]))
+            x1, y1 = R.to_idx(*self.g(window[2], window[3]))
+            R.window = (x0, y0, x1 + 1, y1 + 1)
+        R.margin, R.route_expand = margin, max_expand
+
+    def _route_all(self, jobs: list[tuple[str, str]], passes: int) -> list[str]:
         import os
         from .timing import stage
         keep = {t.m_Uuid.AsString() for t in self.board.GetTracks()}
@@ -196,6 +232,7 @@ class Layout:
                 if t.m_Uuid.AsString() not in keep:
                     self.board.Remove(t)
             self._rebuild_router()
+            self._apply_limits()
             order = [j for j in order if j[0] in failed] + [j for j in order if j[0] not in failed]
         for net in failed:
             self.report.append(f"   {net}: {reasons[net]} (after {k + 1} pass{'es' if k else ''})")
@@ -292,7 +329,7 @@ class Layout:
     def draw(self, net: str, layer: str, pts: list[tuple[float, float]], width: float) -> None:
         """Explicit track (local coordinates) for copper that should not be left to the router."""
         code = self.router.net_codes[self.n(net)]
-        li = LAYER_IDX[layer]
+        li = self.layer_idx[layer]
         for (x1, y1), (x2, y2) in zip(pts[:-1], pts[1:]):
             X1, Y1 = self.g(x1, y1)
             X2, Y2 = self.g(x2, y2)
@@ -541,7 +578,7 @@ class Layout:
             for ref, num in fails:
                 bb = next(q for q in self.fps[ref].Pads() if q.GetNumber() == num).GetBoundingBox()
                 bx = (pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop()), pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom()))
-                boxes += [(layer, bx, pad_margin) for layer in LAYER_IDX]
+                boxes += [(layer, bx, pad_margin) for layer in self.layer_idx]
             for layer, (x0, y0, x1, y1), m in boxes:
                 box = [(x0 - m - self.ox, y0 - m - self.oy), (x1 + m - self.ox, y0 - m - self.oy),
                        (x1 + m - self.ox, y1 + m - self.oy), (x0 - m - self.ox, y1 + m - self.oy)]
@@ -585,7 +622,7 @@ class Layout:
                     items.setdefault((t.GetNetCode(), l), []).append(t.GetPosition())
         for fp in self.board.GetFootprints():
             for pd in fp.Pads():
-                for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+                for l in self.cu_ids:
                     if pd.IsOnLayer(l):
                         items.setdefault((pd.GetNetCode(), l), []).append(pd.GetPosition())
         # multi-layer items (vias, through-hole pads) of each net: they join pieces across layers
@@ -633,11 +670,11 @@ class Layout:
         return out
 
     def zone(self, layer: str, net: str | None, pts: list[tuple[float, float]], **kw) -> pcbnew.ZONE:
-        lid = LAYERS[LAYER_IDX[layer]]
+        lid = self.cu_ids[self.layer_idx[layer]]
         return B.zone(self.board, lid, self.nets[self.n(net)] if net else None, self.poly(pts), **kw)
 
     def rule_area(self, layer: str, pts: list[tuple[float, float]], name: str = "") -> pcbnew.ZONE:
-        lid = LAYERS[LAYER_IDX[layer]]
+        lid = self.cu_ids[self.layer_idx[layer]]
         return B.zone(self.board, lid, None, self.poly(pts), keepout=True, name=name)
 
     def power_islands(self, layer: str, region: list[tuple[float, float]], rails: dict[str, list[tuple[float, float]]],

@@ -25,7 +25,14 @@ from dataclasses import dataclass, field
 import numpy as np
 import pcbnew
 
-LAYERS = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
+
+
+def copper_stack(n: int) -> list[int]:
+    """KiCad's copper layer ids of an ``n``-layer board, top to bottom."""
+    return [pcbnew.F_Cu] + [getattr(pcbnew, f"In{k}_Cu") for k in range(1, n - 1)] + [pcbnew.B_Cu]
+
+
+LAYERS = copper_stack(4)           # the four-layer stack every board had before the AFE v2's six
 DIRS = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
 SQRT2 = math.sqrt(2.0)
 
@@ -37,7 +44,7 @@ class NetClass:
     clearance: float      # copper-to-copper clearance, mm
     via_dia: float = 0.60
     via_drill: float = 0.30
-    layers: tuple[int, ...] = (0, 1, 2, 3)   # indices into LAYERS the class may route on
+    layers: tuple[int, ...] = tuple(range(32))   # indices into the board's stack (default: all)
     via_cost: float = 6.0
 
 
@@ -92,7 +99,7 @@ class Shape:
     """A piece of copper on one layer, in mm."""
     kind: str                                   # 'seg' | 'circle' | 'poly'
     data: tuple
-    layer: int                                  # index into LAYERS
+    layer: int                                  # index into the board's copper stack
 
     def bbox(self) -> tuple[float, float, float, float]:
         if self.kind == "seg":
@@ -137,6 +144,12 @@ class Router:
         self.grid = grid
         self.classes = classes
         self.n_layers = n_layers
+        self.layers = copper_stack(n_layers)
+        # the search can be held to a window: ``window`` (grid indices x0, y0, x1, y1) for every
+        # net, or ``margin`` mm round each net's own pads; ``route_expand`` caps route_net's search
+        self.window: tuple[int, int, int, int] | None = None
+        self.margin: float | None = None
+        self.route_expand: int | None = None
         # every board gets a neck-down class for the last stretch into a fine-pitch pad
         self.classes = dict(classes)
         self.classes.setdefault("neck", NetClass("neck", 0.20, 0.15))
@@ -277,10 +290,10 @@ class Router:
         self.track_ko[layer][sl] |= _poly_dist(px, py, poly) < 0.35
 
     @staticmethod
-    def pad_shapes(pad: pcbnew.PAD) -> list[Shape]:
+    def pad_shapes(pad: pcbnew.PAD, layers: list[int] = LAYERS) -> list[Shape]:
         out: list[Shape] = []
         is_tht = pad.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)
-        for li, lid in enumerate(LAYERS):
+        for li, lid in enumerate(layers):
             if not (is_tht or pad.IsOnLayer(lid)):
                 continue
             poly = pad.GetEffectivePolygon(lid, pcbnew.ERROR_INSIDE)
@@ -306,7 +319,7 @@ class Router:
                 # fine-pitch pads keep only the routing class clearance (a DRC rule area relaxes
                 # the net-class clearance inside those parts' courtyards)
                 fine = min(pcbnew.ToMM(sz.x), pcbnew.ToMM(sz.y)) < self.NECK_PAD
-                for sh in self.pad_shapes(pad):
+                for sh in self.pad_shapes(pad, self.layers):
                     self.stamp(sh, nc if nc > 0 else -1, extra_ok=not fine)
                     if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD:
                         win = self._window(sh.bbox(), 0.4)
@@ -321,7 +334,7 @@ class Router:
             pads = list(fp.Pads())
             for gi in fp.GraphicalItems():
                 lid = gi.GetLayer()
-                if lid not in LAYERS or gi.GetClass() != "PCB_SHAPE" or gi.GetShape() != pcbnew.SHAPE_T_SEGMENT:
+                if lid not in self.layers or gi.GetClass() != "PCB_SHAPE" or gi.GetShape() != pcbnew.SHAPE_T_SEGMENT:
                     continue
                 s, e = gi.GetStart(), gi.GetEnd()
                 net = pads[0].GetNetCode() if pads else -1
@@ -331,7 +344,7 @@ class Router:
                         net = p.GetNetCode()
                         break
                 self.stamp(Shape("seg", (pcbnew.ToMM(s.x), pcbnew.ToMM(s.y), pcbnew.ToMM(e.x), pcbnew.ToMM(e.y),
-                                         pcbnew.ToMM(gi.GetWidth())), LAYERS.index(lid)), net if net > 0 else -1)
+                                         pcbnew.ToMM(gi.GetWidth())), self.layers.index(lid)), net if net > 0 else -1)
         # copper already on the board: a rebuilt router must see it exactly as the router that
         # laid it did -- escape copper (``no_extra``) without the net-class inflation, and every
         # via's drill in the hole-to-hole registry
@@ -345,7 +358,7 @@ class Router:
                     self.stamp(Shape("circle", (pcbnew.ToMM(c.x), pcbnew.ToMM(c.y), r), li), nc, extra_ok=ok)
                 self.add_hole(pcbnew.ToMM(c.x), pcbnew.ToMM(c.y), pcbnew.ToMM(t.GetDrillValue()))
             else:
-                li = LAYERS.index(t.GetLayer())
+                li = self.layers.index(t.GetLayer())
                 s, e = t.GetStart(), t.GetEnd()
                 self.stamp(Shape("seg", (pcbnew.ToMM(s.x), pcbnew.ToMM(s.y), pcbnew.ToMM(e.x), pcbnew.ToMM(e.y), pcbnew.ToMM(t.GetWidth())), li),
                            nc, extra_ok=ok)
@@ -359,7 +372,7 @@ class Router:
         t.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(x1), pcbnew.FromMM(y1)))
         t.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(x2), pcbnew.FromMM(y2)))
         t.SetWidth(pcbnew.FromMM(width))
-        t.SetLayer(LAYERS[layer])
+        t.SetLayer(self.layers[layer])
         t.SetNet(self.net_items[net])
         self.board.Add(t)
         if not extra_ok:
@@ -398,7 +411,7 @@ class Router:
 
     def _pad_cells(self, pad: pcbnew.PAD) -> set[tuple[int, int, int]]:
         cells: set[tuple[int, int, int]] = set()
-        for sh in self.pad_shapes(pad):
+        for sh in self.pad_shapes(pad, self.layers):
             win = self._window(sh.bbox(), 0.0)
             if win is None:
                 continue
@@ -410,7 +423,7 @@ class Router:
         if not cells:   # pad smaller than a cell: use its centre
             c = pad.GetPosition()
             ix, iy = self.to_idx(pcbnew.ToMM(c.x), pcbnew.ToMM(c.y))
-            for sh in self.pad_shapes(pad):
+            for sh in self.pad_shapes(pad, self.layers):
                 cells.add((sh.layer, ix, iy))
         return cells
 
@@ -424,6 +437,10 @@ class Router:
         return all(self._free(l, ix, iy, rv, net) for l in range(self.n_layers))
 
     NECK_PAD = 0.60     # pads narrower than this get a neck-down zone
+    # a path that changes layer at a via goes on at the track's width, so its landing cell must also
+    # clear the track on the new layer (the via alone is narrower than a 1.2 mm track).  Off by
+    # default: the boards routed before it was found keep their copper exactly.
+    check_via_landing = False
     NECK_REACH = 3.0    # mm beyond the pad edge in which the neck width may be used (clears the escape vias)
 
     def _neck_cells(self, pads: list[pcbnew.PAD], nc: NetClass) -> set[tuple[int, int]]:
@@ -453,6 +470,19 @@ class Router:
         r = round(nc.width / 2 + nc.clearance, 4)
         rv = round(nc.via_dia / 2 + nc.clearance, 4)
         layers = [l for l in nc.layers if l < self.n_layers]
+        # the search runs in the window's own indices (ox, oy its corner), so a small window
+        # costs a small raster copy as well as a small search
+        win = self.window
+        ox, oy, ex, ey = (0, 0, self.nx, self.ny) if win is None else (
+            max(0, win[0]), max(0, win[1]), min(self.nx, win[2]), min(self.ny, win[3]))
+        sl = (slice(oy, ey), slice(ox, ex))
+        if win is not None:
+            sources = {(l, x - ox, y - oy) for l, x, y in sources if ox <= x < ex and oy <= y < ey}
+            targets = {(l, x - ox, y - oy) for l, x, y in targets if ox <= x < ex and oy <= y < ey}
+            necks = {(x - ox, y - oy) for x, y in necks}
+            if not sources or not targets:
+                self.last_expanded = 0
+                return None
         tx = np.array([t[1] for t in targets], dtype=float)
         ty = np.array([t[2] for t in targets], dtype=float)
         tcx, tcy = float(tx.mean()), float(ty.mean())
@@ -466,12 +496,13 @@ class Router:
         cko = self.class_ko.get(nc.name)
         def blocked(l):
             return self.track_ko[l] | cko[l] if cko is not None else self.track_ko[l]
-        grids = {l: np.where(blocked(l), -1, self.dil[(l, r)]).tolist() for l in layers}
+        grids = {l: np.where(blocked(l)[sl], -1, self.dil[(l, r)][sl]).tolist() for l in layers}
         nk = self.classes["neck"]
         rn = round(nk.width / 2 + nk.clearance, 4)
-        ngrids = {l: np.where(blocked(l), -1, self.dil[(l, rn)]).tolist() for l in layers} if necks else grids
-        vgrids = [self.dil[(l, rv)] for l in range(self.n_layers)]
-        nxg, nyg = self.nx, self.ny
+        ngrids = {l: np.where(blocked(l)[sl], -1, self.dil[(l, rn)][sl]).tolist() for l in layers} if necks else grids
+        vgrids = [self.dil[(l, rv)][sl] for l in range(self.n_layers)]
+        smd = self.smd_pad[sl]
+        nxg, nyg = ex - ox, ey - oy
         pq: list = []
         g: dict = {}
         parent: dict = {}
@@ -497,7 +528,7 @@ class Router:
                 Router.OK_EXPANDED.append(expanded)
                 path = []
                 while st is not None:
-                    path.append((st[0], st[1], st[2], 0))
+                    path.append((st[0], st[1] + ox, st[2] + oy, 0))
                     st = parent[st]
                 path.reverse()
                 return path
@@ -534,10 +565,14 @@ class Router:
                     head[ns] = nd
                     heapq.heappush(pq, (ng + h(jx, jy), ng, ns))
             # via
-            if len(layers) > 1 and not self.smd_pad[iy, ix] and all(int(vg[iy, ix]) in (0, net) for vg in vgrids) and self.hole_ok(self.x0 + ix * self.grid, self.y0 + iy * self.grid, nc.via_drill):
+            if len(layers) > 1 and not smd[iy, ix] and all(int(vg[iy, ix]) in (0, net) for vg in vgrids) and self.hole_ok(self.x0 + (ix + ox) * self.grid, self.y0 + (iy + oy) * self.grid, nc.via_drill):
                 for nl in layers:
                     if nl == l:
                         continue
+                    if self.check_via_landing and (nl, ix, iy) not in tset:
+                        v = (ngrids[nl] if (ix, iy) in necks else grids[nl])[iy][ix]
+                        if v != 0 and v != net:
+                            continue
                     ns = (nl, ix, iy)
                     ng = gc + nc.via_cost / self.grid   # via_cost is in mm of track
                     if ng < g.get(ns, 1e18):
@@ -558,6 +593,19 @@ class Router:
             return RouteResult(netname, True)
         pad_cells = [self._pad_cells(p) for p in pads]
         necks = self._neck_cells(pads, nc)
+        if self.margin is not None:
+            m = int(round(self.margin / self.grid))
+            xs = [c[1] for cs in pad_cells for c in cs]
+            ys = [c[2] for cs in pad_cells for c in cs]
+            outer = self.window
+            self.window = (min(xs) - m, min(ys) - m, max(xs) + m + 1, max(ys) + m + 1)
+            try:
+                return self._route_tree(netname, nc, net, pads, pad_cells, necks)
+            finally:
+                self.window = outer
+        return self._route_tree(netname, nc, net, pads, pad_cells, necks)
+
+    def _route_tree(self, netname, nc, net, pads, pad_cells, necks) -> RouteResult:
         # include copper already on the board for this net (e.g. pre-drawn tracks)
         tree = set(pad_cells[0])
         remaining = list(range(1, len(pads)))
@@ -575,7 +623,8 @@ class Router:
             if tree & targets:
                 tree |= targets
                 continue
-            path = self._astar(net, nc, tree, targets, necks=necks)
+            kw = {"max_expand": self.route_expand} if self.route_expand else {}
+            path = self._astar(net, nc, tree, targets, necks=necks, **kw)
             if path is None:
                 return RouteResult(netname, False, total_len, vias, f"no path to {pads[i].GetParentFootprint().GetReference()}.{pads[i].GetNumber()} (expanded {getattr(self, 'last_expanded', -1)}, sources {len(tree)})")
             L, V = self._emit(net, nc, path, necks)

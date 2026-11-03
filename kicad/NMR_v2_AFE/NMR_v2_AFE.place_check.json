@@ -1,5 +1,7 @@
 {
  "not_placed": [],
+ "unrouted": [],
+ "stray_fail": [],
  "probe_interface": {
   "J_TX_N": [
    4.6,
@@ -31,8 +33,9 @@
   "J_GRAD_OUT": 180.0
  },
  "violations": {
-  "clearance": 37,
+  "clearance": 378,
+  "track_not_centered_on_via": 7,
   "lib_footprint_mismatch": 2
  },
- "unconnected": 499
+ "unconnected": 0
 }
