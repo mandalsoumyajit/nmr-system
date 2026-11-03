@@ -1,7 +1,7 @@
 {
  "bom": [],
  "bound": {
-  "doc": "doc_r3",
+  "doc": "doc_r4",
   "model": "model",
   "results": "results"
  },
@@ -55,6 +55,22 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-03, the holder's clamps chosen",
     "note": "the design write-up, with the thermostat's hardware as adopted for the AFE v2 and the diagonal clamps chosen: brass set screws on polyurethane pads"
+   },
+   "type": "doc"
+  },
+  "doc_r4": {
+   "files": [
+    {
+     "bytes": 62292,
+     "commit": "0afb968 2026-11-03",
+     "md5": "77bf32107d2530b66dfdde2750b35f28",
+     "origin": "docs/Magnet_Rev4_Eight_Bar_Halbach.md",
+     "path": "nmr_v2/halbach_magnet/doc_r4/docs/Magnet_Rev4_Eight_Bar_Halbach.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-03, the holder's assembly jig drafted",
+    "note": "the design write-up, with the thermostat's hardware as adopted for the AFE v2, the diagonal clamps chosen (brass set screws on polyurethane pads) and the assembly jig drafted"
    },
    "type": "doc"
   },
