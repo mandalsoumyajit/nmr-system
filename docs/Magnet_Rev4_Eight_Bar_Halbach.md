@@ -327,6 +327,16 @@ The sideways forces build as the bar enters: for a +-y bar, 27 N at half depth. 
 on its seat with friction, and needs a non-magnetic push rod and a jig.  Bars at 46 N pinch
 fingers and chip.
 
+Filled in the order above, no axial bar goes in last.  `model_octet_assembly.py` slides every
+bar in with the ones before it seated:
+
+* **The push** peaks at 6-15 N on the last diagonal bar (friction coefficient 0.2-0.5).
+* **The draw-in** is at most 0.6 N, so a bar never runs ahead of the rod.
+* **The seated bars** are pushed back toward the open end, by up to 2.3 N.  The +x bar is the
+  exception friction cannot hold: while the -x bar goes in, its seat force is 0.1 N.
+
+The assembly jig (section 12) is sized for these.
+
 ### Split halves
 
 Two 1" halves 0.08 mm apart **attract** with 13.5 N (the force model's gap; the field now wants
@@ -406,12 +416,16 @@ python magnet_holder/model_octet_split.py        # reads magnet_octet_axial.json
 python magnet_holder/model_octet_tolerance.py    # reads magnet_octet_axial.json
 python magnet_holder/plot_long_rods.py           # reads magnet_octet_axial.json
 python magnet_holder/model_octet_forces.py       # reads magnet_octet_axial.json
+python magnet_holder/model_octet_assembly.py     # reads magnet_octet_axial.json -> magnet_octet_assembly.json
 python magnet_holder/model_octet_thermal.py      # reads geometry_rev4.py
 python magnet_holder/model_octet_thermostat.py   # reads magnet_octet_thermal.json (f0 per kelvin)
 python magnet_holder/build_holder_rev4.py
 python magnet_holder/check_fit_rev4.py      # reads the axial and forces JSON
 python magnet_holder/render_holder_rev4.py section
 python magnet_holder/render_holder_rev4.py
+python magnet_holder/build_jig_rev4.py
+python magnet_holder/check_jig_rev4.py       # reads magnet_octet_assembly.json
+python magnet_holder/render_jig_rev4.py
 ```
 
 `RECOMMENDED` in `model_octet_axial.py` names the ring the scripts after it use ("16.5": the
@@ -428,7 +442,8 @@ python magnet_holder/render_holder_rev4.py
    * the clamps' pads: buy the 95A polyurethane sheet, and measure one pad's force against
      compression before setting the twelve (section 12, The clamps);
    * shims for the diagonal pair radius;
-   * the assembly jig;
+   * the assembly jig: drafted (section 12, The assembly jig).  Still open: print it, ask the
+     shop to break the near-end pocket mouths, and pass a brass dummy bar through every channel;
    * the base plate's inserts for the feet (`magnet_holder/geometry_rev4.py foot_holes()`; `base/`
      still describes rev 3);
    * the slit ring's deflection under the 70 N loads (not computed; the loads sit next to the
@@ -667,6 +682,74 @@ Printed PA12 (JLC3DP, as rev 3), 3 mm thick, each held by four M2 screws.
 * **Paddle tips.**  The probe paddle tips (14 mm beyond the coil centre) sit inside the 51 mm
   body.  How the probe and the gradient stack locate each other in the slot is part of the stack's
   design.
+
+### The assembly jig
+
+![Assembly jig: on the holder, the guide's loading face, the push and the walk-out per stage](../results/magnet_holder_rev4_jig.png)
+
+*Top left: the jig on the holder, with a bar in the +x+y channel and the push rod behind it (the
+guide is drawn transparent).  Top right: the guide's loading face.  Bottom: the loads per stage of
+filling (`model_octet_assembly.py`, section 7): the push on the rod, and the largest push toward
+the open end on a bar already seated.*
+
+The bars go in one at a time from the near (+z) end, with the far plate on, in the order of
+section 7: +x, -x, +y, -y, then the diagonal pairs.  `jig_rev4.py` holds the jig's dimensions,
+`build_jig_rev4.py` writes the parts, and `check_jig_rev4.py` runs 62 checks.  Every part is
+non-magnetic: PA12, brass pins, brass inserts and brass screws.
+
+* **Guide (PA12, 85 cm3).**  A block on the near end face with eight channels, 55 mm long, so a
+  whole bar sits in its channel before its leading end reaches the body.
+  * **Channels.**  Each is its pocket's outline, 0.1 mm larger all round.  It has a 0.8 mm
+    lead-in at the loading end.
+  * **Location.**  A 6 mm skirt goes round the body's end with 0.1 mm clearance on the EDM
+    outline.
+  * **Fixing.**  The near plate's four M2 holes hold the guide (M2 x 10, brass).  The screw
+    heads sit in notches at the tower's corners, so a long 1.5 mm hex key reaches them.
+  * **Arrows.**  The loading face carries each bar's magnetisation arrow beside its channel, as
+    the end plates do.  Mark each bar's north face when it is measured (section 10), and load it
+    with the mark along its arrow.
+* **Keeper pins (eight lengths of 1/8" brass rod, 25 mm).**  Each goes through a cross hole in
+  the guide's face plate, across its channel, 0.4 mm above the end face.  A seated bar then
+  walks out by at most 0.8 mm before the pin stops it.  A pin goes in as soon as its bar is home
+  and stays until the guide comes off.
+  * The full ring pushes no bar along z, so the bars stay put when the guide comes off and the
+    near plate goes on.
+* **Push rod (PA12, two printed in case one breaks).**  A 5 mm rod with a collar.  The collar
+  stops on the loading face when the tip is flush with the body's end face, so the rod never
+  pushes a bar into the far plate.  A bar pushed flush is at most 0.2 mm from the far plate, and
+  the end plates leave 0.1 mm at each end anyway.
+* **Cradle (PA12, 50 cm3).**  The body's bottom face sits on its floor, and the far plate's
+  outer face bears on its wall, which takes the push.
+  * The far plate's feet screw into two M3 heat-set brass inserts in the floor (M3 brass screws,
+    with washers), as they will into the base plate.  This stops the push, 13 mm off the axis,
+    from tipping the body.
+  * The x faces stay free, so the set screws and the diagonal clamps go in as each bar does.
+  * Clamp the floor's rear lip to the bench.
+* **The pockets' mouths.**  The channels print to about +-0.15 mm and sit 0.1 mm outside their
+  pockets, so a sharp pocket mouth could catch a bar's edge.  Ask the shop to break the eight
+  pocket edges at the near end (about 0.3 mm, as a deburr).  It removes only aluminium, so the
+  field is unchanged.
+
+**Procedure:**
+
+1. Fit the far plate.  Set the body in the cradle and screw the plate's feet to the inserts.
+   Fit the guide.
+2. Pass a 1/4" square brass bar, 2" long, through every channel into its pocket and out again.
+   It must slide in with no catch at the mouth.
+3. For each bar in the order +x, -x, +y, -y, +x+y, -x-y, -x+y, +x-y:
+   1. Lay the bar in its channel, its mark along the arrow.  At the loading face the field on
+      it is under 0.6 N.
+   2. Push it with the rod until the collar meets the face.  This takes up to 15 N, rising as
+      the bar goes in.
+   3. Withdraw the rod and insert the bar's keeper pin.  The +x bar's pin matters most:
+      friction alone cannot hold that bar while the -x bar goes in.
+   4. Snug the set screws of a +-x bar.  For a diagonal bar, put a pad in each of its three
+      clamp holes and set the clamps (section 12, The clamps).
+4. With all eight in, take out the pins and the guide, then fit the near plate.  Then re-snug
+   the clamps after a day.
+
+To remove a bar: take the near plate off, refit the guide, then take off the far plate and the
+cradle.  Push the bar out toward +z with the rod from the far end.
 
 ### Checks (`check_fit_rev4.py`, all 167 pass)
 

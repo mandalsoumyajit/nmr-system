@@ -89,9 +89,9 @@ layers: DRC 0 errors, 0 unconnected, parity 0 (2026-11-03).
 
 | Cell | What | Views |
 |---|---|---|
-| `nmr_system` | the top, and what v2 does not have yet (`pending`); its write-ups include the AFE v2: controller, drivers, RF, layout | doc_r6 |
-| `halbach_magnet` | the eight-bar ring and its models | model, results, doc_r3 |
-| `magnet_holder` | the wire-EDM aluminium body and PA12 end plates (167 checks pass); brass set screws on polyurethane pads clamp the diagonal bars | source_r2, cad, drawing, checks |
+| `nmr_system` | the top, and what v2 does not have yet (`pending`); its write-ups include the AFE v2: controller, drivers, RF, layout | doc_r7 |
+| `halbach_magnet` | the eight-bar ring and its models | model, results, doc_r4 |
+| `magnet_holder` | the wire-EDM aluminium body and PA12 end plates (167 checks pass); brass set screws on polyurethane pads clamp the diagonal bars; the PA12 assembly jig (62 checks pass) | source_r3, cad, drawing, checks, jig_cad, jig_drawing, jig_results, jig_checks |
 | `thermostat` | heaters, fan, NTC and loop, modelled | model_r2, results |
 | `gradient_stack` | Gz, Gx, Gy on three boards: traces, board elements and links, the laid-out field (Gz 4.61, Gx 4.20, Gy 4.42 %) | model_r3, results_r2, doc_r3 |
 | `probe_main` | board 1 below the coil: the coil and match at 16.50 MHz, duplexer, bottom Gz, chokes, the AFE interface on its rear edge | kicad, checks, drawing |
@@ -115,6 +115,9 @@ AFE v2 out (2026-11-03) re-filed `afe` (`kicad_r2`, `checks_r2`, `drawing_r2`), 
 diagonal clamps (brass set screws on polyurethane pads, 2026-11-03) re-filed `halbach_magnet`
 (`doc_r3`), `magnet_holder` (`source_r2`), `thermostat` (`model_r2`), `gradient_stack` (`model_r3`)
 and `nmr_system` (`doc_r6`): the write-up and `geometry_rev4.py`'s comments changed, not the CAD.
+Drafting the assembly jig (2026-11-03) re-filed `halbach_magnet` (`doc_r4`), `magnet_holder`
+(`source_r3`, and the new `jig_cad`, `jig_drawing`, `jig_results` and `jig_checks`) and `nmr_system`
+(`doc_r7`); the holder's own files are unchanged.
 
 Pending in `nmr_v2/nmr_system`: the probe boards' fabrication and assembly packages; the AFE v2's
 packages (its board is laid out and routed; the CONFIRM values, the six-layer cost and the

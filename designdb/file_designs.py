@@ -32,6 +32,7 @@ FILED_R2 = "designdb/file_designs.py, 2026-11-02"
 FILED_R3 = "designdb/file_designs.py, 2026-11-02, the AFE v2 drawn"
 FILED_R4 = "designdb/file_designs.py, 2026-11-03, the AFE v2 laid out"
 FILED_R5 = "designdb/file_designs.py, 2026-11-03, the holder's clamps chosen"
+FILED_R6 = "designdb/file_designs.py, 2026-11-03, the holder's assembly jig drafted"
 
 
 def tracked(*paths, exclude=()) -> list[str]:
@@ -199,24 +200,41 @@ def nmr_v2() -> None:
                                                               "magnet_octet_forces.json", "magnet_long_rods_maps.json",
                                                               "magnet_long_rods_maps.png")],
                         "the recommended ring is magnet_octet_axial.json by_f0['16.5']"),
-        # (the 2026-11-01 "doc" and "doc_r2" stay filed, unbound: the write-up has changed since)
-        "doc_r3": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md"],
-                       "the design write-up, with the thermostat's hardware as adopted for the AFE v2 and the "
-                       "diagonal clamps chosen: brass set screws on polyurethane pads", filed=FILED_R5),
+        # (the 2026-11-01 "doc", "doc_r2" and "doc_r3" stay filed, unbound: the write-up has changed since)
+        "doc_r4": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md"],
+                       "the design write-up, with the thermostat's hardware as adopted for the AFE v2, the "
+                       "diagonal clamps chosen (brass set screws on polyurethane pads) and the assembly jig "
+                       "drafted", filed=FILED_R6),
     }, note="r_ax 13.099 mm, r_dg 13.408 mm: B0 387.5 mT, f0 16.501 MHz, 1,657 ppm over the water.")
     file_cell(L, "magnet_holder", {
         # (the 2026-11-01 "source" stays filed, unbound: its comments named spring plungers for the clamps;
-        # the dimensions, the CAD and the checks are unchanged)
-        "source_r2": view("source", [f"{mh}/{f}" for f in ("geometry_rev4.py", "build_holder_rev4.py", "check_fit_rev4.py",
-                                                            "render_holder_rev4.py", "geometry.py")],
+        # the dimensions, the CAD and the checks are unchanged; and so does "source_r2", which had no jig)
+        "source_r3": view("source", [f"{mh}/{f}" for f in ("geometry_rev4.py", "build_holder_rev4.py", "check_fit_rev4.py",
+                                                            "render_holder_rev4.py", "geometry.py", "jig_rev4.py",
+                                                            "build_jig_rev4.py", "check_jig_rev4.py", "render_jig_rev4.py",
+                                                            "model_octet_assembly.py")],
                           "geometry_rev4.py holds every dimension; build_holder_rev4.py (build123d) writes the three "
-                          "parts; the clamps are brass set screws on polyurethane pads", filed=FILED_R5),
+                          "parts; the clamps are brass set screws on polyurethane pads; jig_rev4.py and "
+                          "build_jig_rev4.py the assembly jig, sized by model_octet_assembly.py", filed=FILED_R6),
         "cad": view("cad", [f"{mh}/out/rev4_{p}.{e}" for p in ("body", "plate_far", "plate_near") for e in ("step", "stl")],
                     "the wire-EDM aluminium body and the two printed PA12 end plates"),
         "drawing": view("drawing", ["results/magnet_holder_rev4_views.png"], "views and sections"),
+        "jig_cad": view("cad", [f"{mh}/out/rev4_jig_{p}.{e}" for p in ("guide", "rod", "cradle") for e in ("step", "stl")],
+                        "the assembly jig, printed PA12: the guide with eight channels and keeper-pin holes, the push "
+                        "rod, the cradle", filed=FILED_R6),
+        "jig_drawing": view("drawing", ["results/magnet_holder_rev4_jig.png"], "the jig on the holder, the guide's "
+                            "loading face, and the loads per stage of filling", filed=FILED_R6),
+        "jig_results": view("results", ["results/magnet_octet_assembly.json"], "each bar slid in with the ones before "
+                            "it seated: push 6-15 N (friction 0.2-0.5), draw-in at most 0.6 N, seated bars pushed "
+                            "out by up to 2.3 N", filed=FILED_R6),
         "checks": view("checks", [(CHECK_LOGS / "magnet_holder_check_fit_rev4.py.log", "magnet_holder/check_fit_rev4.py, run 2026-11-01")],
                        "167 checks, all passing: placement against the field model, seats, webs, clamps, feet, the "
                        "thermostat's hole, the gradient stack's envelope, and the checks that must fail", generated_dir="check_fit"),
+        "jig_checks": view("checks", [(CHECK_LOGS / "magnet_holder_check_jig_rev4.py.log",
+                                       "magnet_holder/check_jig_rev4.py, run 2026-11-03")],
+                           "62 checks, all passing: the loads, channels over the pockets, webs, keeper pins, the rod's "
+                           "stop, the cradle's seats, the arrows, and the checks that must fail", generated_dir="check_jig",
+                           filed=FILED_R6),
     },
         note="Its pocket radii are asserted equal to the field model's; its NTC hole to the thermostat model's best site.")
     file_cell(L, "thermostat", {
@@ -310,13 +328,13 @@ def nmr_v2() -> None:
                 "because v2's W2 is the gradient drivers' PWM carrier (docs/AFE_v2_Controller.md section 9).",
              r="_r2", filed=FILED_R2, extra_tests=("prep_v2",))
     file_cell(L, "nmr_system", {
-        # (the 2026-11-01 "doc", "doc_r2", "doc_r3", "doc_r4" and "doc_r5" stay filed: the write-ups have
-        # changed since)
-        "doc_r6": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md",
+        # (the 2026-11-01 "doc", "doc_r2", "doc_r3", "doc_r4", "doc_r5" and "doc_r6" stay filed: the
+        # write-ups have changed since)
+        "doc_r7": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md",
                                "docs/AFE_v2_Controller.md"],
                        "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, "
-                       "and its board as laid out and routed (section 13); the holder's diagonal clamps chosen",
-                       filed=FILED_R5),
+                       "and its board as laid out and routed (section 13); the holder's diagonal clamps chosen and its "
+                       "assembly jig drafted", filed=FILED_R6),
     }, bom=[f"{L}/{c}" for c in ("halbach_magnet", "magnet_holder", "thermostat", "gradient_stack", "probe_main",
                                   "probe_aux", "grad_x", "grad_y", "afe", "firmware")],
         pending=[
