@@ -1,13 +1,13 @@
-"""NMR_v2_AFE: the AFE v2's schematic, its controller and gradient drivers (docs/AFE_v2_Controller.md).
+"""NMR_v2_AFE: the AFE v2's schematic: controller, gradient drivers and RF (docs/AFE_v2_Controller.md).
 
     called by generate_kicad_v2.py:  "%ProgramFiles%\\KiCad\\10.0\\bin\\python.exe" generate_kicad_v2.py afe
 
 The controller: the RP2354A and its support, its supplies, the gradient set-points and gates, the
 thermostat, the AD3 header's controller lines and the bring-up test points.  The gradients: their
 12 V supply, W2's carrier with GRAD_ZERO and SAFE, and per channel a power stage and a voltage loop,
-the voltage-mode driver of section 5 as simulate_driver_components.py simulated it.  The RF
-transmitter and receiver and the T/R lines follow; until they are drawn, the AD3 header's other
-pins are no-connects.
+the voltage-mode driver of section 5 as simulate_driver_components.py simulated it.  The RF: v1's
+transmitter, receiver, AFE battery and isolator, and AD3 analog interface, the receiver's
+band-pass retuned for the v2 probe's 16.50 MHz (section 12).
 
 Pin numbers are READ from KiCad's own library symbols (KI_SYM, each citing its datasheet), not
 typed in, where KiCad has the part (the LT1715 it has not: typed from ADI's 1715fa); a part here
@@ -422,12 +422,14 @@ def thermostat_sheet(P, root, sheet):
 def ad3_sheet(P, root, sheet):
     s = sheet(P, root, "ctl_ad3.kicad_sch", "5_AD3_Controller_Lines", "Sheet 6: AD3 header - controller lines", 6,
               "DIO8 -> GRAD_TRIG, DIO9 -> SCAN_ACTIVE, FAULT -> DIO11 (Ioff buffer)",
-              "The RF, T/R and -5 V pins join with the RF sheets (no-connects until then)")
+              "DIO0-2 the T/R SPI and DIO10 TR_GATE to the ISO7740 (sheet 18); +-5 V to sheet 19")
     s.add_box(12.0, 14.0, 283.0, 192.0, "AD3 2x15 header: the controller's lines | pull-downs: a closed AD3 reads as no scan")
-    # DIO8 = header 16, DIO9 = 14, DIO11 = 10 (v1's map, discovery_bnc_sch.pdf); V+ 23, GND 19 20 25 26
+    # DIO8 = header 16, DIO9 = 14, DIO11 = 10 (v1's map, discovery_bnc_sch.pdf); V+ 23, V- 24,
+    # GND 19 20 25 26; the T/R lines as v1's: DIO0-2 = 15, 13, 11 (CS, SCLK, SDI), DIO10 = 12 (TR_GATE)
     s.place("NMR:Conn_AD3_2x15", "J_AD3_PLUG", "AD3_2x15_Direct_Plug", G(28), G(36),
-            {"19": GND, "20": GND, "25": GND, "26": GND, "23": "+5V_AD3", "16": "AD3_DIO8", "14": "AD3_DIO9",
-             "10": "AD3_DIO11"})
+            {"19": GND, "20": GND, "25": GND, "26": GND, "23": "+5V_AD3", "24": "-5V_AD3", "16": "AD3_DIO8",
+             "14": "AD3_DIO9", "10": "AD3_DIO11", "15": "AD3_SPI_CS", "13": "AD3_SPI_SCLK", "11": "AD3_SPI_SDI",
+             "12": "AD3_TR_GATE"})
     s.place("NMR:R", "R_TRIG", "100R", G(62), G(22), {"1": "AD3_DIO8", "2": "GRAD_TRIG"})
     s.place("NMR:R_V", "R_TRIGP", "10k", G(72), G(30), {"1": "GRAD_TRIG", "2": GND})
     s.place("NMR:R", "R_SCAN", "100R", G(62), G(40), {"1": "AD3_DIO9", "2": "SCAN_ACTIVE"})
@@ -436,7 +438,11 @@ def ad3_sheet(P, root, sheet):
             {"1": GND, "2": "FAULT", "3": GND, "4": "AD3_DIO11", "5": "+3V3_AD3"})
     s.place("NMR:MCP1700_3V3", "U_3V3AD", "MCP1700-3302E", G(90), G(22), {"3": "+5V_AD3", "1": GND, "2": "+3V3_AD3"})
     caps(s, [("C_ADI", "1uF", "+5V_AD3"), ("C_ADO", "1uF", "+3V3_AD3"), ("C_FLT", "100nF", "+3V3_AD3")], 86, 36)
-    s.labels("AD3_DIO8", "AD3_DIO9", "AD3_DIO11", "GRAD_TRIG", "SCAN_ACTIVE", "FAULT")
+    # v1's four M3 standoffs, one in the RF domain
+    for h, y, nm, gnd in (("H1", 44, "TL", GND), ("H2", 48, "TR", "GND_AFE"), ("H3", 52, "BL", GND), ("H4", 56, "BR", GND)):
+        s.place("NMR:MountingHole_M3", h, f"M3_Standoff_{nm}", G(104), G(y), {"1": gnd})
+    s.labels("AD3_DIO8", "AD3_DIO9", "AD3_DIO11", "GRAD_TRIG", "SCAN_ACTIVE", "FAULT",
+             "AD3_SPI_CS", "AD3_SPI_SCLK", "AD3_SPI_SDI", "AD3_TR_GATE")
     return s
 
 
@@ -627,6 +633,179 @@ def loop_sheet(P, root, sheet, c: str, page: int):
     return s
 
 
+# ------------------------------------------------------------------ the RF: v1's four sheets
+# v1's NMR_AFE_Transceiver_Gradient sheets 2, 3, 4 and 7 (generate_kicad_projects.py), carried over
+# part for part with their placement.  Changed: the receiver's band-pass, retuned for the v2 probe's
+# 16.50 MHz (simulate_rx_v2_retune.py), and the nets between sheets, which join by label here where
+# v1 drew hierarchical ports.
+
+def rf_tx_sheet(P, root, sheet):
+    s = sheet(P, root, "rf_transmitter.kicad_sch", "15_Isolated_THS3092_BTL_RF_Transmitter",
+              "Sheet 16: Galvanically isolated RF transmitter (THS3092 BTL)", 16,
+              "As v1: 20.4 V pk differential (2.08 W pk) on +-12 V_AFE; t_90 = 3.32 us",
+              "Local 100 nF + 10 uF on V+ and V-")
+    s.add_box(15.0, 16.0, 280.0, 170.0, "Galvanically Isolated BTL RF Transmitter (Symmetric THS3092DDA Feedback) & Vertical Decoupling")
+    s.place("NMR:PWB_Balun", "T_TX_ISO", "PWB2010-1L_1:1_CT", G(30), G(28),
+            {"1": "TX_PRI", "2": "GND_AD3", "3": "GND_AD3", "6": "TX_IN_P", "5": "GND_AFE", "4": "TX_IN_N"})
+    s.place("NMR:THS3092", "U_TX", "THS3092DDA_BTL", G(58), G(28),
+            {"1": "TX_PA_P", "2": "TX_FB_P", "3": "TX_IN_P", "4": "-12V_AFE",
+             "5": "TX_IN_N", "6": "TX_FB_N", "7": "TX_PA_N", "8": "+12V_AFE", "9": "-12V_AFE"})
+    # gain 1 + 634 / 84.5 = 8.50 per stage, TI's feedback resistor for this current-feedback part (v1)
+    s.place("NMR:R", "R_TX_G1", "84.5R_1%", G(42), G(18), {"1": "GND_AFE", "2": "TX_FB_P"})
+    s.place("NMR:R_RL", "R_TX_F1", "634R_1%", G(58), G(18), {"1": "TX_PA_P", "2": "TX_FB_P"})
+    s.place("NMR:R", "R_TX_G2", "84.5R_1%", G(42), G(38), {"1": "GND_AFE", "2": "TX_FB_N"})
+    s.place("NMR:R_RL", "R_TX_F2", "634R_1%", G(58), G(38), {"1": "TX_PA_N", "2": "TX_FB_N"})
+    # R_ISO after the feedback take-off; crossed BAS16J pairs in series (v1: RF doc section 12.7 item 10)
+    s.place("NMR:R", "R_ISO_P", "4.99R_1%", G(72), G(22), {"1": "TX_PA_P", "2": "TX_OUT_P"})
+    s.place("NMR:R", "R_ISO_N", "4.99R_1%", G(72), G(34), {"1": "TX_PA_N", "2": "TX_OUT_N"})
+    s.place("NMR:D", "D_TX_P1", "BAS16J", G(81), G(20), {"2": "TX_OUT_P", "1": "TX_COAX_P"})
+    s.place("NMR:D_RL", "D_TX_P2", "BAS16J", G(81), G(24), {"1": "TX_OUT_P", "2": "TX_COAX_P"})
+    s.place("NMR:D", "D_TX_N1", "BAS16J", G(81), G(32), {"2": "TX_OUT_N", "1": "TX_COAX_N"})
+    s.place("NMR:D_RL", "D_TX_N2", "BAS16J", G(81), G(36), {"1": "TX_OUT_N", "2": "TX_COAX_N"})
+    s.place("NMR:Conn_SMA", "J_TX_P", "SMA_To_Probe_TX_P_Coax", G(96), G(23), {"1": "TX_COAX_P", "2": "GND_AFE"})
+    s.place("NMR:Conn_SMA", "J_TX_N", "SMA_To_Probe_TX_N_Coax", G(96), G(35), {"1": "TX_COAX_N", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_TX_DP", "100nF_V+_Dec", G(26), G(55), {"1": "+12V_AFE", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_TX_BP", "10uF_25V_X7R_V+_Bulk", G(38), G(55), {"1": "+12V_AFE", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_TX_DN", "100nF_V-_Dec", G(66), G(55), {"1": "-12V_AFE", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_TX_BN", "10uF_25V_X7R_V-_Bulk", G(78), G(55), {"1": "-12V_AFE", "2": "GND_AFE"})
+    s.labels("TX_PRI")
+    return s
+
+
+def rf_rx_sheet(P, root, sheet):
+    s = sheet(P, root, "rf_receiver.kicad_sch", "16_RF_Receiver_16p50MHz",
+              "Sheet 17: RF receiver, GALI-74+ and A2 band-pass, at 16.50 MHz", 17,
+              "v1's Case 5 + A2 retuned to 16.50 MHz: LC 1.8 nF / 220 pF / 1.5 nF, MFB 36 pF; +62 dB",
+              "Dedicated local 100 nF + 1 uF on U_LNA, U_BPF1, U_BPF2")
+    s.add_box(12.0, 14.0, 283.0, 170.0, "RF Receiver Chain (LNA -> 2-Resonator LC BPF -> Stage 1 & 2 MFB BPF -> Balun -> Coax; Top-to-Bottom DC Bias)")
+    s.place("NMR:Conn_SMA_R", "J_RX_IN", "SMA_From_Probe_RX", G(12), G(18), {"1": "RX_SMA_50", "2": "GND_AFE"})
+    s.place("NMR:C", "C_RX_IN", "10nF_C0G", G(26), G(17), {"1": "RX_SMA_50", "2": "LNA_IN"})
+    s.place("NMR:GALI-74+", "U_LNA", "GALI-74+_MMIC", G(40), G(18), {"1": "LNA_IN", "2": "GND_AFE", "3": "LNA_OUT"})
+    # GALI-74+ bias from +10 V, 66.5 ohm for 80 mA, 0.41 W: a 1 W 2512 (v1)
+    s.place("NMR:R_V", "R_BIAS", "66.5R_1%_1W", G(60), G(13), {"1": "+10V_LT3042", "2": "LNA_BIAS_MID"},
+            fp_override="Resistor_SMD:R_2512_6332Metric")
+    s.place("NMR:L_Choke_V", "L_BIAS", "4.7uH_RF_Choke", G(72), G(13), {"1": "LNA_BIAS_MID", "2": "LNA_OUT"})
+    s.place("NMR:C_V", "C_LNA_DEC", "100nF_LNA_Dec", G(86), G(13), {"1": "+10V_LT3042", "2": "GND_AFE"})
+    s.place("NMR:C", "C_LNA_OUT", "10nF_C0G", G(52), G(17), {"1": "LNA_OUT", "2": "RXF_IN"})
+    # A2, retuned for 16.50 MHz (simulate_rx_v2_retune.py): the same 1515SQ-47N, 1.8 nF / 220 pF /
+    # 1.5 nF (v1 1.5 nF / 200 pF / 1.2 nF), 0.42 dB across 15.97-17.01 MHz
+    s.place("NMR:C_V", "C_RXF1", "1.8nF_C0G_2%", G(16), G(62), {"1": "RXF_IN", "2": "GND_AFE"})
+    s.place("NMR:L_Choke_V", "L_RXF1", "47nH_1515SQ-47NGE", G(25), G(62), {"1": "RXF_IN", "2": "GND_AFE"},
+            fp_override="NMR_Custom:Coilcraft_1515SQ")
+    s.place("NMR:C", "C_RXF12", "220pF_C0G_2%", G(32), G(60), {"1": "RXF_IN", "2": "RXF_OUT"})
+    s.place("NMR:L_Choke_V", "L_RXF2", "47nH_1515SQ-47NGE", G(39), G(62), {"1": "RXF_OUT", "2": "GND_AFE"},
+            fp_override="NMR_Custom:Coilcraft_1515SQ")
+    s.place("NMR:C_V", "C_RXF2", "1.5nF_C0G_2%", G(48), G(62), {"1": "RXF_OUT", "2": "GND_AFE"})
+    s.place("NMR:C", "C_RXF_DC", "10nF_C0G", G(56), G(60), {"1": "RXF_OUT", "2": "BPF1_S1"})
+    # the two MFB stages, v1's R1 56, R2 240 to the 5 V mid-rail, R3 1.00 k, with C 36 pF (v1 33 pF)
+    for k, (a, b) in enumerate(((12, "BPF1_S1"), (52, "BPF1_OUT"))):
+        n = k + 1
+        s.place("NMR:R", f"R_MFB{n}_1", "56R", G(a), G(36), {"1": b, "2": f"BPF{n}_MID"})
+        s.place("NMR:R_V", f"R_MFB{n}_2", "240R", G(a + 6), G(44), {"1": f"BPF{n}_MID", "2": "BPF_VREF"})
+        s.place("NMR:C", f"C_MFB{n}_A", "36pF_C0G_2%", G(a + 12), G(36), {"1": f"BPF{n}_MID", "2": f"BPF{n}_INN"})
+        s.place("NMR:C", f"C_MFB{n}_B", "36pF_C0G_2%", G(a + 24), G(25), {"1": f"BPF{n}_MID", "2": f"BPF{n}_OUT"})
+        s.place("NMR:R", f"R_MFB{n}_3", "1.00k_1%", G(a + 24), G(31), {"1": f"BPF{n}_INN", "2": f"BPF{n}_OUT"})
+        s.place("NMR:AD8045", f"U_BPF{n}", f"AD8045ARDZ_MFB{n}", G(a + 24), G(39),
+                {"1": f"NC_B{n}", "2": f"BPF{n}_INN", "3": "BPF_VREF", "4": "GND_AFE", "5": f"NC_B{n}B",
+                 "6": f"BPF{n}_OUT", "7": "+10V_LT3042", "8": f"NC_B{n}C", "9": "GND_AFE"})
+    s.place("NMR:C", "C_RX_T2", "470pF_C0G", G(86), G(32), {"1": "BPF2_OUT", "2": "RX_T2_PRI"})
+    s.place("NMR:PWB_Balun", "T_RX_ISO", "PWB1040L_1:2_StepUp", G(94), G(38),
+            {"1": "RX_T2_PRI", "2": "GND_AFE", "3": "GND_AFE", "6": "CH1_RF_OUT", "5": "GND_AD3", "4": "GND_AD3"})
+    s.place("NMR:R_V", "R_CH1_TERM", "402R_1%", G(106), G(39), {"1": "CH1_RF_OUT", "2": "GND_AD3"})
+    s.place("NMR:R_V", "R_VREF1", "10k", G(88), G(58), {"1": "+10V_LT3042", "2": "BPF_VREF"})
+    s.place("NMR:R_V", "R_VREF2", "10k", G(94), G(58), {"1": "BPF_VREF", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_VREF", "100nF", G(100), G(58), {"1": "BPF_VREF", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_BPF1_DEC", "100nF_BPF1_Dec", G(30), G(56), {"1": "+10V_LT3042", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_BPF1_BLK", "1.0uF_BPF1_Bulk", G(42), G(56), {"1": "+10V_LT3042", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_BPF2_DEC", "100nF_BPF2_Dec", G(68), G(56), {"1": "+10V_LT3042", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_BPF2_BLK", "1.0uF_BPF2_Bulk", G(80), G(56), {"1": "+10V_LT3042", "2": "GND_AFE"})
+    s.labels("CH1_RF_OUT")
+    return s
+
+
+def afe_power_sheet(P, root, sheet):
+    s = sheet(P, root, "rf_power_isolation.kicad_sch", "17_AFE_Battery_LT3042_And_ISO7740",
+              "Sheet 18: AFE battery, LT3042 LDOs and ISO7740 T/R isolator", 18,
+              "As v1: +-12 V battery, fuses, reverse FETs; LT3042 +10 V (receiver) and +5V_AFE",
+              "ISO7740: the AD3's T/R SPI and TR_GATE to the probe's control IDC (J_PROBE_CTRL)")
+    s.add_box(12.0, 14.0, 283.0, 170.0, "5.08mm Screw-Terminal AFE Battery, Dual LT3042 LDOs (+10V & +5V_AFE), & ISO7740DW Quad Isolator")
+    s.place("NMR:ScrewTerm_3Pin_R", "J_BAT_AFE", "ScrewTerm_+-12V_AFE", G(14), G(16), {"1": "BAT_P12", "2": "GND_AFE", "3": "BAT_N12"})
+    s.place("NMR:Fuse", "F_AFE_P", "2A_Fast_Littelfuse_0466002.NR", G(16), G(32), {"1": "BAT_P12", "2": "BAT_P12_F"})
+    s.place("NMR:AO3407A", "Q_REV_P", "AO3407A_RevPol", G(32), G(32), {"3": "BAT_P12_F", "2": "+12V_AFE", "1": "QP_GATE"})
+    s.place("NMR:R", "R_QP1", "470k", G(39), G(36), {"1": "QP_GATE", "2": "+12V_AFE"})
+    s.place("NMR:R_V", "R_QP2", "470k", G(35), G(39), {"1": "QP_GATE", "2": "GND_AFE"})
+    s.place("NMR:Fuse", "F_AFE_N", "2A_Fast_Littelfuse_0466002.NR", G(16), G(48), {"1": "BAT_N12", "2": "BAT_N12_F"})
+    s.place("NMR:AO3400A", "Q_REV_N", "AO3400A_RevPol", G(32), G(48), {"3": "BAT_N12_F", "2": "-12V_AFE", "1": "QN_GATE"})
+    s.place("NMR:R", "R_QN1", "470k", G(39), G(52), {"1": "QN_GATE", "2": "-12V_AFE"})
+    s.place("NMR:R_V", "R_QN2", "470k", G(35), G(55), {"1": "QN_GATE", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_LDO_IN", "4.7uF_25V_LDO_In", G(28), G(16), {"1": "+12V_AFE", "2": "GND_AFE"})
+    s.place("NMR:LT3042", "U_LDO", "LT3042EDD_+10V_RX", G(52), G(16),
+            {"1": "+12V_AFE", "2": "+12V_AFE", "3": "+12V_AFE", "4": "NC_LDO_PG", "5": "GND_AFE",
+             "6": "+12V_AFE", "7": "LT3042_SET", "8": "GND_AFE", "9": "+10V_LT3042", "10": "+10V_LT3042", "11": "GND_AFE"})
+    s.place("NMR:R_V", "R_SET", "100k_0.1%", G(70), G(18), {"1": "LT3042_SET", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_SET", "4.7uF_X7R", G(82), G(18), {"1": "LT3042_SET", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_LDO_OUT", "10uF_X7R", G(96), G(16), {"1": "+10V_LT3042", "2": "GND_AFE"})
+    s.place("NMR:LT3042", "U_LDO_5V", "LT3042EDD_+5V_AFE", G(52), G(33),
+            {"1": "+12V_AFE", "2": "+12V_AFE", "3": "+12V_AFE", "4": "NC_LDO5_PG", "5": "GND_AFE",
+             "6": "+12V_AFE", "7": "LT3042_SET5", "8": "GND_AFE", "9": "+5V_AFE", "10": "+5V_AFE", "11": "GND_AFE"})
+    s.place("NMR:R_V", "R_SET_5V", "49.9k_0.1%", G(70), G(35), {"1": "LT3042_SET5", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_SET_5V", "1.0uF_X7R", G(82), G(35), {"1": "LT3042_SET5", "2": "GND_AFE"})
+    s.place("NMR:C_V", "C_5V_OUT", "10uF_16V_X7R", G(96), G(33), {"1": "+5V_AFE", "2": "GND_AFE"})
+    # side 1 on the AD3's 3.3 V (sheet 6's MCP1700, as v1's)
+    s.place("NMR:C_V", "C_ISO_D1", "100nF_VCC1_Dec", G(44), G(58), {"1": "+3V3_AD3", "2": "GND_AD3"})
+    s.place("NMR:ISO7740DW", "U_ISO", "ISO7740DW", G(62), G(54),
+            {"1": "+3V3_AD3", "2": "GND_AD3", "3": "AD3_SPI_CS", "4": "AD3_SPI_SCLK",
+             "5": "AD3_SPI_SDI", "6": "AD3_TR_GATE", "7": "+3V3_AD3", "8": "GND_AD3",
+             "9": "GND_AFE", "10": "+5V_AFE", "11": "TR_GATE_ISO", "12": "SPI_SDI_ISO",
+             "13": "SPI_SCLK_ISO", "14": "SPI_CS_ISO", "15": "GND_AFE", "16": "+5V_AFE"})
+    s.place("NMR:C_V", "C_ISO_D2", "100nF_VCC2_Dec", G(104), G(52), {"1": "+5V_AFE", "2": "GND_AFE"})
+    # the probe's control IDC, unchanged on the v2 probe (its J_AFE_CTRL)
+    s.place("NMR:Conn_8Pin", "J_PROBE_CTRL", "Header_To_Probe_IsoSPI", G(96), G(52),
+            {"1": "+12V_AFE", "2": "-12V_AFE", "3": "+5V_AFE", "4": "GND_AFE",
+             "5": "SPI_CS_ISO", "6": "SPI_SCLK_ISO", "7": "SPI_SDI_ISO", "8": "TR_GATE_ISO"})
+    s.labels("BAT_P12", "BAT_N12", "AD3_SPI_CS", "AD3_SPI_SCLK", "AD3_SPI_SDI", "AD3_TR_GATE")
+    return s
+
+
+def ad3_analog_sheet(P, root, sheet):
+    s = sheet(P, root, "rf_ad3_analog.kicad_sch", "18_AD3_Analog_Interface_Matched_50R",
+              "Sheet 19: AD3 analog interface, matched 50 ohm (W1 in, CH1 out)", 19,
+              "As v1: W1 -> 49.9R -> THS3092 x2.5 (+-5 V) -> T_TX_ISO; T_RX_ISO -> AD8045 x2 -> CH1",
+              "BNC adapter W1 jumper at 50R; 50R feed-through at the AD3's CH1 BNC")
+    s.add_box(12.0, 14.0, 283.0, 170.0, "AD3 Analog Interface (GND_AD3): Terminated W1 Input + x2.5 Drive Stage, Back-Terminated CH1 Line Driver")
+    s.place("NMR:Conn_SMA_R", "J_W1_IN", "SMA_AD3_W1_Coax", G(10), G(24), {"1": "W1_RF_P", "2": "GND_AD3"})
+    s.place("NMR:R_V", "R_W1_TERM", "49.9R_1%", G(18), G(28), {"1": "W1_RF_P", "2": "GND_AD3"})
+    s.place("NMR:R", "R_TXD_G", "604R_1%", G(26), G(14), {"1": "GND_AD3", "2": "TXD_INN"})
+    s.place("NMR:R_RL", "R_TXD_F", "909R_1%", G(42), G(14), {"1": "TXD_OUT", "2": "TXD_INN"})
+    s.place("NMR:THS3092", "U_TX_DRV", "THS3092DDA_+-5V", G(36), G(26),
+            {"1": "TXD_OUT", "2": "TXD_INN", "3": "W1_RF_P", "4": "-5V_AD3",
+             "5": "GND_AD3", "6": "TXD_U_INN", "7": "TXD_U_OUT", "8": "+5V_AD3", "9": "GND_AD3"})
+    s.place("NMR:R_RL", "R_TXD_U", "909R_1%", G(42), G(38), {"1": "TXD_U_OUT", "2": "TXD_U_INN"})
+    s.place("NMR:R", "R_TXD_S", "4.99R_1%", G(50), G(22), {"1": "TXD_OUT", "2": "TX_PRI"})
+    s.place("NMR:C", "C_CHD_IN", "10nF_C0G", G(64), G(30), {"1": "CH1_RF_OUT", "2": "CHD_INP"})
+    s.place("NMR:R_V", "R_CHD_B", "10k", G(70), G(38), {"1": "CHD_INP", "2": "CHD_VREF"})
+    s.place("NMR:R", "R_CHD_G", "499R_1%", G(70), G(18), {"1": "CHD_GND", "2": "CHD_INN"})
+    s.place("NMR:C_V", "C_CHD_G", "10nF_C0G", G(62), G(20), {"1": "CHD_GND", "2": "GND_AD3"})
+    s.place("NMR:R", "R_CHD_F", "499R_1%", G(84), G(22), {"1": "CHD_INN", "2": "CHD_OUT"})
+    s.place("NMR:AD8045", "U_CH1_DRV", "AD8045ARDZ_CH1_Driver", G(84), G(32),
+            {"1": "NC_D1", "2": "CHD_INN", "3": "CHD_INP", "4": "GND_AD3", "5": "NC_D2", "6": "CHD_OUT", "7": "+5V_AD3",
+             "8": "NC_D3", "9": "GND_AD3"})
+    s.place("NMR:C", "C_CHD_OUT", "10nF_C0G", G(96), G(30), {"1": "CHD_OUT", "2": "CHD_OUT_AC"})
+    s.place("NMR:R", "R_CH1_BT", "49.9R_1%", G(102), G(30), {"1": "CHD_OUT_AC", "2": "CH1_SMA"})
+    s.place("NMR:Conn_SMA", "J_CH1_OUT", "SMA_AD3_CH1_Coax", G(108), G(36), {"1": "CH1_SMA", "2": "GND_AD3"})
+    s.place("NMR:R_V", "R_CHD_V1", "10k", G(76), G(50), {"1": "+5V_AD3", "2": "CHD_VREF"})
+    s.place("NMR:R_V", "R_CHD_V2", "10k", G(82), G(50), {"1": "CHD_VREF", "2": "GND_AD3"})
+    s.place("NMR:C_V", "C_CHD_V", "100nF", G(88), G(50), {"1": "CHD_VREF", "2": "GND_AD3"})
+    s.place("NMR:C_V", "C_TXD_DP", "100nF_TXD_V+", G(14), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s.place("NMR:C_V", "C_TXD_BP", "4.7uF_TXD_V+", G(22), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s.place("NMR:C_V", "C_TXD_DN", "100nF_TXD_V-", G(30), G(52), {"1": "-5V_AD3", "2": "GND_AD3"})
+    s.place("NMR:C_V", "C_TXD_BN", "4.7uF_TXD_V-", G(38), G(52), {"1": "-5V_AD3", "2": "GND_AD3"})
+    s.place("NMR:C_V", "C_CHD_DEC", "100nF_CHD_Dec", G(56), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s.place("NMR:C_V", "C_CHD_BLK", "1.0uF_CHD_Bulk", G(64), G(52), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s.labels("TX_PRI", "CH1_RF_OUT")
+    return s
+
+
 def build(new_project, sheet, finish) -> dict:
     P = "NMR_v2_AFE"
     d, root = new_project(P, nmr_lib=AFE_LIB)
@@ -635,10 +814,12 @@ def build(new_project, sheet, finish) -> dict:
             grad_supply_sheet(P, root, sheet), carrier_sheet(P, root, sheet)]
     for k, c in enumerate(CH):
         subs += [stage_sheet(P, root, sheet, c, 10 + 2 * k), loop_sheet(P, root, sheet, c, 11 + 2 * k)]
-    pos = [(15.24 + 68.58 * (k % 4), 25.4 + 27.94 * (k // 4), 60.96, 17.78) for k in range(len(subs))]
-    return finish(P, d, root, subs, "NMR v2 AFE - Controller and Gradient Drivers (RF to follow)",
+    subs += [rf_tx_sheet(P, root, sheet), rf_rx_sheet(P, root, sheet), afe_power_sheet(P, root, sheet),
+             ad3_analog_sheet(P, root, sheet)]
+    pos = [(15.24 + 68.58 * (k % 4), 22.86 + 25.4 * (k // 4), 60.96, 15.24) for k in range(len(subs))]
+    return finish(P, d, root, subs, "NMR v2 AFE - Controller, Gradient Drivers and RF",
                   "RP2354A controller, thermostat, AD3 lines; three voltage-mode gradient drivers on W2's carrier",
-                  "RF, T/R to follow (docs/AFE_v2_Controller.md)", pos,
-                  [(25.4, 150.0, "NMR_v2_AFE (nmr_v2): the AFE v2's controller and gradient drivers (docs/AFE_v2_Controller.md)."),
+                  "RF as v1's, the receiver retuned to 16.50 MHz (docs/AFE_v2_Controller.md)", pos,
+                  [(25.4, 150.0, "NMR_v2_AFE (nmr_v2): the AFE v2: controller, gradient drivers and RF (docs/AFE_v2_Controller.md)."),
                    (25.4, 156.0, "Values marked CONFIRM come from vendor reference circuits not yet checked against them.")],
                   left={1})
