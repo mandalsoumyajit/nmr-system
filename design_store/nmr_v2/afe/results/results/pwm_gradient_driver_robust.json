@@ -1,0 +1,62 @@
+{
+  "cancel_nominal": {
+    "readout_mean_A": 1.9202527861170682,
+    "readout_drift_mA_pp": 1.506229187169028,
+    "settle_to_5mA_after_ramp_us": 7.800000000000027,
+    "step_rise_10_90_us": 5.549999999999999,
+    "step_overshoot_pct": 2.708187357334149,
+    "lag_us": 4.0,
+    "readout_artefact_filtered_dB": -65.67876603306054,
+    "readout_artefact_picked_dB": -66.0936435139069
+  },
+  "cancel_R+20": {
+    "readout_mean_A": 1.917496113553988,
+    "readout_drift_mA_pp": 14.275069655290462,
+    "settle_to_5mA_after_ramp_us": 91.13000000000002,
+    "step_rise_10_90_us": 4.969999999999974,
+    "step_overshoot_pct": 7.6482253738770485,
+    "lag_us": 4.3,
+    "readout_artefact_filtered_dB": -46.84242594772809,
+    "readout_artefact_picked_dB": -47.58441889377817
+  },
+  "fixed_nominal": {
+    "readout_mean_A": 1.9211362156282523,
+    "readout_drift_mA_pp": 18.698379871731284,
+    "settle_to_5mA_after_ramp_us": 62.12000000000003,
+    "step_rise_10_90_us": 5.17999999999992,
+    "step_overshoot_pct": 8.710824307651437,
+    "lag_us": 2.5999999999999996,
+    "readout_artefact_filtered_dB": -48.43266711004796,
+    "readout_artefact_picked_dB": -48.96009455201731
+  },
+  "fixed_R+20": {
+    "readout_mean_A": 1.921020617689614,
+    "readout_drift_mA_pp": 16.699388793991687,
+    "settle_to_5mA_after_ramp_us": 60.46000000000003,
+    "step_rise_10_90_us": 5.250000000000046,
+    "step_overshoot_pct": 7.778051990683543,
+    "lag_us": 2.8,
+    "readout_artefact_filtered_dB": -49.19615562380346,
+    "readout_artefact_picked_dB": -49.67156319105844
+  },
+  "fixed_R-20": {
+    "readout_mean_A": 1.9212128164823299,
+    "readout_drift_mA_pp": 20.382788638515503,
+    "settle_to_5mA_after_ramp_us": 62.90000000000001,
+    "step_rise_10_90_us": 5.070000000000031,
+    "step_overshoot_pct": 9.914442081257606,
+    "lag_us": 2.3,
+    "readout_artefact_filtered_dB": -47.82898373859878,
+    "readout_artefact_picked_dB": -48.3882985276884
+  },
+  "fixed_L-30": {
+    "readout_mean_A": 1.920667416654068,
+    "readout_drift_mA_pp": 10.01697405896973,
+    "settle_to_5mA_after_ramp_us": 52.50000000000003,
+    "step_rise_10_90_us": 3.6799999999999375,
+    "step_overshoot_pct": 10.691801051540507,
+    "lag_us": 2.0999999999999996,
+    "readout_artefact_filtered_dB": -53.08785242732402,
+    "readout_artefact_picked_dB": -53.559270081571874
+  }
+}

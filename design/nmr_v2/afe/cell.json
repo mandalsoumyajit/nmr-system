@@ -1,0 +1,512 @@
+{
+ "bom": [
+  "nmr_v2/board_generator",
+  "nmr_v2/kicad_libraries"
+ ],
+ "bound": {
+  "checks": "checks",
+  "drawing": "drawing",
+  "kicad": "kicad",
+  "model": "model",
+  "results": "results"
+ },
+ "cell": "afe",
+ "library": "nmr_v2",
+ "note": "The AFE v2's schematic, not laid out: the RP2354A controller, its supplies, set-point DAC, safety gating and thermostat; three voltage-mode gradient drivers on W2's carrier; v1's RF with the receiver's band-pass retuned to 16.50 MHz.  453 symbols on 18 sheets, ERC 0/0, every new IC's pins checked against its datasheet (docs/AFE_v2_Controller.md sections 5, 11, 12).",
+ "pending": [],
+ "views": {
+  "checks": {
+   "files": [
+    {
+     "bytes": 102,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "c5e1dbf0cf90bbcd74fc18c8e58f7362",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE.sch_check.json",
+     "path": "nmr_v2/afe/checks/kicad/NMR_v2_AFE/NMR_v2_AFE.sch_check.json"
+    },
+    {
+     "bytes": 4110,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "ed69cbbd9de12e2c2070a9cfe039f5ee",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE_erc.json",
+     "path": "nmr_v2/afe/checks/kicad/NMR_v2_AFE/NMR_v2_AFE_erc.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02, the AFE v2 drawn",
+    "note": "ERC, DRC with schematic parity, the schematic-layout check and their counts (.sch_check.json, .pcb_check.json)"
+   },
+   "type": "checks"
+  },
+  "drawing": {
+   "files": [
+    {
+     "bytes": 858371,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "cc40884b1a9bedc707e3bd06a68200ff",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-10_GZ_Loop_And_Gates.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-10_GZ_Loop_And_Gates.svg"
+    },
+    {
+     "bytes": 809070,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "8d71319d9e56bd086bc1b64e4f5fb753",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-11_GX_Power_Stage.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-11_GX_Power_Stage.svg"
+    },
+    {
+     "bytes": 854061,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "9b05c010adefed70c3162ae764777de3",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-12_GX_Loop_And_Gates.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-12_GX_Loop_And_Gates.svg"
+    },
+    {
+     "bytes": 812374,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "c0fd1b322abfc6d8254bc9c9f70e4b2d",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-13_GY_Power_Stage.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-13_GY_Power_Stage.svg"
+    },
+    {
+     "bytes": 858631,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "9d23c8c6e4c5435a48d282a8e0da8a37",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-14_GY_Loop_And_Gates.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-14_GY_Loop_And_Gates.svg"
+    },
+    {
+     "bytes": 518729,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "c75b06cd1b45b92d76d10f5029b4b669",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-15_Isolated_THS3092_BTL_RF_Transmitter.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-15_Isolated_THS3092_BTL_RF_Transmitter.svg"
+    },
+    {
+     "bytes": 980079,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "5c0180ff2b30663cfefc768d61849304",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-16_RF_Receiver_16p50MHz.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-16_RF_Receiver_16p50MHz.svg"
+    },
+    {
+     "bytes": 848507,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "7dd3d63eb7ac4f4d4da7472ebae53a80",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-17_AFE_Battery_LT3042_And_ISO7740.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-17_AFE_Battery_LT3042_And_ISO7740.svg"
+    },
+    {
+     "bytes": 628918,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "dc57db198e63e614dc4457dd13e87201",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-18_AD3_Analog_Interface_Matched_50R.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-18_AD3_Analog_Interface_Matched_50R.svg"
+    },
+    {
+     "bytes": 1713107,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "10f0ce97fa22777820a195e50d8f0dc5",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-1_Controller_RP2354A.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-1_Controller_RP2354A.svg"
+    },
+    {
+     "bytes": 623877,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "c0fc67ee2afe97007f0a65e2d6b5be81",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-2_Controller_Supplies.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-2_Controller_Supplies.svg"
+    },
+    {
+     "bytes": 845196,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "c83d1f1bc66b0aa536d19972cab0c5e1",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-3_Gradient_Setpoints_And_Gates.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-3_Gradient_Setpoints_And_Gates.svg"
+    },
+    {
+     "bytes": 786765,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "0406ff90c1945a06a5de8f0e53f52781",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-4_Thermostat.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-4_Thermostat.svg"
+    },
+    {
+     "bytes": 653044,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "7978ebf8f0498b71bb367993ab28329a",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-5_AD3_Controller_Lines.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-5_AD3_Controller_Lines.svg"
+    },
+    {
+     "bytes": 373551,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "0381010fb27cf0be3fca0f30620fc734",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-6_Controller_Test_Points.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-6_Controller_Test_Points.svg"
+    },
+    {
+     "bytes": 367756,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "d549efe1d1c08c541875ffbb418b74e2",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-7_Gradient_Supply.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-7_Gradient_Supply.svg"
+    },
+    {
+     "bytes": 948485,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "2c0681d65f4cb1a9373493f76e2f7cf7",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-8_Gradient_Carrier_And_Safety.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-8_Gradient_Carrier_And_Safety.svg"
+    },
+    {
+     "bytes": 814190,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "79a7c2ba6184a9f1553bf879935c7552",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE-9_GZ_Power_Stage.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE-9_GZ_Power_Stage.svg"
+    },
+    {
+     "bytes": 620915,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "29b8a8475b73f38f73cf400aacbb52d0",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE.svg",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE.svg"
+    },
+    {
+     "bytes": 1618388,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "9cdf47c72b56150bb14f6e7c7d7300d8",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE_schematic.pdf",
+     "path": "nmr_v2/afe/drawing/kicad/NMR_v2_AFE/NMR_v2_AFE_schematic.pdf"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02, the AFE v2 drawn",
+    "note": "schematic and layout plots"
+   },
+   "type": "drawing"
+  },
+  "kicad": {
+   "files": [
+    {
+     "bytes": 214,
+     "commit": "fae1bd7 2026-11-02",
+     "md5": "110655a1c14aca2508eaf66c4255b901",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_dru",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_dru"
+    },
+    {
+     "bytes": 11237,
+     "commit": "fae1bd7 2026-11-02",
+     "md5": "c7f3548f63c892b39fe308291d33f9ea",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_pro",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_pro"
+    },
+    {
+     "bytes": 14719,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "e17ac584919b73236e787b9b18a9f0c6",
+     "origin": "kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_sch"
+    },
+    {
+     "bytes": 71924,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "d77a0f114fd46bf13aa70cbff0848047",
+     "origin": "kicad/NMR_v2_AFE/ctl_ad3.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/ctl_ad3.kicad_sch"
+    },
+    {
+     "bytes": 158609,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "c24de98e80dcdecbc15eddc5f9c9c71b",
+     "origin": "kicad/NMR_v2_AFE/ctl_mcu.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/ctl_mcu.kicad_sch"
+    },
+    {
+     "bytes": 93827,
+     "commit": "76633e9 2026-11-02",
+     "md5": "8d252256381aa17499ceee3b2d3b6c4c",
+     "origin": "kicad/NMR_v2_AFE/ctl_power.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/ctl_power.kicad_sch"
+    },
+    {
+     "bytes": 104867,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "39df4d6cc94c40b1432aa7d41ace3ee9",
+     "origin": "kicad/NMR_v2_AFE/ctl_setpoints.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/ctl_setpoints.kicad_sch"
+    },
+    {
+     "bytes": 32674,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "f91523be3e2a77df4792ac0fd109ce38",
+     "origin": "kicad/NMR_v2_AFE/ctl_testpoints.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/ctl_testpoints.kicad_sch"
+    },
+    {
+     "bytes": 111899,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "3b37519ea3e9be3552f58878087d3e9e",
+     "origin": "kicad/NMR_v2_AFE/ctl_thermostat.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/ctl_thermostat.kicad_sch"
+    },
+    {
+     "bytes": 117183,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "c85717772bd2203c4f04364ca3ba9d08",
+     "origin": "kicad/NMR_v2_AFE/drv_gx_loop.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/drv_gx_loop.kicad_sch"
+    },
+    {
+     "bytes": 99641,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "4d134628f3679ecd00ffb1d874d3d170",
+     "origin": "kicad/NMR_v2_AFE/drv_gx_stage.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/drv_gx_stage.kicad_sch"
+    },
+    {
+     "bytes": 117183,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "74e611a7b5cc211e7d1e0835c18fd22a",
+     "origin": "kicad/NMR_v2_AFE/drv_gy_loop.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/drv_gy_loop.kicad_sch"
+    },
+    {
+     "bytes": 99641,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "686746c7fe031a8b9c2d341c98a43b27",
+     "origin": "kicad/NMR_v2_AFE/drv_gy_stage.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/drv_gy_stage.kicad_sch"
+    },
+    {
+     "bytes": 117183,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "8305846ed331e4b479bf8a9e5675c278",
+     "origin": "kicad/NMR_v2_AFE/drv_gz_loop.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/drv_gz_loop.kicad_sch"
+    },
+    {
+     "bytes": 99641,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "81b66a9b5a40bf252335d4cfc8766581",
+     "origin": "kicad/NMR_v2_AFE/drv_gz_stage.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/drv_gz_stage.kicad_sch"
+    },
+    {
+     "bytes": 355,
+     "commit": "fae1bd7 2026-11-02",
+     "md5": "db1305eb58ae9a93f5356c3c0240b8ee",
+     "origin": "kicad/NMR_v2_AFE/fp-lib-table",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/fp-lib-table"
+    },
+    {
+     "bytes": 131223,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "afe0f2eade8af3ced991a8c01de95341",
+     "origin": "kicad/NMR_v2_AFE/grad_carrier.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/grad_carrier.kicad_sch"
+    },
+    {
+     "bytes": 33081,
+     "commit": "bb0a9d0 2026-11-02",
+     "md5": "793921f0fec27da027c1df65dc5d730d",
+     "origin": "kicad/NMR_v2_AFE/grad_supply.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/grad_supply.kicad_sch"
+    },
+    {
+     "bytes": 80862,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "f4d4dc6b11ff3096d332c77583451d8b",
+     "origin": "kicad/NMR_v2_AFE/rf_ad3_analog.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/rf_ad3_analog.kicad_sch"
+    },
+    {
+     "bytes": 103527,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "66f1494094abc1c98e6dedc4a1604225",
+     "origin": "kicad/NMR_v2_AFE/rf_power_isolation.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/rf_power_isolation.kicad_sch"
+    },
+    {
+     "bytes": 101023,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "47337a3390ecd6df0f9676e632c7b70d",
+     "origin": "kicad/NMR_v2_AFE/rf_receiver.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/rf_receiver.kicad_sch"
+    },
+    {
+     "bytes": 64488,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "c63926ebd26850f45bd2c1cf9afdeeb3",
+     "origin": "kicad/NMR_v2_AFE/rf_transmitter.kicad_sch",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/rf_transmitter.kicad_sch"
+    },
+    {
+     "bytes": 293,
+     "commit": "fae1bd7 2026-11-02",
+     "md5": "b31d4b70c05b8d64f33678b73a712c9e",
+     "origin": "kicad/NMR_v2_AFE/sym-lib-table",
+     "path": "nmr_v2/afe/kicad/kicad/NMR_v2_AFE/sym-lib-table"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02, the AFE v2 drawn",
+    "note": "the KiCad project as generated by generate_kicad_v2.py (nmr_v2/board_generator); fp-lib-table points at kicad/libraries by absolute path (nmr_v2/kicad_libraries)"
+   },
+   "type": "kicad"
+  },
+  "model": {
+   "files": [
+    {
+     "bytes": 16301,
+     "commit": "c8257a0 2026-11-02",
+     "md5": "04cb7ada993f772183a8f12b3df674b8",
+     "origin": "simulate_bipolar_gradient_driver.py",
+     "path": "nmr_v2/afe/model/simulate_bipolar_gradient_driver.py"
+    },
+    {
+     "bytes": 19974,
+     "commit": "6a1f319 2026-11-02",
+     "md5": "c51296af057c78829af7163798559783",
+     "origin": "simulate_pwm_gradient_driver.py",
+     "path": "nmr_v2/afe/model/simulate_pwm_gradient_driver.py"
+    },
+    {
+     "bytes": 14615,
+     "commit": "ae1a01d 2026-11-02",
+     "md5": "b3aaa83220e40c82f46b6d2336156968",
+     "origin": "simulate_voltage_gradient_driver.py",
+     "path": "nmr_v2/afe/model/simulate_voltage_gradient_driver.py"
+    },
+    {
+     "bytes": 8309,
+     "commit": "5479158 2026-11-02",
+     "md5": "dfe34b0a78b52cf2f4aeb38cf89f5a7e",
+     "origin": "simulate_driver_components.py",
+     "path": "nmr_v2/afe/model/simulate_driver_components.py"
+    },
+    {
+     "bytes": 4716,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "8101d8e41ac6bdcaceff6a8e821f5b2d",
+     "origin": "simulate_rx_v2_retune.py",
+     "path": "nmr_v2/afe/model/simulate_rx_v2_retune.py"
+    },
+    {
+     "bytes": 13238,
+     "commit": "abaac99 2026-10-20",
+     "md5": "2e4c3e1af13dc5988be1184926274fc4",
+     "origin": "simulate_rx_a2.py",
+     "path": "nmr_v2/afe/model/simulate_rx_a2.py"
+    },
+    {
+     "bytes": 5393,
+     "commit": "8824797 2026-10-19",
+     "md5": "40999ca54d7575afeb57f8931f2ae7dc",
+     "origin": "simulate_bandpass_retune.py",
+     "path": "nmr_v2/afe/model/simulate_bandpass_retune.py"
+    },
+    {
+     "bytes": 29859,
+     "commit": "41f68f4 2026-10-19",
+     "md5": "28c7b9ec5c4f0f2c805623cbbbf520f9",
+     "origin": "simulate_gali74_ltc6269_ltspice.py",
+     "path": "nmr_v2/afe/model/simulate_gali74_ltc6269_ltspice.py"
+    },
+    {
+     "bytes": 26721,
+     "commit": "41f68f4 2026-10-19",
+     "md5": "7cdd8e14943889f1a397aa46b2038d59",
+     "origin": "simulate_inductor_trapezoid_gradient.py",
+     "path": "nmr_v2/afe/model/simulate_inductor_trapezoid_gradient.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02, the AFE v2 drawn",
+    "note": "the gradient driver's four designs (hysteretic, PWM current loop, voltage mode with ideal blocks, with its actual parts) and the receiver at 16.50 MHz, with the v1 modules they import; LTspice"
+   },
+   "type": "model"
+  },
+  "results": {
+   "files": [
+    {
+     "bytes": 2807,
+     "commit": "c8257a0 2026-11-02",
+     "md5": "9f2f78006c39e1025a7943744909cfd8",
+     "origin": "results/bipolar_gradient_driver.json",
+     "path": "nmr_v2/afe/results/results/bipolar_gradient_driver.json"
+    },
+    {
+     "bytes": 329299,
+     "commit": "c8257a0 2026-11-02",
+     "md5": "2f0788121821cbd97830243fdce5b96c",
+     "origin": "results/bipolar_gradient_driver.png",
+     "path": "nmr_v2/afe/results/results/bipolar_gradient_driver.png"
+    },
+    {
+     "bytes": 4301,
+     "commit": "5479158 2026-11-02",
+     "md5": "2492bbc1082427562bcf3c1cf232a3e6",
+     "origin": "results/driver_components.json",
+     "path": "nmr_v2/afe/results/results/driver_components.json"
+    },
+    {
+     "bytes": 1392,
+     "commit": "c3c3134 2026-11-02",
+     "md5": "f8d6945007a383553468d9ccb38fb7a7",
+     "origin": "results/pwm_gradient_driver.json",
+     "path": "nmr_v2/afe/results/results/pwm_gradient_driver.json"
+    },
+    {
+     "bytes": 242403,
+     "commit": "c3c3134 2026-11-02",
+     "md5": "fd44b18552e9bfcb66edd6db704adc9e",
+     "origin": "results/pwm_gradient_driver.png",
+     "path": "nmr_v2/afe/results/results/pwm_gradient_driver.png"
+    },
+    {
+     "bytes": 2340,
+     "commit": "6a1f319 2026-11-02",
+     "md5": "163e126e470694324b129a823e99befa",
+     "origin": "results/pwm_gradient_driver_robust.json",
+     "path": "nmr_v2/afe/results/results/pwm_gradient_driver_robust.json"
+    },
+    {
+     "bytes": 2592,
+     "commit": "c3c3134 2026-11-02",
+     "md5": "89fa1b8627db0b4cd1cfd8546d5a5023",
+     "origin": "results/pwm_gradient_driver_sweep.json",
+     "path": "nmr_v2/afe/results/results/pwm_gradient_driver_sweep.json"
+    },
+    {
+     "bytes": 37386,
+     "commit": "abaac99 2026-10-20",
+     "md5": "14df8b1b1af9f6b0c4e43085e98d9c03",
+     "origin": "results/rx_a2.json",
+     "path": "nmr_v2/afe/results/results/rx_a2.json"
+    },
+    {
+     "bytes": 15225,
+     "commit": "47dbb44 2026-11-02",
+     "md5": "7ad4f540f101697eb58ba5bdd35470a8",
+     "origin": "results/rx_v2_retune.json",
+     "path": "nmr_v2/afe/results/results/rx_v2_retune.json"
+    },
+    {
+     "bytes": 3767,
+     "commit": "ae1a01d 2026-11-02",
+     "md5": "13c49f6c45c56fe30f87c8ab2fe0540b",
+     "origin": "results/voltage_gradient_driver.json",
+     "path": "nmr_v2/afe/results/results/voltage_gradient_driver.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-02, the AFE v2 drawn",
+    "note": "the drivers' runs (with parts, Gx calibrated: -0.042 %, -75 dB) and the receiver retune (62.0 dB at 16.50 MHz, 0.42 dB across 15.97-17.01 MHz)"
+   },
+   "type": "results"
+  }
+ }
+}

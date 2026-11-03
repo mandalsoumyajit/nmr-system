@@ -1,0 +1,46 @@
+{
+  "f_sw_Hz": 397590.3614457831,
+  "f0_Hz": 16500000.0,
+  "crossover_Hz": 40000.0,
+  "compensation": {
+    "gm_S": 0.0004574158903626739,
+    "Rz_ohm": 10000.0,
+    "Cz_F": 4.762320104666376e-09,
+    "Cp_F": 1.3262911924324613e-10
+  },
+  "gx_readout": {
+    "f_sw_set_kHz": 397.5903614457831,
+    "f_sw_meas_kHz": 398.5507246376811,
+    "readout_mean_A": 1.9202527861170682,
+    "readout_ripple_mA_pp": 65.4694205985773,
+    "prephaser_ripple_mA_pp": 65.5242139213672,
+    "prephaser_f_sw_kHz": 400.0,
+    "lag_us": 4.0,
+    "max_err_after_lag_mA": 51.260551126388165,
+    "settle_to_5mA_after_ramp_us": 7.800000000000027,
+    "step_rise_10_90_us": 5.549999999999999,
+    "step_overshoot_pct": 2.708187357334149,
+    "dir_toggles": 5,
+    "readout_half_band_kHz": 58.032256320324656,
+    "readout_artefact_filtered_dB": -65.67876603306054,
+    "readout_artefact_picked_dB": -66.0936435139069
+  },
+  "gz_bipolar": {
+    "plateau_pos": [
+      2.9999606626798587,
+      71.33523147558485
+    ],
+    "plateau_neg": [
+      -2.9999736107654154,
+      71.27049635041871
+    ],
+    "f_sw_pos_kHz": 397.36842105263156,
+    "f_sw_neg_kHz": 397.82608695652164,
+    "lag_us": 3.9,
+    "max_err_after_lag_mA": 58.66769018570106,
+    "min_vboot_a_V": 11.911179410306595,
+    "min_vboot_b_V": 11.900128634478959,
+    "abort_swa_max_V": 13.677216077543317,
+    "abort_swb_min_V": -1.6836755162315815
+  }
+}
