@@ -816,6 +816,9 @@ def build(new_project, sheet, finish) -> dict:
         subs += [stage_sheet(P, root, sheet, c, 10 + 2 * k), loop_sheet(P, root, sheet, c, 11 + 2 * k)]
     subs += [rf_tx_sheet(P, root, sheet), rf_rx_sheet(P, root, sheet), afe_power_sheet(P, root, sheet),
              ad3_analog_sheet(P, root, sheet)]
+    for s in subs:                      # the layout places by sheet (afe_v2_layout.py)
+        for i in s.instances:
+            i["sheet"] = s.sheet_name
     pos = [(15.24 + 68.58 * (k % 4), 22.86 + 25.4 * (k // 4), 60.96, 15.24) for k in range(len(subs))]
     return finish(P, d, root, subs, "NMR v2 AFE - Controller, Gradient Drivers and RF",
                   "RP2354A controller, thermostat, AD3 lines; three voltage-mode gradient drivers on W2's carrier",

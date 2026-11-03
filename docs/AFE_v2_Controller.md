@@ -383,6 +383,7 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
     are CONFIRM values;
   * J_GRAD_OUT's Micro-Fit pins carry up to 4.49 A each: check the rating for ten loaded circuits;
 * the USB isolator's footprint (fitted only if the receiver needs it).
+* the AFE's routing (section 13).
 
 ## 11. The schematic so far (`kicad/NMR_v2_AFE`)
 
@@ -535,3 +536,48 @@ assumption until the ring's own tolerance is modelled.
 * The transmitter is unchanged.  Its gain-8.50 stages were sized for W1's roll-off at 18.29 MHz,
   and W1 is a little stronger at 16.50 MHz, so the drive margin grows.
 
+
+## 13. The layout: placement, first pass (`afe_v2_layout.py`)
+
+`generate_kicad_v2.py afe --afe-pcb` places all 453 parts on `kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_pcb`;
+nothing is routed yet.  The placement check (`NMR_v2_AFE.place_check.json`, DRC without the
+unrouted connections) has no courtyard overlaps and no silk or edge findings.
+
+* **Outline: 134 x 186 mm, four layers.**  The width is v1's, so the AD3 -> AFE -> probe line keeps
+  its length and v1's socket position.  The height comes from the parts: their courtyards cover
+  7,760 mm2, 31 % of the board.  v1's AFE routed at 35 % on four layers with the inner two as
+  planes, and the probe sketch's assumed 134 x 156 would have been 37 % with far more logic.  The
+  height decides the v2 base plate's AFE footprint (pending).
+* **Domains:** as v1, GND_AFE (the RF block, top right) and GND_AD3 (the rest) split by a 2 mm
+  moat that the three isolators span: T_RX_ISO, T_TX_ISO and U_ISO, top to bottom.
+* **The probe end mirrors the probe's rear window, read from its board file:** the RX, TX+ and TX-
+  SMAs at y = 25.6, 34.1 and 42.6, the control IDC at 56.5 and the Micro-Fit at 72.5, each straight
+  across the 15 mm gap.  The two headers are turned so that every pin lies where a straight cable
+  puts it: the probe's header translated across the gap, which the probe's 180 degree turn makes a
+  180 degree turn here.  Both mate with 0.000 mm of miss.  The first placement had the IDC at 0
+  degrees, which would have reversed the ribbon.
+* **RF block:** the probe puts RX above TX, the reverse of v1's AFE, so the receiver runs right to
+  left along the top (LNA, the A2 LC pair, the two MFB stages, T_RX_ISO) and the transmitter
+  below it (T_TX_ISO, THS3092, R_ISO, the diodes at the SMAs), each in v1's relative placement.
+  The battery terminal is on the top edge; the +10 V LT3042 is by the receiver and the +5 V one by
+  the IDC.
+* **AD3 end:** v1's socket; W1 and CH1 on the top edge above it, W2 on the left edge below it; the
+  W1 drive and the CH1 driver beside the isolators.  Below them is the controller column: the
+  RP2354A with USB-C on the left edge, then the set-points, the thermostat and its supplies, with
+  the 12 V terminal on the bottom edge.
+* **Gradients:** the carrier guard and SAFE under the RF block, the heater switch under
+  J_GRAD_OUT, then one row per channel (Gz, Gx, Gy).  Each row has its loop on the left and its
+  power stage on the right, the EPC2152 legs flowing through the XAL6060s and the shunt toward the
+  right edge.  The gradient supply and the test points are along the bottom.
+* **How the parts are placed:** each block's ICs and connectors by hand (`anchors()`); every other
+  part by `place_rest()`.  It takes next the unplaced part with the most signal pins on parts
+  already down, and puts it at the nearest free spot to those pins inside its block.  A decoupler
+  goes beside the least-served supply pin of its block's ICs.
+
+Still to do or to settle:
+* the routing, with v1's tools (`pcbgen.router`, planes, fences);
+* the six 0.5 mm-pitch parts (LT1715 x 4, 74LVC1G123 x 2) need v1's fine-pitch rule areas: their
+  own pads are closer than the board's clearance (37 findings, all inside those parts);
+* DRC calls two footprints different from their library copies (the IDC, the USB-C).  Placed alone
+  at every rotation they are not, so something done to them on this board is the cause;
+* the board's height and layer count against the base plate and the fabrication cost.

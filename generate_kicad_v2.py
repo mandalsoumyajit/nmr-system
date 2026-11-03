@@ -468,8 +468,9 @@ def layout(p: dict) -> dict:
 
 
 def main() -> None:
-    """python generate_kicad_v2.py [main aux gx gy afe] [--sch]: the named projects (default all); --sch
-    stops at the schematics.  The AFE (afe_v2_schematic.py) has no layout yet."""
+    """python generate_kicad_v2.py [main aux gx gy afe] [--sch] [--afe-pcb]: the named projects (default
+    all); --sch stops at the schematics.  The AFE (afe_v2_schematic.py) is placed, not routed, and only
+    with --afe-pcb (afe_v2_layout.py); its placement check is reported, not counted below."""
     import sys
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     sch_only = "--sch" in sys.argv
@@ -490,6 +491,14 @@ def main() -> None:
         if not sch_only and key != "afe":
             r = layout(p)
             bad += r["drc_errors"] + r["drc_warnings"] + r["unconnected"] + r["parity"]
+        if key == "afe" and "--afe-pcb" in sys.argv:
+            import afe_v2_layout as al
+            pcb = p["dir"] / f"{p['name']}.kicad_pcb"
+            res = al.build(pcb, p["name"], p["insts"], p["short_map"])
+            tables(p["dir"], p["name"], afe.AFE_LIB)
+            res.update(al.placement_check(p["name"], pcb, str(gk.KICAD_CLI)))
+            (p["dir"] / f"{p['name']}.place_check.json").write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
+            print(f"   not placed: {res['not_placed']}")
     print("v2 projects: " + ("clean" if not bad else f"{bad} problems"))
 
 
