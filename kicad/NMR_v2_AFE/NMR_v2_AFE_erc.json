@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/erc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-11-02T11:17:35",
+    "date": "2026-11-02T21:19:55",
     "ignored_checks": [],
     "included_severities": [
         "error",
@@ -43,6 +43,46 @@
         {
             "path": "/6_Controller_Test_Points/",
             "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/36f71ea9-4c92-5f07-807d-f9855ff65c2c",
+            "violations": []
+        },
+        {
+            "path": "/7_Gradient_Supply/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/6be818fb-c781-5cc2-a09c-cd9d422dfbc5",
+            "violations": []
+        },
+        {
+            "path": "/8_Gradient_Carrier_And_Safety/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/7632260b-78be-5e6a-aafa-0191c664b33f",
+            "violations": []
+        },
+        {
+            "path": "/9_GZ_Power_Stage/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/359597a2-0939-5efb-a530-43538a7d1033",
+            "violations": []
+        },
+        {
+            "path": "/10_GZ_Loop_And_Gates/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/7e607299-e378-57e9-856d-fbeaac72fe13",
+            "violations": []
+        },
+        {
+            "path": "/11_GX_Power_Stage/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/8e056f60-b4a6-5260-b8ea-ca613b3e22b1",
+            "violations": []
+        },
+        {
+            "path": "/12_GX_Loop_And_Gates/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/f9d0d016-e528-58c5-8caa-d1155d6e1e10",
+            "violations": []
+        },
+        {
+            "path": "/13_GY_Power_Stage/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/b411366c-549e-50fe-89ca-04f3ce3331f5",
+            "violations": []
+        },
+        {
+            "path": "/14_GY_Loop_And_Gates/",
+            "uuid_path": "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3/2268ca0f-e69c-56d1-8e8d-3a129cb3803f",
             "violations": []
         }
     ],

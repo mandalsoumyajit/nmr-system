@@ -1,15 +1,17 @@
-"""NMR_v2_AFE: the AFE v2's schematic, begun with its controller block (docs/AFE_v2_Controller.md).
+"""NMR_v2_AFE: the AFE v2's schematic, its controller and gradient drivers (docs/AFE_v2_Controller.md).
 
     called by generate_kicad_v2.py:  "%ProgramFiles%\\KiCad\\10.0\\bin\\python.exe" generate_kicad_v2.py afe
 
-Five sheets so far: the RP2354A and its support, the controller's supplies, the gradient set-points
-and gates, the thermostat, and the AD3 header's controller lines.  The RF transmitter and receiver,
-the T/R lines and the three gradient drivers follow (v1's, the drivers made bipolar); until they are
-drawn, the AD3 header's other pins and J_GRAD_OUT's gradient pins are no-connects, and every
-controller-to-driver line ends on a test point (which stays: they are the bring-up probes).
+The controller: the RP2354A and its support, its supplies, the gradient set-points and gates, the
+thermostat, the AD3 header's controller lines and the bring-up test points.  The gradients: their
+12 V supply, W2's carrier with GRAD_ZERO and SAFE, and per channel a power stage and a voltage loop,
+the voltage-mode driver of section 5 as simulate_driver_components.py simulated it.  The RF
+transmitter and receiver and the T/R lines follow; until they are drawn, the AD3 header's other
+pins are no-connects.
 
 Pin numbers are READ from KiCad's own library symbols (KI_SYM, each citing its datasheet), not
-typed in: a part here lists its pins by number, and the names come from the library.  The RP2354A
+typed in, where KiCad has the part (the LT1715 it has not: typed from ADI's 1715fa); a part here
+lists its pins by number, and the names come from the library.  The RP2354A
 is the RP2350A with 2 MB of flash in the package on the same QFN-60 pinout (KiCad carries the
 RP2350A).  Values that come from a vendor's reference circuit and are not yet checked against it
 are marked CONFIRM in the value and listed in docs/AFE_v2_Controller.md section 11.
@@ -150,6 +152,30 @@ def add_symbols() -> None:
        {"1": "GND", "2": "+12V", "3": "SENSE", "4": "CTRL"}, bw=10.16)
     ic("NMR_v2:Conn_SWD", "J", "SWD", "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
        "Serial wire debug header", [], ["1", "2", "3"], {"1": "SWCLK", "2": "GND", "3": "SWDIO"}, bw=10.16)
+    # the gradient drivers' parts (section 5).  ADA4807-4ARUZ: KiCad's pins agree with ADI Rev B
+    # (TSSOP-14: 1 OUT1, 2 -IN1, 3 +IN1, 4 +VS, 11 -VS, 14 OUT4); drawn inputs left, outputs right
+    oa = kicad_pins("Amplifier_Operational", "ADA4807-4ARUZ")
+    oa.update({"1": "OUTA", "2": "-INA", "3": "+INA", "5": "+INB", "6": "-INB", "7": "OUTB", "8": "OUTC",
+               "9": "-INC", "10": "+INC", "12": "+IND", "13": "-IND", "14": "OUTD"})
+    ic("NMR_v2:ADA4807-4", "U", "ADA4807-4ARUZ", "Package_SO:TSSOP-14_4.4x5mm_P0.65mm",
+       "ADI ADA4807-4 quad 180 MHz rail-to-rail I/O amplifier, 1 mA per amplifier",
+       ["3", "2", "5", "6", "10", "9", "12", "13"], ["1", "7", "8", "14"], oa, rpitch=10.16, top=["4"], bottom=["11"])
+    # LT1715 (ADI 1715fa, MSOP-10; KiCad has no symbol): 1 +INA, 2 -INA, 3 -INB, 4 +INB, 5 VEE, 6 GND,
+    # 7 OUTB, 8 OUTA, 9 +VS (output supply), 10 VCC
+    ic("NMR_v2:LT1715", "U", "LT1715CMS", "Package_SO:MSOP-10_3x3mm_P0.5mm",
+       "ADI LT1715 dual 4 ns comparator, separate input and output supplies",
+       ["1", "2", "4", "3"], ["8", "7"],
+       {"1": "+INA", "2": "-INA", "3": "-INB", "4": "+INB", "5": "VEE", "6": "GND", "7": "OUTB", "8": "OUTA",
+        "9": "+VS", "10": "VCC"}, top=["10", "9"], bottom=["5", "6"])
+    # SN74LVC1G32 (SCES219W, DBV SOT-23-5): 1 A, 2 B, 3 GND, 4 Y, 5 VCC -- KiCad's symbol has the same numbers
+    org = kicad_pins("74xGxx", "74LVC1G32")
+    org.update({"1": "A", "2": "B", "4": "Y"})
+    ic("NMR_v2:74LVC1G32", "U", "SN74LVC1G32DBVR", "Package_TO_SOT_SMD:SOT-23-5", "Single 2-input OR gate",
+       ["1", "2", "3"], ["4", "5"], org)
+    like("NMR:R", "NMR_v2:L_XAL6060", "L", "XAL6060-472MEB", "Inductor_SMD:L_Coilcraft_XAL6060-XXX",
+         "Coilcraft XAL6060-472ME, 4.7 uH +-20 %, 14.4 mOhm max, 10.5 A Isat (Doc 887-1)")
+    ic("NMR_v2:CP_Elec", "C", "470uF_25V", "Capacitor_SMD:CP_Elec_10x10.5",
+       "Aluminium electrolytic capacitor, polarized, pad 1 positive", ["1"], ["2"], {"1": "+", "2": "-"}, bw=10.16)
     like("NMR:R", "NMR_v2:L", "L", "3.3uH", "Inductor_SMD:L_Changjiang_FTC201610S", "Inductor, 2016 metric")
     like("NMR:R_V", "NMR_v2:NTC_V", "RT", "NTC_10k", "Resistor_SMD:R_0805_2012Metric", "NTC thermistor, 10 k at 25 C")
     like("NMR:R", "NMR_v2:SW_Push", "SW", "BOOTSEL", "Button_Switch_SMD:SW_SPST_B3U-1000P", "Push button, normally open")
@@ -193,8 +219,8 @@ def mcu_sheet(P, root, sheet):
               "Core 1 + PIO play the gradients; core 0 runs USB and the thermostat")
     s.add_box(12.0, 14.0, 283.0, 192.0, "RP2354A: supplies and core regulator | crystal | USB-C | BOOTSEL | SWD | GPIO map")
     io = {"2": "DAC_SDI", "3": "DAC_SCLK", "4": "DAC_CS", "5": "VBUS_DET",
-          "7": "GZ_EN_MCU", "8": "GZ_CLAMP_MCU", "9": "GZ_DIR", "10": "GX_EN_MCU", "12": "GX_CLAMP_MCU",
-          "13": "GX_DIR", "14": "GY_EN_MCU", "15": "GY_CLAMP_MCU", "16": "GY_DIR",
+          "7": "GZ_EN_MCU", "8": "GZ_CLAMP_MCU", "9": "GRAD_TRIP_OK", "10": "GX_EN_MCU", "12": "GX_CLAMP_MCU",
+          "13": "CARRIER_OK", "14": "GY_EN_MCU", "15": "GY_CLAMP_MCU", "16": "GRAD_SAFE",
           "17": "GRAD_TRIG", "18": "SCAN_ACTIVE", "19": "WDOG_KICK",
           "27": "ADS_MISO", "28": "ADS_CS", "29": "ADS_SCLK", "31": "ADS_MOSI", "32": "ADS_DRDY",
           "33": "HTR_PWM", "34": "FAN_PWM", "35": "FAN_TACH", "36": "FAULT", "37": "HTR_OK",
@@ -280,23 +306,24 @@ CH = ("Z", "X", "Y")
 
 def setpoint_sheet(P, root, sheet):
     s = sheet(P, root, "ctl_setpoints.kicad_sch", "3_Gradient_Setpoints_And_Gates", "Sheet 4: Controller - gradient set-points and gates", 4,
-              "DAC80504 OUT0-2: Gz, Gx, Gy set-points, 0-5 V into v1's divider (4.49 A cap)",
-              "EN, CLAMP pass only when SCAN_ACTIVE (AD3) and WDOG_OK (watchdog) are high")
+              "DAC80504 OUT0-2: Gz, Gx, Gy voltage commands, 0-5 V for -11..+11 V; OUT3 GRAD_ZERO (2.5 V)",
+              "EN, CLAMP pass only when GRAD_SAFE: SCAN_ACTIVE, WDOG_OK, CARRIER_OK and no trip (sheet 9)")
     s.add_box(12.0, 14.0, 283.0, 192.0, "Set-point DAC | hardware enable gating | watchdog | current monitor inputs")
     # GAIN to VIO = x2, RSTSEL low = power-on at zero scale, REFDIV low = 2.5 V undivided, LDAC low with the
     # SYNC register's reset (asynchronous) = each channel updates on its own CS rising edge (SBAS871C);
     # VDD from +5V3_DAC so the 5.0 V full scale has headroom (sheet 3)
     s.place("NMR_v2:DAC80504", "U_DAC", "DAC80504RTE", G(26), G(24),
             {"14": "DAC_SDI", "13": "DAC_SCLK", "12": "DAC_CS", "11": GND, "9": GND, "8": "+3V3_CTL", "10": GND,
-             "16": "+3V3_CTL", "2": "GZ_SET_DAC", "3": "GX_SET_DAC", "4": "GY_SET_DAC", "5": "DAC_SPARE",
+             "16": "+3V3_CTL", "2": "GZ_SET_DAC", "3": "GX_SET_DAC", "4": "GY_SET_DAC", "5": "GRAD_ZERO_DAC",
              "1": "DAC_REF", "7": "+5V3_DAC", "6": GND, "17": GND})
     caps(s, [("C_DREF", "150nF", "DAC_REF"), ("C_DVDD", "100nF", "+5V3_DAC"),
              ("C_DVIO", "100nF", "+3V3_CTL")], 8, 46)
     for k, c in enumerate(CH):
         s.place("NMR:R", f"R_S{c}", "100R", G(46), G(14 + 5 * k), {"1": f"G{c}_SET_DAC", "2": f"G{c}_SET"})
-    # gating: SAFE = SCAN_ACTIVE . WDOG_OK; each EN and CLAMP AND SAFE; the heater's PWM AND its window cut-off
+    # gating: SAFE_SW = SCAN_ACTIVE . WDOG_OK, and GRAD_SAFE adds CARRIER_OK and the latched trip (sheet 9);
+    # each EN and CLAMP AND GRAD_SAFE; the heater's PWM AND its window cut-off
     s.place("NMR:74LVC08AD", "U_AND1", "74LVC08AD", G(66), G(22),
-            {"1": "SCAN_ACTIVE", "2": "WDOG_OK", "3": "GRAD_SAFE", "4": "GZ_EN_MCU", "5": "GRAD_SAFE", "6": "GZ_EN",
+            {"1": "SCAN_ACTIVE", "2": "WDOG_OK", "3": "SAFE_SW", "4": "GZ_EN_MCU", "5": "GRAD_SAFE", "6": "GZ_EN",
              "9": "GX_EN_MCU", "10": "GRAD_SAFE", "8": "GX_EN", "12": "GY_EN_MCU", "13": "GRAD_SAFE", "11": "GY_EN",
              "7": GND, "14": "+3V3_CTL"})
     s.place("NMR:74LVC08AD", "U_AND2", "74LVC08AD", G(66), G(48),
@@ -315,20 +342,21 @@ def setpoint_sheet(P, root, sheet):
         s.place("NMR:R", f"R_IM{c}", "10k", G(86), G(14 + 5 * k), {"1": f"G{c}_IMON", "2": f"G{c}_IMON_ADC"})
         s.place("NMR:R_V", f"R_IMG{c}", "20k", G(82 + 10 * k), G(36), {"1": f"G{c}_IMON_ADC", "2": GND})
         s.place("NMR:C_V", f"C_IM{c}", "1nF", G(82 + 10 * k), G(50), {"1": f"G{c}_IMON_ADC", "2": GND})
-    s.labels(*sorted({"DAC_SDI", "DAC_SCLK", "DAC_CS", "DAC_REF", "DAC_SPARE", "SCAN_ACTIVE", "WDOG_OK", "WDOG_KICK",
-                      "GRAD_SAFE", "HTR_PWM", "HTR_OK", "HTR_GATE", "WDT_C", "WDT_RC"}
+    s.labels(*sorted({"DAC_SDI", "DAC_SCLK", "DAC_CS", "DAC_REF", "GRAD_ZERO_DAC", "SCAN_ACTIVE", "WDOG_OK", "WDOG_KICK",
+                      "SAFE_SW", "GRAD_SAFE", "HTR_PWM", "HTR_OK", "HTR_GATE", "WDT_C", "WDT_RC"}
                      | {f"G{c}_{f}" for c in CH for f in ("SET_DAC", "SET", "EN_MCU", "EN", "CLAMP_MCU", "CLAMP",
                                                           "IMON", "IMON_ADC")}))
     return s
 
 
-TEST_POINTS = [f"G{c}_{f}" for f in ("SET", "EN", "CLAMP", "DIR", "IMON") for c in CH] + ["DAC_SPARE", "GRAD_SAFE"]
+TEST_POINTS = ([f"G{c}_{f}" for f in ("SET", "EN", "CLAMP", "IMON", "VS", "U") for c in CH]
+               + ["GRAD_ZERO", "TRI", "CARRIER_OK", "GRAD_TRIP_OK", "GRAD_SAFE"])
 
 
 def testpoint_sheet(P, root, sheet):
     s = sheet(P, root, "ctl_testpoints.kicad_sch", "6_Controller_Test_Points", "Sheet 7: Controller - bring-up test points", 7,
-              "Each controller-to-driver line on a pad: set-points, EN, CLAMP, DIR, monitors",
-              "The drivers' sheets join these nets; the pads stay for bring-up")
+              "Each controller-to-driver line on a pad: set-points, EN, CLAMP, monitors; each loop's VS and U",
+              "GRAD_ZERO, TRI, CARRIER_OK, the latched trip and GRAD_SAFE: the bring-up probes")
     s.add_box(12.0, 14.0, 283.0, 192.0, "Test points: one pad per controller-to-driver line")
     for k, net in enumerate(TEST_POINTS):
         r, c = divmod(k, 3)
@@ -380,12 +408,14 @@ def thermostat_sheet(P, root, sheet):
     s.place("NMR:R", "R_TPU", "10k", G(92), G(42), {"1": "+3V3_CTL", "2": "FAN_SENSE"})
     s.place("NMR:R", "R_TS", "1k", G(84), G(60), {"1": "FAN_SENSE", "2": "FAN_TACH"})
     s.place("NMR_v2:Conn_Fan4", "J_FAN", "Fan_4pin", G(100), G(52), {"1": GND, "2": "+12V_CTL", "3": "FAN_SENSE", "4": "FAN_CTRL"})
-    # J_GRAD_OUT mates the probe's J_GRAD (straight-through cable): 4/9 heater, 5/10 the holder's NTC;
-    # the gradient pairs 1/6, 2/7, 3/8 join the drivers when they are drawn (no-connects until then)
+    # J_GRAD_OUT mates the probe's J_GRAD (straight-through cable): 1/6 Gz, 2/7 Gx, 3/8 Gy (DRV_P the
+    # shunt's coil side, DRV_N leg B's filter node), 4/9 heater, 5/10 the holder's NTC
     s.place("NMR_v2:Conn_10Pin_R", "J_GRAD_OUT", "MicroFit_2x5_Grad_Heater_NTC", G(96), G(24),
-            {"4": "HTR_P_IN", "9": "HTR_N_IN", "5": "NTC_HOLDER", "10": GND})
+            {"1": "GZ_DRV_P", "6": "GZ_DRV_N", "2": "GX_DRV_P", "7": "GX_DRV_N", "3": "GY_DRV_P", "8": "GY_DRV_N",
+             "4": "HTR_P_IN", "9": "HTR_N_IN", "5": "NTC_HOLDER", "10": GND})
     s.labels("ADS_MOSI", "ADS_MISO", "ADS_DRDY", "ADS_SCLK", "ADS_CS", "NTC_HOLDER", "NTC_ROOM", "VT_HOT", "VT_OPEN",
-             "HTR_OK", "HTR_P_IN", "HTR_N_IN", "HTR_G", "HTR_GATE", "FAN_SENSE", "FAN_CTRL", "FAN_G", "FAN_PWM", "FAN_TACH")
+             "HTR_OK", "HTR_P_IN", "HTR_N_IN", "HTR_G", "HTR_GATE", "FAN_SENSE", "FAN_CTRL", "FAN_G", "FAN_PWM", "FAN_TACH",
+             *[f"G{c}_DRV_{e}" for c in CH for e in "PN"])
     return s
 
 
@@ -410,16 +440,205 @@ def ad3_sheet(P, root, sheet):
     return s
 
 
+def labelled(s, wired=()) -> None:
+    """Every signal net of a sheet as labels at its pins (the driver sheets are too dense for wires),
+    except ``wired``: a local net between neighbours, whose labels at two close vertical pins collide."""
+    s.labels(*sorted({net for i in s.instances for net in i["pin_nets"].values()
+                      if net not in gk.POWER_RAIL_NETS and net != GND and net not in wired}))
+
+
+def grad_supply_sheet(P, root, sheet):
+    s = sheet(P, root, "grad_supply.kicad_sch", "7_Gradient_Supply", "Sheet 8: Gradient supply (+12V_GRAD)", 8,
+              "One 12 V supply for three bridges: fuse, v1's reverse P-FET (conducts both ways)",
+              "11-13 V: the EPC2152 VDD (14 V max) is tied to +12V_GRAD, as on v1")
+    s.add_box(12.0, 14.0, 283.0, 192.0, "12 V in -> 10 A slow-blow fuse -> AO4407A reverse protection -> +12V_GRAD -> bulk")
+    s.place("NMR:ScrewTerm_2Pin", "J_GRAD_PWR", "ScrewTerm_Grad_12V", G(14), G(20), {"1": "V12G_RAW", "2": GND})
+    s.place("NMR:Fuse", "F_GRAD", "10A_SlowBlow_0454010.MR_CONFIRM", G(30), G(20), {"1": "V12G_RAW", "2": "V12G_FUSED"},
+            fp_override="Fuse:Fuse_Littelfuse-NANO2-451_453")
+    # v1's arrangement (sheet 5 of NMR_AFE_Transceiver_Gradient): the channel conducts both ways once on,
+    # so energy a bridge returns at the end of a pulse reaches the bulk and the supply
+    s.place("NMR:AO4407A", "Q_REV_G", "AO4407A", G(50), G(20),
+            {"5": "V12G_FUSED", "6": "V12G_FUSED", "7": "V12G_FUSED", "8": "V12G_FUSED",
+             "1": "+12V_GRAD", "2": "+12V_GRAD", "3": "+12V_GRAD", "4": "QG_GATE"})
+    s.place("NMR:R_V", "R_QG1", "470k", G(66), G(24), {"1": "+12V_GRAD", "2": "QG_GATE"})
+    s.place("NMR:R_V", "R_QG2", "470k", G(66), G(36), {"1": "QG_GATE", "2": GND})
+    # bulk at the input; each bridge has its own 4 x 22 uF on its sheet
+    s.place("NMR_v2:CP_Elec", "C_GBULK", "470uF_25V_LowESR_CONFIRM", G(84), G(26), {"1": "+12V_GRAD", "2": GND})
+    for k in range(2):
+        s.place("NMR:C_V", f"C_GIN{k + 1}", "22uF_25V", G(96 + 8 * k), G(26), {"1": "+12V_GRAD", "2": GND},
+                fp_override="Capacitor_SMD:C_1210_3225Metric")
+    s.labels("V12G_RAW")
+    return s
+
+
+def carrier_sheet(P, root, sheet):
+    s = sheet(P, root, "grad_carrier.kicad_sch", "8_Gradient_Carrier_And_Safety", "Sheet 9: W2 carrier, GRAD_ZERO and SAFE", 9,
+              "W2 on SMA, 49.9 R, AC-coupled onto GRAD_ZERO, buffered to TRI; GRAD_ZERO buffered",
+              "SAFE = SCAN_ACTIVE.WDOG_OK.CARRIER_OK.TRIP_OK; a trip holds until the scan ends")
+    s.add_box(12.0, 14.0, 283.0, 192.0, "W2 carrier -> TRI | GRAD_ZERO | carrier guard | trip thresholds and latch | SAFE")
+    # W2 (the AD3's Wavegen, 50 ohm out) terminated here, so the cable is matched both ends; AC coupling
+    # re-centres the +-1 V triangle on GRAD_ZERO whatever W2's offset (16 Hz corner)
+    s.place("NMR:Conn_SMA_R", "J_W2", "SMA_AD3_W2_Carrier", G(12), G(20), {"1": "W2_IN", "2": GND})
+    s.place("NMR:R_V", "R_W2T", "49.9R_1%", G(22), G(26), {"1": "W2_IN", "2": GND})
+    s.place("NMR:C", "C_W2", "1uF_X7R_25V", G(30), G(18), {"1": "W2_IN", "2": "W2_AC"})
+    s.place("NMR:R_V", "R_W2B", "10k", G(38), G(26), {"1": "W2_AC", "2": "GRAD_ZERO"})
+    # A: TRI's buffer (24.9 R out, so the six comparator inputs and their traces are not its load);
+    # B: GRAD_ZERO's buffer, 10 R into 10 uF (the integrators' 1 nF caps and the AD8410A REF pins hang
+    # on GRAD_ZERO); C, D: spare followers at ground
+    s.place("NMR_v2:ADA4807-4", "U_CAR", "ADA4807-4ARUZ", G(76), G(28),
+            {"3": "W2_AC", "2": "TRI_SRC", "1": "TRI_SRC", "5": "GRAD_ZERO_DAC", "6": "GZ_BUF", "7": "GZ_BUF",
+             "10": GND, "9": "CAR_SPC", "8": "CAR_SPC", "12": GND, "13": "CAR_SPD", "14": "CAR_SPD",
+             "4": "+5V_CTL", "11": GND})
+    s.place("NMR:R", "R_TRI", "24.9R", G(92), G(20), {"1": "TRI_SRC", "2": "TRI"})
+    s.place("NMR:R", "R_GZ", "10R", G(92), G(28), {"1": "GZ_BUF", "2": "GRAD_ZERO"})
+    # carrier guard: TRI above 3.0 V (GRAD_ZERO + 0.5 V: the carrier is there AND at least half its
+    # amplitude) squared by an LT1715, its rising edges retriggering a 74LVC1G123.  CARRIER_OK falls
+    # about 3 us after the last edge (4.99 k, 680 pF; tw = R C as the watchdog's 10 k / 0.1 uF row of
+    # SCES586E -- CONFIRM at this small C); the period is 0.64 us
+    s.place("NMR_v2:LT1715", "U_CG", "LT1715CMS", G(14), G(48),
+            {"1": "TRI", "2": "VT_CAR", "4": GND, "3": "VT_CAR", "8": "CAR_SQ",
+             "10": "+5V_CTL", "9": "+3V3_CTL", "5": GND, "6": GND})
+    s.place("NMR:R_V", "R_VC1", "10k", G(26), G(42), {"1": "+3V3_A", "2": "VT_CAR"})
+    s.place("NMR:R_V", "R_VC2", "100k", G(26), G(54), {"1": "VT_CAR", "2": GND})
+    s.place("NMR_v2:74LVC1G123", "U_CGT", "74LVC1G123DCU", G(42), G(48),
+            {"1": GND, "2": "CAR_SQ", "3": "+3V3_CTL", "4": GND, "5": "CARRIER_OK", "6": "CG_C", "7": "CG_RC", "8": "+3V3_CTL"})
+    s.place("NMR:C_V", "C_CG", "680pF_C0G", G(48), G(56), {"1": "CG_C", "2": "CG_RC"})
+    s.place("NMR:R_V", "R_CG", "4.99k_CONFIRM", G(54), G(56), {"1": "+3V3_CTL", "2": "CG_RC"})
+    # trip thresholds for the drivers' LM393 windows, on IMON / 2 (1.25 V + 0.25 V/A): VT_HI 2.375 V
+    # (+4.50 A), VT_LO 0.126 V (-4.49 A); from +3V3_A, 0.1 %
+    s.place("NMR:R", "R_VT1", "7.32k_0.1%", G(50), G(14), {"1": "+3V3_A", "2": "VT_HI"})
+    s.place("NMR:R", "R_VT2", "17.8k_0.1%", G(50), G(20), {"1": "VT_HI", "2": "VT_LO"})
+    s.place("NMR:R", "R_VT3", "1.00k_0.1%", G(50), G(26), {"1": "VT_LO", "2": GND})
+    # the trip: six LM393 outputs (two per driver) wired onto GRAD_TRIP_RAW.  Latched:
+    # TRIP_OK = RAW . (TRIP_OK + ~SCAN_ACTIVE), so a trip holds every bridge off until the scan ends,
+    # and outside a scan TRIP_OK follows RAW (a DAC that has not yet set GRAD_ZERO reads as a trip)
+    s.place("NMR:R_V", "R_TRP", "10k", G(104), G(16), {"1": "+3V3_CTL", "2": "GRAD_TRIP_RAW"})
+    s.place("NMR:74LVC2G04", "U_INVT", "SN74LVC2G04DBVR", G(72), G(46),
+            {"1": "SCAN_ACTIVE", "6": "SCAN_IDLE", "3": GND, "2": GND, "5": "+3V3_CTL"})
+    s.place("NMR_v2:74LVC1G32", "U_ORT", "SN74LVC1G32DBVR", G(72), G(58),
+            {"1": "GRAD_TRIP_OK", "2": "SCAN_IDLE", "4": "TRIP_HOLD", "3": GND, "5": "+3V3_CTL"})
+    # SAFE: the setpoint sheet's SAFE_SW (SCAN_ACTIVE . WDOG_OK), then CARRIER_OK, then TRIP_OK
+    s.place("NMR:74LVC08AD", "U_AND3", "74LVC08AD", G(96), G(54),
+            {"1": "SAFE_SW", "2": "CARRIER_OK", "3": "SAFE_SWC", "4": "SAFE_SWC", "5": "GRAD_TRIP_OK", "6": "GRAD_SAFE",
+             "9": "GRAD_TRIP_RAW", "10": "TRIP_HOLD", "8": "GRAD_TRIP_OK", "12": GND, "13": GND, "7": GND, "14": "+3V3_CTL"})
+    caps(s, [("C_GZ1", "10uF_10V", "GRAD_ZERO"), ("C_GZ2", "100nF", "GRAD_ZERO"), ("C_CAR", "100nF", "+5V_CTL"),
+             ("C_CG1", "100nF", "+5V_CTL"), ("C_CG2", "100nF", "+3V3_CTL"), ("C_CGT", "100nF", "+3V3_CTL"),
+             ("C_AND3", "100nF", "+3V3_CTL"), ("C_ORT", "100nF", "+3V3_CTL"), ("C_INVT", "100nF", "+3V3_CTL")],
+         8, 68, dx=6, per_row=9)
+    s.place("NMR:C_V", "C_VTH", "100nF", G(58), G(18), {"1": "VT_HI", "2": GND})
+    s.place("NMR:C_V", "C_VTL", "100nF", G(58), G(30), {"1": "VT_LO", "2": GND})
+    s.place("NMR:C_V", "C_VC", "100nF", G(32), G(54), {"1": "VT_CAR", "2": GND})
+    labelled(s, wired=("VT_CAR", "CG_C", "CG_RC", "TRI_SRC", "GZ_BUF"))
+    return s
+
+
+def stage_sheet(P, root, sheet, c: str, page: int):
+    """A driver's power stage (section 5): two EPC2152 legs switching at f0 / 10.5, an LC filter and
+    damper per leg, the 25 mOhm shunt after the filter with its AD8410A, and the overcurrent window."""
+    g = f"G{c}"
+    s = sheet(P, root, f"drv_g{c.lower()}_stage.kicad_sch", f"{page - 1}_G{c}_Power_Stage", f"Sheet {page}: G{c} power stage", page,
+              "Two EPC2152 legs; per leg XAL6060-472, 100 nF C0G, damper 6.8 R + 470 nF",
+              "25 mOhm after the filter: AD8410A 0.5 V/A on GRAD_ZERO; LM393 trip at +-4.49 A")
+    s.add_box(12.0, 14.0, 283.0, 192.0, f"G{c}: two EPC2152 legs -> LC filter + damper -> shunt -> J_GRAD_OUT | monitor | trip")
+    for k, leg in enumerate("AB"):
+        y = 18 + 24 * k
+        sw, f = f"{g}_SW_{leg}", (f"{g}_FA" if leg == "A" else f"{g}_DRV_N")   # leg B's filter node is the coil's return
+        s.place("NMR:EPC2152", f"U_HB{c}{leg}", "EPC2152", G(18), G(y),
+                {"1": f"{g}_VBOOT_{leg}", "2": "+12V_GRAD", "3": f"{g}_HSIN_{leg}", "4": f"{g}_LSIN_{leg}",
+                 "5": "+12V_GRAD", "9": "+12V_GRAD", "6": sw, "7": sw, "10": sw, "11": sw, "8": GND, "12": GND})
+        s.place("NMR:C_V", f"C_BT{c}{leg}", "4.7uF_X7R_25V", G(32), G(y - 2), {"1": f"{g}_VBOOT_{leg}", "2": sw})
+        s.place("NMR_v2:L_XAL6060", f"L_F{c}{leg}", "XAL6060-472MEB", G(44), G(y + 4), {"1": sw, "2": f})
+        s.place("NMR:C_V", f"C_F{c}{leg}", "100nF_C0G_50V_1206", G(54), G(y + 10), {"1": f, "2": GND},
+                fp_override="Capacitor_SMD:C_1206_3216Metric")
+        s.place("NMR:R_V", f"R_D{c}{leg}", "6.8R", G(62), G(y + 4), {"1": f, "2": f"{g}_D{leg}"})
+        s.place("NMR:C_V", f"C_D{c}{leg}", "470nF_X7R_25V", G(62), G(y + 12), {"1": f"{g}_D{leg}", "2": GND})
+    s.place("NMR:R_Shunt", f"R_SH{c}", "25mR_1%_1W_2512", G(78), G(18), {"1": f"{g}_FA", "2": f"{g}_DRV_P"})
+    # AD8410A (Rev D): +IN on the filter side, so a current FA -> coil reads above GRAD_ZERO; VREF1 and
+    # VREF2 together on GRAD_ZERO set the zero (1 V/V); 20 V/V x 25 mOhm = 0.5 V/A
+    s.place("NMR:AD8410A", f"U_MON{c}", "AD8410AWBRZ", G(98), G(22),
+            {"8": f"{g}_FA", "1": f"{g}_DRV_P", "7": "GRAD_ZERO", "3": "GRAD_ZERO", "5": f"{g}_IMON", "6": "+5V_CTL", "2": GND})
+    # the trip window on IMON / 2 (inside the LM393's input range on a 4.8 V rail): A pulls
+    # GRAD_TRIP_RAW low above VT_HI, B below VT_LO (sheet 9)
+    s.place("NMR:R_V", f"R_IH{c}1", "10k_1%", G(78), G(42), {"1": f"{g}_IMON", "2": f"{g}_IMON_H"})
+    s.place("NMR:R_V", f"R_IH{c}2", "10k_1%", G(78), G(52), {"1": f"{g}_IMON_H", "2": GND})
+    s.place("NMR_v2:LM393", f"U_TR{c}", "LM393DR", G(94), G(48),
+            {"3": "VT_HI", "2": f"{g}_IMON_H", "5": f"{g}_IMON_H", "6": "VT_LO", "4": GND,
+             "1": "GRAD_TRIP_RAW", "7": "GRAD_TRIP_RAW", "8": "+5V_CTL"})
+    caps(s, [(f"C_VD{c}A", "1uF_25V", "+12V_GRAD"), (f"C_VD{c}B", "1uF_25V", "+12V_GRAD"),
+             (f"C_VI{c}A", "100nF_50V", "+12V_GRAD"), (f"C_VI{c}B", "100nF_50V", "+12V_GRAD"),
+             (f"C_MN{c}", "100nF", "+5V_CTL"), (f"C_TR{c}", "100nF", "+5V_CTL")], 8, 66, dx=6)
+    for k in range(4):                                  # 1210, X7R: each leg's two at its VIN pins
+        s.place("NMR:C_V", f"C_BK{c}{k + 1}", "22uF_25V", G(44 + 6 * k), G(66), {"1": "+12V_GRAD", "2": GND},
+                fp_override="Capacitor_SMD:C_1210_3225Metric")
+    labelled(s, wired=(f"{g}_DA", f"{g}_DB", f"{g}_IMON_H"))
+    return s
+
+
+def loop_sheet(P, root, sheet, c: str, page: int):
+    """A driver's voltage loop and modulator, as simulate_driver_components.py: the coil-voltage
+    difference amplifier (FA on its non-inverting side), the differential integrator reset while EN
+    is low, the u-inverter, the LT1715 pair against TRI, and the gate network of section 5."""
+    g = f"G{c}"
+    s = sheet(P, root, f"drv_g{c.lower()}_loop.kicad_sch", f"{page - 1}_G{c}_Loop_And_Gates", f"Sheet {page}: G{c} voltage loop and gates", page,
+              "VS = GRAD_ZERO + (FA - DRV_N)/4.42; U = GRAD_ZERO + int(SET - VS) / 5.49 us",
+              "A: U > TRI, B: 2 GRAD_ZERO - U > TRI; HSIN = EN.PWM, LSIN = (EN+CLAMP).~HSIN")
+    s.add_box(12.0, 14.0, 283.0, 192.0, f"G{c}: sense amplifier | integrator + reset | u-inverter | LT1715 vs TRI | gate network")
+    s.place("NMR_v2:ADA4807-4", f"U_OA{c}", "ADA4807-4ARUZ", G(62), G(28),
+            {"3": f"{g}_DP", "2": f"{g}_DN", "1": f"{g}_VS",                  # A: the coil-voltage difference amplifier
+             "5": f"{g}_INT_P", "6": f"{g}_INT_N", "7": f"{g}_U",            # B: the differential integrator
+             "10": "GRAD_ZERO", "9": f"{g}_NN", "8": f"{g}_UN",              # C: the u-inverter
+             "12": GND, "13": f"{g}_SPARE", "14": f"{g}_SPARE",              # D: spare, a follower at ground
+             "4": "+5V_CTL", "11": GND})
+    # 0.1 %: the sense ratio sets the coil-voltage scale, and its match sets the rejection of the
+    # terminals' 6 V common mode (0.1 % leaves under 3 mV at U, which calibration learns)
+    parts = [("R_SA", "44.2k_0.1%", f"{g}_DRV_N", f"{g}_DN"), ("R_SF", "10k_0.1%", f"{g}_DN", f"{g}_VS"),
+             ("C_SF", "4.7pF_C0G", f"{g}_DN", f"{g}_VS"), ("R_SB", "44.2k_0.1%", f"{g}_FA", f"{g}_DP"),
+             ("R_SG", "10k_0.1%", f"{g}_DP", "GRAD_ZERO"), ("R_IP", "5.49k_0.1%", f"{g}_SET", f"{g}_INT_P"),
+             ("C_IP", "1nF_C0G_1%", f"{g}_INT_P", "GRAD_ZERO"), ("R_IN", "5.49k_0.1%", f"{g}_VS", f"{g}_INT_N"),
+             ("C_IN", "1nF_C0G_1%", f"{g}_INT_N", f"{g}_U"), ("R_NI", "10k_0.1%", f"{g}_U", f"{g}_NN"),
+             ("R_NF", "10k_0.1%", f"{g}_NN", f"{g}_UN")]
+    for k, (ref, val, a, b) in enumerate(parts):
+        s.place("NMR:C" if ref.startswith("C") else "NMR:R", f"{ref}{c}", val, G(36), G(10 + 5 * k), {"1": a, "2": b})
+    # the integrator's reset: both capacitors shorted while EN is low (TS5A3166 on with IN high)
+    for k, (com, no) in enumerate(((f"{g}_INT_N", f"{g}_U"), (f"{g}_INT_P", "GRAD_ZERO"))):
+        s.place("NMR:TS5A3166", f"U_RS{c}{'NP'[k]}", "TS5A3166DBVR", G(16), G(20 + 20 * k),
+                {"2": com, "1": no, "4": f"{g}_EN_N", "3": GND, "5": "+5V_CTL"})
+    # LT1715: inputs on 5 V (to VCC - 1.2 V: TRI's 3.5 V top is 0.1 V inside at the L78M05's 4.8 V
+    # minimum), outputs on 3.3 V for the gates
+    s.place("NMR_v2:LT1715", f"U_CMP{c}", "LT1715CMS", G(94), G(22),
+            {"1": f"{g}_U", "2": "TRI", "4": f"{g}_UN", "3": "TRI", "8": f"{g}_PWM_A", "7": f"{g}_PWM_B",
+             "10": "+5V_CTL", "9": "+3V3_CTL", "5": GND, "6": GND})
+    # the gate network (simulate_voltage_gradient_driver.GATES), at 3.3 V (EPC2152 VIH 2.4 V)
+    s.place("NMR:74LVC08AD", f"U_GL{c}", "74LVC08AD", G(92), G(48),
+            {"1": f"{g}_EN", "2": f"{g}_PWM_A", "3": f"{g}_HSIN_A", "4": f"{g}_EN", "5": f"{g}_PWM_B", "6": f"{g}_HSIN_B",
+             "9": f"{g}_ACTIVE", "10": f"{g}_HSA_N", "8": f"{g}_LSIN_A",
+             "12": f"{g}_ACTIVE", "13": f"{g}_HSB_N", "11": f"{g}_LSIN_B", "7": GND, "14": "+3V3_CTL"})
+    s.place("NMR:74LVC2G04", f"U_IV{c}", "SN74LVC2G04DBVR", G(62), G(50),
+            {"1": f"{g}_HSIN_A", "6": f"{g}_HSA_N", "3": f"{g}_HSIN_B", "4": f"{g}_HSB_N", "2": GND, "5": "+3V3_CTL"})
+    s.place("NMR:74LVC2G04", f"U_EI{c}", "SN74LVC2G04DBVR", G(62), G(60),
+            {"1": f"{g}_EN", "6": f"{g}_EN_N", "3": GND, "2": GND, "5": "+3V3_CTL"})
+    s.place("NMR_v2:74LVC1G32", f"U_OR{c}", "SN74LVC1G32DBVR", G(24), G(58),
+            {"1": f"{g}_EN", "2": f"{g}_CLAMP", "4": f"{g}_ACTIVE", "3": GND, "5": "+3V3_CTL"})
+    caps(s, [(f"C_ZL{c}", "100nF", "GRAD_ZERO"), (f"C_OA{c}", "100nF", "+5V_CTL"), (f"C_CM{c}1", "100nF", "+5V_CTL"), (f"C_CM{c}2", "100nF", "+3V3_CTL"),
+             (f"C_GL{c}", "100nF", "+3V3_CTL"), (f"C_IV{c}", "100nF", "+3V3_CTL"), (f"C_EI{c}", "100nF", "+3V3_CTL"),
+             (f"C_OR{c}", "100nF", "+3V3_CTL"), (f"C_RS{c}", "100nF", "+5V_CTL")],
+         8, 69, dx=6, per_row=9)
+    labelled(s)
+    return s
+
+
 def build(new_project, sheet, finish) -> dict:
     P = "NMR_v2_AFE"
     d, root = new_project(P, nmr_lib=AFE_LIB)
     subs = [mcu_sheet(P, root, sheet), power_sheet(P, root, sheet), setpoint_sheet(P, root, sheet),
-            thermostat_sheet(P, root, sheet), ad3_sheet(P, root, sheet), testpoint_sheet(P, root, sheet)]
-    return finish(P, d, root, subs, "NMR v2 AFE - Controller Block (in progress)",
-                  "RP2354A controller: three gradient set-points and gates, thermostat, AD3 lines",
-                  "RF, T/R and the three gradient drivers to follow (docs/AFE_v2_Controller.md)",
-                  [(25.4, 30.48, 91.44, 22.86), (162.56, 30.48, 91.44, 22.86), (25.4, 71.12, 91.44, 22.86),
-                   (162.56, 71.12, 91.44, 22.86), (25.4, 111.76, 91.44, 22.86), (162.56, 111.76, 91.44, 22.86)],
-                  [(25.4, 150.0, "NMR_v2_AFE (nmr_v2): the AFE v2, begun with its controller (docs/AFE_v2_Controller.md)."),
+            thermostat_sheet(P, root, sheet), ad3_sheet(P, root, sheet), testpoint_sheet(P, root, sheet),
+            grad_supply_sheet(P, root, sheet), carrier_sheet(P, root, sheet)]
+    for k, c in enumerate(CH):
+        subs += [stage_sheet(P, root, sheet, c, 10 + 2 * k), loop_sheet(P, root, sheet, c, 11 + 2 * k)]
+    pos = [(15.24 + 68.58 * (k % 4), 25.4 + 27.94 * (k // 4), 60.96, 17.78) for k in range(len(subs))]
+    return finish(P, d, root, subs, "NMR v2 AFE - Controller and Gradient Drivers (RF to follow)",
+                  "RP2354A controller, thermostat, AD3 lines; three voltage-mode gradient drivers on W2's carrier",
+                  "RF, T/R to follow (docs/AFE_v2_Controller.md)", pos,
+                  [(25.4, 150.0, "NMR_v2_AFE (nmr_v2): the AFE v2's controller and gradient drivers (docs/AFE_v2_Controller.md)."),
                    (25.4, 156.0, "Values marked CONFIRM come from vendor reference circuits not yet checked against them.")],
                   left={1})

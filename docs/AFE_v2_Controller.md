@@ -158,7 +158,8 @@ the simultaneous update the first draft wanted is not needed.
       I/Q pair and was already the costliest.
   * **Filter:** per leg 4.7 uH in series and 86 nF to ground at each coil terminal (250 kHz), with
     an R-C damper on each terminal (7.4 ohm + 345 nF).  It damps the common mode, which the coil
-    cannot, and keeps an open coil safe.  The 100 uH ballast is gone.
+    cannot, and keeps an open coil safe.  The 100 uH ballast is gone.  As drawn, and as simulated
+    with its parts: Coilcraft XAL6060-472ME, 100 nF C0G (232 kHz), and 6.8 ohm + 470 nF.
   * **Voltage loop:** an integrator (184 uS into 1 nF) on the filtered differential voltage,
     +-11 V full scale onto +-2.5 V about GRAD_ZERO, crossing over at 80 kHz; clamped, and reset
     while EN is low.  It makes the source independent of VIN, the filter's DCR and the FETs.
@@ -234,12 +235,20 @@ the simultaneous update the first draft wanted is not needed.
   comparators freeze with one leg on.  The full supply is then across the coil, heading for
   VIN / R (5.3 A on Gx), and only the 4.49 A trip would stop it.  So a retriggerable one-shot on
   the squared carrier, like the 74LVC1G123 watchdog, gives CARRIER_OK, and SAFE becomes
-  SCAN_ACTIVE AND WDOG_OK AND CARRIER_OK.  A closed AD3 already pulls SCAN_ACTIVE low.
+  SCAN_ACTIVE AND WDOG_OK AND CARRIER_OK.  A closed AD3 already pulls SCAN_ACTIVE low.  As drawn
+  (sheet 9): an LT1715 squares TRI against 3.0 V, GRAD_ZERO + 0.5 V, so the edges come only from a
+  carrier with at least half its amplitude.  They retrigger the one-shot; CARRIER_OK falls about
+  3 us (5 periods) after the last one.
 * **Safe state and limits.**  EN low, from SAFE or the overcurrent trip, turns every FET off.  The
   current then discharges through the FETs' reverse conduction into the supply (12 us from 2 A in
   the earlier runs) and through the filter's dampers.  The 4.49 A cap that v1's divider gave moves
   to the trip: a window comparator on the AD8410A at +-4.49 A.  The compiler refuses a command above
-  the 11 V full scale; Gz's 3.1 A needs 6.8 V.
+  the 11 V full scale; Gz's 3.1 A needs 6.8 V.  As drawn: each driver's LM393 compares IMON / 2
+  (1.25 V + 0.25 V/A, inside its input range on a 4.8 V rail) with VT_HI 2.375 V and VT_LO
+  0.126 V (+4.50 A and -4.49 A; one 0.1 % divider from +3V3_A).  The six open-collector outputs
+  share GRAD_TRIP_RAW.  The trip is latched, TRIP_OK = RAW AND (TRIP_OK OR NOT SCAN_ACTIVE): a trip
+  holds every bridge off until the scan ends.  Outside a scan TRIP_OK follows RAW, so a DAC that
+  has not yet set GRAD_ZERO (0 V at power-on) reads as a trip and nothing can be enabled.
 * **What the AD3 then gives up and gets back.**  DIO8/9 change from GRAD_EN/IDLE_CLAMP to
   GRAD_TRIG/SCAN_ACTIVE.  W2 stops being a set-point and becomes the drivers' carrier, so the
   split sequences' timer moves to DigitalOut (section 9).  DIO3-6 and DIO11 are no longer needed
@@ -299,10 +308,11 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
 | SCAN_ACTIVE | AD3 DIO9 -> controller | high for a scan: gradients may be enabled; heater edges wait |
 | FAULT (optional) | controller -> AD3 DIO (a spare) | a gradient or thermostat fault, captured by DigitalIn, for the sequence to abort on |
 | USB | controller -> host PC | tables, arm, segment count, current logs, thermostat telemetry, firmware updates |
-| EN, IDLE_CLAMP, x3 | controller -> each driver | the bridge gates, as DIO8/9 were |
+| EN, CLAMP, x3 | controller -> each driver | the bridge gates, as DIO8/9 were |
 | SET, x3 | DAC -> each driver's voltage loop | the voltage command, 0-5 V for -11 to +11 V across the coil |
-| GRAD_ZERO | DAC -> every driver | mid-scale, 2.5 V: the zero of the voltage sense and of the AD8410A |
-| GRAD_CARRIER | AD3 W2 -> every driver | the +-1 V PWM triangle at f0 / 10.5, phase-locked to W1; its presence gates SAFE |
+| GRAD_ZERO | DAC -> buffer -> every driver | mid-scale, 2.5 V: the zero of the voltage sense and of the AD8410A |
+| TRI (W2) | AD3 W2 -> buffer -> every driver | the +-1 V PWM triangle at f0 / 10.5, phase-locked to W1; its presence gates SAFE |
+| GRAD_TRIP_OK, CARRIER_OK, GRAD_SAFE | each driver -> controller | read back on the three former DIR pins |
 
 * **Power.**  The controller domain runs from the heater's 12 V supply, which is always on, through a
   fuse and a reverse-polarity P-FET (+12V_CTL).  The heater and the fan run from the same supply.  The
@@ -323,7 +333,11 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
 * **Gradient enable.**  The gradients are enabled only when, in hardware, the controller's EN AND
   SCAN_ACTIVE AND a watchdog the controller must keep toggling AND the carrier's presence are all
   true.  A hung controller, a closed AD3 or a stopped W2 leaves the bridges in their safe state.  The 4.49 A cap is each driver's
-  overcurrent trip (section 5).
+  overcurrent trip (section 5), latched until the scan ends.
+* **Gradient power.**  One 12 V supply for the three bridges (sheet 8), through a fuse and v1's
+  reverse-polarity P-FET, which conducts both ways once on.  It must stay within 11-13 V: the
+  EPC2152's VDD (14 V absolute maximum) is tied to +12V_GRAD, as on v1.  VIN alone could take 60 V,
+  so a later revision could give VDD its own regulator.
 
 ## 9. What changes in the software
 
@@ -361,34 +375,37 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
 
 * the values still to confirm (section 11);
 * JLCPCB stock of every new part;
-* for the driver sheets (section 5):
-  * the voltage-mode driver's parts against their datasheets: the filter inductor (4.5 A, 4.7 uH)
-    and capacitors, the integrator and difference amplifiers, the PWM comparators at 1.571 MHz,
-    W2's buffer and the carrier guard, and the trip comparator;
+* for the driver sheets (section 5; drawn, section 11):
   * the EPC2152 at 1.571 MHz: its switching and bootstrap losses against the datasheet;
   * W2's triangle on the bench: its tips' rounding at 1.571 MHz through the cable, and its
     harmonics at the receiver;
-  * the gradient supply: one battery for three channels, or one each;
+  * the gradient supply: one supply is drawn for the three channels; its fuse and bulk capacitor
+    are CONFIRM values;
+  * J_GRAD_OUT's Micro-Fit pins carry up to 4.49 A each: check the rating for ten loaded circuits;
 * the USB isolator's footprint (fitted only if the receiver needs it).
 
 ## 11. The schematic so far (`kicad/NMR_v2_AFE`)
 
-`afe_v2_schematic.py`, built by `generate_kicad_v2.py afe`: 138 symbols, ERC 0 errors 0 warnings,
-the netlist as placed, and no sheet-layout findings.  Every pin number is read from KiCad's own
-library symbol for the part (`KI_SYM`), not typed in.
+`afe_v2_schematic.py`, built by `generate_kicad_v2.py afe`: 349 symbols on 14 sheets, ERC 0 errors
+0 warnings, the netlist as placed, and no sheet-layout findings.  Every pin number is read from
+KiCad's own library symbol for the part (`KI_SYM`), not typed in, except the LT1715's: KiCad has no
+LT1715, so its ten pins are typed from ADI's 1715fa.
 
 | Sheet | Contents |
 |---|---|
 | 2 RP2354A | supplies with decoupling; core regulator (L_CORE); 12 MHz crystal; USB-C device (27 R, 5.1 k CC, VBUS sensed); BOOTSEL; SWD |
 | 3 Supplies | 12 V in, fuse, reverse P-FET, +12V_CTL; L78M05, AP2112K, MCP1700; MIC5205 at 5.29 V for the DAC alone (+5V3_DAC); the 12 V monitor |
-| 4 Set-points and gates | DAC80504; the 74LVC08 gating (SAFE = SCAN_ACTIVE and WDOG_OK; each EN and CLAMP AND SAFE; HTR_GATE = HTR_PWM and HTR_OK); 74LVC1G123 watchdog; current-monitor dividers to the ADC |
-| 5 Thermostat | ADS1220; holder and room NTC dividers; LM393 window; heater FET; 4-wire fan; J_GRAD_OUT (the probe's J_GRAD, straight through) |
+| 4 Set-points and gates | DAC80504 (OUT0-2 the commands, OUT3 GRAD_ZERO_DAC); the 74LVC08 gating (SAFE_SW = SCAN_ACTIVE and WDOG_OK; each EN and CLAMP AND GRAD_SAFE; HTR_GATE = HTR_PWM and HTR_OK); 74LVC1G123 watchdog; current-monitor dividers to the ADC |
+| 5 Thermostat | ADS1220; holder and room NTC dividers; LM393 window; heater FET; 4-wire fan; J_GRAD_OUT (the probe's J_GRAD, straight through: 1/6 Gz, 2/7 Gx, 3/8 Gy, 4/9 heater, 5/10 NTC) |
 | 6 AD3 header | DIO8 to GRAD_TRIG, DIO9 to SCAN_ACTIVE (100 R, 10 k pull-downs); FAULT to DIO11 through a 74LVC1G125 on the AD3's 3.3 V |
-| 7 Test points | each controller-to-driver line on a pad |
+| 7 Test points | per channel SET, EN, CLAMP, IMON, VS, U; GRAD_ZERO, TRI, CARRIER_OK, GRAD_TRIP_OK, GRAD_SAFE |
+| 8 Gradient supply | J_GRAD_PWR; 10 A slow-blow fuse; AO4407A reverse protection (v1's, 470 k / 470 k gate); 470 uF bulk and 2 x 22 uF |
+| 9 Carrier and safety | W2 on SMA, 49.9 R, 1 uF onto GRAD_ZERO through 10 k; ADA4807-4: TRI's buffer (24.9 R out) and GRAD_ZERO's (10 R into 10 uF); the carrier guard (LT1715 at 3.0 V, 74LVC1G123); the trip thresholds; the trip latch and GRAD_SAFE (74LVC2G04, 74LVC1G32, 74LVC08) |
+| 10, 12, 14 G{z,x,y} power stage | two EPC2152 (4.7 uF bootstrap, 1 uF VDD, 100 nF + 2 x 22 uF VIN each); per leg XAL6060-472ME, 100 nF C0G 1206, 6.8 R + 470 nF; 25 mOhm 2512 shunt after leg A's filter; AD8410A (REF1, REF2 on GRAD_ZERO); LM393 trip window on IMON / 2 |
+| 11, 13, 15 G{z,x,y} loop and gates | ADA4807-4: difference amplifier (44.2 k / 10 k 0.1 %, 4.7 pF), differential integrator (5.49 k, 1 nF C0G each side), u-inverter (10 k / 10 k); two TS5A3166 resetting both integrator capacitors while EN is low; LT1715 (U and 2 GRAD_ZERO - U against TRI); 74LVC08, 74LVC2G04 x 2, 74LVC1G32 (the gate network); fourth amplifier a follower at ground |
 
-Until the RF sheets and the drivers are drawn:
-* the AD3 header's RF, T/R and -5 V pins, and J_GRAD_OUT's gradient pairs, are no-connects;
-* the controller-to-driver lines end on their test points, which stay for bring-up.
+The AD3 header's RF, T/R and -5 V pins are no-connects until the RF sheets are drawn.  The test
+points stay for bring-up.
 
 The controller's rails are rail symbols in v1's NMR namespace.  This project's "NMR" library is
 `kicad/libraries/NMR_v2_AFE.kicad_sym`: v1's symbols plus these rails, written by v1's own writer.
@@ -397,9 +414,9 @@ v1's own library is not changed.
 **GPIO map.**
 * GP0-2: the DAC (SDI, SCLK, CS).
 * GP3: VBUS_DET.
-* GP4-12: EN, CLAMP and DIR for Gz, Gx, Gy.  With the voltage-mode driver and W2 as its carrier
-  (section 5) the three DIR pins are free.  The schematic is not yet changed: sheet 6 still leaves
-  W2 a no-connect, and SAFE has no CARRIER_OK term yet.
+* GP4-12: EN and CLAMP for Gz (GP4, 5), Gx (GP7, 8) and Gy (GP10, 11).  The former DIR pins read
+  back the hardware's safety state: GP6 GRAD_TRIP_OK (the latched trip), GP9 CARRIER_OK, GP12
+  GRAD_SAFE.
 * GP13: GRAD_TRIG.  GP14: SCAN_ACTIVE.  GP15: WDOG_KICK.
 * GP16-19: SPI0 to the ADS1220 (RX, CS, SCK, TX).  GP20: its DRDY.
 * GP21: HTR_PWM.  GP22: FAN_PWM.  GP23: FAN_TACH.  GP24: FAULT.  GP25: HTR_OK read back.
@@ -438,6 +455,27 @@ netlist.  The netlist lists each pin's number, its name in the symbol and its ne
 * AO3400A and AO3407A (SOT-23: gate, source, drain).
 * ABM8-272-T3 (crystal on 1 and 3, ground on 2 and 4).
 
+The gradient sheets, against the same netlist (2026-11-02).  All agree:
+* ADA4807-4 (ADI Rev B, TSSOP-14).  KiCad's ADA4807-4ARUZ has the same numbers.  Amplifier A is the
+  difference amplifier, with FA on +IN1 (section 5's finding); B is the integrator; C is the
+  inverter; D is a follower at ground.  On sheet 9: TRI's buffer, GRAD_ZERO's buffer and two spares.
+* LT1715 (1715fa, MSOP-10): +INA U and +INB 2 GRAD_ZERO - U, both -IN on TRI; VEE and GND at
+  ground; VCC +5V_CTL and +VS +3V3_CTL.  The guard's second channel is tied off with its output open.
+* EPC2152 (Rev 2; v1's symbol): VDD, VIN on +12V_GRAD; HSIN and LSIN take 3.3 V or 5 V CMOS (VIH
+  2.4 V), so the gates run at 3.3 V.
+* AD8410A (Rev D; v1's symbol): +IN on FA, -IN on the coil side, VREF1 and VREF2 on GRAD_ZERO.
+* SN74LVC2G04 (SCES195N, SOT-23-6: 1 1A, 2 GND, 3 2A, 4 2Y, 5 VCC, 6 1Y; v1's symbol),
+  SN74LVC1G32 (SCES219W, SOT-23-5: 1 A, 2 B, 3 GND, 4 Y, 5 VCC; KiCad's numbers),
+  TS5A3166 (SCDS186E, SOT-23-5: 1 NO, 2 COM, 3 GND, 4 IN, 5 V+; v1's symbol).  The TS5A3166 on 5 V
+  wants VIH 2.4 V, which the 3.3 V inverter gives; its 1 pC typical charge injection is 1 mV on the
+  1 nF capacitors, inside the loop.
+* The gate network is `GATES` of `simulate_voltage_gradient_driver.py`, gate for gate.
+* LM393: 1IN+ VT_HI and 1IN- IMON_H, so output 1 pulls low above VT_HI; 2IN+ IMON_H and 2IN-
+  VT_LO, so output 2 pulls low below VT_LO.
+* 74LVC1G123: ~A to ground and B on CAR_SQ, so each rising edge retriggers it; ~CLR high.
+* AO4407A: source to +12V_GRAD, drain to the fuse, as v1's.
+* Coilcraft XAL6060-472ME (Doc 887-1): the footprint is KiCad's L_Coilcraft_XAL6060-XXX.
+
 Corrected by the check:
 * **MIC5205 divider, swapped.**  The two resistors were drawn the way round of a regulator whose
   reference is to ground.  That would have made 1.62 V, not 5.29 V.  It is now 10.2 k from OUT
@@ -452,6 +490,12 @@ Corrected by the check:
   but ST's server timed out, so it is not checked against ST's own drawing.
 * The holder NTC's B value (CONFIRM in the schematic): the 45 C threshold assumes B 3435.  This
   is a part to choose, since the probe's NTC is not yet a named part.
-* Each driver's current-sense scale: 0.5 V/A about GRAD_ZERO (section 6), so the 10 k / 20 k
-  dividers stay.  DAC channel D becomes GRAD_ZERO on the driver sheets.
+* The carrier guard's one-shot, 4.99 k and 680 pF for about 3 us (CONFIRM).  It is sized by
+  tw = R C, which SCES586E's 10 k / 0.1 uF row confirms; at this small capacitance the datasheet's
+  curve should be read.  Anything from about 1 us (above the 0.64 us period) to 10 us works.
+* The gradient supply's 10 A slow-blow fuse (Littelfuse 0454010.MR) and 470 uF 25 V low-ESR bulk
+  capacitor (both CONFIRM): ratings to choose with the supply.
+* The XAL6060's footprint against Coilcraft's land pattern (only the drawing was read).
+* TRI's 3.5 V top is 0.1 V inside the LT1715's input range (VCC - 1.2 V) at the L78M05's 4.8 V
+  minimum.  This is enough, but tight if W2's amplitude is raised.
 * The connectors (USB-C, Micro-Fit, headers) were not part of this check.

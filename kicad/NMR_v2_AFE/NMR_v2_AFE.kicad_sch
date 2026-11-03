@@ -5,12 +5,12 @@
 	(uuid "6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3")
 	(paper "A4")
 	(title_block
-		(title "NMR v2 AFE - Controller Block (in progress)")
+		(title "NMR v2 AFE - Controller and Gradient Drivers (RF to follow)")
 		(date "2026-11-01")
 		(rev "v2.0")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
-		(comment 1 "RP2354A controller: three gradient set-points and gates, thermostat, AD3 lines")
-		(comment 2 "RF, T/R and the three gradient drivers to follow (docs/AFE_v2_Controller.md)")
+		(comment 1 "RP2354A controller, thermostat, AD3 lines; three voltage-mode gradient drivers on W2's carrier")
+		(comment 2 "RF, T/R to follow (docs/AFE_v2_Controller.md)")
 	)
 	(lib_symbols
 		(symbol "NMR:PWR_FLAG"
@@ -36,11 +36,11 @@
 			)
 		)
 	)
-	(text "NMR_v2_AFE (nmr_v2): the AFE v2, begun with its controller (docs/AFE_v2_Controller.md)." (exclude_from_sim yes) (at 25.40 150.00 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "6207a74d-4d56-577c-8a42-08c250c29d5b"))
+	(text "NMR_v2_AFE (nmr_v2): the AFE v2's controller and gradient drivers (docs/AFE_v2_Controller.md)." (exclude_from_sim yes) (at 25.40 150.00 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "6207a74d-4d56-577c-8a42-08c250c29d5b"))
 	(text "Values marked CONFIRM come from vendor reference circuits not yet checked against them." (exclude_from_sim yes) (at 25.40 156.00 0) (effects (font (size 1.50 1.50) bold) (justify left)) (uuid "42921e2c-ce64-507b-950d-7b8bac671b4f"))
 	(sheet
-		(at 25.40 30.48)
-		(size 91.44 22.86)
+		(at 15.24 25.40)
+		(size 60.96 17.78)
 		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
@@ -49,8 +49,8 @@
 		(stroke (width 0.254) (type solid))
 		(fill (color 245 248 255 1.0000))
 		(uuid "a75f95fd-1572-5d87-8d93-e7d4ad511ccb")
-		(property "Sheetname" "1_Controller_RP2354A" (at 25.40 28.98 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
-		(property "Sheetfile" "ctl_mcu.kicad_sch" (at 25.40 54.84 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(property "Sheetname" "1_Controller_RP2354A" (at 15.24 23.90 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "ctl_mcu.kicad_sch" (at 15.24 44.68 0) (effects (font (size 1.15 1.15)) (justify left top)))
 		(instances
 			(project "NMR_v2_AFE"
 				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
@@ -60,8 +60,8 @@
 		)
 	)
 	(sheet
-		(at 162.56 30.48)
-		(size 91.44 22.86)
+		(at 83.82 25.40)
+		(size 60.96 17.78)
 		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
@@ -70,8 +70,8 @@
 		(stroke (width 0.254) (type solid))
 		(fill (color 245 248 255 1.0000))
 		(uuid "1a7ed594-3386-5ce3-bf54-505227de95b6")
-		(property "Sheetname" "2_Controller_Supplies" (at 162.56 28.98 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
-		(property "Sheetfile" "ctl_power.kicad_sch" (at 162.56 54.84 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(property "Sheetname" "2_Controller_Supplies" (at 83.82 23.90 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "ctl_power.kicad_sch" (at 83.82 44.68 0) (effects (font (size 1.15 1.15)) (justify left top)))
 		(instances
 			(project "NMR_v2_AFE"
 				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
@@ -81,8 +81,8 @@
 		)
 	)
 	(sheet
-		(at 25.40 71.12)
-		(size 91.44 22.86)
+		(at 152.40 25.40)
+		(size 60.96 17.78)
 		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
@@ -91,8 +91,8 @@
 		(stroke (width 0.254) (type solid))
 		(fill (color 245 248 255 1.0000))
 		(uuid "27ecf9b7-4a66-5e2b-b738-de37c5123a11")
-		(property "Sheetname" "3_Gradient_Setpoints_And_Gates" (at 25.40 69.62 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
-		(property "Sheetfile" "ctl_setpoints.kicad_sch" (at 25.40 95.48 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(property "Sheetname" "3_Gradient_Setpoints_And_Gates" (at 152.40 23.90 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "ctl_setpoints.kicad_sch" (at 152.40 44.68 0) (effects (font (size 1.15 1.15)) (justify left top)))
 		(instances
 			(project "NMR_v2_AFE"
 				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
@@ -102,8 +102,8 @@
 		)
 	)
 	(sheet
-		(at 162.56 71.12)
-		(size 91.44 22.86)
+		(at 220.98 25.40)
+		(size 60.96 17.78)
 		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
@@ -112,8 +112,8 @@
 		(stroke (width 0.254) (type solid))
 		(fill (color 245 248 255 1.0000))
 		(uuid "b89d6394-df31-5b0b-a360-6ae468960e8c")
-		(property "Sheetname" "4_Thermostat" (at 162.56 69.62 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
-		(property "Sheetfile" "ctl_thermostat.kicad_sch" (at 162.56 95.48 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(property "Sheetname" "4_Thermostat" (at 220.98 23.90 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "ctl_thermostat.kicad_sch" (at 220.98 44.68 0) (effects (font (size 1.15 1.15)) (justify left top)))
 		(instances
 			(project "NMR_v2_AFE"
 				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
@@ -123,8 +123,8 @@
 		)
 	)
 	(sheet
-		(at 25.40 111.76)
-		(size 91.44 22.86)
+		(at 15.24 53.34)
+		(size 60.96 17.78)
 		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
@@ -133,8 +133,8 @@
 		(stroke (width 0.254) (type solid))
 		(fill (color 245 248 255 1.0000))
 		(uuid "362dd830-4857-5a44-a1a3-886f1b1d478f")
-		(property "Sheetname" "5_AD3_Controller_Lines" (at 25.40 110.26 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
-		(property "Sheetfile" "ctl_ad3.kicad_sch" (at 25.40 136.12 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(property "Sheetname" "5_AD3_Controller_Lines" (at 15.24 51.84 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "ctl_ad3.kicad_sch" (at 15.24 72.62 0) (effects (font (size 1.15 1.15)) (justify left top)))
 		(instances
 			(project "NMR_v2_AFE"
 				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
@@ -144,8 +144,8 @@
 		)
 	)
 	(sheet
-		(at 162.56 111.76)
-		(size 91.44 22.86)
+		(at 83.82 53.34)
+		(size 60.96 17.78)
 		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
@@ -154,12 +154,180 @@
 		(stroke (width 0.254) (type solid))
 		(fill (color 245 248 255 1.0000))
 		(uuid "36f71ea9-4c92-5f07-807d-f9855ff65c2c")
-		(property "Sheetname" "6_Controller_Test_Points" (at 162.56 110.26 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
-		(property "Sheetfile" "ctl_testpoints.kicad_sch" (at 162.56 136.12 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(property "Sheetname" "6_Controller_Test_Points" (at 83.82 51.84 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "ctl_testpoints.kicad_sch" (at 83.82 72.62 0) (effects (font (size 1.15 1.15)) (justify left top)))
 		(instances
 			(project "NMR_v2_AFE"
 				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
 					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 152.40 53.34)
+		(size 60.96 17.78)
+		(exclude_from_sim yes)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.254) (type solid))
+		(fill (color 245 248 255 1.0000))
+		(uuid "6be818fb-c781-5cc2-a09c-cd9d422dfbc5")
+		(property "Sheetname" "7_Gradient_Supply" (at 152.40 51.84 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "grad_supply.kicad_sch" (at 152.40 72.62 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(instances
+			(project "NMR_v2_AFE"
+				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
+					(page "8")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 220.98 53.34)
+		(size 60.96 17.78)
+		(exclude_from_sim yes)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.254) (type solid))
+		(fill (color 245 248 255 1.0000))
+		(uuid "7632260b-78be-5e6a-aafa-0191c664b33f")
+		(property "Sheetname" "8_Gradient_Carrier_And_Safety" (at 220.98 51.84 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "grad_carrier.kicad_sch" (at 220.98 72.62 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(instances
+			(project "NMR_v2_AFE"
+				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
+					(page "9")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 15.24 81.28)
+		(size 60.96 17.78)
+		(exclude_from_sim yes)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.254) (type solid))
+		(fill (color 245 248 255 1.0000))
+		(uuid "359597a2-0939-5efb-a530-43538a7d1033")
+		(property "Sheetname" "9_GZ_Power_Stage" (at 15.24 79.78 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "drv_gz_stage.kicad_sch" (at 15.24 100.56 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(instances
+			(project "NMR_v2_AFE"
+				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
+					(page "10")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 83.82 81.28)
+		(size 60.96 17.78)
+		(exclude_from_sim yes)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.254) (type solid))
+		(fill (color 245 248 255 1.0000))
+		(uuid "7e607299-e378-57e9-856d-fbeaac72fe13")
+		(property "Sheetname" "10_GZ_Loop_And_Gates" (at 83.82 79.78 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "drv_gz_loop.kicad_sch" (at 83.82 100.56 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(instances
+			(project "NMR_v2_AFE"
+				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
+					(page "11")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 152.40 81.28)
+		(size 60.96 17.78)
+		(exclude_from_sim yes)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.254) (type solid))
+		(fill (color 245 248 255 1.0000))
+		(uuid "8e056f60-b4a6-5260-b8ea-ca613b3e22b1")
+		(property "Sheetname" "11_GX_Power_Stage" (at 152.40 79.78 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "drv_gx_stage.kicad_sch" (at 152.40 100.56 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(instances
+			(project "NMR_v2_AFE"
+				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
+					(page "12")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 220.98 81.28)
+		(size 60.96 17.78)
+		(exclude_from_sim yes)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.254) (type solid))
+		(fill (color 245 248 255 1.0000))
+		(uuid "f9d0d016-e528-58c5-8caa-d1155d6e1e10")
+		(property "Sheetname" "12_GX_Loop_And_Gates" (at 220.98 79.78 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "drv_gx_loop.kicad_sch" (at 220.98 100.56 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(instances
+			(project "NMR_v2_AFE"
+				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
+					(page "13")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 15.24 109.22)
+		(size 60.96 17.78)
+		(exclude_from_sim yes)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.254) (type solid))
+		(fill (color 245 248 255 1.0000))
+		(uuid "b411366c-549e-50fe-89ca-04f3ce3331f5")
+		(property "Sheetname" "13_GY_Power_Stage" (at 15.24 107.72 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "drv_gy_stage.kicad_sch" (at 15.24 128.50 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(instances
+			(project "NMR_v2_AFE"
+				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
+					(page "14")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 83.82 109.22)
+		(size 60.96 17.78)
+		(exclude_from_sim yes)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.254) (type solid))
+		(fill (color 245 248 255 1.0000))
+		(uuid "2268ca0f-e69c-56d1-8e8d-3a129cb3803f")
+		(property "Sheetname" "14_GY_Loop_And_Gates" (at 83.82 107.72 0) (effects (font (size 1.45 1.45) bold) (justify left bottom)))
+		(property "Sheetfile" "drv_gy_loop.kicad_sch" (at 83.82 128.50 0) (effects (font (size 1.15 1.15)) (justify left top)))
+		(instances
+			(project "NMR_v2_AFE"
+				(path "/6b3d4a0b-1164-52ef-9b2d-9a503d9e44a3"
+					(page "15")
 				)
 			)
 		)
@@ -172,5 +340,13 @@
 		(path "/b89d6394-df31-5b0b-a360-6ae468960e8c" (page "5"))
 		(path "/362dd830-4857-5a44-a1a3-886f1b1d478f" (page "6"))
 		(path "/36f71ea9-4c92-5f07-807d-f9855ff65c2c" (page "7"))
+		(path "/6be818fb-c781-5cc2-a09c-cd9d422dfbc5" (page "8"))
+		(path "/7632260b-78be-5e6a-aafa-0191c664b33f" (page "9"))
+		(path "/359597a2-0939-5efb-a530-43538a7d1033" (page "10"))
+		(path "/7e607299-e378-57e9-856d-fbeaac72fe13" (page "11"))
+		(path "/8e056f60-b4a6-5260-b8ea-ca613b3e22b1" (page "12"))
+		(path "/f9d0d016-e528-58c5-8caa-d1155d6e1e10" (page "13"))
+		(path "/b411366c-549e-50fe-89ca-04f3ce3331f5" (page "14"))
+		(path "/2268ca0f-e69c-56d1-8e8d-3a129cb3803f" (page "15"))
 	)
 )
