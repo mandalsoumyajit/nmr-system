@@ -36,7 +36,8 @@ clamped or bonded against the twist, and the thin slot-side walls favour alumini
 In aluminium the bars stay within 0.34 K of each other per watt of heat from the slot, against 32 K
 in PA12.  The magnet as a whole drifts 20.5 kHz/K, and each average watt in the slot warms it 7.6 K.
 Rigid set screws lose about 10 N of preload per kelvin, so the clamps must be compliant
-(section 11).  The drafted holder is a wire-EDM aluminium body with printed end plates; it
+(section 11): a brass set screw on a polyurethane pad, with nothing magnetic near the bars.
+The drafted holder is a wire-EDM aluminium body with printed end plates; it
 passes 167 fit, web and clamp checks (section 12).
 
 A thermostat makes gradient heating a fixed budget instead of a drift (section 13).  Film heaters
@@ -349,10 +350,15 @@ spacer between the halves stays in compression and needs no end stop.
   corner meets the pocket wall: up to 6.7 degrees in rev 3's 0.35 mm-oversize pockets, where
   1 degree already costs 1,270 ppm.  Options:
   * 74-95 N of clamping per bar at a safety factor of 2 (three M5 clamps, 25-32 N each, in the
-    rev-4 design: section 12).  The clamps must be compliant, such as spring plungers or a set screw
-    on an elastomer pad; section 11 shows why;
+    rev-4 design: section 12).  The clamps must be compliant (section 11 shows why): a brass set
+    screw on a polyurethane pad.  This is the one chosen;
   * a close-fitting machined pocket plus adhesive (low-viscosity epoxy, wicked in after shimming),
-    as Halbach arrays are usually built.
+    as Halbach arrays are usually built.  Rejected: a seated bar touches its datum faces and leaves
+    0.3 mm on the others over 51 mm, which epoxy will not reliably fill, and a rigid full-length
+    bond shears 1.2 % per kelvin (section 11).
+  * Spring plungers were rejected too.  Their springs (cold-drawn stainless) and hardened ball tips
+    are magnetic: twelve matched springs only lower f0, but one odd one adds 20-450 ppm, depending
+    on how magnetic it is.
 * **The slot-side wall under the +-x bars.**  It carries 45 N over a 7.05 mm span: 3.9 MPa in a
   0.90 mm wall, clamped at both ends.
   * In PA12 (E about 1.7 GPa) the wall deflects about 8 um before it creeps, which is the same
@@ -361,7 +367,8 @@ spacer between the halves stays in compression and needs no end stop.
 
   This and the torque are the strongest arguments for a machined aluminium holder, slit as in
   section 6.  The 1.5 mm walls between pockets see 20.9 N: 0.6 MPa.
-* **Set screws** in aluminium can be 316 stainless (non-magnetic) or brass.  In PA12 a tapped M3
+* **Set screws** in aluminium are brass.  316 stainless is non-magnetic only when annealed;
+  cold-headed screws can be weakly magnetic, and nothing magnetic goes near the bars.  In PA12 a tapped M3
   would carry the 46 N loads poorly; with self-seating it only needs to hold the transients.
   A rigid screw's preload also changes about 10 N per kelvin (section 11), so no position or
   clamp may depend on one.
@@ -418,7 +425,8 @@ python magnet_holder/render_holder_rev4.py
    (magnetisation angle).  Use the best-matched eight, with equal bars opposite each other.
 3. **Holder (rev 4): drafted, section 12.**  Still open:
    * a quote for the wire-EDM body;
-   * the clamps (non-magnetic heavy spring plungers, or set screws on elastomer pads);
+   * the clamps' pads: buy the 95A polyurethane sheet, and measure one pad's force against
+     compression before setting the twelve (section 12, The clamps);
    * shims for the diagonal pair radius;
    * the assembly jig;
    * the base plate's inserts for the feet (`magnet_holder/geometry_rev4.py foot_holes()`; `base/`
@@ -512,6 +520,8 @@ Two conclusions:
   on NdFeB is stiff, about 50 N/um (an ESTIMATE), so it loses about **10 N of preload per kelvin**.
   A 32 N clamp is gone after about 3 K.
   * A spring plunger giving 40 N over 1 mm of stroke changes by 0.008 N/K.
+  * The chosen polyurethane pad, about 0.25 N/um (an ESTIMATE), changes by about 0.05 N/K: 1.0 N
+    over 20 K.
   * Hence the rev-4 rules: every position is set by the field pushing a bar onto its datum
     faces, and every clamp that matters (the diagonal bars') is compliant.
 * **A rigid bond along the bar fails.**  A 50 um epoxy line the full length of the bar shears
@@ -575,6 +585,22 @@ gives them the longest lever about the corner the bar would pivot on.
 `check_fit_rev4.py` takes the full-ring force and every stage of filling from the force model,
 with a safety factor of 2 on the torque.  The clamps need **74-95 N per bar, 25-32 N per clamp**.
 In line with the pivot corner they could not hold at all, which the check confirms it detects.
+
+**The hardware: an M5 x 6 brass set screw, flat point, on a polyurethane pad.**  Nothing in the
+clamp is magnetic.
+
+* **The pad:** a 1/8" (3.2 mm) disc punched from 1/16" (1.6 mm) 95A polyurethane sheet (McMaster-Carr
+  stocks it), between the screw and the bar.
+  * Its stiffness is about 0.25 N/um (an ESTIMATE, from a modulus of about 50 MPa).  It loses
+    about 0.05 N of preload per kelvin, where a bare screw loses 10.
+  * 30 N squeezes it about 0.12 mm, or about 55 degrees of turn on the 0.8 mm pitch after first
+    contact.  The modulus is known only to about +-50 %, so measure one pad's force against
+    compression and set the twelve by angle.  The 25-32 N already has a safety factor of 2.
+  * It creeps a little, so re-snug the clamps after a day.
+* **The fit:** the hole is 9.82 mm from the bar face to the x face.  The sheet's thickness is
+  +-0.4 mm (+-0.015"), so the screw is 6 mm long: it stops at least 2 mm below the surface, and
+  the heater film lies flat over it.
+* **Why not epoxy or spring plungers:** section 7.
 
 ### Walls and webs (as checked)
 

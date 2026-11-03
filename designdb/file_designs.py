@@ -31,6 +31,7 @@ FILED = "designdb/file_designs.py, 2026-11-01"
 FILED_R2 = "designdb/file_designs.py, 2026-11-02"
 FILED_R3 = "designdb/file_designs.py, 2026-11-02, the AFE v2 drawn"
 FILED_R4 = "designdb/file_designs.py, 2026-11-03, the AFE v2 laid out"
+FILED_R5 = "designdb/file_designs.py, 2026-11-03, the holder's clamps chosen"
 
 
 def tracked(*paths, exclude=()) -> list[str]:
@@ -198,14 +199,18 @@ def nmr_v2() -> None:
                                                               "magnet_octet_forces.json", "magnet_long_rods_maps.json",
                                                               "magnet_long_rods_maps.png")],
                         "the recommended ring is magnet_octet_axial.json by_f0['16.5']"),
-        # (the 2026-11-01 "doc" stays filed, unbound: the write-up has changed since)
-        "doc_r2": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md"],
-                       "the design write-up, with the thermostat's hardware as adopted for the AFE v2", filed=FILED_R2),
+        # (the 2026-11-01 "doc" and "doc_r2" stay filed, unbound: the write-up has changed since)
+        "doc_r3": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md"],
+                       "the design write-up, with the thermostat's hardware as adopted for the AFE v2 and the "
+                       "diagonal clamps chosen: brass set screws on polyurethane pads", filed=FILED_R5),
     }, note="r_ax 13.099 mm, r_dg 13.408 mm: B0 387.5 mT, f0 16.501 MHz, 1,657 ppm over the water.")
     file_cell(L, "magnet_holder", {
-        "source": view("source", [f"{mh}/{f}" for f in ("geometry_rev4.py", "build_holder_rev4.py", "check_fit_rev4.py",
-                                                         "render_holder_rev4.py", "geometry.py")],
-                       "geometry_rev4.py holds every dimension; build_holder_rev4.py (build123d) writes the three parts"),
+        # (the 2026-11-01 "source" stays filed, unbound: its comments named spring plungers for the clamps;
+        # the dimensions, the CAD and the checks are unchanged)
+        "source_r2": view("source", [f"{mh}/{f}" for f in ("geometry_rev4.py", "build_holder_rev4.py", "check_fit_rev4.py",
+                                                            "render_holder_rev4.py", "geometry.py")],
+                          "geometry_rev4.py holds every dimension; build_holder_rev4.py (build123d) writes the three "
+                          "parts; the clamps are brass set screws on polyurethane pads", filed=FILED_R5),
         "cad": view("cad", [f"{mh}/out/rev4_{p}.{e}" for p in ("body", "plate_far", "plate_near") for e in ("step", "stl")],
                     "the wire-EDM aluminium body and the two printed PA12 end plates"),
         "drawing": view("drawing", ["results/magnet_holder_rev4_views.png"], "views and sections"),
@@ -215,8 +220,10 @@ def nmr_v2() -> None:
     },
         note="Its pocket radii are asserted equal to the field model's; its NTC hole to the thermostat model's best site.")
     file_cell(L, "thermostat", {
-        "model": view("model", [f"{mh}/model_octet_thermal.py", f"{mh}/model_octet_thermostat.py", f"{mh}/geometry_rev4.py"],
-                      "thermal expansion, heat from the slot, the thermostat's cooling, heaters, sensor site and loop"),
+        # (the 2026-11-01 "model" stays filed, unbound: geometry_rev4.py's comments have changed since)
+        "model_r2": view("model", [f"{mh}/model_octet_thermal.py", f"{mh}/model_octet_thermostat.py", f"{mh}/geometry_rev4.py"],
+                         "thermal expansion, heat from the slot, the thermostat's cooling, heaters, sensor site and loop",
+                         filed=FILED_R5),
         "results": view("results", ["results/magnet_octet_thermal.json", "results/magnet_octet_thermostat.json",
                                     "results/magnet_octet_thermostat.png"], "section 13 of the magnet doc"),
     }, note="Modelled, not built: two film heaters on the x faces, a fan, an NTC in the body, PI or MPC in the host.")
@@ -226,19 +233,18 @@ def nmr_v2() -> None:
                "results/gradient_traces.png", "results/gradient_plus_slot.png"]
     file_cell(L, "gradient_stack", {
         # the r2 views add the windings as board elements and the laid-out boards' field; the 2026-11-01
-        # views stay filed (their "doc" is left out here: Gradient_Set_3D.md has changed since), and so
-        # does "doc_r2" (left out: section 8's drivers have changed since)
-        "model_r2": view("model", model + ["gradients/stack_copper.py", "gradients/check_layout_field.py"],
-                         "as model, plus the windings cut into board elements with Gz's links drawn half by half "
+        # views stay filed (their "doc" and "model" are left out here: Gradient_Set_3D.md and
+        # geometry_rev4.py have changed since), and so do "doc_r2" (left out: section 8's drivers have
+        # changed since) and "model_r2" (left out: geometry_rev4.py's comments have changed since)
+        "model_r3": view("model", model + ["gradients/stack_copper.py", "gradients/check_layout_field.py"],
+                         "as model_r2: the windings cut into board elements with Gz's links drawn half by half "
                          "(stack_copper.py) and Biot-Savart over the laid-out boards' leads and links "
-                         "(check_layout_field.py)", filed=FILED_R2),
+                         "(check_layout_field.py); geometry_rev4.py as the holder now has it", filed=FILED_R5),
         "results_r2": view("results", results + ["results/gradient_copper.json", "results/gradient_layout_field.json"],
                            "as results, plus the elements, pins and links the boards were cut from, and the field with "
                            "every lead and link: Gz 124.8 mT/m/A 4.61 %, Gx 325.6 4.20 %, Gy 251.5 4.42 %", filed=FILED_R2),
         "doc_r3": view("doc", ["docs/Gradient_Set_3D.md"], "the gradient set's write-up, with the laid-out boards "
                        "and the drivers as voltage sources (section 8)", filed=FILED_R2),
-        "model": view("model", model, "target-field solver, the study, the stack's allocations and eddy currents, the "
-                      "traces and their DRC", bound=False),
         "results": view("results", results, "allocation T4 cut into traces: Gz 131, Gx 325, Gy 248 mT/m/A, each within "
                         "5 %, 0 DRC errors", bound=False),
     }, note="Board 1 (4 layers, with the RF coil) carries Gz; boards 2x and 2y (2 layers each) Gx and Gy.  Laid out as "
@@ -304,11 +310,13 @@ def nmr_v2() -> None:
                 "because v2's W2 is the gradient drivers' PWM carrier (docs/AFE_v2_Controller.md section 9).",
              r="_r2", filed=FILED_R2, extra_tests=("prep_v2",))
     file_cell(L, "nmr_system", {
-        # (the 2026-11-01 "doc", "doc_r2", "doc_r3" and "doc_r4" stay filed: AFE_v2_Controller.md has changed since)
-        "doc_r5": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md",
+        # (the 2026-11-01 "doc", "doc_r2", "doc_r3", "doc_r4" and "doc_r5" stay filed: the write-ups have
+        # changed since)
+        "doc_r6": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md",
                                "docs/AFE_v2_Controller.md"],
                        "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, "
-                       "and its board as laid out and routed (section 13)", filed=FILED_R4),
+                       "and its board as laid out and routed (section 13); the holder's diagonal clamps chosen",
+                       filed=FILED_R5),
     }, bom=[f"{L}/{c}" for c in ("halbach_magnet", "magnet_holder", "thermostat", "gradient_stack", "probe_main",
                                   "probe_aux", "grad_x", "grad_y", "afe", "firmware")],
         pending=[

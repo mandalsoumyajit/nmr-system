@@ -16,7 +16,7 @@ contour set plus drilled-and-tapped holes):
 * a 0.3 mm slit along y = 0 from the slot through the +x pocket to the outside;
 * set-screw holes into the +-x pockets (M3; M2.5 either side of the slit; the +-y bars, pushed
   onto their outer seats by the field, have none) and M5 clamp holes into the diagonal pockets
-  (for spring plungers: see geometry_rev4.py);
+  (for brass set screws on polyurethane pads: see geometry_rev4.py);
 * four M2 tapped holes in each end face for the end plates;
 * the thermostat's NTC hole: 3 mm, 10 mm deep from the near end face, below the -y pocket.  The
   heater films stick on the x faces and need no feature.

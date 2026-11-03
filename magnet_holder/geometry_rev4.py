@@ -29,8 +29,9 @@ How each bar is held (docs/Magnet_Rev4_Eight_Bar_Halbach.md section 7, results/m
   206 N mm twist is more than that seat resists (135 N mm), so clamps push each one onto its x
   datum near the end of its outer-x face nearest the x axis, where they have the longest lever
   against the corner the bar would pivot on (check_fit_rev4.py checks the sense for each bar).
-  The clamps must be COMPLIANT (spring plungers, or a set screw on an elastomer pad): a rigid
-  set screw in aluminium loses its preload over a few kelvin (model_octet_thermal.py).
+  The clamps must be COMPLIANT (an M5 x 6 brass set screw on a 1/16" 95A polyurethane pad;
+  spring plungers have magnetic springs and balls): a rigid set screw in aluminium loses its
+  preload over a few kelvin (model_octet_thermal.py).
 * Pockets, slot and slit go through the whole body (wire EDM: through features, sharp corners,
   a few um on position); two printed PA12 end plates retain the bars along z with 0.1 mm of
   axial room each (enough for +-40 K of aluminium-against-NdFeB expansion).

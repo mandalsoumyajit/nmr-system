@@ -89,11 +89,11 @@ layers: DRC 0 errors, 0 unconnected, parity 0 (2026-11-03).
 
 | Cell | What | Views |
 |---|---|---|
-| `nmr_system` | the top, and what v2 does not have yet (`pending`); its write-ups include the AFE v2: controller, drivers, RF, layout | doc_r5 |
-| `halbach_magnet` | the eight-bar ring and its models | model, results, doc_r2 |
-| `magnet_holder` | the wire-EDM aluminium body and PA12 end plates (167 checks pass) | source, cad, drawing, checks |
-| `thermostat` | heaters, fan, NTC and loop, modelled | model, results |
-| `gradient_stack` | Gz, Gx, Gy on three boards: traces, board elements and links, the laid-out field (Gz 4.61, Gx 4.20, Gy 4.42 %) | model_r2, results_r2, doc_r3 |
+| `nmr_system` | the top, and what v2 does not have yet (`pending`); its write-ups include the AFE v2: controller, drivers, RF, layout | doc_r6 |
+| `halbach_magnet` | the eight-bar ring and its models | model, results, doc_r3 |
+| `magnet_holder` | the wire-EDM aluminium body and PA12 end plates (167 checks pass); brass set screws on polyurethane pads clamp the diagonal bars | source_r2, cad, drawing, checks |
+| `thermostat` | heaters, fan, NTC and loop, modelled | model_r2, results |
+| `gradient_stack` | Gz, Gx, Gy on three boards: traces, board elements and links, the laid-out field (Gz 4.61, Gx 4.20, Gy 4.42 %) | model_r3, results_r2, doc_r3 |
 | `probe_main` | board 1 below the coil: the coil and match at 16.50 MHz, duplexer, bottom Gz, chokes, the AFE interface on its rear edge | kicad, checks, drawing |
 | `probe_aux` | board 1 above the coil: the top Gz, the stacking headers | kicad, checks, drawing |
 | `grad_x`, `grad_y` | boards 2x and 2y: the Gx and Gy windings | kicad, checks, drawing |
@@ -111,7 +111,10 @@ files behind their work files are all v1's, on purpose: `nmr_ad3/prep.py` (v1's 
 bench-tested) and, since 2026-11-03, `pcbgen` and the three boards' files (kept as fabricated).  Drawing the AFE v2's drivers and RF then re-filed `board_generator` (`source_r3`),
 `kicad_libraries` (`library_r3`) and `nmr_system` (`doc_r4`) and added the `afe` cell.  Laying the
 AFE v2 out (2026-11-03) re-filed `afe` (`kicad_r2`, `checks_r2`, `drawing_r2`), `board_generator`
-(`source_r4`, which now carries `pcbgen`) and `nmr_system` (`doc_r5`).
+(`source_r4`, which now carries `pcbgen`) and `nmr_system` (`doc_r5`).  Choosing the holder's
+diagonal clamps (brass set screws on polyurethane pads, 2026-11-03) re-filed `halbach_magnet`
+(`doc_r3`), `magnet_holder` (`source_r2`), `thermostat` (`model_r2`), `gradient_stack` (`model_r3`)
+and `nmr_system` (`doc_r6`): the write-up and `geometry_rev4.py`'s comments changed, not the CAD.
 
 Pending in `nmr_v2/nmr_system`: the probe boards' fabrication and assembly packages; the AFE v2's
 packages (its board is laid out and routed; the CONFIRM values, the six-layer cost and the
