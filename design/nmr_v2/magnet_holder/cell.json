@@ -4,7 +4,7 @@
   "cad": "cad",
   "checks": "checks",
   "drawing": "drawing",
-  "source": "source"
+  "source": "source_r2"
  },
  "cell": "magnet_holder",
  "library": "nmr_v2",
@@ -135,6 +135,50 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-01",
     "note": "geometry_rev4.py holds every dimension; build_holder_rev4.py (build123d) writes the three parts"
+   },
+   "type": "source"
+  },
+  "source_r2": {
+   "files": [
+    {
+     "bytes": 17200,
+     "commit": "49d0b45 2026-11-03",
+     "md5": "7572f2f1de6b0951cc93972b76888f96",
+     "origin": "magnet_holder/geometry_rev4.py",
+     "path": "nmr_v2/magnet_holder/source_r2/magnet_holder/geometry_rev4.py"
+    },
+    {
+     "bytes": 9592,
+     "commit": "49d0b45 2026-11-03",
+     "md5": "b6c9212875887607ad9291fdbcce386a",
+     "origin": "magnet_holder/build_holder_rev4.py",
+     "path": "nmr_v2/magnet_holder/source_r2/magnet_holder/build_holder_rev4.py"
+    },
+    {
+     "bytes": 17019,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "b4d429f8301205d04d659eb424a862ed",
+     "origin": "magnet_holder/check_fit_rev4.py",
+     "path": "nmr_v2/magnet_holder/source_r2/magnet_holder/check_fit_rev4.py"
+    },
+    {
+     "bytes": 8471,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "da093209e0971760fe9274f877de8e12",
+     "origin": "magnet_holder/render_holder_rev4.py",
+     "path": "nmr_v2/magnet_holder/source_r2/magnet_holder/render_holder_rev4.py"
+    },
+    {
+     "bytes": 10033,
+     "commit": "ea7b34a 2026-10-21",
+     "md5": "f8999bb827ba61d770fa055a2a22a621",
+     "origin": "magnet_holder/geometry.py",
+     "path": "nmr_v2/magnet_holder/source_r2/magnet_holder/geometry.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-03, the holder's clamps chosen",
+    "note": "geometry_rev4.py holds every dimension; build_holder_rev4.py (build123d) writes the three parts; the clamps are brass set screws on polyurethane pads"
    },
    "type": "source"
   }

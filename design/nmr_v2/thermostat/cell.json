@@ -1,7 +1,7 @@
 {
  "bom": [],
  "bound": {
-  "model": "model",
+  "model": "model_r2",
   "results": "results"
  },
  "cell": "thermostat",
@@ -35,6 +35,36 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "thermal expansion, heat from the slot, the thermostat's cooling, heaters, sensor site and loop"
+   },
+   "type": "model"
+  },
+  "model_r2": {
+   "files": [
+    {
+     "bytes": 15476,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "29dbaa6a4e4ef018d3fb666a9f8900ec",
+     "origin": "magnet_holder/model_octet_thermal.py",
+     "path": "nmr_v2/thermostat/model_r2/magnet_holder/model_octet_thermal.py"
+    },
+    {
+     "bytes": 37030,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "327f637bc256fc7ad7433db104572503",
+     "origin": "magnet_holder/model_octet_thermostat.py",
+     "path": "nmr_v2/thermostat/model_r2/magnet_holder/model_octet_thermostat.py"
+    },
+    {
+     "bytes": 17200,
+     "commit": "49d0b45 2026-11-03",
+     "md5": "7572f2f1de6b0951cc93972b76888f96",
+     "origin": "magnet_holder/geometry_rev4.py",
+     "path": "nmr_v2/thermostat/model_r2/magnet_holder/geometry_rev4.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-03, the holder's clamps chosen",
     "note": "thermal expansion, heat from the slot, the thermostat's cooling, heaters, sensor site and loop"
    },
    "type": "model"

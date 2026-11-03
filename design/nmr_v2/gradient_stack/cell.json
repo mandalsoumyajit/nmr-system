@@ -2,7 +2,7 @@
  "bom": [],
  "bound": {
   "doc": "doc_r3",
-  "model": "model_r2",
+  "model": "model_r3",
   "results": "results_r2"
  },
  "cell": "gradient_stack",
@@ -171,6 +171,71 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-02",
     "note": "as model, plus the windings cut into board elements with Gz's links drawn half by half (stack_copper.py) and Biot-Savart over the laid-out boards' leads and links (check_layout_field.py)"
+   },
+   "type": "model"
+  },
+  "model_r3": {
+   "files": [
+    {
+     "bytes": 13231,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "421e6905a2b926cddfdffefa6ee13c24",
+     "origin": "gradients/targetfield.py",
+     "path": "nmr_v2/gradient_stack/model_r3/gradients/targetfield.py"
+    },
+    {
+     "bytes": 11482,
+     "commit": "2c5af43 2026-11-01",
+     "md5": "c81fdea330ff916157d61958084f97db",
+     "origin": "gradients/model_gradient_study.py",
+     "path": "nmr_v2/gradient_stack/model_r3/gradients/model_gradient_study.py"
+    },
+    {
+     "bytes": 13760,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "17ade2470dcb5814f4d41532e240c338",
+     "origin": "gradients/model_gradient_stack.py",
+     "path": "nmr_v2/gradient_stack/model_r3/gradients/model_gradient_stack.py"
+    },
+    {
+     "bytes": 36815,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "67254e93fa13770fb79741b9dc008544",
+     "origin": "gradients/cut_stack_traces.py",
+     "path": "nmr_v2/gradient_stack/model_r3/gradients/cut_stack_traces.py"
+    },
+    {
+     "bytes": 8657,
+     "commit": "6568cdc 2026-11-01",
+     "md5": "91137980469dbe1b48910439a9cf4975",
+     "origin": "gradients/draw_plus_slot.py",
+     "path": "nmr_v2/gradient_stack/model_r3/gradients/draw_plus_slot.py"
+    },
+    {
+     "bytes": 17200,
+     "commit": "49d0b45 2026-11-03",
+     "md5": "7572f2f1de6b0951cc93972b76888f96",
+     "origin": "magnet_holder/geometry_rev4.py",
+     "path": "nmr_v2/gradient_stack/model_r3/magnet_holder/geometry_rev4.py"
+    },
+    {
+     "bytes": 34542,
+     "commit": "1276776 2026-11-01",
+     "md5": "ce28a5a55e0a176182d156a4683d078e",
+     "origin": "gradients/stack_copper.py",
+     "path": "nmr_v2/gradient_stack/model_r3/gradients/stack_copper.py"
+    },
+    {
+     "bytes": 8379,
+     "commit": "1276776 2026-11-01",
+     "md5": "b09fe2ec9476c215e486f0443e3bde19",
+     "origin": "gradients/check_layout_field.py",
+     "path": "nmr_v2/gradient_stack/model_r3/gradients/check_layout_field.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-03, the holder's clamps chosen",
+    "note": "as model_r2: the windings cut into board elements with Gz's links drawn half by half (stack_copper.py) and Biot-Savart over the laid-out boards' leads and links (check_layout_field.py); geometry_rev4.py as the holder now has it"
    },
    "type": "model"
   },
