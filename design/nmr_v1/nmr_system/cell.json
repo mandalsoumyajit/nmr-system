@@ -9,7 +9,7 @@
   "nmr_v1/firmware"
  ],
  "bound": {
-  "doc": "doc",
+  "doc": "doc_r2",
   "procurement": "procurement"
  },
  "cell": "nmr_system",
@@ -37,6 +37,29 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-01",
     "note": "why the system is built this way"
+   },
+   "type": "doc"
+  },
+  "doc_r2": {
+   "files": [
+    {
+     "bytes": 11803,
+     "commit": "41f68f4 2026-10-19",
+     "md5": "e30f16697e3c1b1edd2d04c3b5f0b265",
+     "origin": "docs/AD3_NMR_Feasibility_Analysis.md",
+     "path": "nmr_v1/nmr_system/doc_r2/docs/AD3_NMR_Feasibility_Analysis.md"
+    },
+    {
+     "bytes": 225760,
+     "commit": "6c37f9c 2026-11-07",
+     "md5": "701059f72df84bbe2a8bcc2f205c45d7",
+     "origin": "docs/Minimal_RF_Frontend_Analysis.md",
+     "path": "nmr_v1/nmr_system/doc_r2/docs/Minimal_RF_Frontend_Analysis.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-11-07, the v1 AFE re-spun as rev 4",
+    "note": "why the system is built this way; the AFE's rev 4 in section 12.8"
    },
    "type": "doc"
   },
