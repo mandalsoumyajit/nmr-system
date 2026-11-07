@@ -357,8 +357,25 @@
   "catalog": "100nF 50V X7R 10% 0805"
  },
  {
+  "ref": "C_LDO5_IN",
+  "value": "10uF_X7R",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Top",
+  "x": 161.0,
+  "y": 127.6,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "10uF 25V X7R 10% 0805"
+ },
+ {
   "ref": "C_LDO_IN",
-  "value": "4.7uF_25V_LDO_In",
+  "value": "10uF_X7R",
   "lib_id": "Capacitor_SMD:C_0805_2012Metric",
   "side": "Top",
   "x": 194.0,
@@ -371,7 +388,7 @@
   "name": "C_0805_2012Metric",
   "smd": true,
   "listed": true,
-  "catalog": "4.7uF 25V X7R 10% 0805"
+  "catalog": "10uF 25V X7R 10% 0805"
  },
  {
   "ref": "C_LDO_OUT",

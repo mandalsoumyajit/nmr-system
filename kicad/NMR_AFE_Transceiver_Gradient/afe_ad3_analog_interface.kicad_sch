@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "Sheet 7: AD3 Analog Interface, Matched 50 Ohm (W1 In, CH1 Out)")
-		(date "2026-10-19")
-		(rev "3.0")
+		(date "2026-11-07")
+		(rev "4.0")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
 		(comment 1 "W1 -> 49.9R -> THS3092 x2.5 (+-5 V) -> T_TX_ISO; T_RX_ISO -> AD8045 x2 -> 49.9R -> CH1")
 		(comment 2 "BNC adapter W1 jumper at 50R; 50R feed-through at the AD3's CH1 BNC")

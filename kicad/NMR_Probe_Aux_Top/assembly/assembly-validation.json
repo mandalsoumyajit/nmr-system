@@ -1,6 +1,6 @@
 {
  "board": "NMR_Probe_Aux_Top",
- "board_sha256": "05268d35152ae94cbdb34de205ef895bc7f1dbf4b74ef98a63bb0dcbfccc82c3",
+ "board_sha256": "5ce6b99108c4aae590de83ccf4bcd80e4bb18a89d449d0b8bfb0a0f6105d0dc7",
  "vendor": "JLCPCB",
  "smt_sides": "none",
  "counts": {

@@ -1,12 +1,12 @@
 {
  "board": "NMR_AFE_Transceiver_Gradient",
- "board_sha256": "3e7e4647037f420981699418fdb93eb608a467df191fb8ffde471a094b382b57",
+ "board_sha256": "e45f06de6ef77f6ee5a306c9fe9b777c7d1d9435b195e93c397b11d038b78fe6",
  "vendor": "JLCPCB",
  "smt_sides": "Both",
  "counts": {
-  "smt_top": 121,
+  "smt_top": 122,
   "smt_bottom": 6,
-  "smt_total": 127,
+  "smt_total": 128,
   "bom_groups": 53,
   "hand_solder": 13,
   "not_listed": 4,
@@ -33,7 +33,7 @@
    "cpl": "NMR_AFE_Transceiver_Gradient_CPL-JLCPCB-top.csv",
    "zip": "NMR_AFE_Transceiver_Gradient_JLCPCB_Assembly-top.zip",
    "bom_rows": 53,
-   "parts": 121,
+   "parts": 122,
    "without_lcsc": [
     "L_BIAS",
     "T_TX_ISO"
@@ -52,7 +52,7 @@
    "cpl": "NMR_AFE_Transceiver_Gradient_CPL-JLCPCB-both.csv",
    "zip": "NMR_AFE_Transceiver_Gradient_JLCPCB_Assembly-both.zip",
    "bom_rows": 53,
-   "parts": 127,
+   "parts": 128,
    "without_lcsc": [
     "L_BIAS",
     "T_TX_ISO"
@@ -73,7 +73,7 @@
  "rotation": "KiCad's position-file rotation normalised to [0, 360); no vendor-library offsets applied.",
  "native_cross_check": {
   "native": true,
-  "compared": 127,
+  "compared": 128,
   "max_position_error_mm": 0.0
  },
  "build_checks": {
@@ -131,12 +131,12 @@
    "assumed": "25 V, X7R, 10%"
   },
   {
-   "refs": "C_BOOT_A,C_BOOT_B,C_LDO_IN,C_SET,C_TXD_BN,C_TXD_BP",
+   "refs": "C_BOOT_A,C_BOOT_B,C_SET,C_TXD_BN,C_TXD_BP",
    "comment": "4.7uF 25V X7R 10% 0805",
    "assumed": "25 V and 10% where not stated"
   },
   {
-   "refs": "C_GDEC1,C_GDEC2,C_LDO_OUT,C_TX_BN,C_TX_BP",
+   "refs": "C_GDEC1,C_GDEC2,C_LDO5_IN,C_LDO_IN,C_LDO_OUT,C_TX_BN,C_TX_BP",
    "comment": "10uF 25V X7R 10% 0805",
    "assumed": "25 V and 10% where not stated"
   },
@@ -218,11 +218,11 @@
  ],
  "notes": [
   {
-   "refs": "C_BOOT_A,C_BOOT_B,C_LDO_IN,C_SET,C_TXD_BN,C_TXD_BP",
+   "refs": "C_BOOT_A,C_BOOT_B,C_SET,C_TXD_BN,C_TXD_BP",
    "note": "0805 X7R loses much of its capacitance at DC bias: check the parts on the +-15 V and +12 V rails"
   },
   {
-   "refs": "C_GDEC1,C_GDEC2,C_LDO_OUT,C_TX_BN,C_TX_BP",
+   "refs": "C_GDEC1,C_GDEC2,C_LDO5_IN,C_LDO_IN,C_LDO_OUT,C_TX_BN,C_TX_BP",
    "note": "C_GDEC1/C_GDEC2 are valued 10uF_25V_X7R_1210 but placed on 0805 footprints; 10 uF 25 V X7R in 0805 is scarce and derates heavily at 12 V. Decide between X5R 0805 and a 1210 footprint before ordering"
   },
   {

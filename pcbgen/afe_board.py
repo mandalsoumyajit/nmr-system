@@ -193,6 +193,9 @@ def place(L) -> None:
     L.place("C_RX_T2", 55.0, 47.0, 0, center=True)
     # +5 V LT3042 for the isolator's AFE side and the probe's logic
     L.place("U_LDO_5V", 60.0, 33.0, 270, center=True)
+    # its own input capacitor (rev 4) just above its IN pins (1, 2 on the top row at x 60.5-61),
+    # clear of the dog-bone escape vias; both pads drop to the In2 +12 V and the GND pour beside it
+    L.place("C_LDO5_IN", 61.0, 27.6, 0, center=True)
     L.place("R_SET_5V", 55.5, 33.0, 90, center=True)
     L.place("C_SET_5V", 55.5, 37.5, 90, center=True)
     L.place("C_5V_OUT", 64.5, 33.0, 90, center=True)
@@ -205,7 +208,8 @@ def place(L) -> None:
     # the bridge logic's inverters west of U_LOGIC (inputs from the header side and the comparator),
     # its OR gates between U_LOGIC and the bridge (their outputs drive LSIN_A / LSIN_B), each with its
     # decoupling capacitor on the back underneath; the OR gates are turned so their VCC pin faces
-    # west, because east of x = 60.4 In2 is the +12V_GRAD island and a +5V_AD3 via there would dangle
+    # west, because east of x = 60.4 In2 is the +12V_GRAD island and a supply via there would dangle.
+    # All three gates and their decouplers are on +3V3_AD3 (rev 4), an In2 island under them.
     L.place("U_INV", 42.0, 73.1, 0, center=True)
     L.place("C_INV_DEC", 42.0, 73.1, 90, bottom=True, center=True)
     L.place("U_OR", 59.2, 69.0, 180, center=True)
@@ -312,14 +316,19 @@ def finish(L, pcb_path):
           (59.4, 34.6), (67.0, 34.6), (67.0, 51.6), (126.6, 51.6), (126.6, AFE[2][1]), (AFE[0][0], AFE[2][1])]
     # AD3 domain: GND on F.Cu, B.Cu and In1; In2 is +5 V_AD3 with a +3V3 island (the
     # isolator side 1) and the +12 V gradient battery under the bridge
-    # (from the isolator's AD3 side west to its decoupler, and down to the LDO under the socket rows)
-    p3v3 = [(38.4, 17.0), (XM - MOAT / 2 - 0.4, 17.0), (XM - MOAT / 2 - 0.4, 40.0), (19.0, 40.0), (19.0, 31.0),
-            (38.4, 31.0)]
+    # (from the isolator's AD3 side west to its decoupler, and down to the LDO under the socket rows;
+    # rev 4: on down a 3 mm strip beside the moat to an island under the bridge logic, x 40.6-60,
+    # y 58.4-75.4, which stops above the current-sense amplifier and the comparator, still +5 V)
+    xa = XM - MOAT / 2 - 0.4            # 44.6, the AD3 domain's edge at the vertical moat
+    ya = YM + MOAT / 2 + 0.4            # 58.4, its edge at the horizontal moat
+    p3v3 = [(38.4, 17.0), (xa, 17.0), (xa, ya), (60.0, ya), (60.0, 75.4), (40.6, 75.4), (40.6, ya),
+            (41.6, ya), (41.6, 40.0), (19.0, 40.0), (19.0, 31.0), (38.4, 31.0)]
     pg = [(60.4, YM + MOAT / 2 + 0.4), (W - 0.6, YM + MOAT / 2 + 0.4), (W - 0.6, H - 0.6), (60.4, H - 0.6)]
     # where In2 really is +5 V_AD3 for a via: the AD3 domain less the +12V_GRAD island (pg), which
-    # has the higher priority (a +5 V via east of x = 60.4 below the moat would land in +12V_GRAD)
-    p5ad3 = [(0.6, 0.6), (XM - MOAT / 2 - 0.4, 0.6), (XM - MOAT / 2 - 0.4, YM + MOAT / 2 + 0.4),
-             (60.0, YM + MOAT / 2 + 0.4), (60.0, H - 0.6), (0.6, H - 0.6)]
+    # has the higher priority (a +5 V via east of x = 60.4 below the moat would land in +12V_GRAD),
+    # and less the rev-4 strip and logic island of +3V3 (with 0.6 mm to spare)
+    p5ad3 = [(0.6, 0.6), (xa, 0.6), (xa, 39.4), (40.0, 39.4), (40.0, 76.0), (60.0, 76.0),
+             (60.0, H - 0.6), (0.6, H - 0.6)]
     L.zone("F.Cu", "GND_AFE", AFE, priority=1, thermal=False)
     L.zone("In1.Cu", "GND_AFE", AFE, priority=1)
     L.zone("B.Cu", "-12V_AFE", AFE, priority=1, thermal=False)
@@ -341,9 +350,11 @@ def finish(L, pcb_path):
     L.fanout("+10V_LT3042", only={"U_BPF1", "U_BPF2"}, region=p10)
     L.fanout("GND_AFE", only={"C_LDO_IN"})
     # the bridge logic sits among its own signals: its supply vias go in before the routing does
-    logic = {"U_LOGIC", "U_INV", "U_OR", "C_INV_DEC", "C_OR_DEC", "U_CS", "C_CS_DEC", "U_CMP", "C_CMP_DEC"}
-    L.fanout("+5V_AD3", only=logic, region=p5ad3)
-    L.fanout("GND_AD3", only=logic)
+    gates = {"U_LOGIC", "U_INV", "U_OR", "C_INV_DEC", "C_OR_DEC", "C_LOG_DEC"}
+    analog = {"U_CS", "C_CS_DEC", "U_CMP", "C_CMP_DEC"}
+    L.fanout("+3V3_AD3", only=gates, region=p3v3)
+    L.fanout("+5V_AD3", only=analog, region=p5ad3)
+    L.fanout("GND_AD3", only=gates | analog)
     rf = [("W1_RF_P", "rf"), ("TX_PRI", "rf"), ("TXD_OUT", "rf"), ("TXD_INN", "rf"),
           ("CHD_INP", "rf"), ("CHD_INN", "rf"), ("CHD_GND", "rf"), ("CHD_OUT", "rf"), ("CHD_OUT_AC", "rf"), ("CH1_SMA", "rf"),
           ("TX_IN_P", "rf"), ("TX_IN_N", "rf"), ("TX_FB_P", "rf"), ("TX_FB_N", "rf"),
@@ -392,7 +403,7 @@ def finish(L, pcb_path):
 
 def labels(L) -> None:
     from .logo import label_block, nmr_badge
-    from .project import DATE, REV
+    from .project import AFE_DATE as DATE, AFE_REV as REV
     # board artwork in the free top-side area below the AD3 socket: the NMR badge and the
     # name / revision / date label (fixed geometry; the silk placer keeps clear of both)
     nmr_badge(L.board, *L.g(9.0, 68.5), r=6.2)

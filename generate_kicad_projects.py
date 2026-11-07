@@ -48,7 +48,8 @@ from pcbgen import gate  # noqa: E402
 from pcbgen import fab  # noqa: E402
 from pcbgen import fabrication  # noqa: E402
 from pcbgen import board as pcb_board  # noqa: E402
-from pcbgen.project import DATE, DESIGN_RULES, NETCLASS_PATTERNS, NETCLASSES, REV, write_dru, write_project  # noqa: E402
+from pcbgen.project import (AFE_DATE, AFE_REV, DATE, DESIGN_RULES, NETCLASS_PATTERNS, NETCLASSES, REV,  # noqa: E402
+                            write_dru, write_project)
 
 KICAD_ROOT = WORKDIR / "kicad"
 LIB_DIR = KICAD_ROOT / "libraries"
@@ -1860,6 +1861,18 @@ def build_project_2_probe_aux_top() -> dict:
 # PART 6: Project 3 — `NMR_AFE_Transceiver_Gradient` (6 A4 Sheets + Double-Sided 4L PCB)
 # ===========================================================================
 def build_project_3_afe_board() -> dict:
+    """The AFE board, under its own revision (AFE_REV, AFE_DATE): rev 4 moved the bridge logic to
+    +3V3_AD3 and gave the +5 V LT3042 its own input capacitor; the probe boards stay at REV."""
+    global SCH_REV, SCH_DATE
+    saved = (SCH_REV, SCH_DATE)
+    SCH_REV, SCH_DATE = AFE_REV, AFE_DATE
+    try:
+        return _build_project_3_afe_board()
+    finally:
+        SCH_REV, SCH_DATE = saved
+
+
+def _build_project_3_afe_board() -> dict:
     proj_name = "NMR_AFE_Transceiver_Gradient"
     proj_dir = KICAD_ROOT / proj_name
     proj_dir.mkdir(parents=True, exist_ok=True)
@@ -2029,7 +2042,10 @@ def build_project_3_afe_board() -> dict:
     s4.place("NMR:R", "R_QN1", "470k", G(39), G(52), {"1": "QN_GATE", "2": "-12V_AFE"})
     s4.place("NMR:R_V", "R_QN2", "470k", G(35), G(55), {"1": "QN_GATE", "2": "GND_AFE"})
     s4.labels("BAT_P12", "BAT_N12")
-    s4.place("NMR:C_V", "C_LDO_IN", "4.7uF_25V_LDO_In", G(28), G(16), {"1": "+12V_AFE", "2": "GND_AFE"})
+    # each LT3042 has its own input capacitor beside its IN pins (3042fa p.12: "requires a bypass
+    # capacitor at the IN pin"; p.16: stable with >= 4.7 uF there).  10 uF 25 V X7R 0805, since a
+    # 4.7 uF 0805 keeps under 2 uF at 12-14 V of bias (rev 4; rev 3 had one 4.7 uF, by U_LDO only)
+    s4.place("NMR:C_V", "C_LDO_IN", "10uF_X7R", G(28), G(16), {"1": "+12V_AFE", "2": "GND_AFE"})
     s4.place(
         "NMR:LT3042", "U_LDO", "LT3042EDD_+10V_RX", G(52), G(16),
         {
@@ -2048,6 +2064,7 @@ def build_project_3_afe_board() -> dict:
             "6": "+12V_AFE", "7": "LT3042_SET5", "8": "GND_AFE", "9": "+5V_AFE", "10": "+5V_AFE", "11": "GND_AFE",
         },
     )
+    s4.place("NMR:C_V", "C_LDO5_IN", "10uF_X7R", G(82), G(44), {"1": "+12V_AFE", "2": "GND_AFE"})
     s4.place("NMR:R_V", "R_SET_5V", "49.9k_0.1%", G(70), G(35), {"1": "LT3042_SET5", "2": "GND_AFE"})
     s4.place("NMR:C_V", "C_SET_5V", "1.0uF_X7R", G(82), G(35), {"1": "LT3042_SET5", "2": "GND_AFE"})
     # the LT3042 needs >= 4.7 uF at its output; a 4.7 uF X7R 0805 keeps about 3 uF at 5 V of bias
@@ -2182,31 +2199,36 @@ def build_project_3_afe_board() -> dict:
     # both low sides on (the idle clamp; it also precharges C_BOOT_A before a pulse).  No input state
     # commands both FETs of one half-bridge on.  The pull-downs make the unpowered or undriven AD3
     # state "all off".  (Rev 3 until 2026-10-19 had LSIN_A = LSIN_B = E.C, which cannot make a pulse.)
+    # The three gates run on +3V3_AD3 (rev 4): the AD3's DIO are 3.3 V LVCMOS, and at VCC = 5 V the
+    # LVC2G parts need VIH >= 0.7 VCC = 3.5 V (SCES195N / SCES201N 6.3) while the 74LVC08A is
+    # specified only to 3.6 V (Nexperia rev 11, table 5).  At 3.3 V, VIH is 2.0 V on all three, their
+    # inputs still take the comparator's 5 V (rated to 5.5 V at any VCC), and their ~3.2 V high
+    # clears the EPC2152's 2.4 V VIH (it is specified for 3.3 V or 5 V logic).
     s6.place(
         "NMR:74LVC08AD", "U_LOGIC", "74LVC08AD_GateCtrl", G(58), G(40),
         {
             "1": "AD3_GRAD_EN", "2": "CMP_OUT", "3": "HSIN_A",
             "4": "AD3_GRAD_EN", "5": "CMP_OUT_N", "6": "LSA_PWM",
             "7": "GND_AD3", "8": "LSA_CLAMP", "9": "AD3_GRAD_EN_N", "10": "AD3_IDLE_CLAMP",
-            "11": "HSIN_B", "12": "GND_AD3", "13": "GND_AD3", "14": "+5V_AD3",
+            "11": "HSIN_B", "12": "GND_AD3", "13": "GND_AD3", "14": "+3V3_AD3",
         },
     )
     s6.place(
         "NMR:74LVC2G04", "U_INV", "74LVC2G04_Inv", G(38), G(40),
-        {"1": "CMP_OUT", "6": "CMP_OUT_N", "3": "AD3_GRAD_EN", "4": "AD3_GRAD_EN_N", "2": "GND_AD3", "5": "+5V_AD3"},
+        {"1": "CMP_OUT", "6": "CMP_OUT_N", "3": "AD3_GRAD_EN", "4": "AD3_GRAD_EN_N", "2": "GND_AD3", "5": "+3V3_AD3"},
     )
     s6.place(
         "NMR:74LVC2G32", "U_OR", "74LVC2G32_Or", G(80), G(42),
         {"1": "LSA_PWM", "2": "LSA_CLAMP", "7": "LSIN_A", "5": "AD3_GRAD_EN", "6": "AD3_IDLE_CLAMP", "3": "LSIN_B",
-         "4": "GND_AD3", "8": "+5V_AD3"},
+         "4": "GND_AD3", "8": "+3V3_AD3"},
     )
-    s6.place("NMR:C_V", "C_INV_DEC", "100nF_INV_Dec", G(47), G(57), {"1": "+5V_AD3", "2": "GND_AD3"})
-    s6.place("NMR:C_V", "C_OR_DEC", "100nF_OR_Dec", G(61), G(57), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s6.place("NMR:C_V", "C_INV_DEC", "100nF_INV_Dec", G(47), G(57), {"1": "+3V3_AD3", "2": "GND_AD3"})
+    s6.place("NMR:C_V", "C_OR_DEC", "100nF_OR_Dec", G(61), G(57), {"1": "+3V3_AD3", "2": "GND_AD3"})
     s6.place("NMR:R_V", "R_PD_GEN", "10k_PullDown", G(34), G(57), {"1": "AD3_GRAD_EN", "2": "GND_AD3"})
     s6.place("NMR:R_V", "R_PD_CLAMP", "10k_PullDown", G(40), G(57), {"1": "AD3_IDLE_CLAMP", "2": "GND_AD3"})
     s6.place("NMR:C_V", "C_CS_DEC", "100nF_CS_Dec", G(68), G(57), {"1": "+5V_AD3", "2": "GND_AD3"})
     s6.place("NMR:C_V", "C_CMP_DEC", "100nF_CMP_Dec", G(75), G(57), {"1": "+5V_AD3", "2": "GND_AD3"})
-    s6.place("NMR:C_V", "C_LOG_DEC", "100nF_LOG_Dec", G(54), G(57), {"1": "+5V_AD3", "2": "GND_AD3"})
+    s6.place("NMR:C_V", "C_LOG_DEC", "100nF_LOG_Dec", G(54), G(57), {"1": "+3V3_AD3", "2": "GND_AD3"})
     s6.place("NMR:MountingHole_M3", "H1", "M3_Standoff_TL", G(104), G(44), {"1": "GND_AD3"})
     s6.place("NMR:MountingHole_M3", "H2", "M3_Standoff_TR", G(104), G(48), {"1": "GND_AFE"})   # in the AFE domain
     s6.place("NMR:MountingHole_M3", "H3", "M3_Standoff_BL", G(104), G(52), {"1": "GND_AD3"})

@@ -201,6 +201,10 @@ NETCLASS_PATTERNS = [{"netclass": cls, "pattern": pat} for cls, pats in _PATTERN
 # revision and date shared by the schematic title blocks and the board labels
 REV = "3.0"
 DATE = "2026-10-19"
+# the AFE board's own revision (its schematic title blocks and board label): rev 4 runs the bridge
+# logic on +3V3_AD3 and gives the +5 V LT3042 its own input capacitor; the probe boards stay rev 3
+AFE_REV = "4.0"
+AFE_DATE = "2026-11-07"
 
 DESIGN_RULES = {
     "min_clearance": 0.15, "min_copper_edge_clearance": 0.30, "min_hole_clearance": 0.20,
