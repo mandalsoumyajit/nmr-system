@@ -1205,13 +1205,13 @@ The tiles are printed in **SLA resin (JLC3DP 9600)**, and JLC3DP's review of the
 | Holder feet | 4 | M3 × 12: through the 5 mm foot, the full 5 mm insert and 2 mm into the clearance hole below it, 5 mm short of the plate's underside (foot and plate are 17 mm) | nylon kit |
 | Joint | 4 + 4 + 4 | M3 × 15, M3 washers, M3 nuts: two 5 mm walls, a washer and a nut are 13 mm, so 2 mm of thread stands past the nut (steel M3 × 16 here for a stiffer joint) | nylon kit |
 | AD3 push | 1 | M3 × 20, turned with a screwdriver from behind the post: it reaches 12 mm past the 8 mm post, so it covers the AD3's whole travel (an AD3-to-AFE span of 56–65 mm, §13.4) | nylon kit |
-| Holder bars | 8 | M3 × 5–6 set screws (sold as grub screws), nylon or brass, flat or cup point, two per bar, in holes printed at the 2.5 mm tap drill and tapped after printing (Halbach doc sections 5.5 and 5.7): McMaster-Carr (Set Screws, metric, M3 × 0.5) or "M3 nylon grub screw" / "M3 brass grub screw" from Amazon or AliExpress | bought |
+| Holder bars | 8 | M3 × 4 (flush) or M3 × 6 (1.6–2.3 mm proud) slotted nylon grub screws, two per bar, in holes printed at the 2.5 mm tap drill and tapped after printing, all tightened before the holder is screwed down (Halbach doc sections 5.5 and 5.7): NACX C1006-9 on Amazon (white nylon, 250 pcs, both lengths), or McMaster-Carr (Set Screws, metric, M3 × 0.5) | bought |
 | Tiles | 8 | rubber bumpers, 4 per tile, on the rim | bought |
 | AFE | a few | M3 washers to shim its standoffs, if the adapter's feet do not rest on the plate once mated | nylon kit |
 
-Without grub screws, the nylon kit's M3 × 6 pan heads will do for the top and side bars, whose faces have nothing near them, but not for the bottom bar's two: stopped against the bar a screw keeps about 1.8 mm of thread outside the 3.5 mm wall, so its 2.1 mm head stands about 4 mm proud, and the holder's bottom face is only 3.2 mm above the plate.  For those two, saw the heads off two nylon M3 × 6 screws and cut a slot in each end.
+Without grub screws, the nylon kit's M3 × 6 pan heads will do for the top and side bars, whose faces have nothing near them, but not for the bottom bar's two: stopped against the bar a screw keeps 1.6–2.3 mm of thread outside the 3.5 mm wall, so with its 2.1 mm head it stands about 4 mm proud, and the holder's bottom face is only 3.2 mm above the plate.  For those two, saw the heads off two nylon M3 × 6 screws and cut a slot in each end.
 
-So the order beyond the two kits is 4 × M2 × 12 brass pan-head screws, 8 × M3 × 5–6 grub screws (or none, as above) and 8 bumpers.  The aux probe board has no screws: the 2×2 stacking header and the holder's paddle slot hold it.
+So the order beyond the two kits is 4 × M2 × 12 brass pan-head screws, 8 × M3 × 4 or × 6 nylon grub screws (or none, as above) and 8 bumpers.  The aux probe board has no screws: the 2×2 stacking header and the holder's paddle slot hold it.
 
 Build and check: `python base\build_base.py`, then `base\check_fit.py`, `base\insert_drawing.py` and, before uploading, `tools\wall_check.py base\out\base_tile_A.stl base\out\base_tile_B.stl magnet_holder\out\halbach_holder.stl` (no wall under 0.8 mm); the drawing above is `base\render_base.py section` (CAD Python) then `base/render_base.py`.
 
