@@ -1149,7 +1149,7 @@ The adapter's BOM (`docs/discovery_bnc_sch.pdf`) fits two **8 mm feet** (F3/F4, 
 
 Every hole is **read from the committed board files** (`base/geometry.py` parses the `H1..H4` footprints of the AFE and the main probe board and the AD3 socket's pads) and from `magnet_holder/geometry.py` (whose holder feet `build_holder.py` now also takes from there), so a board change moves the holes with it.
 
-**The AD3 cradle.**  The walls touch only the flat 76 mm of each side and stand 10 mm high; the front is open for the adapter and the back is open for the USB-C socket and the 5 V jack, except for a 14 mm-wide post between them.  The post carries an M3 insert and a **nylon M3 × 20 screw** that pushes the AD3, and with it the adapter, home into the AFE's socket: the distance from the AD3's front face to the AFE's edge depends on how far the adapter's two right-angle headers stand off its edges, which no drawing gives, so the AD3 slides over 9 mm and the screw takes up the difference.  The header, not the cradle, sets the AD3's Y.
+**The AD3 cradle.**  The walls touch only the flat 76 mm of each side and stand 10 mm high; the front is open for the adapter and the back is open for the USB-C socket and the 5 V jack, except for a 14 mm-wide post between them.  The post carries an M3 insert and a **brass M3 × 16 screw** that pushes the AD3, and with it the adapter, home into the AFE's socket: the distance from the AD3's front face to the AFE's edge depends on how far the adapter's two right-angle headers stand off its edges, which no drawing gives, so the AD3 slides over 9 mm and the screw takes up the difference.  The header, not the cradle, sets the AD3's Y.
 
 **The probe across from the AFE.**  The probe faces the AFE with its rear edge.  Its three RF SMAs are one row along its edge and the AFE's are one column along its right edge, so the base puts the probe's row at the AFE column's middle height (Y_bore = −39.1): the short coax loops run straight across the gap.
 
@@ -1192,24 +1192,24 @@ The tiles are printed in **SLA resin (JLC3DP 9600)**, and JLC3DP's review of the
 
 **Order (JLC3DP):** both tiles in **SLA, 9600 resin** (no surface finish needed: the underside is hidden and sanding would blunt the engraving), with the **threaded-insert service**: type M3\*4\*5, 3 in tile A and 6 in tile B, uploading `base/out/base_tile_A_inserts.pdf` and `base_tile_B_inserts.pdf` as the 2-D drawings.  The magnet holder in **MJF, PA12-HP nylon** (Halbach doc section 5.7).  About 154 g and 106 g of resin.  To print the tiles on an FDM printer instead: flat, top face up, PLA or PETG, 4 perimeters, 25–30 % infill, and press in brass M3 heat-set inserts of the same size.
 
-**Hardware:** from two stock kits, a brass M2/M3/M4 standoff kit and a nylon M2/M3 pan-head screw assortment with nuts and washers, plus the holder's set screws and the bumpers.  The tiles are printed, so every height is the plate's but in the AD3 chain, where only Digilent's 8 mm adapter feet set the AFE's 8 mm standoffs: both are replaced by the brass kit's 10 mm parts, and the AD3 is raised 2 mm on a shim so that its header stays in line with the adapter's (the 10 mm cradle walls still locate it; the push screw meets its back face 7 mm up instead of 9).  That only adds clearance to the fit checks of §13.3; `base/geometry.py` still describes the 8 mm build the tiles were checked for.  Nothing within 50 mm of the magnet may be steel: the N52 bars pull on it and it distorts B0.  The brass kit's screws and nuts are presumably steel (check with a magnet), so they are used only at the adapter, the AFE and the joint (190 mm away); every screw at the probe and the holder is nylon.
+**Hardware:** from one stock kit of brass M2/M2.5/M3 standoffs, screws and nuts (every part brass), plus two screw sizes, the holder's set screws, washers and bumpers.  The tiles are printed, so every height is the plate's but in the AD3 chain, where only Digilent's 8 mm adapter feet set the AFE's 8 mm standoffs: both are replaced by the kit's 10 mm parts, and the AD3 is raised 2 mm on a shim so that its header stays in line with the adapter's (the 10 mm cradle walls still locate it; the push screw meets its back face 7 mm up instead of 9).  That only adds clearance to the fit checks of §13.3; `base/geometry.py` still describes the 8 mm build the tiles were checked for.  Nothing within 50 mm of the magnet may be steel: the N52 bars pull on it and it distorts B0.  Every screw, nut and standoff here is brass (or, for the set screws, nylon), so any of them may go anywhere.
 
 | Where | Qty | Part | From |
 | :--- | :---: | :--- | :--- |
 | Plate | 9 | M3\*4\*5 brass inserts | fitted by JLC3DP |
-| BNC adapter | 2 + 2 | M3 × 10 female–female brass standoffs in place of its 8 mm feet (their holes are for #6 screws), M3 × 6 screws | brass kit |
-| AFE | 4 + 4 | M3 × 10+6 male–female brass standoffs into the inserts, M3 × 6 screws | brass kit |
+| BNC adapter | 2 + 2 | M3 × 10 female–female standoffs in place of its 8 mm feet (their holes are for #6 screws), M3 × 6 screws | kit |
+| AFE | 4 + 4 | M3 × 10+6 male–female standoffs into the inserts, M3 × 6 screws | kit |
 | AD3 | 1 | 2 mm shim, or 2 mm adhesive rubber pads, on the cradle floor (§13.4 says how to check the 2 mm) | — |
-| Probe | 4 | M2 × 15 female–female brass standoffs | brass kit |
-| | 4 + 4 | M2 × 12 pan-head screws up through the counterbores, M2 × 6 on top | nylon kit |
-| Holder feet | 4 | M3 × 10 screws | nylon kit |
-| Holder bars | 8 | M3 × 6 nylon set screws, two per bar, in holes printed at the 2.5 mm tap drill and tapped after printing (Halbach doc sections 5.5 and 5.7); not pan heads: the holder's bottom face is 3.2 mm above the plate | bought |
-| Joint | 4 + 4 + 4 | M3 × 16 screws, M3 washers, M3 nuts (steel is fine here) | nylon kit, nylon kit, brass kit |
-| AD3 push | 1 | M3 × 20 screw | nylon kit |
+| Probe | 4 + 4 | M2 × 15 female–female standoffs, M2 × 5 screws on top | kit |
+| | 4 | M2 × 12 brass pan-head screws up through the counterbores: 9 mm of plate above the counterbore and 3 mm into the standoff (M2 × 10 would leave 1 mm of thread) | bought |
+| Holder feet | 4 | M3 × 16 brass: through the 5 mm foot and the full 5 mm insert, ending 1 mm above the plate's underside (foot and plate are 17 mm) | bought |
+| Joint | 4 + 4 + 4 | M3 × 16 brass, M3 washers, M3 nuts | bought, bought, kit |
+| AD3 push | 1 | M3 × 16 brass, turned with a screwdriver from behind the post: it reaches 8 mm past the 8 mm post, so it covers an AD3-to-AFE span of 58–65 mm (61 nominal, §13.4); if the span measures under 58 mm, thread one of the kit's M3 female–female standoffs onto its tip | bought |
+| Holder bars | 8 | M3 × 6 set screws, brass or nylon, two per bar, in holes printed at the 2.5 mm tap drill and tapped after printing (Halbach doc sections 5.5 and 5.7); not pan heads: the holder's bottom face is 3.2 mm above the plate | bought |
 | Tiles | 8 | rubber bumpers, 4 per tile, on the rim | bought |
-| AFE | a few | M3 washers to shim its standoffs, if the adapter's feet do not rest on the plate once mated | nylon kit |
+| AFE | a few | M3 washers to shim its standoffs, if the adapter's feet do not rest on the plate once mated | bought |
 
-The nylon assortment must include M2 × 6, M2 × 12, M3 × 10, M3 × 16 and M3 × 20.  The aux probe board has no screws: the 2×2 stacking header and the holder's paddle slot hold it.
+So the order beyond the kit is 4 × M2 × 12 and 9 × M3 × 16 brass pan-head screws, 8 × M3 × 6 set screws, about 8 M3 washers and 8 bumpers.  The aux probe board has no screws: the 2×2 stacking header and the holder's paddle slot hold it.
 
 Build and check: `python base\build_base.py`, then `base\check_fit.py`, `base\insert_drawing.py` and, before uploading, `tools\wall_check.py base\out\base_tile_A.stl base\out\base_tile_B.stl magnet_holder\out\halbach_holder.stl` (no wall under 0.8 mm); the drawing above is `base\render_base.py section` (CAD Python) then `base/render_base.py`.
 
