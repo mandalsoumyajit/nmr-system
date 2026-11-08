@@ -1219,14 +1219,19 @@ Build and check: `python base\build_base.py`, then `base\check_fit.py`, `base\in
 
 | Run | Qty | Cable |
 | :--- | :---: | :--- |
-| AFE ↔ probe: TX+, TX−, RX | 3 | SMA male–male jumpers, 150 mm, RG-316 or 0.086" hand-formable (the table in §13.2); TX+ and TX− the same length, since they are one balanced pair |
-| AFE ↔ probe: control | 1 | 8-way 1.27 mm ribbon with two keyed 2×4 2.54 mm IDC sockets, about 100 mm (38 mm span, 4.2 mm step between the boards' top faces with the AFE on 10 mm); the two box headers use one pin map, so the ribbon runs straight through |
-| AFE ↔ probe: gradient | 1 | twisted pair, about 100 mm, 18 AWG for the 3–4 A pulses (the MKDS terminals take 0.2–1.5 mm²) |
-| BNC adapter ↔ AFE: W1, W2, CH1, CH2 | 4 | 50 Ω BNC male to SMA male, about 150–200 mm; each AFE SMA sits beside the adapter BNC it is cabled to (§12.5) |
-| CH1 | 1 | 50 Ω BNC feed-through at the AD3's CH1 BNC: `U_CH1_DRV` is back-terminated, so without it CH1 reads 6 dB high; W1 set to 50 Ω on the adapter's jumper (§12.7 item 12) |
+| AFE ↔ probe: TX+, TX−, RX | 3 | SMA male–male jumpers, RG316, 150 mm (6 in), all three from one listing so that TX+ and TX−, one balanced pair, are the same length (the loops of §13.2 need 84–126 mm) |
+| AFE ↔ probe: control | 1 | 8-way 2.54 mm IDC ribbon, a female socket at each end crimped on the same side of the ribbon ("FC-FC"), 10 cm: MECCANIXITY 8-pin 10 cm flat ribbon cable (Amazon, 2 pcs).  The two box headers face the same way on the base (pin 1 at their AD3 end, X 119.2 and 155.2; odd pins on the −Y row), so such a cable runs pin 1 to pin 1: plug both ends with the red stripe at pin 1, keys into the shrouds' slots.  It leaves each socket across the run, and the probe's header is 36 mm further along and 12.6 mm across, so fold the ribbon twice at 45°, once each way, which keeps pin 1 at pin 1 |
+| AFE ↔ probe: gradient | 1 | 18 AWG stranded wire, red and black, about 100 mm each, twisted by hand, for the 3–4 A pulses (the MKDS terminals take 0.2–1.5 mm²); ferrules optional |
+| BNC adapter ↔ AFE: W1, W2, CH1, CH2 | 4 | BNC male to SMA male, RG316, about 200 mm (8 in); each AFE SMA sits beside the adapter BNC it is cabled to (§12.5) |
+| CH1 | 1 | 50 Ω BNC feed-through, male–female, 1 W, at the AD3's CH1 BNC: Pico TA051 or Pasternack PE6008-50.  `U_CH1_DRV` is back-terminated, so without it CH1 reads 6 dB high; W1 set to 50 Ω on the adapter's jumper (§12.7 item 12) |
 
-The ribbon's, the pair's and the BNC cables' lengths are not set by any file; they are what the spans above need with some slack.
+The pair's and the BNC cables' lengths are not set by any file; they are what the spans above need with some slack.
 
-**Power:** three 3-cell Li-ion packs (12.6 V full), with leads ending bare or in ferrules for the 5.08 mm screw terminals.  Two in series, their junction the ground, feed `J_BAT_AFE` (+12 V / `GND_AFE` / −12 V; 2 A fuses).  The third feeds `J_BAT_GRAD` (`GND_AD3` domain; 7 A slow-blow) and must deliver the gradient's 3–4 A pulses.  Run them down to about 11 V, not below: the `LT3042` drops out under about 10.4 V and the `EPC2152`s are under their recommended gate supply below 11 V (§12.7 item 7).  No pack has been chosen.  The AD3 runs from its own USB-C cable.
+**Power:** three 3-cell lithium packs (12.6 V full), run from 12.6 V down to about 11 V and not below: the `LT3042` drops out under about 10.4 V and the `EPC2152`s are under their recommended gate supply below 11 V (§12.7 item 7).  Their leads end bare or in ferrules in the 5.08 mm screw terminals.
+
+* **AFE (`J_BAT_AFE`, +12 V / `GND_AFE` / −12 V; 2 A fuses): 2 × TalentCell YB1203000-USB**, 12 V 3000 mAh Li-ion, each with its own protection board and charger; its 12 V output is the raw pack voltage (12.6–9 V) on a 5.5 × 2.1 mm barrel, so each takes a 5.5 × 2.1 mm male plug with bare leads.  The +12 V rail draws about 0.15–0.2 A at rest (the receiver's 108 mA, §11.1, and the `THS3092`'s quiescent current) and the −12 V rail well under 0.1 A, so 12.6 → 11 V lasts several hours.  One pack's + to +12 V and its − to GND, the other's + to GND and its − to −12 V, by the terminal's silkscreen: two supplies sharing a ground, not a 24 V string, so a pack that cuts out drops only its own rail.  Switch both together, and unplug both from the board to charge.
+* **Gradient (`J_BAT_GRAD`, `GND_AD3` domain; 7 A slow-blow): a 3S LiPo**, 2200 mAh, 20C or more (44 A), XT60, since a TalentCell's output current could not be confirmed for the 3–4 A pulses; the current the bridge returns at the end of a pulse it simply takes.  A LiPo has no protection board, so it gets a plug-in voltage alarm on its balance lead set to 3.6 V a cell (10.8 V, the board's own limit, well before the cells' own), a 3S balance charger, and a short XT60 female pigtail of 14–16 AWG into the terminal.  The alternative without LiPo is a 3S 18650 pack with a 10 A or larger protection board, 3S2P for preference.
+
+The AD3 runs from its own USB-C cable; its ground is the gradient battery's negative, by design.
 
 **Assembly aids:** an M3 tap (the holder's set-screw holes), a non-magnetic push rod and a compass or marked magnet for the bars (Halbach doc section 5.7), and the 5 mm NMR tube.
