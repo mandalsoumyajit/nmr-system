@@ -48,19 +48,13 @@
   "sch_layout": 0
  },
  "problems": [],
- "open_items": [
-  {
-   "refs": "J_AUX_TOP",
-   "comment": "Pin header 2x2 2.54mm vertical",
-   "item": "generic part; one board takes a header and its stacking partner a matching socket or a long-pin header: confirm which"
-  }
- ],
+ "open_items": [],
  "smt_without_lcsc_part": [],
  "assumed_ratings": [],
  "notes": [
   {
    "refs": "J_AUX_TOP",
-   "note": "non-magnetic (brass, no steel) if it sits near the magnet"
+   "note": "ONE header for both refs, no socket: it goes on the main board (J_AUX_BOT) and its posts pass through the aux board's holes (J_AUX_TOP), soldered on the aux board's outward face with the aux resting on the coil; a header + socket stack (11.05 mm) is taller than the 7.30 mm gap between the boards. Press the header's plastic about 1 mm towards the tails before soldering it"
   }
  ],
  "origin_offsets": [],

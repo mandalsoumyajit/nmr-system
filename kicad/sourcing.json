@@ -273,29 +273,23 @@
   },
   "PinHeader_2x02_P2.54mm_Vertical|Stack_2x2_From_Main,Stack_2x2_To_Aux": {
    "manufacturer": "Samtec",
-   "mpn": "TSW-102-07-G-D + SSW-102-01-G-D",
-   "description": "a 2x2 2.54 mm header (TSW-102-07-G-D) and its mating 2x2 socket (SSW-102-01-G-D), phosphor bronze, gold",
-   "digikey_pn": "612-TSW-102-07-G-D-ND + 612-SSW-102-01-G-D-ND",
+   "mpn": "TSW-102-07-G-D",
+   "description": "a 2x2 2.54 mm header, 0.230 in post, 0.430 in overall, phosphor bronze, gold flash; ONE header serves both refs (no socket)",
+   "digikey_pn": "612-TSW-102-07-G-D-ND",
    "digikey_url": "https://www.digikey.com/en/products/detail/samtec-inc/TSW-102-07-G-D/1101275",
-   "digikey_price_usd": "0.38 + 1.05",
-   "mouser_pn": "200-TSW10207GD + 200-SSW10201GD",
-   "mouser_url": "https://www.mouser.com/ProductDetail/200-SSW10201GD",
+   "digikey_price_usd": "0.38",
+   "mouser_pn": "200-TSW10207GD",
+   "mouser_url": "https://www.mouser.com/c/?q=TSW-102-07-G-D",
    "mouser_price_usd": "",
-   "evidence": "Digi-Key: product pages (15,047 and 7,242 in stock, phosphor bronze); Mouser: snippets",
-   "notes": "one board takes the header, the other the socket (the stack is then ~11 mm): one of each, not two of either; gold is usually over a thin nickel underplate (unverified), so keep it clear of the bore. Socket alternative: Sullins PPPC022LFBN-RC (Digi-Key S7105-ND, $0.53)",
+   "evidence": "Digi-Key: product page (15,047 in stock, phosphor bronze); Mouser: snippet; heights: Samtec's TSW-102-07-G-D page (0.230 in post, 0.430 in overall, 0.100 in insulator) and SSW catalog page F-226 (body 8.51 mm, insertion depth 3.68-6.35 mm), read 2026-11-26",
+   "notes": "PASS-THROUGH, NO SOCKET (2026-11-26): the header goes on the main board (J_AUX_BOT, plastic on F.Cu); its posts pass through the aux board's 1.0 mm plated holes (J_AUX_TOP, no part) and are soldered on the aux board's outward face, with the aux paddle resting on the coil.  The header + SSW-102-01 socket first chosen mates at 2.54 + 8.51 = 11.05 mm board to board, but the boards are 7.30 mm apart over the coil (7.24 mm coil + 0.06 mm solder), and even the socket body alone (8.51 mm) is too tall.  The post tips reach 8.38 mm above the main board and the aux board's outer face sits at about 8.10 mm, so press the header's plastic about 1 mm towards the tails before soldering it (about 1.3 mm of post then stands proud).  The boards are then joined for good (four joints to desolder).  A separable stack would need a low-profile socket: Samtec SLW-1xx-01 (4.57 mm body, 2.16-2.92 mm insertion) with an MTLW header, listed at 6.10-7.87 mm stack heights in 0.127 mm steps; pick one just under the measured coil gap.  Gold is usually over a thin nickel underplate (unverified), so keep it clear of the bore.",
    "catalog_comment": "Pin header 2x2 2.54mm vertical",
-   "researched": "2026-10-31",
+   "researched": "2026-11-26",
    "cart": [
     {
      "mpn": "TSW-102-07-G-D",
      "digikey_pn": "612-TSW-102-07-G-D-ND",
      "mouser_pn": "200-TSW10207GD",
-     "qty": 1
-    },
-    {
-     "mpn": "SSW-102-01-G-D",
-     "digikey_pn": "612-SSW-102-01-G-D-ND",
-     "mouser_pn": "200-SSW10201GD",
      "qty": 1
     }
    ]
