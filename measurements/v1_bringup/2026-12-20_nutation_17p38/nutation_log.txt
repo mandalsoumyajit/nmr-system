@@ -1,0 +1,13 @@
+supplies V+ 5.00 V, V- -5.00 V; 9 points at 17.3800 MHz, W1 3.8 V
+[18:41:20] t90   6.0 us: first echo   12.83 mV, fit A   16.69 mV, phased by  -166.7 deg, noise/echo 1.74 mV, per-scan |mean| [ 77. 103.  73. 103.  76. 107.  72. 106.]
+[18:42:00] t90   2.0 us: first echo    4.18 mV, fit A   10.60 mV, phased by   -95.0 deg, noise/echo 1.82 mV, per-scan |mean| [27. 49. 32. 48. 28. 46. 29. 48.]
+[18:42:40] t90   3.0 us: first echo    9.70 mV, fit A   14.29 mV, phased by  -152.5 deg, noise/echo 1.52 mV, per-scan |mean| [44. 70. 41. 72. 41. 70. 43. 68.]
+[18:43:20] t90   4.0 us: first echo   15.18 mV, fit A   18.34 mV, phased by  -161.3 deg, noise/echo 1.61 mV, per-scan |mean| [52. 84. 54. 85. 51. 87. 50. 86.]
+[18:44:00] t90   5.0 us: first echo   14.53 mV, fit A   17.62 mV, phased by  -165.8 deg, noise/echo 1.56 mV, per-scan |mean| [63. 95. 62. 94. 61. 96. 63. 96.]
+[18:44:41] t90   7.0 us: first echo    7.91 mV, fit A   11.01 mV, phased by  -164.9 deg, noise/echo 1.56 mV, per-scan |mean| [ 96. 116.  90. 111.  92. 114.  93. 116.]
+[18:45:21] t90   8.0 us: first echo    3.66 mV, fit A    6.92 mV, phased by  -168.8 deg, noise/echo 1.46 mV, per-scan |mean| [ 98. 114. 100. 113. 100. 113. 101. 112.]
+[18:46:01] t90   9.0 us: first echo    3.37 mV, fit A    3.72 mV, phased by  -165.9 deg, noise/echo 1.44 mV, per-scan |mean| [ 99. 107. 101. 109. 102. 109. 100. 111.]
+[18:46:41] t90  10.0 us: first echo    1.06 mV, fit A    0.66 mV, phased by   -80.1 deg, noise/echo 1.45 mV, per-scan |mean| [103. 106. 104. 105. 104. 106. 102. 108.]
+nutation (length): 9 points, 2e-06 to 1e-05 s
+a 90 at 4.974 us +- 0.031; A = 15.645 mV (fit: A sin(pi x / (2 x90)))
+plot nutation.png

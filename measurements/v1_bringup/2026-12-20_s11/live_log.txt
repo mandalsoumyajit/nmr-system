@@ -1,0 +1,886 @@
+[17:43:50] #  1  best  -14.2 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9   -9.9j ohm
+[17:43:51] #  2  best  -14.3 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:43:52] #  3  best  -14.3 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:43:52] #  4  best  -14.3 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.0j ohm
+[17:43:53] #  5  best  -14.3 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9   -9.9j ohm
+[17:43:53] #  6  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:43:54] #  7  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.9 dB, Z   17.0  -10.2j ohm
+[17:43:55] #  8  best  -14.3 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:43:55] #  9  best  -14.3 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:43:56] # 10  best  -14.3 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:43:57] # 11  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:43:57] # 12  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.9 dB, Z   17.0  -10.1j ohm
+[17:43:58] # 13  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:43:58] # 14  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:43:59] # 15  best  -14.3 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:00] # 16  best  -14.3 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:00] # 17  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.2j ohm
+[17:44:01] # 18  best  -14.3 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:44:02] # 19  best  -14.3 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.0j ohm
+[17:44:02] # 20  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:44:03] # 21  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:03] # 22  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   17.0  -10.1j ohm
+[17:44:04] # 23  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.9 dB, Z   17.0  -10.0j ohm
+[17:44:05] # 24  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:44:05] # 25  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:44:06] # 26  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:07] # 27  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:44:07] # 28  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.0j ohm
+[17:44:08] # 29  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.2j ohm
+[17:44:08] # 30  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.2j ohm
+[17:44:09] # 31  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.9 dB, Z   17.0  -10.1j ohm
+[17:44:10] # 32  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:10] # 33  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:44:11] # 34  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:12] # 35  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:12] # 36  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.9 dB, Z   17.0  -10.1j ohm
+[17:44:13] # 37  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.2j ohm
+[17:44:13] # 38  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:14] # 39  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:44:15] # 40  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:15] # 41  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:16] # 42  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:44:17] # 43  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:44:17] # 44  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.0j ohm
+[17:44:18] # 45  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:44:19] # 46  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.9 dB, Z   17.0  -10.0j ohm
+[17:44:19] # 47  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:20] # 48  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:44:20] # 49  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:44:21] # 50  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.2j ohm
+[17:44:22] # 51  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:44:22] # 52  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:44:23] # 53  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.0j ohm
+[17:44:24] # 54  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:24] # 55  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.2j ohm
+[17:44:25] # 56  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:25] # 57  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:44:26] # 58  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:27] # 59  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.2j ohm
+[17:44:27] # 60  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:44:28] # 61  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:44:29] # 62  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:29] # 63  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:30] # 64  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.2j ohm
+[17:44:30] # 65  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:31] # 66  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:44:32] # 67  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:44:32] # 68  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:33] # 69  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:34] # 70  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:44:34] # 71  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:35] # 72  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   17.0  -10.1j ohm
+[17:44:35] # 73  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   17.0  -10.2j ohm
+[17:44:36] # 74  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:37] # 75  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.2j ohm
+[17:44:37] # 76  best  -14.6 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.2j ohm
+[17:44:38] # 77  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   17.0  -10.1j ohm
+[17:44:39] # 78  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.9 dB, Z   17.1  -10.1j ohm
+[17:44:39] # 79  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.2j ohm
+[17:44:40] # 80  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:44:40] # 81  best  -14.4 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:41] # 82  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:44:42] # 83  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   17.0  -10.1j ohm
+[17:44:42] # 84  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.2j ohm
+[17:44:43] # 85  best  -14.6 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:43] # 86  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:44] # 87  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.0j ohm
+[17:44:45] # 88  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:45] # 89  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.9 dB, Z   17.0  -10.1j ohm
+[17:44:46] # 90  best  -14.6 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:47] # 91  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.2j ohm
+[17:44:47] # 92  best  -14.6 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:44:48] # 93  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.2j ohm
+[17:44:49] # 94  best  -14.6 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:49] # 95  best  -14.6 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.2j ohm
+[17:44:50] # 96  best  -14.6 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:50] # 97  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:51] # 98  best  -14.6 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.2j ohm
+[17:44:52] # 99  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   17.0  -10.1j ohm
+[17:44:52] #100  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:53] #101  best  -14.6 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.0j ohm
+[17:44:54] #102  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.0j ohm
+[17:44:54] #103  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.1j ohm
+[17:44:55] #104  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.8  -10.1j ohm
+[17:44:55] #105  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   16.9  -10.2j ohm
+[17:44:56] #106  best  -14.5 dB at  17.570 MHz ( +240 kHz from f0)   at f0   -5.8 dB, Z   17.0  -10.2j ohm
+[17:45:02] #  1  best  -14.3 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:03] #  2  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:03] #  3  best  -14.4 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:04] #  4  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:05] #  5  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:05] #  6  best  -14.4 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:06] #  7  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:07] #  8  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:08] #  9  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:08] # 10  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.9 dB
+[17:45:09] # 11  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:10] # 12  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:10] # 13  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:11] # 14  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:12] # 15  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:12] # 16  best  -29.1 dB at  17.530 MHz ( +200 kHz)   at f0   -8.4 dB
+[17:45:13] # 17  best  -27.4 dB at  17.530 MHz ( +200 kHz)   at f0   -8.9 dB
+[17:45:14] # 18  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:14] # 19  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:15] # 20  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.9 dB
+[17:45:16] # 21  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:17] # 22  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:17] # 23  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:18] # 24  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:19] # 25  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:19] # 26  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:20] # 27  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:21] # 28  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:21] # 29  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.9 dB
+[17:45:22] # 30  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:23] # 31  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:23] # 32  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:24] # 33  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:25] # 34  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:25] # 35  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:26] # 36  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:27] # 37  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:28] # 38  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:28] # 39  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:29] # 40  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:30] # 41  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:30] # 42  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:31] # 43  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:32] # 44  best  -14.7 dB at  17.570 MHz ( +240 kHz)   at f0   -5.9 dB
+[17:45:32] # 45  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:33] # 46  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:34] # 47  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:34] # 48  best  -24.1 dB at  17.530 MHz ( +200 kHz)   at f0   -9.3 dB
+[17:45:35] # 49  best  -17.3 dB at  17.570 MHz ( +240 kHz)   at f0   -6.1 dB
+[17:45:36] # 50  best  -27.9 dB at  17.490 MHz ( +160 kHz)   at f0   -9.1 dB
+[17:45:36] # 51  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:37] # 52  best  -30.4 dB at  17.490 MHz ( +160 kHz)   at f0   -9.2 dB
+[17:45:38] # 53  best  -29.0 dB at  17.490 MHz ( +160 kHz)   at f0   -9.6 dB
+[17:45:38] # 54  best  -24.5 dB at  17.490 MHz ( +160 kHz)   at f0  -10.0 dB
+[17:45:39] # 55  best  -24.8 dB at  17.530 MHz ( +200 kHz)   at f0   -9.3 dB
+[17:45:40] # 56  best  -29.5 dB at  17.490 MHz ( +160 kHz)   at f0   -9.8 dB
+[17:45:40] # 57  best  -27.5 dB at  17.490 MHz ( +160 kHz)   at f0  -10.0 dB
+[17:45:41] # 58  best  -32.8 dB at  17.490 MHz ( +160 kHz)   at f0   -9.4 dB
+[17:45:42] # 59  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:43] # 60  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:43] # 61  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:44] # 62  best  -14.6 dB at  17.570 MHz ( +240 kHz)   at f0   -5.8 dB
+[17:45:45] # 63  best  -25.1 dB at  17.530 MHz ( +200 kHz)   at f0   -9.6 dB
+[17:45:45] # 64  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -5.9 dB
+[17:45:46] # 65  best  -28.5 dB at  17.490 MHz ( +160 kHz)   at f0  -10.4 dB
+[17:45:47] # 66  best  -21.1 dB at  17.490 MHz ( +160 kHz)   at f0   -9.6 dB
+[17:45:47] # 67  best  -23.0 dB at  17.490 MHz ( +160 kHz)   at f0  -10.1 dB
+[17:45:48] # 68  best  -17.5 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:45:49] # 69  best  -24.8 dB at  17.450 MHz ( +120 kHz)   at f0  -13.6 dB
+[17:45:49] # 70  best  -14.5 dB at  17.570 MHz ( +240 kHz)   at f0   -6.1 dB
+[17:45:50] # 71  best  -24.4 dB at  17.530 MHz ( +200 kHz)   at f0   -9.3 dB
+[17:45:51] # 72  best  -21.0 dB at  17.410 MHz (  +80 kHz)   at f0  -16.1 dB
+[17:45:51] # 73  best  -25.2 dB at  17.810 MHz ( +480 kHz)   at f0   -5.2 dB
+[17:45:52] # 74  best  -13.7 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:45:53] # 75  best  -28.0 dB at  17.930 MHz ( +600 kHz)   at f0   -3.3 dB
+[17:45:53] # 76  best  -25.9 dB at  17.810 MHz ( +480 kHz)   at f0   -4.5 dB
+[17:45:54] # 77  best  -13.4 dB at  17.970 MHz ( +640 kHz)   at f0   -3.2 dB
+[17:45:55] # 78  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:45:55] # 79  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:45:56] # 80  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:45:57] # 81  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:45:58] # 82  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:45:58] # 83  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:45:59] # 84  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:00] # 85  best  -13.6 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:00] # 86  best  -13.4 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:01] # 87  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:02] # 88  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:02] # 89  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:03] # 90  best  -13.6 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:04] # 91  best  -13.6 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:04] # 92  best  -13.6 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:05] # 93  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:06] # 94  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:06] # 95  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:07] # 96  best  -13.6 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:08] # 97  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:08] # 98  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:09] # 99  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:10] #100  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:10] #101  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.2 dB
+[17:46:11] #102  best  -23.2 dB at  17.970 MHz ( +640 kHz)   at f0   -3.2 dB
+[17:46:12] #103  best  -28.5 dB at  17.930 MHz ( +600 kHz)   at f0   -3.6 dB
+[17:46:12] #104  best  -26.7 dB at  17.890 MHz ( +560 kHz)   at f0   -4.1 dB
+[17:46:13] #105  best  -24.3 dB at  17.890 MHz ( +560 kHz)   at f0   -4.3 dB
+[17:46:14] #106  best  -28.9 dB at  17.970 MHz ( +640 kHz)   at f0   -3.2 dB
+[17:46:15] #107  best  -26.2 dB at  17.890 MHz ( +560 kHz)   at f0   -4.4 dB
+[17:46:15] #108  best  -21.2 dB at  17.690 MHz ( +360 kHz)   at f0   -5.2 dB
+[17:46:16] #109  best  -20.3 dB at  17.330 MHz (   +0 kHz)   at f0  -20.3 dB
+[17:46:17] #110  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.5 dB
+[17:46:17] #111  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.6 dB
+[17:46:18] #112  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.6 dB
+[17:46:19] #113  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.7 dB
+[17:46:19] #114  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.7 dB
+[17:46:20] #115  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.7 dB
+[17:46:21] #116  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.7 dB
+[17:46:21] #117  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.8 dB
+[17:46:22] #118  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.8 dB
+[17:46:23] #119  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.8 dB
+[17:46:23] #120  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.8 dB
+[17:46:24] #121  best  -14.6 dB at  17.530 MHz ( +200 kHz)   at f0   -6.8 dB
+[17:46:25] #122  best  -22.3 dB at  17.410 MHz (  +80 kHz)   at f0  -11.9 dB
+[17:46:25] #123  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.1 dB
+[17:46:26] #124  best  -24.2 dB at  17.450 MHz ( +120 kHz)   at f0  -12.3 dB
+[17:46:27] #125  best  -20.6 dB at  17.410 MHz (  +80 kHz)   at f0  -12.2 dB
+[17:46:27] #126  best  -23.0 dB at  17.610 MHz ( +280 kHz)   at f0   -6.3 dB
+[17:46:28] #127  best  -13.6 dB at  18.050 MHz ( +720 kHz)   at f0   -3.1 dB
+[17:46:29] #128  best  -13.5 dB at  18.050 MHz ( +720 kHz)   at f0   -3.1 dB
+[17:46:30] #129  best  -13.5 dB at  18.050 MHz ( +720 kHz)   at f0   -3.1 dB
+[17:46:30] #130  best  -13.5 dB at  18.050 MHz ( +720 kHz)   at f0   -3.1 dB
+[17:46:31] #131  best  -13.5 dB at  18.050 MHz ( +720 kHz)   at f0   -3.1 dB
+[17:46:32] #132  best  -13.5 dB at  18.050 MHz ( +720 kHz)   at f0   -3.1 dB
+[17:46:32] #133  best  -13.5 dB at  18.050 MHz ( +720 kHz)   at f0   -3.1 dB
+[17:46:33] #134  best  -13.4 dB at  18.050 MHz ( +720 kHz)   at f0   -3.1 dB
+[17:46:34] #135  best  -13.4 dB at  18.050 MHz ( +720 kHz)   at f0   -3.1 dB
+[17:46:34] #136  best  -13.4 dB at  18.050 MHz ( +720 kHz)   at f0   -3.1 dB
+[17:46:35] #137  best  -13.4 dB at  18.050 MHz ( +720 kHz)   at f0   -3.1 dB
+[17:46:36] #138  best  -13.4 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:36] #139  best  -13.4 dB at  18.050 MHz ( +720 kHz)   at f0   -3.1 dB
+[17:46:37] #140  best  -13.3 dB at  18.050 MHz ( +720 kHz)   at f0   -3.1 dB
+[17:46:38] #141  best  -13.4 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:38] #142  best  -13.4 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:39] #143  best  -13.4 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:40] #144  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:40] #145  best  -13.4 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:41] #146  best  -13.4 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:42] #147  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:42] #148  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:43] #149  best  -13.4 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:44] #150  best  -13.4 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:44] #151  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:45] #152  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:46] #153  best  -13.5 dB at  18.010 MHz ( +680 kHz)   at f0   -3.1 dB
+[17:46:46] #154  best  -27.6 dB at  17.930 MHz ( +600 kHz)   at f0   -3.9 dB
+[17:46:47] #155  best  -27.7 dB at  17.930 MHz ( +600 kHz)   at f0   -3.8 dB
+[17:46:48] #156  best  -24.5 dB at  17.930 MHz ( +600 kHz)   at f0   -4.0 dB
+[17:46:49] #157  best  -28.5 dB at  17.970 MHz ( +640 kHz)   at f0   -3.8 dB
+[17:46:49] #158  best  -24.4 dB at  17.690 MHz ( +360 kHz)   at f0   -5.4 dB
+[17:46:50] #159  best  -18.4 dB at  17.410 MHz (  +80 kHz)   at f0  -16.0 dB
+[17:46:51] #160  best  -14.4 dB at  17.650 MHz ( +320 kHz)   at f0   -4.6 dB
+[17:46:51] #161  best  -14.6 dB at  17.650 MHz ( +320 kHz)   at f0   -4.6 dB
+[17:46:52] #162  best  -14.6 dB at  17.650 MHz ( +320 kHz)   at f0   -4.6 dB
+[17:46:53] #163  best  -14.5 dB at  17.650 MHz ( +320 kHz)   at f0   -4.7 dB
+[17:46:53] #164  best  -14.5 dB at  17.650 MHz ( +320 kHz)   at f0   -4.6 dB
+[17:46:54] #165  best  -14.4 dB at  17.650 MHz ( +320 kHz)   at f0   -4.7 dB
+[17:46:55] #166  best  -14.6 dB at  17.650 MHz ( +320 kHz)   at f0   -4.7 dB
+[17:46:55] #167  best  -14.4 dB at  17.650 MHz ( +320 kHz)   at f0   -4.7 dB
+[17:46:56] #168  best  -14.5 dB at  17.650 MHz ( +320 kHz)   at f0   -4.7 dB
+[17:46:57] #169  best  -14.5 dB at  17.650 MHz ( +320 kHz)   at f0   -4.6 dB
+[17:46:57] #170  best  -14.5 dB at  17.650 MHz ( +320 kHz)   at f0   -4.6 dB
+[17:46:58] #171  best  -14.5 dB at  17.650 MHz ( +320 kHz)   at f0   -4.7 dB
+[17:46:59] #172  best  -21.5 dB at  17.610 MHz ( +280 kHz)   at f0   -7.1 dB
+[17:46:59] #173  best  -20.6 dB at  17.530 MHz ( +200 kHz)   at f0   -8.3 dB
+[17:47:00] #174  best  -23.1 dB at  17.410 MHz (  +80 kHz)   at f0  -11.4 dB
+[17:47:01] #175  best  -21.8 dB at  17.530 MHz ( +200 kHz)   at f0   -7.8 dB
+[17:47:01] #176  best  -14.5 dB at  17.650 MHz ( +320 kHz)   at f0   -4.6 dB
+[17:47:02] #177  best  -22.1 dB at  17.530 MHz ( +200 kHz)   at f0   -8.4 dB
+[17:47:03] #178  best  -25.6 dB at  17.410 MHz (  +80 kHz)   at f0  -14.1 dB
+[17:47:03] #179  best  -18.6 dB at  17.170 MHz ( -160 kHz)   at f0  -11.4 dB
+[17:47:04] #180  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.5 dB
+[17:47:05] #181  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.7 dB
+[17:47:05] #182  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.8 dB
+[17:47:06] #183  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.8 dB
+[17:47:07] #184  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.8 dB
+[17:47:08] #185  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.8 dB
+[17:47:08] #186  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.9 dB
+[17:47:09] #187  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.9 dB
+[17:47:10] #188  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.9 dB
+[17:47:10] #189  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.9 dB
+[17:47:11] #190  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.9 dB
+[17:47:12] #191  best  -14.6 dB at  17.530 MHz ( +200 kHz)   at f0   -6.9 dB
+[17:47:12] #192  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.9 dB
+[17:47:13] #193  best  -14.6 dB at  17.530 MHz ( +200 kHz)   at f0   -6.9 dB
+[17:47:14] #194  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.9 dB
+[17:47:14] #195  best  -14.6 dB at  17.530 MHz ( +200 kHz)   at f0   -6.9 dB
+[17:47:15] #196  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.9 dB
+[17:47:16] #197  best  -14.6 dB at  17.530 MHz ( +200 kHz)   at f0   -6.9 dB
+[17:47:16] #198  best  -14.6 dB at  17.530 MHz ( +200 kHz)   at f0   -7.0 dB
+[17:47:17] #199  best  -14.5 dB at  17.530 MHz ( +200 kHz)   at f0   -7.0 dB
+[17:47:18] #200  best  -23.7 dB at  17.410 MHz (  +80 kHz)   at f0  -13.1 dB
+[17:47:18] #201  best  -20.4 dB at  17.330 MHz (   +0 kHz)   at f0  -20.4 dB
+[17:47:19] #202  best  -21.0 dB at  17.250 MHz (  -80 kHz)   at f0  -15.0 dB
+[17:47:20] #203  best  -19.6 dB at  17.530 MHz ( +200 kHz)   at f0   -7.1 dB
+[17:47:20] #204  best  -19.7 dB at  17.250 MHz (  -80 kHz)   at f0  -14.4 dB
+[17:47:21] #205  best  -14.3 dB at  17.730 MHz ( +400 kHz)   at f0   -4.1 dB
+[17:47:22] #206  best  -14.2 dB at  17.730 MHz ( +400 kHz)   at f0   -4.1 dB
+[17:47:22] #207  best  -14.2 dB at  17.690 MHz ( +360 kHz)   at f0   -4.2 dB
+[17:47:23] #208  best  -14.1 dB at  17.690 MHz ( +360 kHz)   at f0   -4.2 dB
+[17:47:24] #209  best  -14.2 dB at  17.690 MHz ( +360 kHz)   at f0   -4.2 dB
+[17:47:25] #210  best  -14.2 dB at  17.690 MHz ( +360 kHz)   at f0   -4.2 dB
+[17:47:25] #211  best  -14.2 dB at  17.690 MHz ( +360 kHz)   at f0   -4.2 dB
+[17:47:26] #212  best  -14.2 dB at  17.690 MHz ( +360 kHz)   at f0   -4.2 dB
+[17:47:27] #213  best  -14.3 dB at  17.690 MHz ( +360 kHz)   at f0   -4.2 dB
+[17:47:27] #214  best  -14.2 dB at  17.690 MHz ( +360 kHz)   at f0   -4.2 dB
+[17:47:28] #215  best  -17.1 dB at  17.730 MHz ( +400 kHz)   at f0   -4.2 dB
+[17:47:29] #216  best  -24.1 dB at  17.570 MHz ( +240 kHz)   at f0   -7.4 dB
+[17:47:29] #217  best  -23.5 dB at  17.490 MHz ( +160 kHz)   at f0   -9.0 dB
+[17:47:30] #218  best  -22.1 dB at  17.530 MHz ( +200 kHz)   at f0   -8.3 dB
+[17:47:31] #219  best  -24.6 dB at  17.530 MHz ( +200 kHz)   at f0   -8.1 dB
+[17:47:31] #220  best  -14.3 dB at  17.690 MHz ( +360 kHz)   at f0   -4.2 dB
+[17:47:32] #221  best  -14.3 dB at  17.690 MHz ( +360 kHz)   at f0   -4.2 dB
+[17:47:33] #222  best  -21.5 dB at  17.570 MHz ( +240 kHz)   at f0   -7.1 dB
+[17:47:33] #223  best  -22.9 dB at  17.530 MHz ( +200 kHz)   at f0   -8.4 dB
+[17:47:34] #224  best  -14.5 dB at  17.690 MHz ( +360 kHz)   at f0   -4.3 dB
+[17:47:35] #225  best  -22.6 dB at  17.570 MHz ( +240 kHz)   at f0   -6.7 dB
+[17:47:35] #226  best  -22.3 dB at  17.450 MHz ( +120 kHz)   at f0  -11.9 dB
+[17:47:36] #227  best  -14.3 dB at  17.690 MHz ( +360 kHz)   at f0   -4.2 dB
+[17:47:37] #228  best  -14.3 dB at  17.690 MHz ( +360 kHz)   at f0   -4.3 dB
+[17:47:37] #229  best  -14.4 dB at  17.690 MHz ( +360 kHz)   at f0   -4.3 dB
+[17:47:38] #230  best  -14.5 dB at  17.690 MHz ( +360 kHz)   at f0   -4.3 dB
+[17:47:39] #231  best  -14.4 dB at  17.690 MHz ( +360 kHz)   at f0   -4.3 dB
+[17:47:40] #232  best  -14.4 dB at  17.690 MHz ( +360 kHz)   at f0   -4.3 dB
+[17:47:40] #233  best  -14.4 dB at  17.690 MHz ( +360 kHz)   at f0   -4.3 dB
+[17:47:41] #234  best  -14.5 dB at  17.690 MHz ( +360 kHz)   at f0   -4.3 dB
+[17:47:42] #235  best  -14.5 dB at  17.690 MHz ( +360 kHz)   at f0   -4.3 dB
+[17:47:42] #236  best  -14.4 dB at  17.690 MHz ( +360 kHz)   at f0   -4.3 dB
+[17:47:43] #237  best  -25.3 dB at  17.610 MHz ( +280 kHz)   at f0   -4.3 dB
+[17:47:44] #238  best  -14.5 dB at  17.690 MHz ( +360 kHz)   at f0   -4.3 dB
+[17:47:44] #239  best  -27.0 dB at  17.530 MHz ( +200 kHz)   at f0   -7.7 dB
+[17:47:45] #240  best  -19.4 dB at  17.330 MHz (   +0 kHz)   at f0  -19.4 dB
+[17:47:46] #241  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:47:46] #242  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.4 dB
+[17:47:47] #243  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.5 dB
+[17:47:48] #244  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.6 dB
+[17:47:48] #245  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.6 dB
+[17:47:49] #246  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.6 dB
+[17:47:50] #247  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.6 dB
+[17:47:50] #248  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.7 dB
+[17:47:51] #249  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.7 dB
+[17:47:52] #250  best  -20.2 dB at  17.490 MHz ( +160 kHz)   at f0   -6.7 dB
+[17:47:52] #251  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.7 dB
+[17:47:53] #252  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.7 dB
+[17:47:54] #253  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.8 dB
+[17:47:55] #254  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.7 dB
+[17:47:55] #255  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.7 dB
+[17:47:56] #256  best  -21.6 dB at  17.450 MHz ( +120 kHz)   at f0  -13.3 dB
+[17:47:57] #257  best  -23.0 dB at  17.450 MHz ( +120 kHz)   at f0  -11.6 dB
+[17:47:57] #258  best  -19.7 dB at  17.490 MHz ( +160 kHz)   at f0  -10.8 dB
+[17:47:58] #259  best  -19.9 dB at  17.210 MHz ( -120 kHz)   at f0  -11.5 dB
+[17:47:59] #260  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.1 dB
+[17:47:59] #261  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:48:00] #262  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.4 dB
+[17:48:01] #263  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.4 dB
+[17:48:01] #264  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:48:02] #265  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:48:03] #266  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:48:03] #267  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:48:04] #268  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:48:05] #269  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:48:05] #270  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:48:06] #271  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:48:07] #272  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:48:07] #273  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:48:08] #274  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:48:09] #275  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:48:10] #276  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:48:10] #277  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:48:11] #278  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:48:12] #279  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:48:12] #280  best  -25.6 dB at  17.410 MHz (  +80 kHz)   at f0  -12.8 dB
+[17:48:13] #281  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:48:14] #282  best  -20.4 dB at  17.450 MHz ( +120 kHz)   at f0  -14.2 dB
+[17:48:14] #283  best  -22.7 dB at  17.370 MHz (  +40 kHz)   at f0  -17.8 dB
+[17:48:15] #284  best  -23.0 dB at  17.330 MHz (   +0 kHz)   at f0  -23.0 dB
+[17:48:16] #285  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -9.8 dB
+[17:48:16] #286  best  -22.2 dB at  17.410 MHz (  +80 kHz)   at f0  -14.3 dB
+[17:48:17] #287  best  -22.2 dB at  17.410 MHz (  +80 kHz)   at f0  -15.5 dB
+[17:48:18] #288  best  -21.5 dB at  17.290 MHz (  -40 kHz)   at f0  -21.2 dB
+[17:48:18] #289  best  -20.4 dB at  17.290 MHz (  -40 kHz)   at f0  -18.6 dB
+[17:48:19] #290  best  -14.6 dB at  17.530 MHz ( +200 kHz)   at f0   -6.1 dB
+[17:48:20] #291  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.2 dB
+[17:48:20] #292  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.2 dB
+[17:48:21] #293  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:48:22] #294  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:48:22] #295  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:48:23] #296  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:48:24] #297  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:48:24] #298  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.4 dB
+[17:48:25] #299  best  -22.5 dB at  17.490 MHz ( +160 kHz)   at f0  -10.1 dB
+[17:48:26] #300  best  -20.8 dB at  17.410 MHz (  +80 kHz)   at f0  -11.4 dB
+[17:48:27] #301  best  -20.2 dB at  17.290 MHz (  -40 kHz)   at f0  -20.0 dB
+[17:48:27] #302  best  -19.8 dB at  17.250 MHz (  -80 kHz)   at f0  -17.5 dB
+[17:48:28] #303  best  -23.0 dB at  17.490 MHz ( +160 kHz)   at f0   -6.5 dB
+[17:48:29] #304  best  -22.2 dB at  17.450 MHz ( +120 kHz)   at f0  -11.8 dB
+[17:48:29] #305  best  -22.4 dB at  17.290 MHz (  -40 kHz)   at f0  -18.9 dB
+[17:48:30] #306  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:31] #307  best  -19.1 dB at  17.450 MHz ( +120 kHz)   at f0  -16.0 dB
+[17:48:31] #308  best  -19.1 dB at  17.370 MHz (  +40 kHz)   at f0  -18.2 dB
+[17:48:32] #309  best  -17.2 dB at  17.170 MHz ( -160 kHz)   at f0  -11.7 dB
+[17:48:33] #310  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -7.0 dB
+[17:48:33] #311  best  -14.6 dB at  17.530 MHz ( +200 kHz)   at f0   -7.1 dB
+[17:48:34] #312  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.1 dB
+[17:48:35] #313  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:48:35] #314  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:48:36] #315  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:48:37] #316  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:48:37] #317  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:38] #318  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:48:39] #319  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:40] #320  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:40] #321  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:41] #322  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:42] #323  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:42] #324  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:48:43] #325  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:44] #326  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:44] #327  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:45] #328  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:46] #329  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:46] #330  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:47] #331  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:48] #332  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:48] #333  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:49] #334  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:50] #335  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:50] #336  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:48:51] #337  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.2 dB
+[17:48:52] #338  best  -21.4 dB at  17.410 MHz (  +80 kHz)   at f0  -14.7 dB
+[17:48:52] #339  best  -22.2 dB at  17.410 MHz (  +80 kHz)   at f0  -14.0 dB
+[17:48:53] #340  best  -21.8 dB at  17.410 MHz (  +80 kHz)   at f0  -14.6 dB
+[17:48:54] #341  best  -22.5 dB at  17.290 MHz (  -40 kHz)   at f0  -17.8 dB
+[17:48:54] #342  best  -18.3 dB at  17.170 MHz ( -160 kHz)   at f0  -12.4 dB
+[17:48:55] #343  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:48:56] #344  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.4 dB
+[17:48:57] #345  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.5 dB
+[17:48:57] #346  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.5 dB
+[17:48:58] #347  best  -15.0 dB at  17.530 MHz ( +200 kHz)   at f0   -6.5 dB
+[17:48:59] #348  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.5 dB
+[17:48:59] #349  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.6 dB
+[17:49:00] #350  best  -15.0 dB at  17.530 MHz ( +200 kHz)   at f0   -6.6 dB
+[17:49:01] #351  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.6 dB
+[17:49:01] #352  best  -15.1 dB at  17.570 MHz ( +240 kHz)   at f0   -6.7 dB
+[17:49:02] #353  best  -21.4 dB at  17.330 MHz (   +0 kHz)   at f0  -21.4 dB
+[17:49:03] #354  best  -19.1 dB at  17.290 MHz (  -40 kHz)   at f0  -15.4 dB
+[17:49:03] #355  best  -14.7 dB at  17.530 MHz ( +200 kHz)   at f0   -6.2 dB
+[17:49:04] #356  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:49:05] #357  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:49:05] #358  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:49:06] #359  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:49:07] #360  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:49:07] #361  best  -14.8 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:49:08] #362  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:49:09] #363  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.3 dB
+[17:49:09] #364  best  -14.9 dB at  17.530 MHz ( +200 kHz)   at f0   -6.4 dB
+[17:49:10] #365  best  -21.6 dB at  17.450 MHz ( +120 kHz)   at f0  -10.8 dB
+[17:49:11] #366  best  -20.0 dB at  17.210 MHz ( -120 kHz)   at f0  -12.6 dB
+[17:49:12] #367  best  -14.6 dB at  17.530 MHz ( +200 kHz)   at f0   -7.0 dB
+[17:49:12] #368  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:49:13] #369  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:49:14] #370  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.4 dB
+[17:49:14] #371  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.4 dB
+[17:49:15] #372  best  -15.1 dB at  17.490 MHz ( +160 kHz)   at f0   -7.4 dB
+[17:49:16] #373  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:16] #374  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:17] #375  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:18] #376  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:18] #377  best  -15.1 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:19] #378  best  -15.1 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:49:20] #379  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:20] #380  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:21] #381  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:22] #382  best  -15.1 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:49:22] #383  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:23] #384  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:24] #385  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:24] #386  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:25] #387  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:26] #388  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:27] #389  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:27] #390  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:49:28] #391  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:29] #392  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:29] #393  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:30] #394  best  -15.1 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:31] #395  best  -15.1 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:31] #396  best  -15.1 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:32] #397  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:33] #398  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:49:33] #399  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:34] #400  best  -15.1 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:49:35] #401  best  -15.1 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:35] #402  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:49:36] #403  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.4 dB
+[17:49:37] #404  best  -14.9 dB at  17.450 MHz ( +120 kHz)   at f0   -8.4 dB
+[17:49:37] #405  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -8.2 dB
+[17:49:38] #406  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.2 dB
+[17:49:39] #407  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.8 dB
+[17:49:39] #408  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.8 dB
+[17:49:40] #409  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -8.0 dB
+[17:49:41] #410  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.4 dB
+[17:49:41] #411  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.9 dB
+[17:49:42] #412  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.8 dB
+[17:49:43] #413  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:49:44] #414  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:49:44] #415  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.0 dB
+[17:49:45] #416  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.0 dB
+[17:49:46] #417  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.9 dB
+[17:49:46] #418  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.8 dB
+[17:49:47] #419  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.9 dB
+[17:49:48] #420  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.2 dB
+[17:49:48] #421  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:49:49] #422  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:49:50] #423  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.8 dB
+[17:49:50] #424  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:49:51] #425  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.0 dB
+[17:49:52] #426  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.0 dB
+[17:49:52] #427  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:49:53] #428  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:49:54] #429  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:49:54] #430  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:49:55] #431  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.0 dB
+[17:49:56] #432  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:49:56] #433  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:49:57] #434  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:49:58] #435  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:49:59] #436  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:49:59] #437  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.2 dB
+[17:50:00] #438  best  -14.7 dB at  17.450 MHz ( +120 kHz)   at f0   -8.2 dB
+[17:50:01] #439  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:50:01] #440  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -8.0 dB
+[17:50:02] #441  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.9 dB
+[17:50:03] #442  best  -14.9 dB at  17.450 MHz ( +120 kHz)   at f0   -8.4 dB
+[17:50:03] #443  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.8 dB
+[17:50:04] #444  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.5 dB
+[17:50:05] #445  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -8.1 dB
+[17:50:05] #446  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.9 dB
+[17:50:06] #447  best  -14.8 dB at  17.450 MHz ( +120 kHz)   at f0   -8.3 dB
+[17:50:07] #448  best  -14.8 dB at  17.450 MHz ( +120 kHz)   at f0   -8.3 dB
+[17:50:07] #449  best  -14.8 dB at  17.450 MHz ( +120 kHz)   at f0   -8.2 dB
+[17:50:08] #450  best  -14.8 dB at  17.450 MHz ( +120 kHz)   at f0   -8.3 dB
+[17:50:09] #451  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -8.3 dB
+[17:50:09] #452  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.9 dB
+[17:50:10] #453  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:50:11] #454  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:12] #455  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:50:12] #456  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:13] #457  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:14] #458  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:14] #459  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:15] #460  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:50:16] #461  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:50:16] #462  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:50:17] #463  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:50:18] #464  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:18] #465  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:19] #466  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:20] #467  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:20] #468  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:21] #469  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:22] #470  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:22] #471  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:23] #472  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:24] #473  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:25] #474  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:25] #475  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:26] #476  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:27] #477  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:27] #478  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:28] #479  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:29] #480  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:29] #481  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:30] #482  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:31] #483  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:31] #484  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:32] #485  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:33] #486  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:33] #487  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:50:34] #488  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:50:35] #489  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:50:35] #490  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:50:36] #491  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:50:37] #492  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:50:38] #493  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:50:38] #494  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:50:39] #495  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:50:40] #496  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:50:40] #497  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:50:41] #498  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:50:42] #499  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:50:42] #500  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:50:43] #501  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:50:44] #502  best  -14.5 dB at  17.530 MHz ( +200 kHz)   at f0   -7.0 dB
+[17:50:44] #503  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -6.9 dB
+[17:50:45] #504  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -6.9 dB
+[17:50:46] #505  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:50:46] #506  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:47] #507  best  -14.5 dB at  17.490 MHz ( +160 kHz)   at f0   -7.0 dB
+[17:50:48] #508  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:48] #509  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:49] #510  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.6 dB
+[17:50:50] #511  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:50] #512  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:51] #513  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:52] #514  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:52] #515  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:53] #516  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:54] #517  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:55] #518  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:55] #519  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:56] #520  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:57] #521  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:57] #522  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:58] #523  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:59] #524  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:50:59] #525  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.8 dB
+[17:51:00] #526  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:51:01] #527  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:51:01] #528  best  -15.0 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:51:02] #529  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.8 dB
+[17:51:03] #530  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:51:03] #531  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:51:04] #532  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:51:05] #533  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.7 dB
+[17:51:05] #534  best  -24.2 dB at  17.410 MHz (  +80 kHz)   at f0  -14.9 dB
+[17:51:06] #535  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.9 dB
+[17:51:07] #536  best  -27.8 dB at  17.410 MHz (  +80 kHz)   at f0  -13.3 dB
+[17:51:07] #537  best  -24.3 dB at  17.330 MHz (   +0 kHz)   at f0  -24.3 dB
+[17:51:08] #538  best  -20.5 dB at  17.250 MHz (  -80 kHz)   at f0  -13.6 dB
+[17:51:09] #539  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.5 dB
+[17:51:10] #540  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -9.4 dB
+[17:51:10] #541  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:11] #542  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:12] #543  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:12] #544  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:13] #545  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:14] #546  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -9.2 dB
+[17:51:14] #547  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -9.2 dB
+[17:51:15] #548  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:16] #549  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.2 dB
+[17:51:16] #550  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -9.2 dB
+[17:51:17] #551  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -9.2 dB
+[17:51:18] #552  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.2 dB
+[17:51:18] #553  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.2 dB
+[17:51:19] #554  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.2 dB
+[17:51:20] #555  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:21] #556  best  -21.9 dB at  17.370 MHz (  +40 kHz)   at f0  -20.8 dB
+[17:51:21] #557  best  -21.4 dB at  17.250 MHz (  -80 kHz)   at f0  -16.8 dB
+[17:51:22] #558  best  -14.9 dB at  17.410 MHz (  +80 kHz)   at f0  -10.4 dB
+[17:51:23] #559  best  -30.1 dB at  17.410 MHz (  +80 kHz)   at f0  -15.1 dB
+[17:51:23] #560  best  -21.0 dB at  17.290 MHz (  -40 kHz)   at f0  -17.2 dB
+[17:51:24] #561  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -9.6 dB
+[17:51:25] #562  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:25] #563  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:26] #564  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:27] #565  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:27] #566  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:28] #567  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:29] #568  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:29] #569  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:30] #570  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:31] #571  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:32] #572  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:32] #573  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.2 dB
+[17:51:33] #574  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:34] #575  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:34] #576  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:35] #577  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -9.3 dB
+[17:51:36] #578  best  -22.9 dB at  17.370 MHz (  +40 kHz)   at f0  -17.1 dB
+[17:51:36] #579  best  -18.7 dB at  17.330 MHz (   +0 kHz)   at f0  -18.7 dB
+[17:51:37] #580  best  -19.6 dB at  17.250 MHz (  -80 kHz)   at f0  -13.8 dB
+[17:51:38] #581  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.4 dB
+[17:51:38] #582  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:51:39] #583  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.4 dB
+[17:51:40] #584  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:51:40] #585  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:51:41] #586  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:51:42] #587  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:51:42] #588  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.4 dB
+[17:51:43] #589  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.4 dB
+[17:51:44] #590  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:51:45] #591  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:51:45] #592  best  -22.3 dB at  17.370 MHz (  +40 kHz)   at f0  -15.5 dB
+[17:51:46] #593  best  -18.5 dB at  17.290 MHz (  -40 kHz)   at f0  -14.9 dB
+[17:51:47] #594  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.1 dB
+[17:51:47] #595  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.1 dB
+[17:51:48] #596  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:51:49] #597  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.1 dB
+[17:51:49] #598  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:51:50] #599  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:51:51] #600  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:51:51] #601  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.1 dB
+[17:51:52] #602  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:51:53] #603  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.1 dB
+[17:51:53] #604  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:51:54] #605  best  -21.4 dB at  17.370 MHz (  +40 kHz)   at f0  -15.4 dB
+[17:51:55] #606  best  -19.8 dB at  17.250 MHz (  -80 kHz)   at f0  -14.6 dB
+[17:51:55] #607  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.1 dB
+[17:51:56] #608  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:51:57] #609  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.1 dB
+[17:51:57] #610  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.1 dB
+[17:51:58] #611  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:51:59] #612  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:52:00] #613  best  -14.7 dB at  17.490 MHz ( +160 kHz)   at f0   -7.1 dB
+[17:52:00] #614  best  -14.6 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:52:01] #615  best  -22.0 dB at  17.450 MHz ( +120 kHz)   at f0  -14.5 dB
+[17:52:02] #616  best  -21.1 dB at  17.330 MHz (   +0 kHz)   at f0  -21.1 dB
+[17:52:02] #617  best  -19.4 dB at  17.170 MHz ( -160 kHz)   at f0  -11.1 dB
+[17:52:03] #618  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.2 dB
+[17:52:04] #619  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.3 dB
+[17:52:04] #620  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.4 dB
+[17:52:05] #621  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.4 dB
+[17:52:06] #622  best  -14.8 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:52:06] #623  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:52:07] #624  best  -14.9 dB at  17.490 MHz ( +160 kHz)   at f0   -7.5 dB
+[17:52:08] #625  best  -24.6 dB at  17.410 MHz (  +80 kHz)   at f0  -13.3 dB
+[17:52:08] #626  best  -19.9 dB at  17.210 MHz ( -120 kHz)   at f0  -12.6 dB
+[17:52:09] #627  best  -14.9 dB at  17.450 MHz ( +120 kHz)   at f0   -8.9 dB
+[17:52:10] #628  best  -14.9 dB at  17.450 MHz ( +120 kHz)   at f0   -8.5 dB
+[17:52:11] #629  best  -14.9 dB at  17.450 MHz ( +120 kHz)   at f0   -8.6 dB
+[17:52:11] #630  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.6 dB
+[17:52:12] #631  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.6 dB
+[17:52:13] #632  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:13] #633  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:14] #634  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:15] #635  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:15] #636  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.6 dB
+[17:52:16] #637  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:17] #638  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:17] #639  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:18] #640  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:19] #641  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:19] #642  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:20] #643  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:21] #644  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:21] #645  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:22] #646  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:23] #647  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:24] #648  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.6 dB
+[17:52:24] #649  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:25] #650  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:26] #651  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.6 dB
+[17:52:26] #652  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:27] #653  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:28] #654  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:29] #655  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:29] #656  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.6 dB
+[17:52:30] #657  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:31] #658  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.6 dB
+[17:52:32] #659  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:32] #660  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:33] #661  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:34] #662  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:34] #663  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:35] #664  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:36] #665  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.6 dB
+[17:52:37] #666  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:37] #667  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:38] #668  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:39] #669  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:39] #670  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:40] #671  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:41] #672  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:42] #673  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:42] #674  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:43] #675  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:44] #676  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:44] #677  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:45] #678  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:46] #679  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:47] #680  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:47] #681  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:48] #682  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:49] #683  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:50] #684  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:50] #685  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:51] #686  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:52] #687  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:52] #688  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:53] #689  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:54] #690  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:55] #691  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:55] #692  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:56] #693  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:57] #694  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:57] #695  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:58] #696  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:52:59] #697  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:00] #698  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:00] #699  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:01] #700  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:02] #701  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:02] #702  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.6 dB
+[17:53:03] #703  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:04] #704  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:05] #705  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:05] #706  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:06] #707  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:07] #708  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:08] #709  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:08] #710  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:09] #711  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:10] #712  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:10] #713  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:11] #714  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:12] #715  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:12] #716  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:13] #717  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:14] #718  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:15] #719  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:15] #720  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:16] #721  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:17] #722  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:18] #723  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:18] #724  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:19] #725  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:20] #726  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:20] #727  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:21] #728  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:22] #729  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:23] #730  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:23] #731  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:24] #732  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:25] #733  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:25] #734  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:26] #735  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:27] #736  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:28] #737  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:28] #738  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:29] #739  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:30] #740  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:30] #741  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:31] #742  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:32] #743  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:33] #744  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:33] #745  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:34] #746  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:35] #747  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:35] #748  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:36] #749  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:37] #750  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:38] #751  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:38] #752  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:39] #753  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:40] #754  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:40] #755  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:41] #756  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:42] #757  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:43] #758  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:43] #759  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:44] #760  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:45] #761  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:45] #762  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:46] #763  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:47] #764  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:48] #765  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:48] #766  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:49] #767  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:50] #768  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:50] #769  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:51] #770  best  -15.0 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:52] #771  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:53] #772  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:53] #773  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:54] #774  best  -15.1 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:55] #775  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:55] #776  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:56] #777  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:57] #778  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.7 dB
+[17:53:58] #779  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB
+[17:53:58] #780  best  -15.2 dB at  17.450 MHz ( +120 kHz)   at f0   -8.8 dB

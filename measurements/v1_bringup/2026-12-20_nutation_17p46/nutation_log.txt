@@ -1,0 +1,15 @@
+supplies V+ 5.00 V, V- -5.00 V; 11 points at 17.4600 MHz, W1 3.8 V
+[18:32:00] t90   7.0 us: first echo   30.35 mV, fit A   33.00 mV, phased by   158.9 deg, noise/echo 1.99 mV, per-scan |mean| [160. 227. 167. 231. 168. 225. 170. 229.]
+[18:32:40] t90   2.0 us: first echo   14.43 mV, fit A   19.98 mV, phased by   126.0 deg, noise/echo 2.69 mV, per-scan |mean| [58. 82. 53. 88. 50. 85. 55. 87.]
+[18:33:21] t90   3.0 us: first echo   15.88 mV, fit A   26.60 mV, phased by   141.9 deg, noise/echo 2.56 mV, per-scan |mean| [ 68. 121.  69. 123.  74. 122.  71. 123.]
+[18:34:01] t90   4.0 us: first echo   28.53 mV, fit A   36.93 mV, phased by   146.1 deg, noise/echo 2.19 mV, per-scan |mean| [ 90. 159.  88. 157.  89. 156.  87. 159.]
+[18:34:41] t90   5.0 us: first echo   36.10 mV, fit A   39.22 mV, phased by   156.1 deg, noise/echo 2.32 mV, per-scan |mean| [109. 182. 105. 183. 106. 183. 108. 182.]
+[18:35:21] t90   6.0 us: first echo   30.47 mV, fit A   36.00 mV, phased by   161.3 deg, noise/echo 2.19 mV, per-scan |mean| [134. 205. 133. 199. 134. 197. 135. 205.]
+[18:36:01] t90   8.0 us: first echo   11.90 mV, fit A   18.90 mV, phased by   166.1 deg, noise/echo 2.22 mV, per-scan |mean| [189. 230. 190. 226. 196. 231. 189. 231.]
+[18:36:41] t90   9.0 us: first echo    2.78 mV, fit A   10.62 mV, phased by   160.7 deg, noise/echo 1.99 mV, per-scan |mean| [212. 234. 213. 232. 213. 227. 213. 232.]
+[18:37:21] t90  10.0 us: first echo    2.83 mV, fit A    5.18 mV, phased by  -175.4 deg, noise/echo 2.32 mV, per-scan |mean| [230. 239. 229. 240. 227. 237. 224. 238.]
+[18:38:01] t90  11.0 us: first echo    1.52 mV, fit A   -1.90 mV, phased by    46.6 deg, noise/echo 2.09 mV, per-scan |mean| [239. 251. 241. 251. 239. 249. 238. 244.]
+[18:38:41] t90  12.0 us: first echo   -2.23 mV, fit A   -3.60 mV, phased by     0.8 deg, noise/echo 2.15 mV, per-scan |mean| [253. 257. 249. 260. 253. 259. 250. 258.]
+nutation (length): 11 points, 2e-06 to 1.2e-05 s
+a 90 at 5.618 us +- 0.021; A = 33.265 mV (fit: A sin(pi x / (2 x90)))
+plot nutation.png

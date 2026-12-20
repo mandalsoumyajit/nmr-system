@@ -3,8 +3,10 @@
 The first measurements on the assembled v1 system: the AD3, the AFE (transceiver board) and the
 probe's main board in the rev-3 magnet (about 407 mT at the centre, 412 mT peak, so f0 = 17.33 to
 17.54 MHz).  The gradient is not connected, and the aux probe board is waiting for its 0.8 mm
-re-order (RF doc section 12.2).  Nothing was transmitted in any of these runs: W1 and W2 stayed at
-0 V.  Files are named `<date>_<test>_<condition>`.
+re-order (RF doc section 12.2).  Nothing was transmitted in the 2026-11-29 and 2026-12-13 runs: W1
+and W2 stayed at 0 V.  The 2026-12-20 runs (S11, then the first water echoes) are in their own
+section below.  Files are named `<date>_<test>_<condition>`; the 2026-12-20 runs each have a folder
+`<date>_<test>/`.
 
 ## Set-up
 
@@ -60,5 +62,108 @@ from USB.
   runs.  Both point to pickup by the unshielded coil and leads, not to the supplies.
 * **A clamped-only spur drifts near f0:** about 17.3 MHz on 2026-11-29, 17.68 MHz on 2026-12-13.
 
-Next: the probe's S11 sweep (`labs/probe_tuning.py`), with a T at the probe's RX SMA driven by W1
-and read on CH1.
+## 2026-12-20: probe S11, then the first water echoes
+
+The AFE on its Li-ion packs, the probe's control ribbon connected throughout.
+
+### Scripts
+
+All write into a folder `<date>_<test>/` next to `scripts/` (the date is the day the script runs, so
+an S11 calibration and the sweeps that use it must be run on the same day).
+
+| Script | What it does |
+| :--- | :--- |
+| `scripts/s11_load.py <name>` | One calibration load on the T (`open`, `short`, `50`): two 101-point sweeps 15.33-19.33 MHz, W1 0.1 V, 4 averages (`calib.measure_load`), saved as `<name>.npz` with the repeat |
+| `scripts/s11_cal.py` | The open/short/50 calibration from those (`calib.OSLCal.from_loads`) into `probe_cal.npz`, each load's repeat read back through it |
+| `scripts/s11_probe.py [tag]` | The probe through the calibrated T, switch held in RX and clamp off (`calib.tuning_sweep`): two sweeps, the plot, Z every 0.4 MHz |
+| `scripts/s11_live.py`, `scripts/s11_live_plot.py` | Live sweeps for turning the trimmer, about one a second: a text line each, or (`_plot`) a window with the sweep against the first one, f0 marked, and \|S11\| at f0 against time.  Both log to `live_log.txt` and keep the last sweep in `live_last.npz` |
+| `scripts/cpmg_first.py <f MHz> <W1 V> <t90 us> <tag> [reference] [n_scans] [cycle]` | One CPMG (`cpmg.run_cpmg`, 200 echoes at tE 130 us, 5 s repetition): the trace and echo train plotted, the per-scan echo means and the reference phases printed |
+| `scripts/freq_sweep.py <from MHz> <to MHz> <step kHz> <W1 V> <t90 us> <tag> [n_scans] [cycle]` | A CPMG at each f_TX (demodulated +-200 kHz), 5 s between scans and before each point: the phase-cycled echoes summed and fitted (initial amplitude A, T2) |
+| `scripts/nutation_len.py <f MHz> <W1 V> <t90 from> <to> <step us> <tag>` | Nutation by pulse length (`calib.nutation`, mode `length`, t180 = 2 t90), 50 echoes at 130 us, 8 scans PAP+CYCLOPS; every point's trace kept as `ptNN.npz` |
+| `scripts/echo_shape.py <run.npz> [<control.npz>\|-] <tag> [from] [to] [window us] [odd\|even\|all]` | The averaged echo: the phase-cycled trace folded on the echo period (0.25 us bins, the control subtracted), its spectrum, and the offset of the signal from f_TX by the spectrum's centroid, its peak and the phase slope across the echo |
+
+### S11 (`2026-12-20_s11/`)
+
+A SMA T between the AFE's RX jumper and the AFE, W1 (adapter jumper on 50 ohm) and CH1 (feed-through
+off) on its other arms; the loads on the jumper's probe end, so the jumper is calibrated out.
+
+* **Calibration** (`open/short/50.npz`, `probe_cal.npz`): each load's repeat reads back within 0.008
+  (open), 0.012 (short) and 0.006 (50 ohm) of its reflection.  Error terms at 17.33 MHz: directivity
+  0.26, source match 0.22, tracking 0.31.
+* **The probe as found** (`probe.npz`, `.png`): best match **-14.3 dB at 17.570 MHz** (Z = 47 + j19
+  ohm), **-5.8 dB at 17.33 MHz** (Z = 17 - j10), resistance peaking at about 120 ohm near 17.75 MHz,
+  -10 dB from 17.47 to 17.63 MHz.  So the tank sat lower than the 17.9 MHz the noise spectra
+  suggested above.  Off resonance the port reads -2.5 to -3 dB, not ~0 dB: about 13 ohm in series
+  with the tank (the RX switch's on-resistance is a candidate, not checked).
+* **After the trimmer** (`live_log.txt`, `live_last.npz`): the dip at **17.45 MHz, -15.1 dB**; at
+  17.33 MHz -8.7 dB with Z = 23 - j0.8 ohm (purely resistive, about 0.6 dB of mismatch loss).  The
+  trimmer felt over-sensitive because the tuning tool loads the tank: in contact the dip jumped 80-120
+  kHz lower and down to -24 to -30 dB (one sweep read -24.3 dB exactly at 17.33 MHz), and sprang back
+  on release.  To trim, set the dip about 120 kHz below the target with the tool on, or use a
+  non-metallic tool.
+
+### First water echoes (`2026-12-20_cpmg/`)
+
+The cables back as for acquisition (RX jumper on the AFE, W1 on `J_W1_IN` with its 50 ohm jumper, CH1
+on the AFE with its 50 ohm feed-through), a 5 mm tube of tap water in the bore.  W1 3.8 V is full
+drive.  All runs referenced by the first four 180s' breakthrough (`pulse180`).
+
+* `low_0p5V`: 0.5 V, t90 4 us, 2 scans PAP: the chain runs end to end; flip angles too small for spins.
+* `full_3p8V`: 3.8 V, t90 4 us, 2 scans PAP: 146-172 mV per scan at the echo times, 46 mV after PAP.
+* `water_8` / `empty_8`: the same with 8 scans PAP+CYCLOPS, water in and out.  Per scan 89-103 mV
+  with water, **174-184 mV without**: a leak at the echo times that does not follow the 90's sign
+  (the AM gate's residue of the 90's carrier, about -69 dBc, is one candidate), which the phase cycle
+  cancels.  After the cycle: 13 mV decaying with T2 = 134 +- 33 ms (water), 5-9 mV flat (empty).  The
+  water/empty difference per scan, as vectors, is about 265 mV, most of it not following the 90's sign
+  either: echoes made by the 180s themselves, the pulses being off their nominal angles at t90 = 4 us.
+* `bb_1736`, `bb_1738`: 8 scans at 17.363 and 17.378 MHz, t90 5 us: first echo 16.6 / 16.9 mV, noise
+  1.3 mV per echo, T2 130 / 120 ms.
+* The per-scan pulse check fails at full drive (the 90 read 80-125 deg and about 1.9 us off): the
+  reference pulses clip on CH1.  The two-channel `loopback` reference is refused at 125/15 MS/s.
+
+### Frequency sweeps (`2026-12-20_freq_sweep/`)
+
+* `fsweep1`: 16.9-17.8 MHz in 50 kHz steps, 4 scans PAP.  Water signal (decaying, T2 120-300 ms,
+  and the PAP pair of scans differing) over 17.30-17.55 MHz, largest at 17.40 MHz (36 mV).  Two
+  spikes at 17.10 and 17.65 MHz do not decay and their scan pairs are identical: leak left over.  The
+  leak per scan grows from about 200 to 560 mV above 17.55 MHz, toward the tank's resonance.
+* `fsweep2`: 17.30-17.56 MHz in 20 kHz steps, 8 scans PAP+CYCLOPS.  **A plateau, 28-33 mV from 17.38
+  to 17.52 MHz**, 9 mV at 17.30 and 20 mV at 17.54: the probe's match band, not a resolved line.
+  One point, 17.378 MHz, reads 33 mV between 15 and 22; the leak jumps there too.
+
+### Echo shape and signal frequency (`2026-12-20_echo_shape/`)
+
+* The echo (`echo_1733_minus_empty.png`, 200 echoes, water minus empty, f_TX 17.332 MHz) is about
+  6 us long at the base, 12.7 mV.  Its signal sits **43-50 kHz above f_TX** (spectrum centroid, peak
+  and phase slope agree), so at 17.38 MHz; 20-36 kHz without the control subtracted.
+* Odd and even echoes (`echo_1733_odd/even.png`) both centre about +2.5 us late (half-max centroid):
+  the odd ones 0.4 us later than the even, the direction of the finite-90 correction (the pulse acts at
+  2 t90 / pi before its end, 0.137 t90 before its centre, so odd echoes late and even early by that,
+  1.1 us apart at t90 = 4 us); the rest of the delay is most likely the AFE's analog group delay.
+  Their spectra agree: 17.387-17.388 MHz.
+* At f_TX 17.363, 17.378 and 17.463 MHz (`bb_1736`, `bb_1738`, `nut1_pt03`) the echo sits +5 to
+  +25 kHz from f_TX each time: **it follows f_TX**.  The line is wider than the 5 us pulses excite
+  (about +-50 kHz), so the echo is near baseband wherever f_TX is in it, and these numbers cannot place
+  the line's centre.  That needs longer, selective pulses, or the probe retuned and swept again.
+
+### Nutation (`2026-12-20_nutation_17p46/`, `_17p38/`)
+
+W1 3.8 V, t180 = 2 t90, the first 10 echoes signed on the strongest point's phase.
+
+| t90 (us) | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 17.46 MHz (mV) | 16.6 | 24.7 | 35.9 | **39.4** | 35.9 | 33.0 | 19.4 | 10.2 | 5.7 |
+| 17.38 MHz (mV) | 3.4 | 13.4 | **17.8** | 16.8 | 16.0 | 11.3 | 6.7 | 4.3 | 1.6 |
+
+* **t90 is about 4.5-5 us at full drive** (design 3.7 us), the signal near zero by 10 us.  The library's
+  A sin(pi t / 2 t90) fit gives 5.62 +- 0.02 us at 17.46 MHz and 4.97 +- 0.03 us at 17.38 MHz, but
+  the data fall faster than a sine past the peak and do not go negative: lengthening both pulses
+  worsens the refocusing too, and a longer pulse excites less of a broad line.
+* 17.46 MHz gives twice the signal of 17.38 MHz: the probe is matched near 17.45 MHz.
+
+### Where this leaves the system
+
+Water CPMG works at **17.46 MHz, t90 5.0 us, t180 10 us, W1 3.8 V**: about 39 mV per first echo after
+an 8-step cycle against about 2 mV of noise per echo, T2 about 120-300 ms.  Open: the leak at the echo
+times (100-560 mV per scan, cancelled by the cycle), the 13 ohm off-resonance loss in the probe's RX
+path, the pulse check's reference clipping at full drive, and the magnet's line centre.
