@@ -161,9 +161,38 @@ W1 3.8 V, t180 = 2 t90, the first 10 echoes signed on the strongest point's phas
   worsens the refocusing too, and a longer pulse excites less of a broad line.
 * 17.46 MHz gives twice the signal of 17.38 MHz: the probe is matched near 17.45 MHz.
 
+### T2 at the working point (`2026-12-20_t2/`)
+
+`scripts/t2_scan.py <tag> [n_scans] [cycle] [f MHz] [t90 us] [n_echoes] [config] [divider]`: a long
+CPMG train at 17.46 MHz, t90 5.0 us, W1 3.8 V, tE 130 us, demodulated +-200 kHz, fitted with and
+without an offset.  `scripts/t2_subtract.py <water.npz> <empty.npz> <tag>`: the water train minus a
+no-sample train at the same settings, echo by echo as vectors in their common reference frame, then
+fitted.
+
+* `one_scan`: 1,023 echoes (133 ms), one scan, no cycle.  The echoes sit at 200-250 mV with no visible
+  decay: the leak (about 220 mV) swamps the water (about 40 mV), and the fit is meaningless.  **A
+  single scan cannot show the decay until the leak is fixed**; PAP's two scans are the minimum.
+* `pap_2` / `pap_2_empty`: 1,023 echoes, 2 scans PAP, water and no sample.  The water decays from about
+  37 to 25 mV; the no-sample run leaves a flat 8.4 mV, in phase with the water within about 10 deg.
+  Water minus empty (`pap_2_minus_empty`): T2 = 260 +- 16 ms without an offset, 98 +- 35 ms with one
+  (C = 13.5 +- 2.9 mV), the residuals equal: a train 0.4-0.5 T2 long cannot separate the two.
+* `c5_empty` / `c5_water`: **4,095 echoes (532 ms)** in buffer configuration 5, whose AM gate holds
+  them.  At 125/15 MS/s every attempt lost a FIFO page (its 8 Ki AnalogIn buffer lasts 1 ms against
+  host poll gaps of up to 3 ms); at **125/70 = 1.79 MS/s** (4.6 ms of buffer, the band 394 kHz from a
+  zone edge) both scans of each run came back whole the first time.  The cost is noise folded in from
+  more of the receiver's band: 12-16 mV per echo against 3-5 mV at 125/15.  The no-sample run leaves a
+  flat 11.2 mV.
+* **Water minus empty, 532 ms (`c5_water_minus_empty`): T2 = 308 +- 16 ms** without an offset;
+  250 +- 46 ms with one, whose C = 2.8 +- 2.2 mV is zero within its error, so the two fits now agree.
+  That is well below tap water's bulk T2 (of order 1-2 s), and diffusion is not the reason: a
+  200 kHz line across the 5 mm sample is about 1 T/m, which at tE 130 us limits T2 only to about 5 s.
+  With the line this much wider than the pulses, most of the signal comes from spins the pulses hit
+  off resonance, so this is the train's effective decay constant, not yet a clean T2.
+
 ### Where this leaves the system
 
 Water CPMG works at **17.46 MHz, t90 5.0 us, t180 10 us, W1 3.8 V**: about 39 mV per first echo after
-an 8-step cycle against about 2 mV of noise per echo, T2 about 120-300 ms.  Open: the leak at the echo
+an 8-step cycle against about 2 mV of noise per echo, **T2 = 308 +- 16 ms** (532 ms train, no-sample
+run subtracted).  Open: the leak at the echo
 times (100-560 mV per scan, cancelled by the cycle), the 13 ohm off-resonance loss in the probe's RX
 path, the pulse check's reference clipping at full drive, and the magnet's line centre.
