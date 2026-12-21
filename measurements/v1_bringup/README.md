@@ -189,6 +189,20 @@ fitted.
   With the line this much wider than the pulses, most of the signal comes from spins the pulses hit
   off resonance, so this is the train's effective decay constant, not yet a clean T2.
 
+### The Li-ion packs over the session
+
+Pack voltages read by hand, at the start of the 2026-12-20 measurements (the first S11 load is
+stamped 17:38) and after the last T2 run (about 19:10):
+
+| Pack | Start | End | Drop |
+|---|---|---|---|
+| +12 V | 11.92 V | 11.65 V | 0.27 V |
+| -12 V | 11.98 V | 11.92 V | 0.06 V |
+
+The + pack's voltage fell about 4.5 times as far, as expected if most of the AFE's load is on the
+positive rail.  The per-rail currents have not been measured; with the packs' discharge curve, they
+would say how long a session the packs can carry.
+
 ### Where this leaves the system
 
 Water CPMG works at **17.46 MHz, t90 5.0 us, t180 10 us, W1 3.8 V**: about 39 mV per first echo after
