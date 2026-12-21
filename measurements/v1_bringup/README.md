@@ -203,6 +203,16 @@ The + pack's voltage fell about 4.5 times as far, as expected if most of the AFE
 positive rail.  The per-rail currents have not been measured; with the packs' discharge curve, they
 would say how long a session the packs can carry.
 
+### Summary figures (`2026-12-20_summary/`)
+
+* `nmr_setup_labelled.jpg`: the set-up as it ran (photo IMG_1997), with numbered callouts and the name
+  tape on the bench supply blurred.  `scripts/label_setup_photo.py <photo.png>` draws it from the
+  photo converted out of HEIC; the unlabelled photo is not filed.
+* `nmr_first_signals.png`: probe S11 before and after tuning (`2026-12-20_s11/probe`, `live_last`),
+  the averaged echo at 17.38 MHz (`2026-12-20_cpmg/bb_1738`), the nutation at 17.46 MHz and the
+  532 ms T2 train minus its no-sample run (`2026-12-20_t2/c5_water_minus_empty`).
+  `scripts/summary_figure.py` redraws it from those files.
+
 ### Where this leaves the system
 
 Water CPMG works at **17.46 MHz, t90 5.0 us, t180 10 us, W1 3.8 V**: about 39 mV per first echo after
