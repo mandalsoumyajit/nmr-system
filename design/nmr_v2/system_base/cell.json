@@ -1,0 +1,226 @@
+{
+ "bom": [],
+ "bound": {
+  "cad": "cad",
+  "checks": "checks",
+  "drawing": "drawing",
+  "source": "source"
+ },
+ "cell": "system_base",
+ "library": "nmr_v2",
+ "note": "Carries the AD3, the AFE v2, the probe, the rev-4 magnet and the thermostat's fan.",
+ "pending": [],
+ "views": {
+  "cad": {
+   "files": [
+    {
+     "bytes": 38110763,
+     "commit": "763244c 2026-12-23",
+     "md5": "8baeccaa29e3e9901ba980d796329253",
+     "origin": "base_v2/out/base_tile_v2_A.step",
+     "path": "nmr_v2/system_base/cad/base_v2/out/base_tile_v2_A.step"
+    },
+    {
+     "bytes": 2827884,
+     "commit": "763244c 2026-12-23",
+     "md5": "56e169dc093fa9919465e8bffbe9325e",
+     "origin": "base_v2/out/base_tile_v2_A.stl",
+     "path": "nmr_v2/system_base/cad/base_v2/out/base_tile_v2_A.stl"
+    },
+    {
+     "bytes": 37134413,
+     "commit": "763244c 2026-12-23",
+     "md5": "3336ba2abca3b313c5a7d6888b586f2d",
+     "origin": "base_v2/out/base_tile_v2_B.step",
+     "path": "nmr_v2/system_base/cad/base_v2/out/base_tile_v2_B.step"
+    },
+    {
+     "bytes": 3514884,
+     "commit": "763244c 2026-12-23",
+     "md5": "7154a7d51fd8714ddfd777a06e2d364a",
+     "origin": "base_v2/out/base_tile_v2_B.stl",
+     "path": "nmr_v2/system_base/cad/base_v2/out/base_tile_v2_B.stl"
+    },
+    {
+     "bytes": 877156,
+     "commit": "763244c 2026-12-23",
+     "md5": "66c53a58394d6c74a7fc83df76de23ad",
+     "origin": "base_v2/out/base_tile_v2_C.step",
+     "path": "nmr_v2/system_base/cad/base_v2/out/base_tile_v2_C.step"
+    },
+    {
+     "bytes": 643884,
+     "commit": "763244c 2026-12-23",
+     "md5": "00d0970c9bfb61fb67648ec2b9293dc9",
+     "origin": "base_v2/out/base_tile_v2_C.stl",
+     "path": "nmr_v2/system_base/cad/base_v2/out/base_tile_v2_C.stl"
+    },
+    {
+     "bytes": 1789637,
+     "commit": "763244c 2026-12-23",
+     "md5": "a94f042fdc842bfd480907432ecb3b5b",
+     "origin": "base_v2/out/base_tile_v2_D.step",
+     "path": "nmr_v2/system_base/cad/base_v2/out/base_tile_v2_D.step"
+    },
+    {
+     "bytes": 844884,
+     "commit": "763244c 2026-12-23",
+     "md5": "f66e6ce408915ea7d0e497e471a5d07a",
+     "origin": "base_v2/out/base_tile_v2_D.stl",
+     "path": "nmr_v2/system_base/cad/base_v2/out/base_tile_v2_D.stl"
+    },
+    {
+     "bytes": 92117,
+     "commit": "763244c 2026-12-23",
+     "md5": "06e58820e729d72f66fbebc4cc5f5ad9",
+     "origin": "base_v2/out/fan_stand_v2.step",
+     "path": "nmr_v2/system_base/cad/base_v2/out/fan_stand_v2.step"
+    },
+    {
+     "bytes": 180484,
+     "commit": "763244c 2026-12-23",
+     "md5": "a5ca67f0b55fb0d060650c278dcba7d3",
+     "origin": "base_v2/out/fan_stand_v2.stl",
+     "path": "nmr_v2/system_base/cad/base_v2/out/fan_stand_v2.stl"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v2 base",
+    "note": "the four SLA tiles and the fan's stand; not printed"
+   },
+   "type": "cad"
+  },
+  "checks": {
+   "files": [
+    {
+     "bytes": 45096,
+     "commit": "763244c 2026-12-23",
+     "md5": "e6ff7fe64c35b16a4a269b1baa035fad",
+     "origin": "results/base_v2_fit.json",
+     "path": "nmr_v2/system_base/checks/results/base_v2_fit.json"
+    },
+    {
+     "bytes": 1324,
+     "commit": "763244c 2026-12-23",
+     "md5": "507699ae4bd8385256f7ee70fd5cc687",
+     "origin": "base_v2/out/marks.json",
+     "path": "nmr_v2/system_base/checks/base_v2/out/marks.json"
+    },
+    {
+     "bytes": 34154,
+     "commit": "generated",
+     "md5": "d2d3064c70b0aee95ccbdf4e3cfcc7b1",
+     "origin": "base_v2/check_fit.py, run 2026-12-23",
+     "path": "nmr_v2/system_base/checks/check_fit/base_v2_check_fit.py.log"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v2 base",
+    "note": "the base's 367 fit checks and its engraving's"
+   },
+   "type": "checks"
+  },
+  "drawing": {
+   "files": [
+    {
+     "bytes": 35395,
+     "commit": "763244c 2026-12-23",
+     "md5": "6a1dc8be07f5acc6ae17a0e1e7757f71",
+     "origin": "base_v2/out/base_tile_v2_A_inserts.pdf",
+     "path": "nmr_v2/system_base/drawing/base_v2/out/base_tile_v2_A_inserts.pdf"
+    },
+    {
+     "bytes": 37276,
+     "commit": "763244c 2026-12-23",
+     "md5": "00bddee9dc7a019e9e0916b4f7ac633f",
+     "origin": "base_v2/out/base_tile_v2_B_inserts.pdf",
+     "path": "nmr_v2/system_base/drawing/base_v2/out/base_tile_v2_B_inserts.pdf"
+    },
+    {
+     "bytes": 33745,
+     "commit": "763244c 2026-12-23",
+     "md5": "c015abf098066a1523e279df66239e60",
+     "origin": "base_v2/out/base_tile_v2_C_inserts.pdf",
+     "path": "nmr_v2/system_base/drawing/base_v2/out/base_tile_v2_C_inserts.pdf"
+    },
+    {
+     "bytes": 35281,
+     "commit": "763244c 2026-12-23",
+     "md5": "4cf8dd8e8f98c456294865f9aae5bf7f",
+     "origin": "base_v2/out/base_tile_v2_D_inserts.pdf",
+     "path": "nmr_v2/system_base/drawing/base_v2/out/base_tile_v2_D_inserts.pdf"
+    },
+    {
+     "bytes": 192139,
+     "commit": "763244c 2026-12-23",
+     "md5": "65ac39c8b88ba28c1c18e2bbfa500a03",
+     "origin": "results/base_v2_layout.png",
+     "path": "nmr_v2/system_base/drawing/results/base_v2_layout.png"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v2 base",
+    "note": "insert drawings for the print order, layout"
+   },
+   "type": "drawing"
+  },
+  "source": {
+   "files": [
+    {
+     "bytes": 17621,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "dc4c7118b70e88ea932dcf75cce0b320",
+     "origin": "base/build_base.py",
+     "path": "nmr_v2/system_base/source/base/build_base.py"
+    },
+    {
+     "bytes": 18007,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "2327371b61573e594749ca2fa4b4e20b",
+     "origin": "base/geometry.py",
+     "path": "nmr_v2/system_base/source/base/geometry.py"
+    },
+    {
+     "bytes": 12203,
+     "commit": "763244c 2026-12-23",
+     "md5": "bcef262aaf7614c975b1ffa074e3bcc4",
+     "origin": "base_v2/build_base.py",
+     "path": "nmr_v2/system_base/source/base_v2/build_base.py"
+    },
+    {
+     "bytes": 13055,
+     "commit": "763244c 2026-12-23",
+     "md5": "7cbd1f19281614ee68e7dd208c595759",
+     "origin": "base_v2/check_fit.py",
+     "path": "nmr_v2/system_base/source/base_v2/check_fit.py"
+    },
+    {
+     "bytes": 11541,
+     "commit": "763244c 2026-12-23",
+     "md5": "68ea08564fb4f2f45d90a903abefd506",
+     "origin": "base_v2/geometry.py",
+     "path": "nmr_v2/system_base/source/base_v2/geometry.py"
+    },
+    {
+     "bytes": 8914,
+     "commit": "763244c 2026-12-23",
+     "md5": "3c0f9e39bb402c56741389b5356ec8f6",
+     "origin": "base_v2/render_base.py",
+     "path": "nmr_v2/system_base/source/base_v2/render_base.py"
+    },
+    {
+     "bytes": 6431,
+     "commit": "6e04772 2026-10-22",
+     "md5": "71fc6fee90b61dff8ee4569b820006ab",
+     "origin": "tools/engraving.py",
+     "path": "nmr_v2/system_base/source/tools/engraving.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v2 base",
+    "note": "the four-tile printed base and the fan's stand, with the v1 modules they import"
+   },
+   "type": "source"
+  }
+ }
+}

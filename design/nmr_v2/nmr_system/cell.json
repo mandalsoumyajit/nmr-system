@@ -9,10 +9,11 @@
   "nmr_v2/grad_x",
   "nmr_v2/grad_y",
   "nmr_v2/afe",
+  "nmr_v2/system_base",
   "nmr_v2/firmware"
  ],
  "bound": {
-  "doc": "doc_r11"
+  "doc": "doc_r12"
  },
  "cell": "nmr_system",
  "library": "nmr_v2",
@@ -27,8 +28,8 @@
    "why": "the board is laid out and routed on six layers (nmr_v2/afe: DRC 0 errors, 0 unconnected, parity 0); no Gerbers, BOM or CPL yet.  Open: the CONFIRM values (docs/AFE_v2_Controller.md section 11), the six-layer cost, the Micro-Fit's rating against Gz's 3.1 A with 0.6 mm necks into its GX and GY pins, and DRC's six warnings (section 13)"
   },
   {
-   "what": "the base plate for v2: the holder's feet, the probe board's five slots, the AFE v2",
-   "why": "nmr_v1/system_base has rev 3's; v2's feet are at x = +-25.98, z = +-24.5 mm, and the probe stands on 18 mm standoffs"
+   "what": "the base's print, and its fan",
+   "why": "nmr_v2/system_base is designed and fit-checked, not printed; the fan's dimensions are the usual 60 mm ones, not measured, and tools/wall_check.py has not been run on it (docs/Base_v2.md)"
   },
   {
    "what": "the thermostat's hardware and its loop in the host software",
@@ -120,6 +121,43 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v2 probe's main board",
     "note": "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, and its board as laid out and routed (section 13); the holder's diagonal clamps chosen and its assembly jig drafted, with a handling warning; the power LEDs, thermal reliefs and transformer pads"
+   },
+   "type": "doc"
+  },
+  "doc_r12": {
+   "files": [
+    {
+     "bytes": 4727,
+     "commit": "763244c 2026-12-23",
+     "md5": "8fa38d8728bed41c66470f67c33cd298",
+     "origin": "docs/Base_v2.md",
+     "path": "nmr_v2/nmr_system/doc_r12/docs/Base_v2.md"
+    },
+    {
+     "bytes": 62750,
+     "commit": "763244c 2026-12-23",
+     "md5": "33584985b0ce6fc76e621adb23cde466",
+     "origin": "docs/Magnet_Rev4_Eight_Bar_Halbach.md",
+     "path": "nmr_v2/nmr_system/doc_r12/docs/Magnet_Rev4_Eight_Bar_Halbach.md"
+    },
+    {
+     "bytes": 24633,
+     "commit": "ae1a01d 2026-11-02",
+     "md5": "33004c9b7ce6d9e8684db3811c6ed931",
+     "origin": "docs/Gradient_Set_3D.md",
+     "path": "nmr_v2/nmr_system/doc_r12/docs/Gradient_Set_3D.md"
+    },
+    {
+     "bytes": 50325,
+     "commit": "763244c 2026-12-23",
+     "md5": "a80aa3bb52a83887003326aba2b9e954",
+     "origin": "docs/AFE_v2_Controller.md",
+     "path": "nmr_v2/nmr_system/doc_r12/docs/AFE_v2_Controller.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v2 base",
+    "note": "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, and its board as laid out and routed (section 13); the holder's diagonal clamps chosen and its assembly jig drafted, with a handling warning; the power LEDs, thermal reliefs and transformer pads; the base"
    },
    "type": "doc"
   },

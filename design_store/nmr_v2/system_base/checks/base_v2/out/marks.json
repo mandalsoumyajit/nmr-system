@@ -1,0 +1,57 @@
+{
+ "labels": {
+  "AD3": {
+   "stroke_blob_mm2": 0.0956,
+   "gap_blob_mm2": 0.0032,
+   "face_gap_mm": 1.3296169732908252,
+   "ok": true,
+   "to_grooves_mm": 6.349374466882239
+  },
+  "PUSH": {
+   "stroke_blob_mm2": 0.1236,
+   "gap_blob_mm2": 0.002,
+   "face_gap_mm": 1.4585726871109748,
+   "ok": true,
+   "to_grooves_mm": 2.8562092830478605
+  },
+  "ADAPTER": {
+   "stroke_blob_mm2": 0.162,
+   "gap_blob_mm2": 0.0032,
+   "face_gap_mm": 1.0834083745573653,
+   "ok": true,
+   "to_grooves_mm": 4.955322265625
+  },
+  "AFE v2": {
+   "stroke_blob_mm2": 0.10800000000000001,
+   "gap_blob_mm2": 0.002,
+   "face_gap_mm": 1.3296169732908252,
+   "ok": true,
+   "to_grooves_mm": 4.405765177609273
+  },
+  "PROBE": {
+   "stroke_blob_mm2": 0.1648,
+   "gap_blob_mm2": 0.0032,
+   "face_gap_mm": 1.5303430001483207,
+   "ok": true,
+   "to_grooves_mm": 10.782706982875467
+  },
+  "MAGNET": {
+   "stroke_blob_mm2": 0.1444,
+   "gap_blob_mm2": 0.0024,
+   "face_gap_mm": 1.1905703125000286,
+   "ok": true,
+   "to_grooves_mm": 10.28153320312498
+  },
+  "FAN": {
+   "stroke_blob_mm2": 0.0836,
+   "gap_blob_mm2": 0.0024,
+   "face_gap_mm": 1.3296169732908252,
+   "ok": true,
+   "to_grooves_mm": 112.408656265625
+  }
+ },
+ "labels_to_edges_mm": 3.9057651776092737,
+ "between_marks_mm": 1.0005420447076723,
+ "gap_blob_mm2": 0.011200000000000002,
+ "ok": true
+}

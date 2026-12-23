@@ -1,7 +1,7 @@
 {
  "bom": [],
  "bound": {
-  "doc": "doc_r5",
+  "doc": "doc_r6",
   "model": "model_r3",
   "results": "results"
  },
@@ -86,6 +86,22 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
+    "note": "the design write-up, with the thermostat's hardware as adopted for the AFE v2, the diagonal clamps chosen (brass set screws on polyurethane pads), the assembly jig drafted, and a handling warning"
+   },
+   "type": "doc"
+  },
+  "doc_r6": {
+   "files": [
+    {
+     "bytes": 62750,
+     "commit": "763244c 2026-12-23",
+     "md5": "33584985b0ce6fc76e621adb23cde466",
+     "origin": "docs/Magnet_Rev4_Eight_Bar_Halbach.md",
+     "path": "nmr_v2/halbach_magnet/doc_r6/docs/Magnet_Rev4_Eight_Bar_Halbach.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v2 base",
     "note": "the design write-up, with the thermostat's hardware as adopted for the AFE v2, the diagonal clamps chosen (brass set screws on polyurethane pads), the assembly jig drafted, and a handling warning"
    },
    "type": "doc"

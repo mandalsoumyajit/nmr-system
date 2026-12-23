@@ -1,0 +1,369 @@
+ok    B  one valid solid, inside a 250 x 210 bed                                       0.000
+ok    B  AD3, front at X -65, on its rails: clear                                      0.000
+ok    B  AD3, front at X -61, on its rails: clear                                      0.000
+ok    B  AD3, front at X -56, on its rails: clear                                      0.000
+ok    B  BNC adapter, AD3 at -65: clear                                                0.000
+ok    B  BNC adapter, AD3 at -56: clear                                                0.000
+ok    B  AFE and 4 mm of leads under it: clear                                         0.000
+ok    B  probe board and 6 mm of leads under it: clear                                 0.000
+ok    B  holder body on the plate: clear                                               0.000
+ok    B  holder lugs: clear                                                            0.000
+ok    B  fan's stand, front at Y -112: clear                                           0.000
+ok    B  fan itself, front at Y -112: clear                                            0.000
+ok    B  fan's stand, front at Y -161: clear                                           0.000
+ok    B  fan itself, front at Y -161: clear                                            0.000
+ok    B  holder 0.05 mm low MUST touch the plate                                     119.871
+ok    B  AFE H2: insert hole open                                                      0.000
+ok    B  AFE H2: clear through                                                         0.000
+ok    B  AFE H2: 3 mm wall, full depth                                               736.481
+ok    B  AFE H2: 14 x 14 mm flat, nothing engraved                                   222.297
+ok    B  probe H1: M2 hole open                                                        0.000
+ok    B  probe H1: counterbore open                                                    0.000
+ok    B  probe H1: pad and boss to 3.2 mm                                            512.859
+ok    B  probe H1: a standoff on the pad: clear                                        0.000
+ok    B  probe H1: a standoff 0.05 mm low MUST touch                                   0.605
+ok    B  probe H2: M2 hole open                                                        0.000
+ok    B  probe H2: counterbore open                                                    0.000
+ok    B  probe H2: pad and boss to 3.2 mm                                            512.859
+ok    B  probe H2: a standoff on the pad: clear                                        0.000
+ok    B  probe H2: a standoff 0.05 mm low MUST touch                                   0.605
+ok    B  probe H3: M2 hole open                                                        0.000
+ok    B  probe H3: counterbore open                                                    0.000
+ok    B  probe H3: pad and boss to 3.2 mm                                            512.859
+ok    B  probe H3: a standoff on the pad: clear                                        0.000
+ok    B  probe H3: a standoff 0.05 mm low MUST touch                                   0.605
+ok    B  probe H4: M2 hole open                                                        0.000
+ok    B  probe H4: counterbore open                                                    0.000
+ok    B  probe H4: pad and boss to 3.2 mm                                            512.859
+ok    B  probe H4: a standoff on the pad: clear                                        0.000
+ok    B  probe H4: a standoff 0.05 mm low MUST touch                                   0.605
+ok    B  probe H5: M2 hole open                                                        0.000
+ok    B  probe H5: counterbore open                                                    0.000
+ok    B  probe H5: pad and boss to 3.2 mm                                            512.859
+ok    B  probe H5: a standoff on the pad: clear                                        0.000
+ok    B  probe H5: a standoff 0.05 mm low MUST touch                                   0.605
+ok    B  holder foot 1: insert hole open                                               0.000
+ok    B  holder foot 1: clear through                                                  0.000
+ok    B  holder foot 1: 3 mm wall, full depth                                        736.481
+ok    B  holder foot 1: 14 x 14 mm flat, nothing engraved                            222.297
+ok    B  holder foot 2: insert hole open                                               0.000
+ok    B  holder foot 2: clear through                                                  0.000
+ok    B  holder foot 2: 3 mm wall, full depth                                        736.481
+ok    B  holder foot 2: 14 x 14 mm flat, nothing engraved                            222.297
+ok    B  holder foot 3: insert hole open                                               0.000
+ok    B  holder foot 3: clear through                                                  0.000
+ok    B  holder foot 3: 3 mm wall, full depth                                        736.481
+ok    B  holder foot 3: 14 x 14 mm flat, nothing engraved                            222.297
+ok    B  holder foot 4: insert hole open                                               0.000
+ok    B  holder foot 4: clear through                                                  0.000
+ok    B  holder foot 4: 3 mm wall, full depth                                        736.481
+ok    B  holder foot 4: 14 x 14 mm flat, nothing engraved                            222.297
+ok    B  joint A-B, key at -59.3: clear in its socket                                  0.000
+ok    B  joint A-B, key at -59.3, 0.25 mm wider, MUST hit                              1.680
+ok    B  joint A-B, key at -28.7: clear in its socket                                  0.000
+ok    B  joint A-B, key at -28.7, 0.25 mm wider, MUST hit                              1.680
+ok    B  joint A-B, screw at -74.7: tightened, clear                                   0.000
+ok    B  joint A-B, screw at -74.7: dropping in, 2 mm to go                            0.000
+ok    B  joint A-B, screw at -74.7: dropping in, 4 mm to go                            0.000
+ok    B  joint A-B, screw at -74.7: dropping in, 6 mm to go                            0.000
+ok    B  joint A-B, screw at -74.7: dropping in, 8 mm to go                            0.000
+ok    B  joint A-B, screw at -74.7: dropping in, 10 mm to go                           0.000
+ok    B  joint A-B, screw at -74.7: gripped 0.3 mm short MUST hit                      3.380
+ok    B  joint A-B, screw at -74.7: its nut turned 20 degrees MUST hit                 0.429
+ok    B  joint A-B, screw at -44.0: tightened, clear                                   0.000
+ok    B  joint A-B, screw at -44.0: dropping in, 2 mm to go                            0.000
+ok    B  joint A-B, screw at -44.0: dropping in, 4 mm to go                            0.000
+ok    B  joint A-B, screw at -44.0: dropping in, 6 mm to go                            0.000
+ok    B  joint A-B, screw at -44.0: dropping in, 8 mm to go                            0.000
+ok    B  joint A-B, screw at -44.0: dropping in, 10 mm to go                           0.000
+ok    B  joint A-B, screw at -44.0: gripped 0.3 mm short MUST hit                      3.380
+ok    B  joint A-B, screw at -44.0: its nut turned 20 degrees MUST hit                 0.429
+ok    B  joint A-B, screw at -13.3: tightened, clear                                   0.000
+ok    B  joint A-B, screw at -13.3: dropping in, 2 mm to go                            0.000
+ok    B  joint A-B, screw at -13.3: dropping in, 4 mm to go                            0.000
+ok    B  joint A-B, screw at -13.3: dropping in, 6 mm to go                            0.000
+ok    B  joint A-B, screw at -13.3: dropping in, 8 mm to go                            0.000
+ok    B  joint A-B, screw at -13.3: dropping in, 10 mm to go                           0.000
+ok    B  joint A-B, screw at -13.3: gripped 0.3 mm short MUST hit                      3.380
+ok    B  joint A-B, screw at -13.3: its nut turned 20 degrees MUST hit                 0.429
+ok    B  joint C-B, key at 96.5: clear in its socket                                   0.000
+ok    B  joint C-B, key at 96.5, 0.25 mm wider, MUST hit                               1.680
+ok    B  joint C-B, screw at 81.8: tightened, clear                                    0.000
+ok    B  joint C-B, screw at 81.8: dropping in, 2 mm to go                             0.000
+ok    B  joint C-B, screw at 81.8: dropping in, 4 mm to go                             0.000
+ok    B  joint C-B, screw at 81.8: dropping in, 6 mm to go                             0.000
+ok    B  joint C-B, screw at 81.8: dropping in, 8 mm to go                             0.000
+ok    B  joint C-B, screw at 81.8: dropping in, 10 mm to go                            0.000
+ok    B  joint C-B, screw at 81.8: gripped 0.3 mm short MUST hit                       3.380
+ok    B  joint C-B, screw at 81.8: its nut turned 20 degrees MUST hit                  0.429
+ok    B  joint C-B, screw at 110.5: tightened, clear                                   0.000
+ok    B  joint C-B, screw at 110.5: dropping in, 2 mm to go                            0.000
+ok    B  joint C-B, screw at 110.5: dropping in, 4 mm to go                            0.000
+ok    B  joint C-B, screw at 110.5: dropping in, 6 mm to go                            0.000
+ok    B  joint C-B, screw at 110.5: dropping in, 8 mm to go                            0.000
+ok    B  joint C-B, screw at 110.5: dropping in, 10 mm to go                           0.000
+ok    B  joint C-B, screw at 110.5: gripped 0.3 mm short MUST hit                      3.380
+ok    B  joint C-B, screw at 110.5: its nut turned 20 degrees MUST hit                 0.429
+ok    B  joint D-B, key at 261.0: clear in its socket                                  0.000
+ok    B  joint D-B, key at 261.0, 0.25 mm wider, MUST hit                              1.680
+ok    B  joint D-B, key at 281.0: clear in its socket                                  0.000
+ok    B  joint D-B, key at 281.0, 0.25 mm wider, MUST hit                              1.680
+ok    B  joint D-B, screw at 247.7: tightened, clear                                   0.000
+ok    B  joint D-B, screw at 247.7: dropping in, 2 mm to go                            0.000
+ok    B  joint D-B, screw at 247.7: dropping in, 4 mm to go                            0.000
+ok    B  joint D-B, screw at 247.7: dropping in, 6 mm to go                            0.000
+ok    B  joint D-B, screw at 247.7: dropping in, 8 mm to go                            0.000
+ok    B  joint D-B, screw at 247.7: dropping in, 10 mm to go                           0.000
+ok    B  joint D-B, screw at 247.7: gripped 0.3 mm short MUST hit                      3.380
+ok    B  joint D-B, screw at 247.7: its nut turned 20 degrees MUST hit                 0.429
+ok    B  joint D-B, screw at 294.3: tightened, clear                                   0.000
+ok    B  joint D-B, screw at 294.3: dropping in, 2 mm to go                            0.000
+ok    B  joint D-B, screw at 294.3: dropping in, 4 mm to go                            0.000
+ok    B  joint D-B, screw at 294.3: dropping in, 6 mm to go                            0.000
+ok    B  joint D-B, screw at 294.3: dropping in, 8 mm to go                            0.000
+ok    B  joint D-B, screw at 294.3: dropping in, 10 mm to go                           0.000
+ok    B  joint D-B, screw at 294.3: gripped 0.3 mm short MUST hit                      3.380
+ok    B  joint D-B, screw at 294.3: its nut turned 20 degrees MUST hit                 0.429
+ok    B  section at Z -0.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    B  section at Z -2.0: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    B  section at Z -4.0: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    B  section at Z -6.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    B  section at Z -9.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    B  section at Z -11.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    B  window at X 80..118: 6 mm from every hole                                     0.000
+ok    B  window at X 178..202: 6 mm from every hole                                    0.000
+ok    A  one valid solid, inside a 250 x 210 bed                                       0.000
+ok    A  AD3, front at X -65, on its rails: clear                                      0.000
+ok    A  AD3, front at X -61, on its rails: clear                                      0.000
+ok    A  AD3, front at X -56, on its rails: clear                                      0.000
+ok    A  BNC adapter, AD3 at -65: clear                                                0.000
+ok    A  BNC adapter, AD3 at -56: clear                                                0.000
+ok    A  AFE and 4 mm of leads under it: clear                                         0.000
+ok    A  probe board and 6 mm of leads under it: clear                                 0.000
+ok    A  holder body on the plate: clear                                               0.000
+ok    A  holder lugs: clear                                                            0.000
+ok    A  AD3 0.05 mm low MUST touch its rails                                        114.218
+ok    A  AD3 0.9 mm off in Y: clear                                                    0.000
+ok    A  AD3 1.2 mm off in Y MUST hit a wall                                         157.670
+ok    A  AD3 1.5 mm past its travel MUST hit the post                                300.621
+ok    A  push screw's insert open                                                      0.000
+ok    A  push screw's axis open through the post                                       0.000
+ok    A  push insert: 3 mm wall round it                                             431.411
+ok    A  AD3's rails at their height                                                4354.560
+ok    A  AFE H1: insert hole open                                                      0.000
+ok    A  AFE H1: clear through                                                         0.000
+ok    A  AFE H1: 3 mm wall, full depth                                               736.481
+ok    A  AFE H1: 14 x 14 mm flat, nothing engraved                                   222.297
+ok    A  joint A-B, key at -59.3: there                                               67.032
+ok    A  joint A-B, key at -28.7: there                                               67.032
+ok    A  joint A-B, screw at -74.7: tightened, clear                                   0.000
+ok    A  joint A-B, screw at -74.7: dropping in, 2 mm to go                            0.000
+ok    A  joint A-B, screw at -74.7: dropping in, 4 mm to go                            0.000
+ok    A  joint A-B, screw at -74.7: dropping in, 6 mm to go                            0.000
+ok    A  joint A-B, screw at -74.7: dropping in, 8 mm to go                            0.000
+ok    A  joint A-B, screw at -74.7: dropping in, 10 mm to go                           0.000
+ok    A  joint A-B, screw at -74.7: gripped 0.3 mm short MUST hit                      3.380
+ok    A  joint A-B, screw at -74.7: hex key at -35 degrees                             0.000
+ok    A  joint A-B, screw at -74.7: hex key at +0 degrees                              0.000
+ok    A  joint A-B, screw at -74.7: hex key at +35 degrees                             0.000
+ok    A  joint A-B, screw at -44.0: tightened, clear                                   0.000
+ok    A  joint A-B, screw at -44.0: dropping in, 2 mm to go                            0.000
+ok    A  joint A-B, screw at -44.0: dropping in, 4 mm to go                            0.000
+ok    A  joint A-B, screw at -44.0: dropping in, 6 mm to go                            0.000
+ok    A  joint A-B, screw at -44.0: dropping in, 8 mm to go                            0.000
+ok    A  joint A-B, screw at -44.0: dropping in, 10 mm to go                           0.000
+ok    A  joint A-B, screw at -44.0: gripped 0.3 mm short MUST hit                      3.380
+ok    A  joint A-B, screw at -44.0: hex key at -35 degrees                             0.000
+ok    A  joint A-B, screw at -44.0: hex key at +0 degrees                              0.000
+ok    A  joint A-B, screw at -44.0: hex key at +35 degrees                             0.000
+ok    A  joint A-B, screw at -13.3: tightened, clear                                   0.000
+ok    A  joint A-B, screw at -13.3: dropping in, 2 mm to go                            0.000
+ok    A  joint A-B, screw at -13.3: dropping in, 4 mm to go                            0.000
+ok    A  joint A-B, screw at -13.3: dropping in, 6 mm to go                            0.000
+ok    A  joint A-B, screw at -13.3: dropping in, 8 mm to go                            0.000
+ok    A  joint A-B, screw at -13.3: dropping in, 10 mm to go                           0.000
+ok    A  joint A-B, screw at -13.3: gripped 0.3 mm short MUST hit                      3.380
+ok    A  joint A-B, screw at -13.3: hex key at -35 degrees                             0.000
+ok    A  joint A-B, screw at -13.3: hex key at +0 degrees                              0.000
+ok    A  joint A-B, screw at -13.3: hex key at +35 degrees                             0.000
+ok    A  joint C-A, key at 27.5: clear in its socket                                   0.000
+ok    A  joint C-A, key at 27.5, 0.25 mm wider, MUST hit                               1.680
+ok    A  joint C-A, screw at 13.5: tightened, clear                                    0.000
+ok    A  joint C-A, screw at 13.5: dropping in, 2 mm to go                             0.000
+ok    A  joint C-A, screw at 13.5: dropping in, 4 mm to go                             0.000
+ok    A  joint C-A, screw at 13.5: dropping in, 6 mm to go                             0.000
+ok    A  joint C-A, screw at 13.5: dropping in, 8 mm to go                             0.000
+ok    A  joint C-A, screw at 13.5: dropping in, 10 mm to go                            0.000
+ok    A  joint C-A, screw at 13.5: gripped 0.3 mm short MUST hit                       3.380
+ok    A  joint C-A, screw at 13.5: its nut turned 20 degrees MUST hit                  0.429
+ok    A  joint C-A, screw at 42.2: tightened, clear                                    0.000
+ok    A  joint C-A, screw at 42.2: dropping in, 2 mm to go                             0.000
+ok    A  joint C-A, screw at 42.2: dropping in, 4 mm to go                             0.000
+ok    A  joint C-A, screw at 42.2: dropping in, 6 mm to go                             0.000
+ok    A  joint C-A, screw at 42.2: dropping in, 8 mm to go                             0.000
+ok    A  joint C-A, screw at 42.2: dropping in, 10 mm to go                            0.000
+ok    A  joint C-A, screw at 42.2: gripped 0.3 mm short MUST hit                       3.380
+ok    A  joint C-A, screw at 42.2: its nut turned 20 degrees MUST hit                  0.429
+ok    A  section at Z -0.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    A  section at Z -2.0: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    A  section at Z -4.0: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    A  section at Z -6.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    A  section at Z -9.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    A  section at Z -11.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    A  window at X -141..-80: 6 mm from every hole                                   0.000
+ok    C  one valid solid, inside a 250 x 210 bed                                       0.000
+ok    C  AD3, front at X -65, on its rails: clear                                      0.000
+ok    C  AD3, front at X -61, on its rails: clear                                      0.000
+ok    C  AD3, front at X -56, on its rails: clear                                      0.000
+ok    C  BNC adapter, AD3 at -65: clear                                                0.000
+ok    C  BNC adapter, AD3 at -56: clear                                                0.000
+ok    C  AFE and 4 mm of leads under it: clear                                         0.000
+ok    C  probe board and 6 mm of leads under it: clear                                 0.000
+ok    C  holder body on the plate: clear                                               0.000
+ok    C  holder lugs: clear                                                            0.000
+ok    C  AFE H3: insert hole open                                                      0.000
+ok    C  AFE H3: clear through                                                         0.000
+ok    C  AFE H3: 3 mm wall, full depth                                               736.481
+ok    C  AFE H3: 14 x 14 mm flat, nothing engraved                                   222.297
+ok    C  AFE H4: insert hole open                                                      0.000
+ok    C  AFE H4: clear through                                                         0.000
+ok    C  AFE H4: 3 mm wall, full depth                                               736.481
+ok    C  AFE H4: 14 x 14 mm flat, nothing engraved                                   222.297
+ok    C  joint C-A, key at 27.5: there                                                67.032
+ok    C  joint C-A, screw at 13.5: tightened, clear                                    0.000
+ok    C  joint C-A, screw at 13.5: dropping in, 2 mm to go                             0.000
+ok    C  joint C-A, screw at 13.5: dropping in, 4 mm to go                             0.000
+ok    C  joint C-A, screw at 13.5: dropping in, 6 mm to go                             0.000
+ok    C  joint C-A, screw at 13.5: dropping in, 8 mm to go                             0.000
+ok    C  joint C-A, screw at 13.5: dropping in, 10 mm to go                            0.000
+ok    C  joint C-A, screw at 13.5: gripped 0.3 mm short MUST hit                       3.380
+ok    C  joint C-A, screw at 13.5: hex key at -35 degrees                              0.000
+ok    C  joint C-A, screw at 13.5: hex key at +0 degrees                               0.000
+ok    C  joint C-A, screw at 13.5: hex key at +35 degrees                              0.000
+ok    C  joint C-A, screw at 42.2: tightened, clear                                    0.000
+ok    C  joint C-A, screw at 42.2: dropping in, 2 mm to go                             0.000
+ok    C  joint C-A, screw at 42.2: dropping in, 4 mm to go                             0.000
+ok    C  joint C-A, screw at 42.2: dropping in, 6 mm to go                             0.000
+ok    C  joint C-A, screw at 42.2: dropping in, 8 mm to go                             0.000
+ok    C  joint C-A, screw at 42.2: dropping in, 10 mm to go                            0.000
+ok    C  joint C-A, screw at 42.2: gripped 0.3 mm short MUST hit                       3.380
+ok    C  joint C-A, screw at 42.2: hex key at -35 degrees                              0.000
+ok    C  joint C-A, screw at 42.2: hex key at +0 degrees                               0.000
+ok    C  joint C-A, screw at 42.2: hex key at +35 degrees                              0.000
+ok    C  joint C-B, key at 96.5: there                                                67.032
+ok    C  joint C-B, screw at 81.8: tightened, clear                                    0.000
+ok    C  joint C-B, screw at 81.8: dropping in, 2 mm to go                             0.000
+ok    C  joint C-B, screw at 81.8: dropping in, 4 mm to go                             0.000
+ok    C  joint C-B, screw at 81.8: dropping in, 6 mm to go                             0.000
+ok    C  joint C-B, screw at 81.8: dropping in, 8 mm to go                             0.000
+ok    C  joint C-B, screw at 81.8: dropping in, 10 mm to go                            0.000
+ok    C  joint C-B, screw at 81.8: gripped 0.3 mm short MUST hit                       3.380
+ok    C  joint C-B, screw at 81.8: hex key at -35 degrees                              0.000
+ok    C  joint C-B, screw at 81.8: hex key at +0 degrees                               0.000
+ok    C  joint C-B, screw at 81.8: hex key at +35 degrees                              0.000
+ok    C  joint C-B, screw at 110.5: tightened, clear                                   0.000
+ok    C  joint C-B, screw at 110.5: dropping in, 2 mm to go                            0.000
+ok    C  joint C-B, screw at 110.5: dropping in, 4 mm to go                            0.000
+ok    C  joint C-B, screw at 110.5: dropping in, 6 mm to go                            0.000
+ok    C  joint C-B, screw at 110.5: dropping in, 8 mm to go                            0.000
+ok    C  joint C-B, screw at 110.5: dropping in, 10 mm to go                           0.000
+ok    C  joint C-B, screw at 110.5: gripped 0.3 mm short MUST hit                      3.380
+ok    C  joint C-B, screw at 110.5: hex key at -35 degrees                             0.000
+ok    C  joint C-B, screw at 110.5: hex key at +0 degrees                              0.000
+ok    C  joint C-B, screw at 110.5: hex key at +35 degrees                             0.000
+ok    C  section at Z -0.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    C  section at Z -2.0: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    C  section at Z -4.0: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    C  section at Z -6.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    C  section at Z -9.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    C  section at Z -11.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    C  window at X 16..118: 6 mm from every hole                                     0.000
+ok    D  one valid solid, inside a 250 x 210 bed                                       0.000
+ok    D  AD3, front at X -65, on its rails: clear                                      0.000
+ok    D  AD3, front at X -61, on its rails: clear                                      0.000
+ok    D  AD3, front at X -56, on its rails: clear                                      0.000
+ok    D  BNC adapter, AD3 at -65: clear                                                0.000
+ok    D  BNC adapter, AD3 at -56: clear                                                0.000
+ok    D  AFE and 4 mm of leads under it: clear                                         0.000
+ok    D  probe board and 6 mm of leads under it: clear                                 0.000
+ok    D  holder body on the plate: clear                                               0.000
+ok    D  holder lugs: clear                                                            0.000
+ok    D  fan's stand, front at Y -112: clear                                           0.000
+ok    D  fan itself, front at Y -112: clear                                            0.000
+ok    D  fan's stand, front at Y -161: clear                                           0.000
+ok    D  fan itself, front at Y -161: clear                                            0.000
+ok    D  fan 1: insert hole open                                                       0.000
+ok    D  fan 1: clear through                                                          0.000
+ok    D  fan 1: 3 mm wall, full depth                                                736.481
+ok    D  fan 1: 14 x 14 mm flat, nothing engraved                                    222.297
+ok    D  fan 2: insert hole open                                                       0.000
+ok    D  fan 2: clear through                                                          0.000
+ok    D  fan 2: 3 mm wall, full depth                                                736.481
+ok    D  fan 2: 14 x 14 mm flat, nothing engraved                                    222.297
+ok    D  fan 3: insert hole open                                                       0.000
+ok    D  fan 3: clear through                                                          0.000
+ok    D  fan 3: 3 mm wall, full depth                                                736.481
+ok    D  fan 3: 14 x 14 mm flat, nothing engraved                                    222.297
+ok    D  fan 4: insert hole open                                                       0.000
+ok    D  fan 4: clear through                                                          0.000
+ok    D  fan 4: 3 mm wall, full depth                                                736.481
+ok    D  fan 4: 14 x 14 mm flat, nothing engraved                                    222.297
+ok    D  fan 5: insert hole open                                                       0.000
+ok    D  fan 5: clear through                                                          0.000
+ok    D  fan 5: 3 mm wall, full depth                                                736.481
+ok    D  fan 5: 14 x 14 mm flat, nothing engraved                                    222.297
+ok    D  fan 6: insert hole open                                                       0.000
+ok    D  fan 6: clear through                                                          0.000
+ok    D  fan 6: 3 mm wall, full depth                                                736.481
+ok    D  fan 6: 14 x 14 mm flat, nothing engraved                                    222.297
+ok    D  joint D-B, key at 261.0: there                                               67.032
+ok    D  joint D-B, key at 281.0: there                                               67.032
+ok    D  joint D-B, screw at 247.7: tightened, clear                                   0.000
+ok    D  joint D-B, screw at 247.7: dropping in, 2 mm to go                            0.000
+ok    D  joint D-B, screw at 247.7: dropping in, 4 mm to go                            0.000
+ok    D  joint D-B, screw at 247.7: dropping in, 6 mm to go                            0.000
+ok    D  joint D-B, screw at 247.7: dropping in, 8 mm to go                            0.000
+ok    D  joint D-B, screw at 247.7: dropping in, 10 mm to go                           0.000
+ok    D  joint D-B, screw at 247.7: gripped 0.3 mm short MUST hit                      3.380
+ok    D  joint D-B, screw at 247.7: hex key at -35 degrees                             0.000
+ok    D  joint D-B, screw at 247.7: hex key at +0 degrees                              0.000
+ok    D  joint D-B, screw at 247.7: hex key at +35 degrees                             0.000
+ok    D  joint D-B, screw at 294.3: tightened, clear                                   0.000
+ok    D  joint D-B, screw at 294.3: dropping in, 2 mm to go                            0.000
+ok    D  joint D-B, screw at 294.3: dropping in, 4 mm to go                            0.000
+ok    D  joint D-B, screw at 294.3: dropping in, 6 mm to go                            0.000
+ok    D  joint D-B, screw at 294.3: dropping in, 8 mm to go                            0.000
+ok    D  joint D-B, screw at 294.3: dropping in, 10 mm to go                           0.000
+ok    D  joint D-B, screw at 294.3: gripped 0.3 mm short MUST hit                      3.380
+ok    D  joint D-B, screw at 294.3: hex key at -35 degrees                             0.000
+ok    D  joint D-B, screw at 294.3: hex key at +0 degrees                              0.000
+ok    D  joint D-B, screw at 294.3: hex key at +35 degrees                             0.000
+ok    D  section at Z -0.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    D  section at Z -2.0: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    D  section at Z -4.0: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    D  section at Z -6.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    D  section at Z -9.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    D  section at Z -11.5: no wall under 0.8 mm (largest corner sliver 0.06 mm2)      0.000
+ok    -  fan's stand: one valid solid                                                  0.000
+ok    -  fan and stand, front at Y -112: clear of every part                           0.000
+ok    -  fan behind its stand at Y -112: clear of it, on tile D                        0.000
+ok    -  fan and stand, front at Y -161: clear of every part                           0.000
+ok    -  fan behind its stand at Y -161: clear of it, on tile D                        0.000
+ok    -  fan's slots reach a pair of inserts at every distance                         0.000
+ok    -  fan's foot screw and its driver, side -1: clear                               0.000
+ok    -  fan's foot screw and its driver, side +1: clear                               0.000
+ok    -  fan at least 50 mm from the holder                                            0.000
+ok    -  coil's centre on the bore axis (22.48 against 22.48 mm)                       0.000
+ok    -  AFE and probe apart                                                           0.000
+ok    -  J_TX_P to J_TX_P: straight across (+0.00 mm)                                  0.000
+ok    -  J_TX_N to J_TX_N: straight across (+0.00 mm)                                  0.000
+ok    -  J_RX_IN to J_RX: straight across (+0.00 mm)                                   0.000
+ok    -  J_PROBE_CTRL to J_AFE_CTRL: straight across (+0.00 mm)                        0.000
+ok    -  J_GRAD_OUT to J_GRAD: straight across (+0.00 mm)                              0.000
+ok    -  engraving: 7 labels and the outlines, every stroke and gap at least 0.8 mm      0.000
+ok    -  tiles A, B: no overlap                                                        0.000
+ok    -  tiles C, A: no overlap                                                        0.000
+ok    -  tiles C, B: no overlap                                                        0.000
+ok    -  tiles D, B: no overlap                                                        0.000
+
+367 of 367 pass
