@@ -202,9 +202,12 @@ NETCLASS_PATTERNS = [{"netclass": cls, "pattern": pat} for cls, pats in _PATTERN
 REV = "3.0"
 DATE = "2026-10-19"
 # the AFE board's own revision (its schematic title blocks and board label): rev 4 runs the bridge
-# logic on +3V3_AD3 and gives the +5 V LT3042 its own input capacitor; the probe boards stay rev 3
-AFE_REV = "4.0"
-AFE_DATE = "2026-11-07"
+# logic on +3V3_AD3 and gives the +5 V LT3042 its own input capacitor; 4.1 adds thermal reliefs, the circuit unchanged
+AFE_REV = "4.1"
+AFE_DATE = "2026-12-23"
+# the probe's main board: rev 3 with thermal reliefs (the aux board has no pours, and stays rev 3)
+PROBE_MAIN_REV = "3.1"
+PROBE_MAIN_DATE = "2026-12-23"
 
 DESIGN_RULES = {
     "min_clearance": 0.15, "min_copper_edge_clearance": 0.30, "min_hole_clearance": 0.20,
@@ -228,4 +231,9 @@ def write_dru(proj_dir: pathlib.Path, proj_name: str, fine_pitch_refs: list[str]
     for ref in fine_pitch_refs:
         lines.append(f'(rule "fine pitch {ref}"\n  (condition "A.intersectsArea(\'ESC_{ref}\') && B.intersectsArea(\'ESC_{ref}\')")\n'
                      f"  (constraint clearance (min 0.15mm)))")
+    # the 2x4 control header's pins stand 0.84 mm apart, too close for a spoke between them, so its inner
+    # pins get one spoke per pour, outward: enough for the probe's supplies.  Every other pad needs two.
+    for ref in ("J_PROBE_CTRL", "J_AFE_CTRL"):
+        lines.append(f'(rule "one spoke {ref}"\n  (condition "A.memberOfFootprint(\'{ref}\') || B.memberOfFootprint(\'{ref}\')")\n'
+                     "  (constraint min_resolved_spokes 1))")
     (proj_dir / f"{proj_name}.kicad_dru").write_text("\n".join(lines) + "\n", encoding="utf-8")

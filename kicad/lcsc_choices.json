@@ -119,7 +119,7 @@
   },
   "refs": 8
  },
- "C_0805_2012Metric|4.7uF_25V_LDO_In,4.7uF_25V_X7R_VDD,4.7uF_25V_X7R_VSS,4.7uF_TXD_V+,4.7uF_TXD_V-,4.7uF_X7R,4.7uF_X7R_0805": {
+ "C_0805_2012Metric|4.7uF_25V_X7R_VDD,4.7uF_25V_X7R_VSS,4.7uF_TXD_V+,4.7uF_TXD_V-,4.7uF_X7R,4.7uF_X7R_0805": {
   "comment": "4.7uF 25V X7R 10% 0805",
   "footprint": "C_0805_2012Metric",
   "how": "search 4.7uF 25V X7R 0805: value 4.7uF, tolerance <= 10.0%, package 0805",

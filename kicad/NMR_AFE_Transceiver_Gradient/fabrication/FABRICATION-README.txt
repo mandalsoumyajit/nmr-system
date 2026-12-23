@@ -1,5 +1,5 @@
 NMR AFE (transceiver and gradient driver) (NMR_AFE_Transceiver_Gradient): PCB fabrication files
-Exported with KiCad 10.0.6 by pcbgen/fabrication.py.
+Exported with KiCad 10.0.8 by pcbgen/fabrication.py.
 
 Upload NMR_AFE_Transceiver_Gradient_Gerber_Drill.zip; it holds every file named below.
 
@@ -37,5 +37,5 @@ zones refilled -- 0 errors, 0 warnings, 0 unconnected, 0 schematic-parity issues
 The paste layers are for JLCPCB's SMT stencil; a bare-board order ignores them.
 This package is bare-PCB fabrication data; the assembly files are in ../assembly/.
 
-Board file sha256 (line endings normalised): e45f06de6ef77f6ee5a306c9fe9b777c7d1d9435b195e93c397b11d038b78fe6
+Board file sha256 (line endings normalised): 8a07bd20827cf5d6b17ac4f623ba7ac7f341142befb3a00e40e17fcc33e50274
 export-manifest.json holds each file's sha256.

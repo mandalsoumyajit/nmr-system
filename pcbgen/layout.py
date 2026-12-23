@@ -673,6 +673,18 @@ class Layout:
         lid = self.cu_ids[self.layer_idx[layer]]
         return B.zone(self.board, lid, self.nets[self.n(net)] if net else None, self.poly(pts), **kw)
 
+    def solid_pads(self, refs: set[str]) -> None:
+        """Join these parts' pads solidly to their pours, past the pours' thermal reliefs."""
+        for ref in sorted(refs):
+            for pad in self.fps[ref].Pads():
+                pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+
+    def straight_spokes(self, ref: str) -> None:
+        """Turn a part's thermal spokes square to its rows: a round pad's are diagonal by default, and in
+        a 2.54 mm header those end in the gaps between its pads instead of in the pour."""
+        for pad in self.fps[ref].Pads():
+            pad.SetThermalSpokeAngleDegrees(0)
+
     def rule_area(self, layer: str, pts: list[tuple[float, float]], name: str = "") -> pcbnew.ZONE:
         lid = self.cu_ids[self.layer_idx[layer]]
         return B.zone(self.board, lid, None, self.poly(pts), keepout=True, name=name)

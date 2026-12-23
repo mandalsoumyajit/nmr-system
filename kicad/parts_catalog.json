@@ -8,7 +8,7 @@
    "values": ["1.0uF_3V3_Dec", "1.0uF_BPF1_Bulk", "1.0uF_BPF2_Bulk", "1.0uF_CHD_Bulk", "1.0uF_VDDA_Dec", "1.0uF_VDDB_Dec", "1.0uF_VL", "1.0uF_X7R"],
    "assumed": "25 V, X7R, 10%"},
   {"comment": "4.7uF 25V X7R 10% 0805", "footprint": "C_0805_2012Metric",
-   "values": ["4.7uF_25V_LDO_In", "4.7uF_25V_X7R_VDD", "4.7uF_25V_X7R_VSS", "4.7uF_TXD_V+", "4.7uF_TXD_V-", "4.7uF_X7R", "4.7uF_X7R_0805"],
+   "values": ["4.7uF_25V_X7R_VDD", "4.7uF_25V_X7R_VSS", "4.7uF_TXD_V+", "4.7uF_TXD_V-", "4.7uF_X7R", "4.7uF_X7R_0805"],
    "assumed": "25 V and 10% where not stated",
    "note": "0805 X7R loses much of its capacitance at DC bias: check the parts on the +-15 V and +12 V rails"},
   {"comment": "10uF 25V X7R 10% 0805", "footprint": "C_0805_2012Metric",

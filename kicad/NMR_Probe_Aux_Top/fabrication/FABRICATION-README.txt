@@ -1,5 +1,5 @@
 NMR probe, aux top board (NMR_Probe_Aux_Top): PCB fabrication files
-Exported with KiCad 10.0.6 by pcbgen/fabrication.py.
+Exported with KiCad 10.0.8 by pcbgen/fabrication.py.
 
 Upload NMR_Probe_Aux_Top_Gerber_Drill.zip; it holds every file named below.
 
@@ -37,5 +37,5 @@ zones refilled -- 0 errors, 0 warnings, 0 unconnected, 0 schematic-parity issues
 The paste layers are for JLCPCB's SMT stencil; a bare-board order ignores them.
 This package is bare-PCB fabrication data; the assembly files are in ../assembly/.
 
-Board file sha256 (line endings normalised): 5ce6b99108c4aae590de83ccf4bcd80e4bb18a89d449d0b8bfb0a0f6105d0dc7
+Board file sha256 (line endings normalised): 3a6f84dd92226b2390ff70d3f82830ef619fc2557d16e004411e713ad99e5d84
 export-manifest.json holds each file's sha256.

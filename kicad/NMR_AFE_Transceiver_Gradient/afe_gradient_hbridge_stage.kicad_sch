@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "Sheet 5: Dual-EPC2152 Full-Bridge, Screw Terminals & 1410475C")
-		(date "2026-11-07")
-		(rev "4.0")
+		(date "2026-12-23")
+		(rev "4.1")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
 		(comment 1 "5.08mm Screw Terminals J_BAT_GRAD (+12V) & J_GRAD_OUT")
 		(comment 2 "Dedicated VDD (+5V) & VIN (+12V) Decoupling on U_HBA & U_HBB")

@@ -1,0 +1,128 @@
+# A desktop NMR system you can build
+
+A small pulsed proton NMR system built around a Digilent Analog Discovery 3 (AD3): the permanent
+magnet, the probe, the RF and gradient electronics, the printed mechanics and the Python software.
+It was designed for teaching (EECS 397), with extensive use of AI (Claude Code) for the design,
+the code, the measurements and the analysis.
+
+![The v1 system on the bench](measurements/v1_bringup/2026-12-20_summary/nmr_setup_labelled.jpg)
+
+## Two versions
+
+| | **v1: built and working** | **v2: work in progress, not built** |
+|---|---|---|
+| For | Relaxation (T1, T2) and diffusion | The same, plus imaging |
+| Magnet | Four 1 x 1/4 x 1/4 in N52 bars in a printed Halbach holder, about 0.41 T measured (protons at 17.3-17.5 MHz) | Eight 2 x 1/4 x 1/4 in N45 bars in an aluminium holder with a thermostat, 0.39 T (16.5 MHz) by design |
+| Field spread over the water, modelled | 28,460 ppm | 1,657 ppm |
+| Gradients | One channel | Three channels (x, y, z) on a laminated board stack |
+| Status | RF, receiver and CPMG work on water. The gradient channel is not yet connected or tested | Magnet, holder, probe boards and AFE are designed. Fabrication files, the base plate and the gradient firmware are not finished |
+
+**To build one today, build v1.**  The v2 files are here to read and comment on, not to order.
+
+## What v1 has measured so far
+
+![First NMR signals](measurements/v1_bringup/2026-12-20_summary/nmr_first_signals.png)
+
+Tap water in a 5 mm tube, 2026-12-20: spin echoes at 17.46 MHz, a 90 degree pulse of about 5 us, and
+an echo train that decays in 308 +- 16 ms.  The line is much wider than the pulses excite, so that is
+the train's effective decay constant, not a textbook T2.  Every run, its data and its script are in
+[measurements/v1_bringup](measurements/v1_bringup/README.md).
+
+## Building v1
+
+| Part | Files |
+|---|---|
+| Transceiver and gradient board (AFE), 4 layers, 1.6 mm | [kicad/NMR_AFE_Transceiver_Gradient](kicad/NMR_AFE_Transceiver_Gradient) |
+| Probe main board, 4 layers, **0.8 mm** | [kicad/NMR_Probe_Main](kicad/NMR_Probe_Main) |
+| Probe auxiliary top board (gradient), 4 layers, **0.8 mm** | [kicad/NMR_Probe_Aux_Top](kicad/NMR_Probe_Aux_Top) |
+| Magnet holder, printed in nylon | `magnet_holder/out/halbach_holder.step`, `.stl` |
+| Base plate, two printed tiles | `base/out/base_tile_A.*`, `base_tile_B.*`, with drawings of the brass inserts |
+| Hand-soldered parts and shopping lists | `kicad/hand_parts.csv`, `kicad/carts/` |
+
+Each board's `fabrication/` and `assembly/` folders hold the Gerbers, BOM and placement files, with a
+readme on how to order them.  You also need an AD3 with its BNC adapter, four K&J BX044-N52 magnets,
+two 12 V battery packs (or a bench supply) for the AFE's +-12 V, and coax cables.
+
+The magnets are strong for their size: they snap together and can pinch or shatter.  Keep steel tools
+away from the holder.
+
+### Known issues in v1
+
+* **Our boards were hard to hand-solder; the files here are fixed, but not yet built.**  On the boards
+  we built (AFE rev 4.0 or earlier, probe main rev 3), the ground and supply pads join the copper planes
+  directly, so the planes carry the heat away and they need a powerful iron.  The files here (AFE rev
+  4.1, probe main rev 3.1) add thermal reliefs to the hand-soldered pads and leave the circuit as it
+  was.  They pass every design check, but nobody has made these revisions yet.
+* **The two base tiles are awkward to bolt together.**  Their four M3 screws and nuts are reached from
+  underneath, with very little room for fingers.  The joint needs a redesign.
+* **Check the brass inserts when the base arrives.**  On our tile B, which carries the probe and the
+  magnet, they had been fitted upside down.  `base/out/base_tile_B_inserts.pdf` shows the right way.
+* **RF leaks into the receiver at the echo times.**  Phase cycling cancels most of it, so a single scan
+  does not show the decay.  It needs a hardware fix.
+
+## Why the AD3, and what it costs
+
+The AD3 replaces a console: one USB instrument makes the RF pulses, times the T/R switch and digitizes
+the signal.  The price is memory and bandwidth.  It has no large sample memory, only buffers inside its
+FPGA, and everything else has to cross USB while the scan runs.
+
+* **An echo train does not fit in the buffer.**  A channel holds 16,384 or 32,768 samples depending on
+  the configuration: at most 0.26 ms at the full 125 MS/s, against trains of 100 ms and more.
+  So the signal is streamed to the PC during the scan.
+* **USB sets the streaming rate, so the receiver undersamples.**  Sampling a 17.5 MHz signal directly
+  needs more than 35 MS/s, and one channel streams reliably at about 8.3 MS/s.  The software therefore
+  uses band-pass sampling: it lets the signal alias to a low frequency on purpose, and picks a rate that
+  keeps the whole echo within one Nyquist zone.
+* **Undersampling folds noise onto the signal.**  Noise from every other zone lands on the echo too, so
+  the AFE has to filter before the AD3 does.  By simulation the penalty at 8.3 MS/s is 4.1 dB with the
+  original receiver filter, and 0.4 dB with the narrower filter and extra gain now on the board.
+* **The buffers also limit the pulse sequence.**  The pattern memory allows at most 131 us between
+  echoes, and the usual configuration at most 1,023 echoes.  Another configuration allows 4,095, but
+  halves the input buffer, so the rate has to drop to 1.8 MS/s; the noise per echo then went from
+  about 5 to 12 mV.
+* **The PC has to keep up.**  A stall of a few milliseconds loses samples.  A small native helper reads
+  the stream, and the software detects and repeats any scan with a gap.
+
+A dedicated board with its own ADC and memory would remove these limits, at the cost of another board
+and its firmware.  The measurements behind this are in
+[docs/Software_Interface_Scope.md](docs/Software_Interface_Scope.md).
+
+## Software
+
+`nmr_ad3/` is the Python package that runs the AD3.  It needs Python 3.10 or later and Digilent's
+WaveForms (with its SDK), and has been used on Windows only.
+
+```
+pip install -e .[test]
+pip install matplotlib
+python -m pytest
+```
+
+The streaming helper is C: build it with `nmr_ad3/native/build.bat` (Visual Studio and the WaveForms
+SDK).  `measurements/v1_bringup/scripts/` holds the scripts that made the measurements above, which are
+the best examples to start from.
+
+## Finding your way around
+
+| Folder | What is in it |
+|---|---|
+| `docs/` | The design write-ups: magnet, RF front end, software, sequences, v2's gradients and controller |
+| `kicad/`, `pcbgen/` | The boards, and the Python that generates them (`NMR_v2_*` are v2's) |
+| `magnet_holder/`, `base/`, `gradients/` | Mechanics and gradient coils (`rev4` files are v2's magnet) |
+| `nmr_ad3/`, `labs/`, `tests/` | The software |
+| `measurements/` | Bench data, plots and scripts |
+| `design/`, `design_store/` | The archive of finished versions, `nmr_v1` and `nmr_v2` ([how it works](design/README.md)) |
+
+Some files still carry paths from the computer they were made on.  In KiCad, point each project's
+`NMR_Custom` footprint library at `kicad/libraries/NMR_Custom.pretty`.  The magnet and coil field models
+also need a separate package, [MRSpinDynamics](https://github.com/supertjhok/MRSpinDynamics); building
+and running v1 does not.
+
+## License
+
+[MIT](LICENSE), for the original hardware designs, software and documents here.  It does not cover
+third-party material, which stays under its owners' terms: the manufacturers' datasheets and manuals in
+`docs/`, EPC's EPC2152 model (`docs/EPC2152_*`) and Analog Devices' AD8045 model
+(`ltspice_sim/ad8045.cir`).
+
+This is an experimental educational design, supplied without warranty.  It is not a medical device.

@@ -1,9 +1,9 @@
 {
  "board": "NMR_Probe_Aux_Top",
- "board_sha256": "5ce6b99108c4aae590de83ccf4bcd80e4bb18a89d449d0b8bfb0a0f6105d0dc7",
+ "board_sha256": "3a6f84dd92226b2390ff70d3f82830ef619fc2557d16e004411e713ad99e5d84",
  "board_sha256_note": "sha256 of the .kicad_pcb with line endings normalised, as in assembly-validation.json",
  "title": "NMR probe, aux top board",
- "kicad": "10.0.6",
+ "kicad": "10.0.8",
  "board_size_mm": {
   "width": 55.0,
   "height": 29.8,
@@ -149,21 +149,21 @@
  "problems": [],
  "ready_files": true,
  "files": {
-  "NMR_Probe_Aux_Top-F_Paste.gtp": "6204b9e6071794a209d881a3bd5b510683ae759e3c836b4faafc80d71b3715fd",
-  "NMR_Probe_Aux_Top-F_Silkscreen.gto": "1645f1dc9b78ee75dac5e762c7a0f008ce1c96926ca0dcb9a971b7e3b2952477",
-  "NMR_Probe_Aux_Top-F_Mask.gts": "03a15142bf3028a7aef4fce017e54c65555bf288db1df33ea60863373ef743be",
-  "NMR_Probe_Aux_Top-F_Cu.gtl": "bc469ff7b7cf1bcfe53f35387abd7ab45e947967cb6c9befd327d74607afc758",
-  "NMR_Probe_Aux_Top-In1_Cu.g1": "894a9fc7f20773fa70dcf2f89d389630aea88b6c7fd650a76dba07b46080e90e",
-  "NMR_Probe_Aux_Top-In2_Cu.g2": "2acefc84c5bf959d23234a226ea19a07a7316815ecfad9cbc9e69e9cfc85b814",
-  "NMR_Probe_Aux_Top-B_Cu.gbl": "fc5a3412454aa5ab3bb9f10da83394281dc173ba833ff7fb49ab31e2f47ac5b7",
-  "NMR_Probe_Aux_Top-B_Mask.gbs": "b04fb8823d23034b8ac36348d1944ff9269cd6838077c64a865f3c4c605bb2e1",
-  "NMR_Probe_Aux_Top-B_Silkscreen.gbo": "70e191de70844799c6a840fc2ed9f729c575cde5869a7ba074b3a943981e1308",
-  "NMR_Probe_Aux_Top-B_Paste.gbp": "efb8dd20d45486d0436a77fc1ec57d5fd23e48f8e1797041ffda5121bf1eb8bb",
-  "NMR_Probe_Aux_Top-Edge_Cuts.gm1": "7bb5e4a81a905e98fd40395dc05af6113fc23793c118e416a2801d067eca3039",
-  "NMR_Probe_Aux_Top-job.gbrjob": "6eb560d05fe9de4231d309ee501cad841411ab30775b426955e333f563e6a769",
-  "NMR_Probe_Aux_Top-NPTH.drl": "46977f501f7045d8799b0f023321fd9fe3918fed420e42a45a73b33f94e4c0ce",
-  "NMR_Probe_Aux_Top-PTH.drl": "9d4350a66cdfc0399cc0ae166f2d0796d273fd2d4cef3c80a1c24ca08391292a",
+  "NMR_Probe_Aux_Top-F_Paste.gtp": "d0ee5c38e2b5352bd45b598776b0a9e9899a4ae6f4a9741fc1b4e8a93343cf1a",
+  "NMR_Probe_Aux_Top-F_Silkscreen.gto": "6e82cb57e268463a0d66095834d83ff6903877c29fecfba5b76971a3ddb0500a",
+  "NMR_Probe_Aux_Top-F_Mask.gts": "cb835661dd80a20f142ccb7664e4d78a9da6ad0bff03a9fb50cf4eeb771d876f",
+  "NMR_Probe_Aux_Top-F_Cu.gtl": "6665258651e446af7b9fea8fdae4c559ba96ccb50808cc0e9b7a151e7526e09e",
+  "NMR_Probe_Aux_Top-In1_Cu.g1": "c69cd443fd497be566bd702c9314674f9bd63d9635a330ebe7e65c04c41022ac",
+  "NMR_Probe_Aux_Top-In2_Cu.g2": "bba0ad41866f98c8ac42ee34fc91f0e38ac816e891aab9ddab0a5e8e4ec71d2b",
+  "NMR_Probe_Aux_Top-B_Cu.gbl": "698e9d24309f33bbd4b66f3e7274b6cf2356b3e81b35bedb40283168cd5cdd0f",
+  "NMR_Probe_Aux_Top-B_Mask.gbs": "b48edb607048a4d68e84eeca1adb32774091d51df2edc2bf634e4c4742a9f027",
+  "NMR_Probe_Aux_Top-B_Silkscreen.gbo": "a29aff2bdcf32d045b8bbc64558a34b7b8019e74d9fa090f3e54a134672c4d8c",
+  "NMR_Probe_Aux_Top-B_Paste.gbp": "94d4c56858547159c531f060602f037f3bc4fc03fe2b34b0488e7d5ccc0fca16",
+  "NMR_Probe_Aux_Top-Edge_Cuts.gm1": "9ed09caefb0679c572ea1ff99171b93ab0cfd0adf200134aa49e20913a9c9e61",
+  "NMR_Probe_Aux_Top-job.gbrjob": "37ce9aabdad9d1a2dba2fe04e31f1cec207cc59b6532eccd5ab8c3b3fee10e4e",
+  "NMR_Probe_Aux_Top-NPTH.drl": "fbbb1c50f4f769980f5c11696912df617a24466db026baecc2e355e21757ff67",
+  "NMR_Probe_Aux_Top-PTH.drl": "ae1fe2721cd534666e0dc16d6e776f9761242a217831780fd581b15bf4ada19f",
   "drill-report.txt": "5de91814e7a5148bc4cdb61d4f3c559745a69e9735f72d3494a612cc62cc63ba",
-  "FABRICATION-README.txt": "f60273c752810bd01e602ce41aae098caf0e30a43cd1431fa1577ad11c5c787d"
+  "FABRICATION-README.txt": "22e2c4d893bf10ae7e0b6257eb7668db7cf84568d5f27a8dd6b1bcc1c9870981"
  }
 }

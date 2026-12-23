@@ -14,3 +14,9 @@
 (rule "fine pitch U_CS"
   (condition "A.intersectsArea('ESC_U_CS') && B.intersectsArea('ESC_U_CS')")
   (constraint clearance (min 0.15mm)))
+(rule "one spoke J_PROBE_CTRL"
+  (condition "A.memberOfFootprint('J_PROBE_CTRL') || B.memberOfFootprint('J_PROBE_CTRL')")
+  (constraint min_resolved_spokes 1))
+(rule "one spoke J_AFE_CTRL"
+  (condition "A.memberOfFootprint('J_AFE_CTRL') || B.memberOfFootprint('J_AFE_CTRL')")
+  (constraint min_resolved_spokes 1))

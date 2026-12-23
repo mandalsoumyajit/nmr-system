@@ -48,7 +48,8 @@ from pcbgen import gate  # noqa: E402
 from pcbgen import fab  # noqa: E402
 from pcbgen import fabrication  # noqa: E402
 from pcbgen import board as pcb_board  # noqa: E402
-from pcbgen.project import (AFE_DATE, AFE_REV, DATE, DESIGN_RULES, NETCLASS_PATTERNS, NETCLASSES, REV,  # noqa: E402
+from pcbgen.project import (AFE_DATE, AFE_REV, DATE, DESIGN_RULES, NETCLASS_PATTERNS, NETCLASSES,  # noqa: E402
+                            PROBE_MAIN_DATE, PROBE_MAIN_REV, REV,
                             write_dru, write_project)
 
 KICAD_ROOT = WORKDIR / "kicad"
@@ -1633,6 +1634,17 @@ FINE_PITCH_REFS = {
 # PART 4: Project 1 — `NMR_Probe_Main` (4 Hierarchical A4 Sheets + Double-Sided 4L PCB)
 # ===========================================================================
 def build_project_1_probe_main() -> dict:
+    """The probe's main board, under its own revision (PROBE_MAIN_REV): 3.1 added thermal reliefs."""
+    global SCH_REV, SCH_DATE
+    saved = (SCH_REV, SCH_DATE)
+    SCH_REV, SCH_DATE = PROBE_MAIN_REV, PROBE_MAIN_DATE
+    try:
+        return _build_project_1_probe_main()
+    finally:
+        SCH_REV, SCH_DATE = saved
+
+
+def _build_project_1_probe_main() -> dict:
     proj_name = "NMR_Probe_Main"
     proj_dir = KICAD_ROOT / proj_name
     proj_dir.mkdir(parents=True, exist_ok=True)
@@ -1862,7 +1874,7 @@ def build_project_2_probe_aux_top() -> dict:
 # ===========================================================================
 def build_project_3_afe_board() -> dict:
     """The AFE board, under its own revision (AFE_REV, AFE_DATE): rev 4 moved the bridge logic to
-    +3V3_AD3 and gave the +5 V LT3042 its own input capacitor; the probe boards stay at REV."""
+    +3V3_AD3 and gave the +5 V LT3042 its own input capacitor; 4.1 added thermal reliefs."""
     global SCH_REV, SCH_DATE
     saved = (SCH_REV, SCH_DATE)
     SCH_REV, SCH_DATE = AFE_REV, AFE_DATE

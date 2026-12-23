@@ -286,10 +286,14 @@ def finish_probe(L, pcb_path, main: bool):
         pm12 = [(44.0, -0.6), (64.6, -0.6), (64.6, 0.3), (n0, 0.3), (n0, y1 + 1.47), (n1, y1 + 1.47), (n1, 0.3),
                 (77.8, 0.3), (77.8, 7.6), (44.0, 7.6)]
         L.zone("In1.Cu", "GND_AFE", [(X_AUX_END + 0.6, -3.6), (81.4, -3.6), (81.4, 17.4), (X_AUX_END + 0.6, 17.4)], priority=1)
-        L.zone("F.Cu", "GND_AFE", base, priority=1, thermal=False)
-        L.zone("B.Cu", "+5V_AFE", rf, priority=1, thermal=False)
-        L.zone("In2.Cu", "+12V_AFE", p12, priority=2, clearance=0.4, min_width=0.3, thermal=False)
-        L.zone("In2.Cu", "-12V_AFE", pm12, priority=3, clearance=0.4, min_width=0.3, thermal=False)
+        L.zone("F.Cu", "GND_AFE", base, priority=1)
+        L.zone("B.Cu", "+5V_AFE", rf, priority=1)
+        L.zone("In2.Cu", "+12V_AFE", p12, priority=2, clearance=0.4, min_width=0.3)
+        L.zone("In2.Cu", "-12V_AFE", pm12, priority=3, clearance=0.4, min_width=0.3)
+        # every pad joins its pours through thermal spokes, so the board can be soldered by hand
+        # (rev 3.1), but the switch: a reflowed LFCSP that sheds its heat through its pads
+        L.solid_pads({"U1"})
+        L.straight_spokes("J_AFE_CTRL")
 
         # the two pads whose via spots the routing used to take get them first
         L.fanout("GND_AFE", only={"T_RX"})
@@ -342,8 +346,9 @@ def _common_labels(L, main: bool) -> None:
     L.text("<- INTO BORE", 15.8, -1.25, 0.6, layer=silk, reach=1.0)
     L.text("MAGNET FACE", 15.8, 1.25, 0.6, layer=silk, reach=1.0)
     if main:
+        from .project import PROBE_MAIN_REV
         L.text("NMR PROBE - MAIN (bottom)", 70.0, -9.6, 1.0, bold=True)
-        L.text("EECS 397 NMR  rev 3", 70.0, -7.6, 0.8)
+        L.text(f"EECS 397 NMR  rev {PROBE_MAIN_REV}", 70.0, -7.6, 0.8)
     else:
         L.text("NMR PROBE - AUX", 24.0, 6.0, 0.8, layer=silk, bold=True)
         L.text("top, mount flipped", 24.0, 4.6, 0.6, layer=silk)

@@ -1129,6 +1129,16 @@ A pre-reorder review of the AFE board (rev 3, as fabricated) against the datashe
 
 Placement is otherwise unchanged (`U_HBA`/`U_HBB` included, so the assembler's location sheet for them still applies); the AFE now places 128 SMD parts.  Checks: ERC 0/0, DRC 0 errors / 0 warnings, 0 unconnected, parity 0, schematic layout 0.  Open before ordering, as for rev 3: JLCPCB parts for `L_BIAS` and `T_TX_ISO`, and the EPC2152s (no JLCPCB stock: consigned); `T_TX_ISO`'s primary is DC-coupled to W1, so keep W1's offset at 0 V.
 
+### 12.9 AFE rev 4.1 and probe main rev 3.1, 2026-12-23: thermal reliefs
+
+The boards as built were hard to solder by hand: every pour but the In1 ground joined its pads solidly, so a ground or supply pin of an SMA, a header or a battery connector was heat-sunk by one or two whole planes.  The circuit, the placement and the parts are unchanged:
+
+1. **Every pour now joins its pads through thermal spokes** (0.4 mm wide across a 0.3 mm gap, KiCad's DRC requiring at least two per pour), on the AFE and on the probe's main board.  The aux board has no pours.
+2. **Reflowed power parts stay solid** (`Layout.solid_pads`): `U_HBA`, `U_HBB`, `U_LDO` and `U_LDO_5V` on the AFE and `U1` on the probe, whose pads carry the pulse current or the heat, and every exposed pad and mounting hole, as before.
+3. **The control headers' pins get one spoke per pour** (`J_PROBE_CTRL`, `J_AFE_CTRL`; a rule in each `.kicad_dru`).  The 2x4 header's pads stand 0.84 mm apart, too close for a spoke between them, so an inner pin can only reach its pour outward.  These pins carry the probe's bias supplies, not its RF or gradient current.
+
+Neither revision has been fabricated: the boards measured in `measurements/v1_bringup` have solid pads.
+
 ---
 
 ## 13. System Base (`base/`): One Printed Plate for the AD3, the AFE, the Probe and the Magnet

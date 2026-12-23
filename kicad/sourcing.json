@@ -40,7 +40,7 @@
    "catalog_comment": "1uF 25V X7R 10% 0805",
    "researched": "2026-10-31"
   },
-  "C_0805_2012Metric|4.7uF_25V_LDO_In,4.7uF_25V_X7R_VDD,4.7uF_25V_X7R_VSS,4.7uF_TXD_V+,4.7uF_TXD_V-,4.7uF_X7R,4.7uF_X7R_0805": {
+  "C_0805_2012Metric|4.7uF_25V_X7R_VDD,4.7uF_25V_X7R_VSS,4.7uF_TXD_V+,4.7uF_TXD_V-,4.7uF_X7R,4.7uF_X7R_0805": {
    "manufacturer": "YAGEO",
    "mpn": "CC0805KKX7R8BB475",
    "lcsc": "C354262",

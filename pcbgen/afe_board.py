@@ -329,23 +329,28 @@ def finish(L, pcb_path):
     # and less the rev-4 strip and logic island of +3V3 (with 0.6 mm to spare)
     p5ad3 = [(0.6, 0.6), (xa, 0.6), (xa, 39.4), (40.0, 39.4), (40.0, 76.0), (60.0, 76.0),
              (60.0, H - 0.6), (0.6, H - 0.6)]
-    L.zone("F.Cu", "GND_AFE", AFE, priority=1, thermal=False)
+    L.zone("F.Cu", "GND_AFE", AFE, priority=1)
     L.zone("In1.Cu", "GND_AFE", AFE, priority=1)
-    L.zone("B.Cu", "-12V_AFE", AFE, priority=1, thermal=False)
-    L.zone("In2.Cu", "+12V_AFE", AFE, priority=1, clearance=0.4, min_width=0.3, thermal=False)
-    L.zone("In2.Cu", "+10V_LT3042", p10, priority=2, clearance=0.4, min_width=0.3, thermal=False)
-    L.zone("In2.Cu", "+5V_AFE", p5, priority=2, clearance=0.4, min_width=0.3, thermal=False)
-    L.zone("F.Cu", "GND_AD3", AD3, priority=1, thermal=False)
+    L.zone("B.Cu", "-12V_AFE", AFE, priority=1)
+    L.zone("In2.Cu", "+12V_AFE", AFE, priority=1, clearance=0.4, min_width=0.3)
+    L.zone("In2.Cu", "+10V_LT3042", p10, priority=2, clearance=0.4, min_width=0.3)
+    L.zone("In2.Cu", "+5V_AFE", p5, priority=2, clearance=0.4, min_width=0.3)
+    L.zone("F.Cu", "GND_AD3", AD3, priority=1)
     L.zone("In1.Cu", "GND_AD3", AD3, priority=1)
-    L.zone("B.Cu", "GND_AD3", AD3, priority=1, thermal=False)
-    L.zone("In2.Cu", "+5V_AD3", AD3, priority=1, clearance=0.4, min_width=0.3, thermal=False)
-    L.zone("In2.Cu", "+3V3_AD3", p3v3, priority=2, clearance=0.4, min_width=0.3, thermal=False)
-    L.zone("In2.Cu", "+12V_GRAD", pg, priority=2, clearance=0.4, min_width=0.3, thermal=False)
+    L.zone("B.Cu", "GND_AD3", AD3, priority=1)
+    L.zone("In2.Cu", "+5V_AD3", AD3, priority=1, clearance=0.4, min_width=0.3)
+    L.zone("In2.Cu", "+3V3_AD3", p3v3, priority=2, clearance=0.4, min_width=0.3)
+    L.zone("In2.Cu", "+12V_GRAD", pg, priority=2, clearance=0.4, min_width=0.3)
     # -5 V_AD3 (the AD3's V-, header pin 24) to the W1 drive stage: a 2 mm In2 strip down the
     # socket's outer side and along under the stage, since pin 24 sits inside the socket's pin field
     # where no trace gets out; +5 V_AD3 stays connected round both ends of it
     pm5 = [(7.0, 16.2), (33.0, 16.2), (33.0, 19.0), (9.0, 19.0), (9.0, 46.7), (11.6, 46.7), (11.6, 49.2), (7.0, 49.2)]
-    L.zone("In2.Cu", "-5V_AD3", pm5, priority=3, clearance=0.4, min_width=0.3, thermal=False)
+    L.zone("In2.Cu", "-5V_AD3", pm5, priority=3, clearance=0.4, min_width=0.3)
+
+    # every pad joins its pours through thermal spokes, so the board can be soldered by hand (rev 4.1),
+    # but the bridge ICs and the LDOs: reflowed parts whose pads carry the pulse current or the heat
+    L.solid_pads({"U_HBA", "U_HBB", "U_LDO", "U_LDO_5V"})
+    L.straight_spokes("J_PROBE_CTRL")
 
     L.fanout("+10V_LT3042", only={"U_BPF1", "U_BPF2"}, region=p10)
     L.fanout("GND_AFE", only={"C_LDO_IN"})

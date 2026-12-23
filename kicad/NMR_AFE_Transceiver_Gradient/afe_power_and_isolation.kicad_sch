@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "Sheet 4: Screw-Terminal Battery, Dual LT3042 LDOs & ISO7740")
-		(date "2026-11-07")
-		(rev "4.0")
+		(date "2026-12-23")
+		(rev "4.1")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
 		(comment 1 "5.08mm Screw Terminal J_BAT_AFE + LT3042 (+10V RX & +5V Iso)")
 		(comment 2 "ISO7740DW with Dedicated 100nF Decoupling on VCC1 & VCC2")
