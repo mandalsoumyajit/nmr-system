@@ -4,13 +4,13 @@
   "nmr_v2/kicad_libraries"
  ],
  "bound": {
-  "checks": "checks",
-  "drawing": "drawing",
-  "kicad": "kicad"
+  "checks": "checks_r2",
+  "drawing": "drawing_r2",
+  "kicad": "kicad_r2"
  },
  "cell": "probe_main",
  "library": "nmr_v2",
- "note": "Board 1 below the coil (4 layers, 0.6 mm): the 2929SQ coil and its balanced match at 16.50 MHz, v1's ADGS5412 duplexer, balun and clamp, the bottom Gz winding, three gradient channels' RF chokes, the thermostat's pass-throughs; the AFE interface in one window on the rear edge (RX, TX+, TX- SMAs, the control IDC, J_GRAD: Micro-Fit 2x5, pins k and k+5 a pair: Gz, Gx, Gy, heater, NTC).",
+ "note": "Board 1 below the coil (4 layers, 0.6 mm): the 2929SQ coil and its balanced match at 16.50 MHz, v1's ADGS5412 duplexer, balun and clamp, the bottom Gz winding, three gradient channels' RF chokes, the thermostat's pass-throughs; the AFE interface in one window on the rear edge (RX, TX+, TX- SMAs, the control IDC, J_GRAD: Micro-Fit 2x5, pins k and k+5 a pair: Gz, Gx, Gy, heater, NTC).  The balun's pads were lengthened for hand soldering on 2026-12-23; the first views stay filed, unbound.",
  "pending": [],
  "views": {
   "checks": {
@@ -46,6 +46,43 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-02",
+    "note": "ERC, DRC with schematic parity, the schematic-layout check and their counts (.sch_check.json, .pcb_check.json)"
+   },
+   "type": "checks"
+  },
+  "checks_r2": {
+   "files": [
+    {
+     "bytes": 317,
+     "commit": "a779c8d 2026-11-01",
+     "md5": "c393ed344316991d963c1491a96e03ae",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.pcb_check.json",
+     "path": "nmr_v2/probe_main/checks_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.pcb_check.json"
+    },
+    {
+     "bytes": 101,
+     "commit": "c2f01d3 2026-11-02",
+     "md5": "123684bef36dbae1a23fdf6473c11f19",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.sch_check.json",
+     "path": "nmr_v2/probe_main/checks_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.sch_check.json"
+    },
+    {
+     "bytes": 13040,
+     "commit": "7b572c2 2026-12-23",
+     "md5": "32d6a69871ec4583156595ec707fc6ce",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main_drc.json",
+     "path": "nmr_v2/probe_main/checks_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main_drc.json"
+    },
+    {
+     "bytes": 1540,
+     "commit": "7b572c2 2026-12-23",
+     "md5": "ba6006ff42e0a06453bebc462ec76153",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main_erc.json",
+     "path": "nmr_v2/probe_main/checks_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main_erc.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, longer transformer pads and the base's drop-in joint",
     "note": "ERC, DRC with schematic parity, the schematic-layout check and their counts (.sch_check.json, .pcb_check.json)"
    },
    "type": "checks"
@@ -125,6 +162,85 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-02",
+    "note": "schematic and layout plots"
+   },
+   "type": "drawing"
+  },
+  "drawing_r2": {
+   "files": [
+    {
+     "bytes": 308503,
+     "commit": "7b572c2 2026-12-23",
+     "md5": "6e0d2bb70e79d0a2b600ca6953d69010",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main-1_RF_Probe_And_Balanced_100Ohm_Match.svg",
+     "path": "nmr_v2/probe_main/drawing_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main-1_RF_Probe_And_Balanced_100Ohm_Match.svg"
+    },
+    {
+     "bytes": 820374,
+     "commit": "7b572c2 2026-12-23",
+     "md5": "e91728d7e81feee1b941b632acca6143",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main-2_ADGS5412_Duplexer_And_PWB2010L_Baluns.svg",
+     "path": "nmr_v2/probe_main/drawing_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main-2_ADGS5412_Duplexer_And_PWB2010L_Baluns.svg"
+    },
+    {
+     "bytes": 604290,
+     "commit": "7b572c2 2026-12-23",
+     "md5": "9d3b843e894273fab61c3959d8e0f658",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main-3_Three_Gradient_Channels_And_RF_Ferrites.svg",
+     "path": "nmr_v2/probe_main/drawing_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main-3_Three_Gradient_Channels_And_RF_Ferrites.svg"
+    },
+    {
+     "bytes": 322803,
+     "commit": "7b572c2 2026-12-23",
+     "md5": "f8e65ce87b988dccd70ece7f582245b0",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main-4_Thermostat_Heater_And_NTC.svg",
+     "path": "nmr_v2/probe_main/drawing_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main-4_Thermostat_Heater_And_NTC.svg"
+    },
+    {
+     "bytes": 402292,
+     "commit": "7b572c2 2026-12-23",
+     "md5": "013fe188b89904ec14e426d94d391b35",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main-5_Gz_Winding_Elements.svg",
+     "path": "nmr_v2/probe_main/drawing_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main-5_Gz_Winding_Elements.svg"
+    },
+    {
+     "bytes": 426915,
+     "commit": "7b572c2 2026-12-23",
+     "md5": "909cc66d46f712c145ae1c2267a33950",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.svg",
+     "path": "nmr_v2/probe_main/drawing_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.svg"
+    },
+    {
+     "bytes": 280832,
+     "commit": "7b572c2 2026-12-23",
+     "md5": "84c88834fc232e6ad0c0074d7534731e",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main_pcb.pdf",
+     "path": "nmr_v2/probe_main/drawing_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main_pcb.pdf"
+    },
+    {
+     "bytes": 752604,
+     "commit": "7b572c2 2026-12-23",
+     "md5": "204b55af8e874835cad2efdf8f5313e0",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main_pcb.svg",
+     "path": "nmr_v2/probe_main/drawing_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main_pcb.svg"
+    },
+    {
+     "bytes": 395558,
+     "commit": "7b572c2 2026-12-23",
+     "md5": "3ae37baef6e3daf1303fb7344dbc3d84",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main_schematic.pdf",
+     "path": "nmr_v2/probe_main/drawing_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main_schematic.pdf"
+    },
+    {
+     "bytes": 263493,
+     "commit": "c2f01d3 2026-11-02",
+     "md5": "da93bea6d8f63a61510225d1064f1364",
+     "origin": "results/probe_v2_interface.png",
+     "path": "nmr_v2/probe_main/drawing_r2/results/probe_v2_interface.png"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, longer transformer pads and the base's drop-in joint",
     "note": "schematic and layout plots"
    },
    "type": "drawing"
@@ -212,6 +328,92 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-02",
     "note": "the KiCad project as generated by generate_kicad_v2.py (nmr_v2/board_generator); fp-lib-table points at kicad/libraries by absolute path (nmr_v2/kicad_libraries)"
+   },
+   "type": "kicad"
+  },
+  "kicad_r2": {
+   "files": [
+    {
+     "bytes": 662,
+     "commit": "7b572c2 2026-12-23",
+     "md5": "71903c85a06568f34847b7a60d6edfd1",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.kicad_dru",
+     "path": "nmr_v2/probe_main/kicad_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.kicad_dru"
+    },
+    {
+     "bytes": 1389105,
+     "commit": "7b572c2 2026-12-23",
+     "md5": "7604c2917c4dab540e5055f4b102d719",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.kicad_pcb",
+     "path": "nmr_v2/probe_main/kicad_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.kicad_pcb"
+    },
+    {
+     "bytes": 11244,
+     "commit": "385f099 2026-11-01",
+     "md5": "7145b80e5fee5b3107dcd39cf9e76f83",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.kicad_pro",
+     "path": "nmr_v2/probe_main/kicad_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.kicad_pro"
+    },
+    {
+     "bytes": 7550,
+     "commit": "c2f01d3 2026-11-02",
+     "md5": "e6f4bd684ee5e2303ba4b67cc7a7e9ab",
+     "origin": "kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.kicad_sch",
+     "path": "nmr_v2/probe_main/kicad_r2/kicad/NMR_v2_Probe_Main/NMR_v2_Probe_Main.kicad_sch"
+    },
+    {
+     "bytes": 355,
+     "commit": "11103cf 2026-11-01",
+     "md5": "db1305eb58ae9a93f5356c3c0240b8ee",
+     "origin": "kicad/NMR_v2_Probe_Main/fp-lib-table",
+     "path": "nmr_v2/probe_main/kicad_r2/kicad/NMR_v2_Probe_Main/fp-lib-table"
+    },
+    {
+     "bytes": 97216,
+     "commit": "c2f01d3 2026-11-02",
+     "md5": "0b4fa13e0e13d5584d36a34298cdbcef",
+     "origin": "kicad/NMR_v2_Probe_Main/probe_duplexer_baluns.kicad_sch",
+     "path": "nmr_v2/probe_main/kicad_r2/kicad/NMR_v2_Probe_Main/probe_duplexer_baluns.kicad_sch"
+    },
+    {
+     "bytes": 44381,
+     "commit": "c2f01d3 2026-11-02",
+     "md5": "fef46432d2722373306b442c361acc16",
+     "origin": "kicad/NMR_v2_Probe_Main/probe_gradients.kicad_sch",
+     "path": "nmr_v2/probe_main/kicad_r2/kicad/NMR_v2_Probe_Main/probe_gradients.kicad_sch"
+    },
+    {
+     "bytes": 25194,
+     "commit": "385f099 2026-11-01",
+     "md5": "b863d651d4453283f69b2ca105c0bc37",
+     "origin": "kicad/NMR_v2_Probe_Main/probe_gz_winding.kicad_sch",
+     "path": "nmr_v2/probe_main/kicad_r2/kicad/NMR_v2_Probe_Main/probe_gz_winding.kicad_sch"
+    },
+    {
+     "bytes": 14996,
+     "commit": "11103cf 2026-11-01",
+     "md5": "03dbfae7f3375592d6f5aeb3147466f8",
+     "origin": "kicad/NMR_v2_Probe_Main/probe_rf_match.kicad_sch",
+     "path": "nmr_v2/probe_main/kicad_r2/kicad/NMR_v2_Probe_Main/probe_rf_match.kicad_sch"
+    },
+    {
+     "bytes": 15851,
+     "commit": "c2f01d3 2026-11-02",
+     "md5": "097ae5914cc53536c6b2278277dd36d6",
+     "origin": "kicad/NMR_v2_Probe_Main/probe_thermostat.kicad_sch",
+     "path": "nmr_v2/probe_main/kicad_r2/kicad/NMR_v2_Probe_Main/probe_thermostat.kicad_sch"
+    },
+    {
+     "bytes": 293,
+     "commit": "11103cf 2026-11-01",
+     "md5": "a06d362f6382957e4688343cf865a451",
+     "origin": "kicad/NMR_v2_Probe_Main/sym-lib-table",
+     "path": "nmr_v2/probe_main/kicad_r2/kicad/NMR_v2_Probe_Main/sym-lib-table"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, longer transformer pads and the base's drop-in joint",
+    "note": "the KiCad project as generated by generate_kicad_v2.py (nmr_v2/board_generator); its library tables point at kicad/libraries (nmr_v2/kicad_libraries)"
    },
    "type": "kicad"
   }

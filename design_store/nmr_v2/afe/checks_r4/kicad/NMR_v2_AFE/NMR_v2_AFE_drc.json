@@ -1,0 +1,139 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-23T16:42:47",
+    "ignored_checks": [],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "NMR_v2_AFE.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND_AFE] on F.Cu, length 0.9000 mm",
+                    "pos": {
+                        "x": 108.4,
+                        "y": 22.5
+                    },
+                    "uuid": "373796e4-188c-43fb-a1fc-72d15444b921"
+                },
+                {
+                    "description": "Via [GND_AFE] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 108.48,
+                        "y": 22.6
+                    },
+                    "uuid": "696ef8b5-b661-4e76-bb2a-52a522033b85"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND_AFE] on F.Cu, length 0.5657 mm",
+                    "pos": {
+                        "x": 120.0,
+                        "y": 70.9
+                    },
+                    "uuid": "3c805564-437d-4087-8bb8-1f9d98df5d06"
+                },
+                {
+                    "description": "Via [GND_AFE] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 119.52,
+                        "y": 70.6
+                    },
+                    "uuid": "2c19a1b6-6c38-4c8d-b52d-985e2190a60b"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND_AFE] on F.Cu, length 0.9000 mm",
+                    "pos": {
+                        "x": 119.6,
+                        "y": 70.5
+                    },
+                    "uuid": "710b989b-f0fc-4543-890f-e2280b8c6938"
+                },
+                {
+                    "description": "Via [GND_AFE] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 119.52,
+                        "y": 70.6
+                    },
+                    "uuid": "2c19a1b6-6c38-4c8d-b52d-985e2190a60b"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND_AFE] on F.Cu, length 0.5657 mm",
+                    "pos": {
+                        "x": 108.0,
+                        "y": 22.9
+                    },
+                    "uuid": "cddedfc7-873e-45ad-92d5-2683f3f888ce"
+                },
+                {
+                    "description": "Via [GND_AFE] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 108.48,
+                        "y": 22.6
+                    },
+                    "uuid": "696ef8b5-b661-4e76-bb2a-52a522033b85"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Footprint 'USB_C_Receptacle_HRO_TYPE-C-31-M-12' does not match copy in library 'Connector_USB'",
+            "items": [
+                {
+                    "description": "Footprint J_USB",
+                    "pos": {
+                        "x": 23.945,
+                        "y": 94.0
+                    },
+                    "uuid": "0ff41537-1ad0-4bd9-b869-a13836d8e328"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'IDC-Header_2x04_P2.54mm_Vertical' does not match copy in library 'Connector_IDC'",
+            "items": [
+                {
+                    "description": "Footprint J_PROBE_CTRL",
+                    "pos": {
+                        "x": 149.27,
+                        "y": 72.276666
+                    },
+                    "uuid": "e5a7eeb7-303b-4441-aaf4-c20a62099d3e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        }
+    ]
+}

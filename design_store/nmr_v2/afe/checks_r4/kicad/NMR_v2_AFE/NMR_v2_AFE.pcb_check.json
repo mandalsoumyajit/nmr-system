@@ -1,0 +1,9 @@
+{
+ "drc_errors": 0,
+ "drc_warnings": 6,
+ "unconnected": 0,
+ "parity": 0,
+ "ignored_drc_checks": 0,
+ "accepted": 0,
+ "accepted_why": "pth_inside_courtyard: a Gz element's via under the coil's body (L1).  The rings sit where the field puts them, under the coil; their vias are tented and keep the coil pads' 0.6 mm"
+}

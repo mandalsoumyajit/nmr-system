@@ -1,10 +1,10 @@
 {
  "bom": [],
  "bound": {
-  "cad": "cad",
-  "checks": "checks",
-  "drawing": "drawing",
-  "source": "source"
+  "cad": "cad_r2",
+  "checks": "checks_r2",
+  "drawing": "drawing_r2",
+  "source": "source_r2"
  },
  "cell": "system_base",
  "library": "nmr_v1",
@@ -48,6 +48,43 @@
    },
    "type": "cad"
   },
+  "cad_r2": {
+   "files": [
+    {
+     "bytes": 41122891,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "e15149343f0d949fe0a7e8b8dfe34efa",
+     "origin": "base/out/base_tile_A.step",
+     "path": "nmr_v1/system_base/cad_r2/base/out/base_tile_A.step"
+    },
+    {
+     "bytes": 2993484,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "05c3a67fdfeb7cb4aaad6fd346cfc52c",
+     "origin": "base/out/base_tile_A.stl",
+     "path": "nmr_v1/system_base/cad_r2/base/out/base_tile_A.stl"
+    },
+    {
+     "bytes": 23672842,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "ef534cd6a10933c1b1776985b4b92058",
+     "origin": "base/out/base_tile_B.step",
+     "path": "nmr_v1/system_base/cad_r2/base/out/base_tile_B.step"
+    },
+    {
+     "bytes": 2549284,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "b786afd921bbf784f2d4eb109b0cc67d",
+     "origin": "base/out/base_tile_B.stl",
+     "path": "nmr_v1/system_base/cad_r2/base/out/base_tile_B.stl"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, longer transformer pads and the base's drop-in joint",
+    "note": "the two SLA tiles, with the drop-in joint; not yet printed"
+   },
+   "type": "cad"
+  },
   "checks": {
    "files": [
     {
@@ -68,6 +105,29 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-01",
     "note": "the base's fit checks"
+   },
+   "type": "checks"
+  },
+  "checks_r2": {
+   "files": [
+    {
+     "bytes": 14264,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "eb08a35772c99e7abd48a55562cca61b",
+     "origin": "results/base_fit.json",
+     "path": "nmr_v1/system_base/checks_r2/results/base_fit.json"
+    },
+    {
+     "bytes": 11754,
+     "commit": "generated",
+     "md5": "49dfaf0e2ea65e308628c774bf9134d5",
+     "origin": "base/check_fit.py, run 2026-12-23",
+     "path": "nmr_v1/system_base/checks_r2/check_fit/base_check_fit_r2.py.log"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, longer transformer pads and the base's drop-in joint",
+    "note": "the base's fit checks, the joint's assembly included"
    },
    "type": "checks"
   },
@@ -115,6 +175,50 @@
    },
    "type": "drawing"
   },
+  "drawing_r2": {
+   "files": [
+    {
+     "bytes": 49673,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "2fa319639e0f5cf0a23e1f406c4d9fcd",
+     "origin": "base/out/base_tile_A_inserts.pdf",
+     "path": "nmr_v1/system_base/drawing_r2/base/out/base_tile_A_inserts.pdf"
+    },
+    {
+     "bytes": 117652,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "5e2985bd48016e36a14827bb28008c63",
+     "origin": "base/out/base_tile_A_inserts.png",
+     "path": "nmr_v1/system_base/drawing_r2/base/out/base_tile_A_inserts.png"
+    },
+    {
+     "bytes": 47379,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "81e2fd1e4a4e0dc0e3008965d417dda8",
+     "origin": "base/out/base_tile_B_inserts.pdf",
+     "path": "nmr_v1/system_base/drawing_r2/base/out/base_tile_B_inserts.pdf"
+    },
+    {
+     "bytes": 134527,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "a3aef2084d77e812586a84bea4889039",
+     "origin": "base/out/base_tile_B_inserts.png",
+     "path": "nmr_v1/system_base/drawing_r2/base/out/base_tile_B_inserts.png"
+    },
+    {
+     "bytes": 249074,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "db424a959cfee1d28dcb56b740b727b5",
+     "origin": "results/base_layout.png",
+     "path": "nmr_v1/system_base/drawing_r2/results/base_layout.png"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, longer transformer pads and the base's drop-in joint",
+    "note": "insert drawings for the print order, layout"
+   },
+   "type": "drawing"
+  },
   "source": {
    "files": [
     {
@@ -156,6 +260,50 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-01",
     "note": "the two-tile printed base plate"
+   },
+   "type": "source"
+  },
+  "source_r2": {
+   "files": [
+    {
+     "bytes": 17621,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "dc4c7118b70e88ea932dcf75cce0b320",
+     "origin": "base/build_base.py",
+     "path": "nmr_v1/system_base/source_r2/base/build_base.py"
+    },
+    {
+     "bytes": 12911,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "bdf37dba4bc750e03898a1619ea76321",
+     "origin": "base/check_fit.py",
+     "path": "nmr_v1/system_base/source_r2/base/check_fit.py"
+    },
+    {
+     "bytes": 18007,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "2327371b61573e594749ca2fa4b4e20b",
+     "origin": "base/geometry.py",
+     "path": "nmr_v1/system_base/source_r2/base/geometry.py"
+    },
+    {
+     "bytes": 6278,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "549b7a674cbedae24d4263bbb891dd34",
+     "origin": "base/insert_drawing.py",
+     "path": "nmr_v1/system_base/source_r2/base/insert_drawing.py"
+    },
+    {
+     "bytes": 10908,
+     "commit": "57cb71a 2026-12-23",
+     "md5": "c98bdcdba16b1f6f29276b73968efcf7",
+     "origin": "base/render_base.py",
+     "path": "nmr_v1/system_base/source_r2/base/render_base.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, longer transformer pads and the base's drop-in joint",
+    "note": "the two-tile printed base plate, its joint's screws dropped in from the underside"
    },
    "type": "source"
   }
