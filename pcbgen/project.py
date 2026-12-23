@@ -212,8 +212,8 @@ DATE = "2026-10-19"
 # 4.2 adds an LED on each battery rail; 4.3 lengthens the transformers' pads for hand soldering
 AFE_REV = "4.3"
 AFE_DATE = "2026-12-23"
-# the probe's main board: rev 3 with thermal reliefs (3.1) and longer transformer pads (3.2) (the aux board has no pours, and stays rev 3)
-PROBE_MAIN_REV = "3.2"
+# the probe's main board: rev 3 with thermal reliefs (3.1) and longer transformer pads (3.2) and pin 8's label corrected (3.3) (the aux board has no pours, and stays rev 3)
+PROBE_MAIN_REV = "3.3"
 PROBE_MAIN_DATE = "2026-12-23"
 
 DESIGN_RULES = {

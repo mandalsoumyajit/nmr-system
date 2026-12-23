@@ -1170,6 +1170,10 @@ Coilcraft's land pattern for the PWB transformers (Document 591-1) spans 7.37 mm
 
 The circuit is unchanged.  Checks, on both boards: ERC 0/0, DRC 0 errors / 0 warnings, 0 unconnected, parity 0.  Not fabricated.
 
+### 12.12 Probe main rev 3.3, 2026-12-23: pin 8's label
+
+The silkscreen beside `J_AFE_CTRL` marked pin 8 `nc`.  It has carried `TR_GATE_ISO`, the receive clamp's control, since the clamp was added (§12.7 item 1), and the AFE's own label says `TRG`.  The probe now says `TRG` too.  **The boards as built (rev 3) have the wrong label**: leave the wire out and the receiver stays clamped.  Only the printed label and the revision changed.
+
 ---
 
 ## 13. System Base (`base/`): One Printed Plate for the AD3, the AFE, the Probe and the Magnet

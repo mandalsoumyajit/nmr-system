@@ -8,7 +8,7 @@ You should be comfortable soldering 0805 parts and through-hole connectors, usin
 Python on Windows.  The fine-pitch chips are best left to the board house.
 
 > **What nobody has built yet.**  We built AFE rev 4.0 or earlier and probe main rev 3.  The files here are
-> AFE rev 4.3 and probe main rev 3.2, with easier soldering and supply LEDs.  The magnet insertion guide, the
+> AFE rev 4.3 and probe main rev 3.3, with easier soldering and supply LEDs.  The magnet insertion guide, the
 > holder with ears that it needs, and the base's drop-in screw joint are also new.  All of them pass their
 > design checks, but you would be the first to make them.
 
@@ -252,7 +252,7 @@ The drawing shows 8 mm standoffs under the AFE and the adapter.  Use the 10 mm o
 | AFE `TX+` | probe `TX+` | |
 | AFE `TX-` | probe `TX-` | same length as TX+ |
 | AFE `RX` | probe `RX` | |
-| AFE `J_PROBE_CTRL` | probe `J_AFE_CTRL` | ribbon, red stripe at pin 1 on both ends.  The probe's pin 8 is marked `nc`, but it is used: all eight wires are needed |
+| AFE `J_PROBE_CTRL` | probe `J_AFE_CTRL` | ribbon, red stripe at pin 1 on both ends.  All eight wires are needed.  Probe boards before rev 3.3 mark pin 8 `nc` by mistake; it carries `TRG` |
 | Packs | AFE `J_BAT_AFE` | as in step 4 |
 | AD3 USB-C | the PC, directly | |
 

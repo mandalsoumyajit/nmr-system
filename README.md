@@ -90,7 +90,7 @@ reach 46 N.  It needs its own [assembly jig](docs/Magnet_Rev4_Eight_Bar_Halbach.
 * **Our boards were hard to hand-solder; the files here are fixed, but not yet built.**  On the boards
   we built (AFE rev 4.0 or earlier, probe main rev 3), the ground and supply pads join the copper planes
   directly, so the planes carry the heat away and they need a powerful iron.  The files here (AFE rev
-  4.3, probe main rev 3.2) add thermal reliefs to the hand-soldered pads, and lengthen the Coilcraft
+  4.3, probe main rev 3.3) add thermal reliefs to the hand-soldered pads, and lengthen the Coilcraft
   transformers' pads, which barely showed past the parts, so that an iron can reach them.  They pass
   every design check, but nobody has made these revisions yet.
 * **Our AFE does not show whether it is powered; the files here add lights.**  AFE rev 4.3 has a green LED

@@ -7,7 +7,7 @@
 	(title_block
 		(title "Sheet 3: ADGS5412 Duplexer, RX Balun, Diff TX Coax & M2 Holes")
 		(date "2026-12-23")
-		(rev "3.2")
+		(rev "3.3")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
 		(comment 1 "ADGS5412BCPZ (LFCSP-24) 28 mm from the coil, decoupled on F.Cu at its pins")
 		(comment 2 "PWB-2-BLC 1:2 RX balun + TS5A3166 RX clamp + differential TX coax + 4x M2 holes")

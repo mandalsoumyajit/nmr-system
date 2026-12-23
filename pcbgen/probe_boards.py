@@ -356,7 +356,7 @@ def _common_labels(L, main: bool) -> None:
 
 
 def _main_labels(L) -> None:
-    L.label_pins("J_AFE_CTRL", {"1": "+12V", "2": "-12V", "3": "+5V", "4": "GND", "5": "CS", "6": "SCK", "7": "SDI", "8": "nc"})
+    L.label_pins("J_AFE_CTRL", {"1": "+12V", "2": "-12V", "3": "+5V", "4": "GND", "5": "CS", "6": "SCK", "7": "SDI", "8": "TRG"})
     L.label_part("J_TX_P", "TX+")
     L.label_part("J_TX_N", "TX-")
     L.label_part("J_RX", "RX")
