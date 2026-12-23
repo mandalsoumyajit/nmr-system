@@ -12,7 +12,8 @@ nmr_v1  the system that was fabricated.  The boards' fabrication and assembly pa
         and bound; rev 3's views stay filed.  Thermal reliefs for hand soldering (2026-12-23) made AFE
         rev 4.1 (_r3 views) and probe main rev 3.1 (_r2 views), with source_r3, doc_r3 and
         procurement_r2; power LEDs (2026-12-23) made AFE rev 4.2 (_r4 views, with source_r4, doc_r4 and
-        procurement_r3).  Bound and NOT yet fabricated; every earlier view stays filed.  The aux board
+        procurement_r3); longer transformer pads (2026-12-23) made AFE rev 4.3 (_r5) and probe main rev
+        3.2 (_r3), with source_r5, library_r4 and doc_r5.  Bound and NOT yet fabricated; every earlier view stays filed.  The aux board
         is not re-filed: its record keeps the fabricated bytes.  The magnet holder gained two ears
         and four screw holes for an insertion guide (2026-12-23: _r3 and guide_ _r2 views, bound, NOT yet
         printed; the _r2 and first guide_ views, with the screws between the pockets, stay filed).
@@ -44,6 +45,7 @@ FILED_R6 = "designdb/file_designs.py, 2026-11-03, the holder's assembly jig draf
 FILED_R7 = "designdb/file_designs.py, 2026-11-07, the v1 AFE re-spun as rev 4"
 FILED_R8 = "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v1 AFE and probe main board"
 FILED_R10 = "designdb/file_designs.py, 2026-12-23, power LEDs on both AFE boards"
+FILED_R11 = "designdb/file_designs.py, 2026-12-23, longer transformer pads and the base's drop-in joint"
 FILED_R9 = "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide"
 
 
@@ -177,16 +179,21 @@ def nmr_v1() -> None:
     }, note="PA12, printed; the rev-3 holder of docs/Halbach_Magnet_and_Coil_Analysis.md section 5.  The one in use is the first "
             "\"cad\", without the guide's holes.")
     file_cell(L, "system_base", {
-        "source": view("source", tracked("base/geometry.py", "base/build_base.py", "base/check_fit.py",
-                                         "base/render_base.py", "base/insert_drawing.py"), "the two-tile printed base plate"),
-        "cad": view("cad", tracked("base/out/base_tile_A.step", "base/out/base_tile_A.stl", "base/out/base_tile_B.step",
-                                   "base/out/base_tile_B.stl"), "the two SLA tiles (JLC3DP), as exported 2026-10-22"),
-        "drawing": view("drawing", tracked("base/out/base_tile_A_inserts.pdf", "base/out/base_tile_A_inserts.png",
+        # (the first "source", "cad", "drawing" and "checks" stay filed, unbound: the tiles as printed, whose
+        # end walls have holes for the joint's screws, not slots)
+        "source_r2": view("source", tracked("base/geometry.py", "base/build_base.py", "base/check_fit.py",
+                                         "base/render_base.py", "base/insert_drawing.py"), "the two-tile printed base plate, its "
+                          "joint's screws dropped in from the underside", filed=FILED_R11),
+        "cad_r2": view("cad", tracked("base/out/base_tile_A.step", "base/out/base_tile_A.stl", "base/out/base_tile_B.step",
+                                   "base/out/base_tile_B.stl"), "the two SLA tiles, with the drop-in joint; not yet printed", filed=FILED_R11),
+        "drawing_r2": view("drawing", tracked("base/out/base_tile_A_inserts.pdf", "base/out/base_tile_A_inserts.png",
                                            "base/out/base_tile_B_inserts.pdf", "base/out/base_tile_B_inserts.png",
-                                           "results/base_layout.png"), "insert drawings for the print order, layout"),
-        "checks": view("checks", ["results/base_fit.json",
-                                  (CHECK_LOGS / "base_check_fit.py.log", "base/check_fit.py, run 2026-11-01")],
-                       "the base's fit checks", generated_dir="check_fit"),
+                                           "results/base_layout.png"), "insert drawings for the print order, layout",
+                           filed=FILED_R11),
+        "checks_r2": view("checks", ["results/base_fit.json",
+                                  (CHECK_LOGS / "base_check_fit_r2.py.log", "base/check_fit.py, run 2026-12-23")],
+                       "the base's fit checks, the joint's assembly included", generated_dir="check_fit",
+                       filed=FILED_R11),
     }, note="Carries the AD3, the AFE board, the probe and the magnet holder (its inserts take the holder's feet).")
     # board_generator and the three boards: filed 2026-11-01 from the bytes the boards were fabricated from.
     # pcbgen has moved on for the AFE v2 (2026-11-03: the layer count, search windows, a via's landing),
@@ -196,50 +203,59 @@ def nmr_v1() -> None:
     # old ones.  The AFE was re-spun as rev 4 for its reorder (2026-11-07, docs/Minimal_RF_Frontend_Analysis.md
     # section 12.8): its _r2 views and board_generator's source_r2.  Thermal reliefs (2026-12-23, section
     # 12.9) made AFE rev 4.1 (_r3), probe main rev 3.1 (_r2) and source_r3; a power LED on each
-    # battery rail (2026-12-23, section 12.10) made AFE rev 4.2 (_r4) and source_r4, now bound; the rest stay filed.
+    # battery rail (2026-12-23, section 12.10) made AFE rev 4.2 (_r4) and source_r4; and longer
+    # transformer pads (2026-12-23, section 12.11) AFE rev 4.3 (_r5), probe main rev 3.2 (_r3) and source_r5, now
+    # bound; the rest stay filed.
     file_cell(L, "board_generator", {
-        # (the first "source", "source_r2" and "source_r3" stay filed, unbound: the generators of rev 3, AFE rev 4 and 4.1)
-        "source_r4": view("source", ["generate_kicad_projects.py", *tracked("pcbgen"),
+        # (the first "source" and "source_r2" to "source_r4" stay filed, unbound: the generators of rev 3, AFE rev 4, 4.1, 4.2)
+        "source_r5": view("source", ["generate_kicad_projects.py", *tracked("pcbgen"),
                                      *(f"tools/{t}.py" for t in ("check_gate", "check_gradient_logic",
                                                                  "check_schematic_layout", "engraving", "hand_parts",
                                                                  "jlc_parts", "wall_check"))],
-                          "the generator as it built AFE rev 4.2 (power LEDs) and probe main rev 3.1 (thermal reliefs; "
-                          "Layout.solid_pads and straight_spokes; the revisions in pcbgen/project.py) and the aux "
-                          "board, unchanged; pcbgen as it now is, shared with nmr_v2/board_generator", filed=FILED_R10),
+                          "the generator as it built AFE rev 4.3 and probe main rev 3.2 (longer transformer pads, on "
+                          "4.2's power LEDs and the thermal reliefs of 4.1 and 3.1; the revisions in pcbgen/project.py) and the aux "
+                          "board, unchanged; pcbgen as it now is, shared with nmr_v2/board_generator", filed=FILED_R11),
         "checks": view("checks", tracked(*(f"tests/test_{t}.py" for t in
                                             ("fab", "fabrication", "hand_parts", "jlc_parts", "sources"))),
                        "the fabrication, assembly and sourcing tests"),
     }, note="Changing it requires a full KiCad build before committing (the pre-commit gate).")
     board(L, "afe_board", "NMR_AFE_Transceiver_Gradient",
-          "AFE rev 4.2 (2026-12-23, not yet fabricated): rev 4.1 with a green power LED on each battery rail (section "
+          "AFE rev 4.3 (2026-12-23, not yet fabricated): rev 4.2 with the transformers' pads lengthened for hand "
+          "soldering (section 12.11).  Rev 4.2: rev 4.1 with a green power LED on each battery rail (section "
           "12.10).  Rev 4.1: rev 4 with thermal reliefs for hand soldering (section 12.9).  Rev 4 (2026-11-07): rev 3 as fabricated with the bridge logic (74LVC08A, 74LVC2G04, 74LVC2G32) moved "
           "to +3V3_AD3 and a 10 uF input capacitor for the +5 V LT3042 (docs/Minimal_RF_Frontend_Analysis.md "
           "section 12.8): THS3092 transmitter, GALI-74 / AD8045 receiver band-pass (15.1-22.3 MHz), LT3042 and "
           "ISO7740, the EPC2152 H-bridge and bang-bang current controller for the four-wire gradient, AD3 matched "
-          "50 ohm interfaces.  Rev 3's views (kicad, checks, fabrication, assembly, drawing), rev 4's (_r2) and "
-          "rev 4.1's (_r3) stay filed, unbound.",
-          r="_r4", filed=FILED_R10)
-    # probe_main: rev 3.1 is filed (2026-12-23, its _r2 views, bound).  The build that made AFE rev 4.2 wrote its
-    # files in another order, the board unchanged (every track, via, pad and part, and each pour's area, compared),
-    # so like the aux board it is not re-filed: file_cell would refuse the new bytes, and the record keeps the old.
+          "50 ohm interfaces.  Rev 3's views (kicad, checks, fabrication, assembly, drawing), rev 4's (_r2), "
+          "rev 4.1's (_r3) and rev 4.2's (_r4) stay filed, unbound.",
+          r="_r5", filed=FILED_R11)
+    # (the aux board is not re-filed: its record keeps the fabricated bytes)
+    board(L, "probe_main", "NMR_Probe_Main",
+          "Probe main board rev 3.2 (2026-12-23, not yet fabricated): rev 3.1 with the transformer's pads lengthened for "
+          "hand soldering (docs/Minimal_RF_Frontend_Analysis.md section 12.11), itself rev 3 with thermal reliefs (section "
+          "12.9), the circuit, parts and placement unchanged: the coil, its balanced match at 18.29 MHz, the ADGS5412 "
+          "duplexer and the bottom z-gradient winding.  Rev 3's views (kicad, checks, fabrication, assembly, drawing), as "
+          "fabricated, and rev 3.1's (_r2) stay filed, unbound.",
+          r="_r3", filed=FILED_R11)
     file_cell(L, "kicad_libraries", {
         # (kicad/libraries now also holds v2's NMR_v2 symbols and footprints: nmr_v2/kicad_libraries)
         # (the first "library" stays filed, unbound: KiCad's stock LFCSP-24 has since moved its pin-1 mark;
-        # and "library_r2", which lacks the power LED's symbols)
-        "library_r3": view("library", tracked("kicad/libraries", exclude=("NMR_v2",)), "NMR_Custom footprints and "
-                           "symbols, with the power LED's", filed=FILED_R10),
+        # "library_r2", which lacks the power LED's symbols, and "library_r3", with the transformers' short pads)
+        "library_r4": view("library", tracked("kicad/libraries", exclude=("NMR_v2",)), "NMR_Custom footprints and "
+                           "symbols, with the power LED's and the transformers' longer pads", filed=FILED_R11),
     })
     # firmware: filed 2026-11-01 from the bytes bench-tested on 2026-10-20 (WP1-WP6) and frozen.  nmr_ad3
     # has moved on for v2 (prep.py's DigitalOut timer), so v1's cell is not re-filed; file_cell would
     # refuse the new bytes, and the record keeps the old ones.  v1's filed checks pass against the new
     # package (2026-11-02: 94 passed, 2 skipped), because v1's default timer is unchanged.
     file_cell(L, "nmr_system", {
-        # (the first "doc", "doc_r2" and "doc_r3" stay filed, unbound: the RF front end's write-up has since
-        # gained rev 4, 4.1 and 4.2; "procurement" named a value no v1 board has used since rev 4, and
+        # (the first "doc" and "doc_r2" to "doc_r4" stay filed, unbound: the RF front end's write-up has since
+        # gained rev 4 to 4.3 and the base's new joint; "procurement" named a value no v1 board has used since rev 4, and
         # "procurement_r2" lacks the power LED)
-        "doc_r4": view("doc", ["docs/AD3_NMR_Feasibility_Analysis.md", "docs/Minimal_RF_Frontend_Analysis.md"],
+        "doc_r5": view("doc", ["docs/AD3_NMR_Feasibility_Analysis.md", "docs/Minimal_RF_Frontend_Analysis.md"],
                        "why the system is built this way; the AFE's rev 4 in section 12.8, the "
-                       "thermal reliefs in 12.9, the power LEDs in 12.10", filed=FILED_R10),
+                       "thermal reliefs in 12.9, the power LEDs in 12.10, the transformer pads "
+                       "in 12.11, the base's drop-in joint in 13", filed=FILED_R11),
         "procurement_r3": view("procurement", tracked("kicad/sourcing.json", "kicad/parts_catalog.json", "kicad/lcsc_choices.json",
                                                     "kicad/lcsc_choices.md", "kicad/hand_parts.csv", "kicad/carts"),
                             "parts JLCPCB placed, the parts it would not (with sources), and the carts", filed=FILED_R10),
@@ -344,18 +360,19 @@ def nmr_v2() -> None:
     }, note="Board 1 (4 layers, with the RF coil) carries Gz; boards 2x and 2y (2 layers each) Gx and Gy.  Laid out as "
             "nmr_v2/probe_main, probe_aux, grad_x and grad_y: with every lead and link each gradient is within 5 %.")
     file_cell(L, "board_generator", {
-        # (the first "source" and "source_r2" to "source_r6" stay filed, unbound: afe_v2_layout.py
+        # (the first "source" and "source_r2" to "source_r7" stay filed, unbound: afe_v2_layout.py
         # has since laid out the AFE v2, on a pcbgen that takes six layers; and v1's AFE rev 4 (2026-11-07)
         # and its and the probe's thermal reliefs (2026-12-23) changed pcbgen; the AFE v2 was
-        # rebuilt with its power LEDs on 2026-12-23, v2's other boards were not)
-        "source_r7": view("source", ["generate_kicad_v2.py", "probe_v2_boards.py", "probe_v2_interface_sketch.py",
+        # rebuilt with its power LEDs, thermal reliefs and longer transformer pads on 2026-12-23, and the probe's
+        # main board with the pads; v2's other boards were not)
+        "source_r8": view("source", ["generate_kicad_v2.py", "probe_v2_boards.py", "probe_v2_interface_sketch.py",
                                      "afe_v2_schematic.py", "afe_v2_layout.py", *tracked("pcbgen")],
                           "the four v2 boards' schematics (generate_kicad_v2.py) and layouts (probe_v2_boards.py); the "
                           "probe-AFE interface sketch; the AFE v2's schematic (afe_v2_schematic.py) and its placement "
                           "and routing on six layers (afe_v2_layout.py); and pcbgen as it now is, with the layer "
                           "count, search windows and a via's landing check that the AFE v2 needed, and v1's AFE "
                           "rev 4 (pcbgen/afe_board.py, AFE_REV in pcbgen/project.py; nmr_v1/board_generator "
-                          "source_r2) thermal reliefs (its source_r3) and power LEDs (its source_r4)", filed=FILED_R10),
+                          "source_r2) thermal reliefs (its source_r3) power LEDs (its source_r4) and longer transformer pads (its source_r5)", filed=FILED_R11),
     }, bom=["nmr_v1/board_generator", f"{L}/gradient_stack"],
         note="Run with KiCad's Python: generate_kicad_v2.py [main aux gx gy afe] [--afe-pcb].  The windings' "
              "footprints come from results/gradient_copper.json (nmr_v2/gradient_stack); generate_kicad_projects.py "
@@ -363,18 +380,20 @@ def nmr_v2() -> None:
     file_cell(L, "kicad_libraries", {
         # (the first "library", "library_r2" and "library_r3" stay filed, unbound: NMR_v2.kicad_sym has since
         # grown the gradient drivers' parts, and NMR_Custom's LFCSP-24 moved its pin-1 mark; nor
-        # "library_r4": NMR_Custom and NMR_v2_AFE have the power LED's symbols since)
-        "library_r5": view("library", tracked("kicad/libraries"), "NMR_Custom (v1's, the same bytes), NMR_v2 (the "
+        # "library_r4": NMR_Custom and NMR_v2_AFE have the power LED's symbols since; nor "library_r5": the
+        # transformers' pads are longer since)
+        "library_r6": view("library", tracked("kicad/libraries"), "NMR_Custom (v1's, the same bytes), NMR_v2 (the "
                            "winding elements as net-tie footprints, the M2 slot, the v2 symbols, the AFE v2's "
                            "parts with the gradient drivers') and NMR_v2_AFE (v1's symbols plus the controller's "
-                           "rails)", filed=FILED_R10),
+                           "rails)", filed=FILED_R11),
     })
     v2_board(L, "probe_main", "NMR_v2_Probe_Main",
              "Board 1 below the coil (4 layers, 0.6 mm): the 2929SQ coil and its balanced match at 16.50 MHz, v1's "
              "ADGS5412 duplexer, balun and clamp, the bottom Gz winding, three gradient channels' RF chokes, the "
              "thermostat's pass-throughs; the AFE interface in one window on the rear edge (RX, TX+, TX- SMAs, the "
-             "control IDC, J_GRAD: Micro-Fit 2x5, pins k and k+5 a pair: Gz, Gx, Gy, heater, NTC).",
-             extra_drawings=["results/probe_v2_interface.png"])
+             "control IDC, J_GRAD: Micro-Fit 2x5, pins k and k+5 a pair: Gz, Gx, Gy, heater, NTC).  The balun's "
+             "pads were lengthened for hand soldering on 2026-12-23; the first views stay filed, unbound.",
+             extra_drawings=["results/probe_v2_interface.png"], filed=FILED_R11, r="_r2")
     v2_board(L, "probe_aux", "NMR_v2_Probe_Aux", "Board 1 above the coil, mounted turned over: the top Gz winding, "
              "the three stacking headers, the pins to the Gx and Gy boards above.")
     v2_board(L, "grad_x", "NMR_v2_Grad_X", "Board 2x (2 layers, 0.2 mm): the Gx winding and its two pins; one design "
@@ -390,8 +409,10 @@ def nmr_v2() -> None:
              "voltage-mode gradient drivers on W2's carrier; v1's RF with the receiver's band-pass retuned to "
              "16.50 MHz; a power LED on each incoming supply.  461 parts on 18 sheets, ERC 0/0, every new IC's pins checked against its datasheet "
              "(docs/AFE_v2_Controller.md sections 5, 11, 12).  Laid out on 134 x 186 mm, six layers, and routed: "
-             "DRC 0 errors, 0 unconnected, parity 0 (section 13).  The _r2 views, without the LEDs, stay filed, unbound.",
-             filed=FILED_R10, r="_r3", extra={
+             "DRC 0 errors, 0 unconnected, parity 0 (section 13).  Pads joined through thermal "
+             "reliefs, and the transformers' pads lengthened, for hand soldering.  The _r2 views, without the LEDs, and _r3, without the reliefs, stay filed, "
+             "unbound.",
+             filed=FILED_R11, r="_r4", extra={
                  "model": view("model", sims, "the gradient driver's four designs (hysteretic, PWM current loop, "
                                "voltage mode with ideal blocks, with its actual parts) and the receiver at 16.50 MHz, "
                                "with the v1 modules they import; LTspice", filed=FILED_R3),
@@ -409,13 +430,13 @@ def nmr_v2() -> None:
                 "because v2's W2 is the gradient drivers' PWM carrier (docs/AFE_v2_Controller.md section 9).",
              r="_r2", filed=FILED_R2, extra_tests=("prep_v2",))
     file_cell(L, "nmr_system", {
-        # (the 2026-11-01 "doc", "doc_r2", "doc_r3", "doc_r4", "doc_r5", "doc_r6", "doc_r7" and "doc_r8" stay filed: the
+        # (the 2026-11-01 "doc", "doc_r2", "doc_r3", "doc_r4", "doc_r5", "doc_r6", "doc_r7", "doc_r8" and "doc_r9" stay filed: the
         # write-ups have changed since)
-        "doc_r9": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md",
+        "doc_r10": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md",
                                "docs/AFE_v2_Controller.md"],
                        "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, "
                        "and its board as laid out and routed (section 13); the holder's diagonal clamps chosen and its "
-                       "assembly jig drafted, with a handling warning; the AFE v2's power LEDs", filed=FILED_R10),
+                       "assembly jig drafted, with a handling warning; the AFE v2's power LEDs, thermal reliefs and transformer pads", filed=FILED_R11),
     }, bom=[f"{L}/{c}" for c in ("halbach_magnet", "magnet_holder", "thermostat", "gradient_stack", "probe_main",
                                   "probe_aux", "grad_x", "grad_y", "afe", "firmware")],
         pending=[
