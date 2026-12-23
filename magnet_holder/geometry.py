@@ -150,6 +150,11 @@ def foot_holes() -> list[tuple[float, float]]:
 SET_SCREW_TAP_D = 2.5           # M3 tap drill (tap after printing, or use self-tapping nylon screws)
 SET_SCREW_Z = (-6.5, 6.5)       # two per bar, along its length
 
+# --- insertion guide's screws (jig_v1.py): four M3 holes in the insertion face, on the diagonals
+# between the pockets, tapped like the set screws
+GUIDE_SCREW = 9.5               # at x, y = +-9.5
+GUIDE_SCREW_DEPTH = 10.0        # M3 x 12 through the guide's 5 mm face plate: 7 mm of thread
+
 
 def pocket_frame(b: Bar) -> tuple[float, float, float, float]:
     """(ux, uy, tx, ty): outward radial and tangential unit vectors of a bar's pocket."""

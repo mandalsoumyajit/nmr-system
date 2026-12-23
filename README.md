@@ -39,6 +39,7 @@ the train's effective decay constant, not a textbook T2.  Every run, its data an
 | Probe main board, 4 layers, **0.8 mm** | [kicad/NMR_Probe_Main](kicad/NMR_Probe_Main) |
 | Probe auxiliary top board (gradient), 4 layers, **0.8 mm** | [kicad/NMR_Probe_Aux_Top](kicad/NMR_Probe_Aux_Top) |
 | Magnet holder, printed in nylon | `magnet_holder/out/halbach_holder.step`, `.stl` |
+| Magnet insertion guide and push rod, printed in nylon | `magnet_holder/out/v1_guide.*`, `v1_push_rod.*` |
 | Base plate, two printed tiles | `base/out/base_tile_A.*`, `base_tile_B.*`, with drawings of the brass inserts |
 | Hand-soldered parts and shopping lists | `kicad/hand_parts.csv`, `kicad/carts/` |
 
@@ -46,8 +47,38 @@ Each board's `fabrication/` and `assembly/` folders hold the Gerbers, BOM and pl
 readme on how to order them.  You also need an AD3 with its BNC adapter, four K&J BX044-N52 magnets,
 two 12 V battery packs (or a bench supply) for the AFE's +-12 V, and coax cables.
 
-The magnets are strong for their size: they snap together and can pinch or shatter.  Keep steel tools
-away from the holder.
+### Handle the magnets with care
+
+**Read this before you open the magnets.**  They are small but strong, and they do not pull gently: the
+force climbs steeply over the last centimetre, so they jump.
+
+| Gap between two loose magnets, pole to pole | v1's (1 in long) | v2's (2 in long) |
+|---|---|---|
+| 20 mm | 1 N | 2 N |
+| 5 mm | 16 N | 26 N |
+| 1 mm | 55 N (about 5.6 kgf) | 88 N (about 9 kgf) |
+
+*Calculated, not measured (`magnet_holder/model_v1_assembly.py`).*
+
+* **Keep them away from anyone with a pacemaker or other medical implant,** and from children.  Swallowed
+  magnets are a medical emergency.
+* **Wear safety glasses and gloves.**  The magnets are brittle: when two snap together they can pinch skin
+  and throw sharp chips.
+* **Have only one loose magnet in reach.**  Keep the rest in their packing, well away.  To part two, slide
+  them sideways; do not pull them straight apart.
+* **Clear the bench of steel:** tools, screws, blades.  Use brass or nylon screws and a plastic push rod.
+  Keep phones, cards and hard disks away too.
+* **Do not drill, cut or heat them.**  The dust burns easily, and heat weakens the magnet.
+
+**Use the insertion guide.**  The first magnet goes into the holder easily.  Every one after that is pulled
+toward those already there, by up to 17 N sideways in v1.  We filled ours by hand, with nothing to steer the
+magnets, and it was unpleasant.  The guide screws to the holder's face and keeps each magnet on its line all
+the way in: [how to use it](docs/Halbach_Magnet_and_Coil_Analysis.md#58-the-insertion-guide).
+
+**Do not fill v2's holder by hand.**  It has eight magnets, twice as long, and the calculated forces on them
+reach 46 N.  It needs its own [assembly jig](docs/Magnet_Rev4_Eight_Bar_Halbach.md#the-assembly-jig).
+
+![The insertion guide for v1's magnets](results/magnet_holder_v1_guide.png)
 
 ### Known issues in v1
 
@@ -56,6 +87,8 @@ away from the holder.
   directly, so the planes carry the heat away and they need a powerful iron.  The files here (AFE rev
   4.1, probe main rev 3.1) add thermal reliefs to the hand-soldered pads and leave the circuit as it
   was.  They pass every design check, but nobody has made these revisions yet.
+* **The magnet insertion guide is new and untested.**  It has been designed and checked in CAD only.  The
+  holder file here has four added screw holes for it, which our own printed holder lacks.
 * **The two base tiles are awkward to bolt together.**  Their four M3 screws and nuts are reached from
   underneath, with very little room for fingers.  The joint needs a redesign.
 * **Check the brass inserts when the base arrives.**  On our tile B, which carries the probe and the

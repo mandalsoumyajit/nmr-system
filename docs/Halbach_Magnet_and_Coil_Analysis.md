@@ -200,4 +200,42 @@ The probe boards' gradient is $\partial B_x / \partial x$ with the wires across 
 
 * **Material**: MJF nylon, JLC3DP **PA12-HP** (tough enough for the set screws' preload without cracking, and it does not creep under a constant 14–17 N the way PLA does).  Fully dense, so no infill settings.  Natural grey is fine; dyeing adds cost and nothing else.  An FDM print still works (PETG or ASA, 4 perimeters, 40 % infill or more, far end down on the bed).
 * **Tolerance**: MJF holds about $\pm 0.3$ mm and prints holes small, which is why the bore's flats stand 0.4 / 0.5 mm off the stack (section 5.1).  If the probe still binds, ease the flats with a file; the pockets have 0.35 mm a side and the bevel seat takes up the rest.
-* **Insert the bars one at a time** with a non-magnetic push rod, each with its poles where the letters on its outer face say: the top and bottom bars N face toward $-x$ (under the engraved N), the right bar N face out, the left bar S face out (find the N face with a compass or a marked magnet); tighten its two set screws before the next.  Do it all before the holder is screwed to the base: the bottom bar's screws are then 3.2 mm above the plate, with no room for a screwdriver.  The side bars are drawn in and the top/bottom bars pushed out as the array fills.
+* **Insert the bars one at a time, through the insertion guide (section 5.8)**, with a non-magnetic push rod, each with its poles where the letters on its outer face say: the top and bottom bars N face toward $-x$ (under the engraved N), the right bar N face out, the left bar S face out (find the N face with a compass or a marked magnet); tighten its two set screws before the next.  Do it all before the holder is screwed to the base: the bottom bar's screws are then 3.2 mm above the plate, with no room for a screwdriver.  The side bars are drawn in and the top/bottom bars pushed out as the array fills.
+
+### 5.8 The insertion guide
+
+![The insertion guide: in use, in section, its loading face, and the pull on each magnet](../results/magnet_holder_v1_guide.png)
+
+**Why.**  The v1 holder was first filled by hand.  The first bar went in easily; each later one was pulled toward the bars already there.  `model_v1_assembly.py` slides each bar in with the ones before it seated (the surface-charge model of [the eight-bar magnet](Magnet_Rev4_Eight_Bar_Halbach.md), section 7):
+
+| Bar, in filling order | Sideways pull, largest | Along the bore, largest | Push needed (friction 0.2-0.5) |
+|---|---|---|---|
+| 1 right | none | none | none |
+| 2 left | 3.7 N | 1.3 N, pulled in | 1-2 N |
+| 3 top | 14.0 N | 1.4 N, pushed out | 4-9 N |
+| 4 bottom | 16.6 N | 1.9 N, pushed out | 5-10 N |
+
+These are for a bar on its own line, where it feels under 0.5 N until its leading end is within 5 mm of the holder's face.  Off that line, toward a seated bar, the pull is larger and grows as the bar moves, so a bar held in the fingers swings over and snaps on.  The guide holds the line from where the bar still feels nothing.
+
+**The parts** (`jig_v1.py`; built by `build_jig_v1.py`; 37 checks in `check_jig_v1.py`), in the same PA12-HP nylon as the holder:
+
+* **Guide**: a block on the insertion face with four channels, 6.85 mm square and 32 mm long, so the whole 25.4 mm bar is inside before it reaches the holder.  A plug in the bore's mouth locates it to 0.2 mm.  Four **brass M3 x 12** screws hold it, reached with a long 2.5 mm key.  Each channel's floor is 0.45 mm further out than its pocket's, so a bar pulled toward the bore drops into the pocket and does not catch on its edge.  The flange keeps fingers back, and carries N and S where the holder does.
+* **Push rod**: 5.5 mm, 3 mm longer than it needs to be to push a bar home.
+* **Holder**: four 2.5 mm holes, 10 mm deep, at $x, y = \pm 9.5$ mm in the insertion face, tapped M3 like the set screws' holes.  Nothing else in it changed.
+
+**How to use it.**  Read [the handling warnings](../README.md#handle-the-magnets-with-care) first.
+
+1. Tap the holder's four new holes and the set screws' holes.  Stand the holder on its far face (the B0 face) on a wooden or plastic bench, with no steel nearby.
+2. Screw the guide on.  Slide a 1/4 in square brass or wooden bar, not a magnet, down every channel into its pocket and out again.  If it catches, ease the edge with a file now, while the holder is empty.
+3. Mark the N face of every magnet, one magnet at a time, with a compass or a marked magnet.  Put the others away.
+4. For each bar, in the order **right, left, top, bottom**:
+   1. Check its N face against the letters, then lower it into its channel.
+   2. Push it down with the rod until it stops on the end wall.
+   3. **Keep the rod on it** and tighten its two set screws.  Only then take the rod out: a bar that is not yet screwed down can be pushed back out, the first one by up to 1.3 N when the second goes in.
+5. With all four in, take the guide off and screw the holder to the base.
+
+To take a bar out, fit the guide first, loosen that bar's screws and draw it up the channel; the end wall is closed, so it cannot be pushed out from behind.  There is no puller for this yet.
+
+**An older holder** without the four holes can be drilled while it is **empty**, with the guide as the template.  Never drill a holder with magnets in it.
+
+**Not yet proven:** neither the guide nor the holder with its new holes has been printed.  MJF nylon holds about $\pm 0.3$ mm, more than the 0.12 mm a side that the widest bar (6.60 mm) has in a channel, so step 2 matters; a nominal 6.35 mm bar has 0.25 mm a side.

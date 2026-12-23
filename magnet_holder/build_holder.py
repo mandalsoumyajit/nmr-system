@@ -21,6 +21,8 @@ Features (holder frame: x horizontal, y up, z along the bore, +z toward the prob
   B0 and an arrow along it on the far face beside the tube hole: 1.0 mm
   deep, Verdana Bold, inside corners rounded, every stroke and wall >= 0.8 mm (JLC3DP's minimum).  The
   insertion face has no room: its pocket lead-ins leave only 2.1 mm strips;
+* four M3 tap-drill holes in the insertion face, between the pockets, for the insertion guide
+  (jig_v1.py) that keeps each bar on its line while it goes in;
 * two feet that put the bore axis at the coil centre of a main probe board on 15 mm standoffs.
 
 Printed in MJF nylon (JLC3DP PA12-HP), which takes the set screws' load without cracking.
@@ -180,6 +182,13 @@ def build(engraved: bool = True):
             body -= hole
             # entry chamfer for the tap
             body -= Pos(ux * S, uy * S, z) * rot * Cylinder(g.SET_SCREW_TAP_D / 2 + 0.5, 1.0)
+
+    # the insertion guide's screws, in the insertion face
+    for sx in (1, -1):
+        for sy in (1, -1):
+            at = Pos(sx * g.GUIDE_SCREW, sy * g.GUIDE_SCREW, Z_OPEN)
+            body -= at * Pos(0, 0, 0.5) * Cylinder(g.SET_SCREW_TAP_D / 2, g.GUIDE_SCREW_DEPTH + 0.5, align=(Align.CENTER, Align.CENTER, Align.MAX))
+            body -= at * Cylinder(g.SET_SCREW_TAP_D / 2 + 0.5, 1.0)          # 0.5 mm deep entry for the tap
 
     # markings: each bar's magnetisation on its outer face, and B0 on the far face
     if engraved:

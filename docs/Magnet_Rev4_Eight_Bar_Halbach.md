@@ -692,6 +692,11 @@ guide is drawn transparent).  Top right: the guide's loading face.  Bottom: the 
 filling (`model_octet_assembly.py`, section 7): the push on the rod, and the largest push toward
 the open end on a bar already seated.*
 
+**Do not fill this magnet by hand.**  Two of these bars 1 mm apart pull with about 88 N, against 55 N
+for v1's, and v1 was already hard to fill without a guide.  Read
+[the handling warnings](../README.md#handle-the-magnets-with-care) first.  The jig has been designed and
+checked in CAD, but not printed or tried: try it with a brass bar before any magnet.
+
 The bars go in one at a time from the near (+z) end, with the far plate on, in the order of
 section 7: +x, -x, +y, -y, then the diagonal pairs.  `jig_rev4.py` holds the jig's dimensions,
 `build_jig_rev4.py` writes the parts, and `check_jig_rev4.py` runs 62 checks.  Every part is
