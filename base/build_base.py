@@ -19,7 +19,7 @@ thickness.  Features (base frame: X along the line, Y across, Z up from the plat
   with nothing engraved; the probe board's four M2 standoffs take screws from counterbores in the
   underside (JLC has no M2 insert);
 * a butt joint under the AFE: the tiles' 5 mm end walls bolted together by four M3 screws and
-  nuts reached from the underside, and two printed keys that set the top faces flush;
+  nuts dropped into slots from the underside, each nut held between two cheeks, and two printed keys that set the top faces flush;
 * engraved outlines and labels, 1.0 mm wide and deep (labels in Verdana Bold, 7 mm), every
   inside corner rounded, every stroke and every wall between or inside strokes >= 0.8 mm (JLC3DP's
   minimum); lightening windows where nothing stands.
@@ -285,7 +285,8 @@ def plate():
 
 
 def joint(tile: str):
-    """Tile A: its keys (to add).  Tile B: its key sockets (to cut).  Both: the bolt holes (to cut)."""
+    """Tile A: its keys (to add).  Tile B: its key sockets (to cut).  Both: the bolts' slots, open to the underside, and
+    their washers' grooves (to cut)."""
     k = g.JOINT_KEY
     xa = g.X_SPLIT - g.JOINT_GAP / 2
     xb = g.X_SPLIT + g.JOINT_GAP / 2
@@ -300,10 +301,31 @@ def joint(tile: str):
         keys = kb if keys is None else keys + kb
     bolts = None
     for y in g.JOINT_BOLT_Y:
-        b = Pos(g.X_SPLIT - g.JOINT_WALL - 1.0, y, z) * Rot(0, 90, 0) * \
-            Cylinder(g.JOINT_BOLT["clear_d"] / 2, 2 * g.JOINT_WALL + 2.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        w = g.JOINT_WASHER
+        b = slot(g.X_SPLIT - g.JOINT_WALL - 1.0, g.X_SPLIT + g.JOINT_WALL + 1.0, y, g.JOINT_BOLT["clear_d"])
+        for x0, x1 in ((g.X_SPLIT - g.JOINT_WALL - 0.01, g.X_SPLIT - g.JOINT_WALL + w["groove_d"]),
+                       (g.X_SPLIT + g.JOINT_WALL - w["groove_d"], g.X_SPLIT + g.JOINT_WALL + 0.01)):
+            b += slot(x0, x1, y, w["groove_w"])
         bolts = b if bolts is None else bolts + b
     return keys, bolts
+
+
+def slot(x0: float, x1: float, y: float, w: float):
+    """A round-topped slot along X at the bolts' height, open to the plate's underside."""
+    z = g.JOINT_BOLT_Z
+    return Pos(x0, y, z) * Rot(0, 90, 0) * Cylinder(w / 2, x1 - x0, align=(Align.CENTER, Align.CENTER, Align.MIN)) \
+        + box(x0, y - w / 2, x1, y + w / 2, -T - 1.0, z)
+
+
+def nut_cheeks():
+    """Tile B: a pair of blocks behind the end wall at each bolt, from the skin to the underside."""
+    n, x0, out = g.JOINT_NUT, g.X_SPLIT + g.JOINT_WALL, None
+    for y in g.JOINT_BOLT_Y:
+        for s in (+1, -1):
+            ya, yb = sorted((y + s * n["gap"] / 2, y + s * (n["gap"] / 2 + n["cheek_t"])))
+            c = box(x0 - 0.5, ya, x0 + n["cheek_l"], yb, -T, -g.SKIN + 0.5)
+            out = c if out is None else out + c
+    return out
 
 
 def build() -> tuple[dict, dict]:
@@ -314,7 +336,7 @@ def build() -> tuple[dict, dict]:
     keys, bolts = joint("A")
     tiles["A"] = tiles["A"] + keys - bolts
     sockets, _ = joint("B")
-    tiles["B"] = tiles["B"] - sockets - bolts
+    tiles["B"] = tiles["B"] + nut_cheeks() - sockets - bolts
     return tiles, rep
 
 

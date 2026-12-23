@@ -326,62 +326,222 @@
    "ok": true
   },
   {
-   "check": "joint bolt at Y -79.1: hole open through both walls",
+   "check": "joint bolt at Y -79.1: tightened, clear of both tiles",
    "overlap_mm3": 0,
    "ok": true
   },
   {
-   "check": "joint bolt at Y -79.1: room for the M3 x 16 screw's head and shank in tile A",
+   "check": "joint bolt at Y -79.1: dropping in, 2 mm to go, 0.3 mm loose each side",
    "overlap_mm3": 0,
    "ok": true
   },
   {
-   "check": "joint bolt at Y -79.1: room for the nut and a spanner in tile B",
+   "check": "joint bolt at Y -79.1: dropping in, 4 mm to go, 0.3 mm loose each side",
    "overlap_mm3": 0,
    "ok": true
   },
   {
-   "check": "joint bolt at Y -51.3: hole open through both walls",
+   "check": "joint bolt at Y -79.1: dropping in, 6 mm to go, 0.3 mm loose each side",
    "overlap_mm3": 0,
    "ok": true
   },
   {
-   "check": "joint bolt at Y -51.3: room for the M3 x 16 screw's head and shank in tile A",
+   "check": "joint bolt at Y -79.1: dropping in, 8 mm to go, 0.3 mm loose each side",
    "overlap_mm3": 0,
    "ok": true
   },
   {
-   "check": "joint bolt at Y -51.3: room for the nut and a spanner in tile B",
+   "check": "joint bolt at Y -79.1: dropping in, 10 mm to go, 0.3 mm loose each side",
    "overlap_mm3": 0,
    "ok": true
   },
   {
-   "check": "joint bolt at Y -23.5: hole open through both walls",
+   "check": "joint bolt at Y -79.1: 0.3 mm too tight a grip MUST hit the walls",
+   "overlap_mm3": 6.7593,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -79.1: the nut turned 20 degrees MUST hit its cheeks",
+   "overlap_mm3": 0.429,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -79.1: the hex key swung to -35 degrees",
    "overlap_mm3": 0,
    "ok": true
   },
   {
-   "check": "joint bolt at Y -23.5: room for the M3 x 16 screw's head and shank in tile A",
+   "check": "joint bolt at Y -79.1: the hex key swung to +0 degrees",
    "overlap_mm3": 0,
    "ok": true
   },
   {
-   "check": "joint bolt at Y -23.5: room for the nut and a spanner in tile B",
+   "check": "joint bolt at Y -79.1: the hex key swung to +35 degrees",
    "overlap_mm3": 0,
    "ok": true
   },
   {
-   "check": "joint bolt at Y 4.3: hole open through both walls",
+   "check": "joint bolt at Y -51.3: tightened, clear of both tiles",
    "overlap_mm3": 0,
    "ok": true
   },
   {
-   "check": "joint bolt at Y 4.3: room for the M3 x 16 screw's head and shank in tile A",
+   "check": "joint bolt at Y -51.3: dropping in, 2 mm to go, 0.3 mm loose each side",
    "overlap_mm3": 0,
    "ok": true
   },
   {
-   "check": "joint bolt at Y 4.3: room for the nut and a spanner in tile B",
+   "check": "joint bolt at Y -51.3: dropping in, 4 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -51.3: dropping in, 6 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -51.3: dropping in, 8 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -51.3: dropping in, 10 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -51.3: 0.3 mm too tight a grip MUST hit the walls",
+   "overlap_mm3": 6.7593,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -51.3: the nut turned 20 degrees MUST hit its cheeks",
+   "overlap_mm3": 0.429,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -51.3: the hex key swung to -35 degrees",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -51.3: the hex key swung to +0 degrees",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -51.3: the hex key swung to +35 degrees",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -23.5: tightened, clear of both tiles",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -23.5: dropping in, 2 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -23.5: dropping in, 4 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -23.5: dropping in, 6 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -23.5: dropping in, 8 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -23.5: dropping in, 10 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -23.5: 0.3 mm too tight a grip MUST hit the walls",
+   "overlap_mm3": 6.7593,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -23.5: the nut turned 20 degrees MUST hit its cheeks",
+   "overlap_mm3": 0.429,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -23.5: the hex key swung to -35 degrees",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -23.5: the hex key swung to +0 degrees",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y -23.5: the hex key swung to +35 degrees",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y 4.3: tightened, clear of both tiles",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y 4.3: dropping in, 2 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y 4.3: dropping in, 4 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y 4.3: dropping in, 6 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y 4.3: dropping in, 8 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y 4.3: dropping in, 10 mm to go, 0.3 mm loose each side",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y 4.3: 0.3 mm too tight a grip MUST hit the walls",
+   "overlap_mm3": 6.7593,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y 4.3: the nut turned 20 degrees MUST hit its cheeks",
+   "overlap_mm3": 0.429,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y 4.3: the hex key swung to -35 degrees",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y 4.3: the hex key swung to +0 degrees",
+   "overlap_mm3": 0,
+   "ok": true
+  },
+  {
+   "check": "joint bolt at Y 4.3: the hex key swung to +35 degrees",
    "overlap_mm3": 0,
    "ok": true
   },

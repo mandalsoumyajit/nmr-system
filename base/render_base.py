@@ -58,7 +58,7 @@ def plan(ax):
     xs = g.X_SPLIT
     ax.axvspan(xs - g.JOINT_WALL, xs + g.JOINT_WALL, color="0.6", alpha=0.25, lw=0)
     ax.axvline(xs, color="0.3", lw=0.8)
-    ax.text(xs, g.ZONE1[3] + 2, "butt joint (4 x M3 + nut, 2 keys)", ha="center", fontsize=7)
+    ax.text(xs, g.ZONE1[3] + 2, "butt joint (4 x M3 + nut in slots, 2 keys)", ha="center", fontsize=7)
     for y in g.JOINT_BOLT_Y:
         ax.plot([xs - g.JOINT_WALL, xs + g.JOINT_WALL], [y, y], color="0.2", lw=2)
     ax.text((g.X_START + xs) / 2, g.ZONE1[1] - 6, "tile A", ha="center", fontsize=9, weight="bold")

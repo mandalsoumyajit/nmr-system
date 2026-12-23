@@ -95,8 +95,8 @@ def draw(tile: str) -> None:
               f"Every insert: {g.JLC_INSERT} (M3, 4.0 mm OD, 5.0 mm long) in a {HOLE} hole, pressed in flush with the",
               "face it enters from.  The holes continue at 3.4 mm through the part: that is clearance, not part of the insert.",
               f"X, Y from the tile's lower-left corner in the STL's own frame (its corner is at X {x0:.2f}, Y {y0:.2f} there).",
-              "No other hole takes an insert: the 2.4 mm holes (probe board, M2 screws) and the joint's 3.4 mm side holes",
-              "are plain clearance holes."]
+              "No other hole takes an insert: the 2.4 mm holes (probe board, M2 screws) and the joint's 3.4 mm side slots",
+              "are plain clearance."]
     tx.text(0, 1, "\n".join(lines), family="monospace", fontsize=10.5, va="top")
 
     if any(r["face"] != "top face" for r in rows):

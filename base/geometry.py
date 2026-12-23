@@ -266,8 +266,12 @@ RIBS_Y = {"zone1": _bays(ZONE1[1], ZONE1[3], 4)[1:-1], "zone2": _bays(ZONE2[1], 
 
 # Two tiles: the plate is 429 mm long.  A butt joint under the AFE, between its two pairs of holes,
 # so the AFE board bridges it too: each tile ends in a 5 mm wall, the two walls are bolted together
-# by an M3 x 16 screw and nut in each zone-1 bay (reached from the open underside), and two printed
-# keys on tile A, in sockets in tile B, set the top faces flush.
+# by an M3 x 16 screw and nut in each zone-1 bay, and two printed keys on tile A, in sockets in tile B,
+# set the top faces flush.  The screws go through slots open to the underside, not holes: the bays are
+# too short to feed a screw in along its own axis and hold a nut on its end.  With the base upside down,
+# each screw is put together in the fingers (washer, screw, washer, nut a few turns on) and dropped in.
+# The washers sit in shallow grooves in the walls, two cheeks in tile B keep the nut from turning, and a
+# 2.5 mm hex key's short arm turns the socket head in tile A.
 BED = (250.0, 210.0)            # still fits a Prusa MK4 / Core One class bed, if printed in FDM
 X_SPLIT = (X_START + X_END) / 2
 JOINT_WALL = 5.0
@@ -275,7 +279,10 @@ JOINT_GAP = 0.1                 # between the two end walls
 _b = _bays(ZONE1[1], ZONE1[3], 4)
 JOINT_BOLT_Y = tuple((a + b) / 2 for a, b in zip(_b, _b[1:]))    # one per bay
 JOINT_BOLT_Z = -6.5             # a nut's corners clear the skin (-3.0) and the plate's underside
-JOINT_BOLT = {"clear_d": 3.4, "head_d": 5.5}                     # M3 x 16 socket head + nut
+JOINT_BOLT = {"clear_d": 3.4, "head_d": 5.5, "head_h": 3.0, "l": 16.0}     # M3 x 16 socket head (DIN 912)
+JOINT_WASHER = {"d": 7.0, "t": 0.5, "groove_w": 7.5, "groove_d": 0.8}      # M3 (DIN 125); a groove in each wall
+JOINT_NUT = {"af": 5.5, "t": 2.4, "gap": 5.8, "cheek_t": 3.0, "cheek_l": 4.0}   # M3 (DIN 934) between two cheeks
+JOINT_KEY_TOOL = {"af": 2.5, "short": 18.0, "long": 56.0}         # the 2.5 mm hex key (ISO 2936)
 JOINT_KEY_Y = (RIBS_Y["zone1"][0], RIBS_Y["zone1"][2])           # where a rib backs each
 JOINT_KEY = {"w": 8.0, "h": 3.0, "l": 3.0, "clear": 0.15}        # across Y, Z, X; socket clearance per side
 

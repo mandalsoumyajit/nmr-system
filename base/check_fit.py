@@ -6,16 +6,18 @@ Each part is a solid placed where ``geometry.py`` puts it; a check intersects it
 "clear" checks must find no overlap, "touch"/"must fail" checks MUST find one (so the clear
 checks are known to be able to fail).  Every M3 insert hole must be open, with JLC3DP's 3 mm wall
 round it and its 14 x 14 mm flat unengraved; every M2 screw hole and counterbore open; the joint's
-keys must fit their sockets and its bolts and nuts have room.
+keys must fit their sockets, its bolts drop in from the underside with their washers and nuts on, and
+a hex key reach and turn them.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
-from build123d import Align, Box, Cylinder, Pos, RectangleRounded, Rot, extrude
+from build123d import Align, Box, Cylinder, Pos, RectangleRounded, RegularPolygon, Rot, extrude
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -24,6 +26,7 @@ from base import geometry as g  # noqa: E402
 from magnet_holder import geometry as mh  # noqa: E402
 
 EPS = 1e-3
+NUT_FLAT = 0.0                  # turns the nut's hexagon so that two flats face its cheeks
 
 
 def ad3(front: float, lift: float = g.AD3_LIFT):
@@ -48,8 +51,8 @@ def main() -> int:
     both = tiles["A"] + tiles["B"]
     rows = []
 
-    def check(name, solid, want_overlap=False, where=None):
-        v = sum(overlap(solid, t) for t in (tiles.values() if where is None else [tiles[where]]))
+    def check(name, solid, want_overlap=False, where=None, bodies=tiles):
+        v = sum(overlap(solid, t) for t in (bodies.values() if where is None else [bodies[where]]))
         ok = (v > EPS) if want_overlap else (v <= EPS)
         rows.append({"check": name, "overlap_mm3": round(v, 4), "ok": ok})
 
@@ -129,13 +132,33 @@ def main() -> int:
         check(f"key at Y {y:.1f}, 0.25 mm wider, MUST hit its socket", fat, want_overlap=True, where="B")
         tall = bb.box(g.X_SPLIT + 0.2, y - k["w"] / 2, g.X_SPLIT + k["l"], y + k["w"] / 2, z - k["h"] / 2 - 0.25, z + k["h"] / 2 + 0.25)
         check(f"key at Y {y:.1f}, 0.25 mm taller, MUST hit its socket", tall, want_overlap=True, where="B")
+    # each bolt as put together in the fingers (screw, two washers, nut), dropped in from the underside
+    # with the nut backed off so that it goes over the walls, then tightened
+    xa, xb = g.X_SPLIT - g.JOINT_WALL + g.JOINT_WASHER["groove_d"], g.X_SPLIT + g.JOINT_WALL - g.JOINT_WASHER["groove_d"]
+    b, w, n, key = g.JOINT_BOLT, g.JOINT_WASHER, g.JOINT_NUT, g.JOINT_KEY_TOOL
+    # (against the tiles' joint ends alone, 45 mm either side: the whole tiles take minutes)
+    ends = {t: body & bb.box(g.X_SPLIT - 45, g.ZONE1[1] - 5, g.X_SPLIT + 45, g.ZONE1[3] + 5, -g.PLATE_T - 5, 5) for t, body in tiles.items()}
     for y in g.JOINT_BOLT_Y:
-        xw = g.X_SPLIT - g.JOINT_WALL
-        check(f"joint bolt at Y {y:.1f}: hole open through both walls", axial(xw - 0.5, y, z, g.JOINT_BOLT["clear_d"] / 2 - 0.05, 2 * g.JOINT_WALL + 1.0))
-        check(f"joint bolt at Y {y:.1f}: room for the M3 x 16 screw's head and shank in tile A",
-              axial(xw - 19.0, y, z, g.JOINT_BOLT["head_d"] / 2 + 0.3, 18.9))
-        check(f"joint bolt at Y {y:.1f}: room for the nut and a spanner in tile B",
-              axial(g.X_SPLIT + g.JOINT_WALL + 0.1, y, z, 3.3, 4.0))
+        def bolt(dz, slack, turn=0.0, nut_grow=0.0):
+            """The bolt dz below its place, its clamped length longer than the walls by 2 x slack."""
+            a, c = xa - slack, xb + slack
+            hexagon = extrude(RegularPolygon((n["af"] + nut_grow) / 2, 6, major_radius=False), n["t"])
+            nut = Pos(c + w["t"], y, z + dz) * Rot(turn, 0, 0) * Rot(0, 90, 0) * Rot(0, 0, NUT_FLAT) * hexagon
+            head = a - w["t"]
+            return (axial(head, y, z + dz, 1.5, b["l"]) + axial(head - b["head_h"], y, z + dz, b["head_d"] / 2, b["head_h"])
+                    + axial(head, y, z + dz, w["d"] / 2, w["t"]) + axial(c, y, z + dz, w["d"] / 2, w["t"]) + nut)
+        check(f"joint bolt at Y {y:.1f}: tightened, clear of both tiles", bolt(0.0, 0.02), bodies=ends)
+        for dz in (-2.0, -4.0, -6.0, -8.0, -10.0):
+            check(f"joint bolt at Y {y:.1f}: dropping in, {-dz:.0f} mm to go, 0.3 mm loose each side", bolt(dz, 0.3), bodies=ends)
+        check(f"joint bolt at Y {y:.1f}: 0.3 mm too tight a grip MUST hit the walls", bolt(0.0, -0.15), want_overlap=True, bodies=ends)
+        check(f"joint bolt at Y {y:.1f}: the nut turned 20 degrees MUST hit its cheeks", bolt(0.0, 0.02, turn=20.0), want_overlap=True, where="B", bodies=ends)
+        # the hex key: its short arm in the head, its long arm standing out of the underside, swung
+        # 30 degrees either way (a hexagon takes a new grip every 60)
+        end = xa - w["t"] - b["head_h"] - key["short"] + 1.3        # 1.3 mm into the socket
+        r = key["af"] / 2 / math.cos(math.radians(30))
+        for turn in (-35.0, 0.0, 35.0):
+            arm = Pos(end, y, z) * Rot(turn, 0, 0) * Rot(180, 0, 0) * Cylinder(r, key["long"], align=(Align.CENTER, Align.CENTER, Align.MIN))
+            check(f"joint bolt at Y {y:.1f}: the hex key swung to {turn:+.0f} degrees", arm + axial(end, y, z, r, key["short"] - 1.3), bodies=ends)
     for t, body in tiles.items():
         b = body.bounding_box()
         size = sorted((b.max.X - b.min.X, b.max.Y - b.min.Y), reverse=True)
