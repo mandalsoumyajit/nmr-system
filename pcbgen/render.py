@@ -12,7 +12,9 @@ import pathlib
 import subprocess
 import sys
 
-KICAD_CLI = __import__("os").environ.get("ProgramFiles", "/") + "/KiCad/10.0/bin/kicad-cli.exe"
+from . import kicad_install
+
+KICAD_CLI = str(kicad_install.KICAD_CLI)
 
 VIEWS = {
     "top": "F.Cu,F.SilkS,F.Fab,Edge.Cuts",

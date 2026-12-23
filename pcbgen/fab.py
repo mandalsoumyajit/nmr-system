@@ -54,10 +54,12 @@ import tempfile
 import zipfile
 from dataclasses import asdict, dataclass, field
 
+from . import kicad_install
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "kicad" / "parts_catalog.json"
 CHOICES = ROOT / "kicad" / "lcsc_choices.json"
-KICAD_CLI = pathlib.Path(__import__("os").environ.get("ProgramFiles", "/")) / "KiCad/10.0/bin/kicad-cli.exe"
+KICAD_CLI = kicad_install.KICAD_CLI
 PROJECTS = {"main": "NMR_Probe_Main", "aux": "NMR_Probe_Aux_Top", "afe": "NMR_AFE_Transceiver_Gradient"}
 TITLES = {"NMR_Probe_Main": "NMR probe, main board", "NMR_Probe_Aux_Top": "NMR probe, aux top board",
           "NMR_AFE_Transceiver_Gradient": "NMR AFE (transceiver and gradient driver)"}

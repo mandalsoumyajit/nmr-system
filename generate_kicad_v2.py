@@ -155,8 +155,8 @@ def tables(proj_dir: pathlib.Path, proj_name: str, nmr_lib: pathlib.Path | None 
     dru.write_text(dru.read_text(encoding="utf-8") + f'(rule "windings and their leads"\n  (condition "{wind} && '
                    f'{wind.replace("A.", "B.")}")\n  (constraint clearance (min 0.127mm)))\n', encoding="utf-8")
     for table, nick, uri, descr in (
-            ("sym-lib-table", "NMR_v2", (gk.LIB_DIR / "NMR_v2.kicad_sym").as_posix(), "EECS 397 NMR v2 symbols"),
-            ("fp-lib-table", FP_LIB, (gk.LIB_DIR / f"{FP_LIB}.pretty").as_posix(), "EECS 397 NMR v2 footprints (windings)")):
+            ("sym-lib-table", "NMR_v2", pj.library_uri(gk.LIB_DIR / "NMR_v2.kicad_sym", proj_dir), "EECS 397 NMR v2 symbols"),
+            ("fp-lib-table", FP_LIB, pj.library_uri(gk.LIB_DIR / f"{FP_LIB}.pretty", proj_dir), "EECS 397 NMR v2 footprints (windings)")):
         t = proj_dir / table
         text = t.read_text(encoding="utf-8")
         entry = f'  (lib (name "{nick}")(type "KiCad")(uri "{uri}")(options "")(descr "{descr}"))\n'

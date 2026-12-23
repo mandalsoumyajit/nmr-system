@@ -14,7 +14,9 @@ import pathlib
 import re
 import subprocess
 
-KICAD_CLI = __import__("os").environ.get("ProgramFiles", "/") + "/KiCad/10.0/bin/kicad-cli.exe"
+from . import kicad_install
+
+KICAD_CLI = str(kicad_install.KICAD_CLI)
 
 
 def export(sch: pathlib.Path, out: pathlib.Path) -> pathlib.Path:

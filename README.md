@@ -126,16 +126,15 @@ the best examples to start from.
 | `measurements/` | Bench data, plots and scripts |
 | `design/`, `design_store/` | The archive of finished versions, `nmr_v1` and `nmr_v2` ([how it works](design/README.md)) |
 
-Some files still carry paths from the computer they were made on.  In KiCad, point each project's
-`NMR_Custom` footprint library at `kicad/libraries/NMR_Custom.pretty`.  The magnet and coil field models
-also need a separate package, [MRSpinDynamics](https://github.com/supertjhok/MRSpinDynamics); building
-and running v1 does not.
+The KiCad projects find their libraries by relative path, and the generator looks for KiCad under
+Program Files; set `KICAD_DIR` if yours is elsewhere.  The magnet and coil field models also need a separate
+package, [MRSpinDynamics](https://github.com/supertjhok/MRSpinDynamics): clone it next to this folder, or
+set `MRSPINDYNAMICS` to where it is.  Building and running v1 does not need it.
 
 ## License
 
-[MIT](LICENSE), for the original hardware designs, software and documents here.  It does not cover
-third-party material, which stays under its owners' terms: the manufacturers' datasheets and manuals in
-`docs/`, EPC's EPC2152 model (`docs/EPC2152_*`) and Analog Devices' AD8045 model
-(`ltspice_sim/ad8045.cir`).
+[MIT](LICENSE), for the original hardware designs, software and documents here.  The manufacturers'
+datasheets, manuals and simulation models are theirs and are not included; [docs/README.md](docs/README.md)
+lists them, with the file names the scripts expect.
 
 This is an experimental educational design, supplied without warranty.  It is not a medical device.

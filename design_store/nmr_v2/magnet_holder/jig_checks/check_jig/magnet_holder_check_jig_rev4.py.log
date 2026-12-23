@@ -1,0 +1,64 @@
+ok   push at mu 0.5 within a hand's push (<= 20 N): 15.1 N
+ok   draw-in small enough that the bar never runs ahead of the rod (<= 1 N): 0.58 N
+ok   seated bars pushed toward the open end: keeper pins needed: up to 2.32 N; friction coefficient needed up to 6.26
+ok   a whole bar fits in a channel before it reaches the body: 55.0 mm for 50.8
+ok   pocket +x inside its channel by 0.10 mm: 0.0000 mm2 outside
+ok   pocket +x+y inside its channel by 0.10 mm: 0.0000 mm2 outside
+ok   pocket +y inside its channel by 0.10 mm: 0.0000 mm2 outside
+ok   pocket -x+y inside its channel by 0.10 mm: 0.0000 mm2 outside
+ok   pocket -x inside its channel by 0.10 mm: 0.0000 mm2 outside
+ok   pocket -x-y inside its channel by 0.10 mm: 0.0000 mm2 outside
+ok   pocket -y inside its channel by 0.10 mm: 0.0000 mm2 outside
+ok   pocket +x-y inside its channel by 0.10 mm: 0.0000 mm2 outside
+ok   a channel 0.05 mm under its pocket MUST leave pocket outside: 1.3200 mm2
+ok   guide clears the body: 0.0000 mm3
+ok   body 0.12 mm sideways MUST touch the skirt: 4.7765 mm3
+ok   guide's face plate on the end face (0.02 mm closer MUST touch): 26.8263 mm3
+ok   skirt clear of every screw and clamp hole in the body's faces: holes reach |z| 17.50, skirt from 19.50
+ok   a skirt 4 mm longer MUST cover a hole
+ok   channels keep 1.0 mm of PA12 from each other, the notches and the edge: 2.06 mm (-x+y to the tower's edge or a notch)
+ok   pin +x crosses its channel: 63.55 mm3 in it
+ok   pin +x+y crosses its channel: 62.19 mm3 in it
+ok   pin +y crosses its channel: 63.55 mm3 in it
+ok   pin -x+y crosses its channel: 62.19 mm3 in it
+ok   pin -x crosses its channel: 63.55 mm3 in it
+ok   pin -x-y crosses its channel: 62.19 mm3 in it
+ok   pin -y crosses its channel: 63.55 mm3 in it
+ok   pin +x-y crosses its channel: 62.19 mm3 in it
+ok   pin holes keep 1.0 mm from other channels and the M2 holes: 1.28 mm (pin +x+y to channel +y)
+ok   pin +x+y 2 mm longer MUST break into another channel: 0.00 mm
+ok   pin holes inside the face plate: 0.40 mm below, 1.20 mm above
+ok   pin +x: a flush bar clears it, 0.81 mm out MUST hit it
+ok   pin +x+y: a flush bar clears it, 0.81 mm out MUST hit it
+ok   pin +y: a flush bar clears it, 0.81 mm out MUST hit it
+ok   pin -x+y: a flush bar clears it, 0.81 mm out MUST hit it
+ok   pin -x: a flush bar clears it, 0.81 mm out MUST hit it
+ok   pin -x-y: a flush bar clears it, 0.81 mm out MUST hit it
+ok   pin -y: a flush bar clears it, 0.81 mm out MUST hit it
+ok   pin +x-y: a flush bar clears it, 0.81 mm out MUST hit it
+ok   rod in +x: clear of guide and body; collar stops it (MUST touch 0.02 further), tip on a flush bar: 0.0000/0.0000/0.7285/0.2538 mm3
+ok   rod in +x+y: clear of guide and body; collar stops it (MUST touch 0.02 further), tip on a flush bar: 0.0000/0.0000/0.7710/0.2538 mm3
+ok   rod in +y: clear of guide and body; collar stops it (MUST touch 0.02 further), tip on a flush bar: 0.0000/0.0000/0.7785/0.2538 mm3
+ok   rod in -x+y: clear of guide and body; collar stops it (MUST touch 0.02 further), tip on a flush bar: 0.0000/0.0000/0.7710/0.2538 mm3
+ok   rod in -x: clear of guide and body; collar stops it (MUST touch 0.02 further), tip on a flush bar: 0.0000/0.0000/0.7285/0.2538 mm3
+ok   rod in -x-y: clear of guide and body; collar stops it (MUST touch 0.02 further), tip on a flush bar: 0.0000/0.0000/0.7710/0.2538 mm3
+ok   rod in -y: clear of guide and body; collar stops it (MUST touch 0.02 further), tip on a flush bar: 0.0000/0.0000/0.7785/0.2538 mm3
+ok   rod in +x-y: clear of guide and body; collar stops it (MUST touch 0.02 further), tip on a flush bar: 0.0000/0.0000/0.7710/0.2538 mm3
+ok   rod tip flush with the end face when the collar stops
+ok   cradle clears the body, the far plate and the guide
+ok   body's bottom face on the floor (0.02 mm lower MUST touch): 32.9938 mm3
+ok   far plate's outer face on the wall (0.02 mm further MUST touch): 22.2843 mm3
+ok   only the body sits on the floor (far plate 0.02 lower clear): 0.0000 mm3
+ok   an insert under each far-plate foot: [(-25.98, -24.5), (25.98, -24.5)]
+ok   inserts keep 1.0 mm from the wall and the floor's edge: 2.00 / 7.50 mm
+ok   arrow +x along the bar's magnetisation
+ok   arrow +x+y along the bar's magnetisation
+ok   arrow +y along the bar's magnetisation
+ok   arrow -x+y along the bar's magnetisation
+ok   arrow -x along the bar's magnetisation
+ok   arrow -x-y along the bar's magnetisation
+ok   arrow -y along the bar's magnetisation
+ok   arrow +x-y along the bar's magnetisation
+ok   arrows keep 0.8 mm from the channels, notches and edge: 0.90 mm (+x to channel +x)
+
+62 of 62 checks pass

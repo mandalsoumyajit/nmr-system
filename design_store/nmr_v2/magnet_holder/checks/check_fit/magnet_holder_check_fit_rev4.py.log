@@ -1,0 +1,169 @@
+ok    R_AX = the field model's r_ax                                                  13.099 vs 13.099
+ok    R_DG = the field model's r_dg                                                  13.408 vs 13.408
+ok    seated nominal bar +x at the field model's radius                              13.099000 mm
+ok    seated nominal bar +x+y at the field model's radius                            13.408000 mm
+ok    seated nominal bar +y at the field model's radius                              13.099000 mm
+ok    seated nominal bar -x+y at the field model's radius                            13.408000 mm
+ok    seated nominal bar -x at the field model's radius                              13.099000 mm
+ok    seated nominal bar -x-y at the field model's radius                            13.408000 mm
+ok    seated nominal bar -y at the field model's radius                              13.099000 mm
+ok    seated nominal bar +x-y at the field model's radius                            13.408000 mm
+ok    bar +x w=6.25 seated                                                           overlap 0.0000 mm3
+ok    bar +x w=6.25 0.02 mm past its seat MUST touch                                 overlap 0.0352 mm3
+ok    bar +x+y w=6.25 seated                                                         overlap 0.0000 mm3
+ok    bar +x+y w=6.25 0.02 mm past its x datum MUST touch                            overlap 5.9946 mm3
+ok    bar +x+y w=6.25 0.02 mm past its y datum MUST touch                            overlap 5.9946 mm3
+ok    bar +y w=6.25 seated                                                           overlap 0.0000 mm3
+ok    bar +y w=6.25 0.02 mm past its seat MUST touch                                 overlap 0.0352 mm3
+ok    bar -x+y w=6.25 seated                                                         overlap 0.0000 mm3
+ok    bar -x+y w=6.25 0.02 mm past its x datum MUST touch                            overlap 5.9946 mm3
+ok    bar -x+y w=6.25 0.02 mm past its y datum MUST touch                            overlap 5.9946 mm3
+ok    bar -x w=6.25 seated                                                           overlap 0.0000 mm3
+ok    bar -x w=6.25 0.02 mm past its seat MUST touch                                 overlap 0.0352 mm3
+ok    bar -x-y w=6.25 seated                                                         overlap 0.0000 mm3
+ok    bar -x-y w=6.25 0.02 mm past its x datum MUST touch                            overlap 5.9946 mm3
+ok    bar -x-y w=6.25 0.02 mm past its y datum MUST touch                            overlap 5.9946 mm3
+ok    bar -y w=6.25 seated                                                           overlap 0.0000 mm3
+ok    bar -y w=6.25 0.02 mm past its seat MUST touch                                 overlap 0.0352 mm3
+ok    bar +x-y w=6.25 seated                                                         overlap 0.0000 mm3
+ok    bar +x-y w=6.25 0.02 mm past its x datum MUST touch                            overlap 5.9946 mm3
+ok    bar +x-y w=6.25 0.02 mm past its y datum MUST touch                            overlap 5.9946 mm3
+ok    bar +x w=6.35 seated                                                           overlap 0.0000 mm3
+ok    bar +x w=6.35 0.02 mm past its seat MUST touch                                 overlap 0.0352 mm3
+ok    bar +x+y w=6.35 seated                                                         overlap 0.0000 mm3
+ok    bar +x+y w=6.35 0.02 mm past its x datum MUST touch                            overlap 6.0962 mm3
+ok    bar +x+y w=6.35 0.02 mm past its y datum MUST touch                            overlap 6.0962 mm3
+ok    bar +y w=6.35 seated                                                           overlap 0.0000 mm3
+ok    bar +y w=6.35 0.02 mm past its seat MUST touch                                 overlap 0.0352 mm3
+ok    bar -x+y w=6.35 seated                                                         overlap 0.0000 mm3
+ok    bar -x+y w=6.35 0.02 mm past its x datum MUST touch                            overlap 6.0962 mm3
+ok    bar -x+y w=6.35 0.02 mm past its y datum MUST touch                            overlap 6.0962 mm3
+ok    bar -x w=6.35 seated                                                           overlap 0.0000 mm3
+ok    bar -x w=6.35 0.02 mm past its seat MUST touch                                 overlap 0.0352 mm3
+ok    bar -x-y w=6.35 seated                                                         overlap 0.0000 mm3
+ok    bar -x-y w=6.35 0.02 mm past its x datum MUST touch                            overlap 6.0962 mm3
+ok    bar -x-y w=6.35 0.02 mm past its y datum MUST touch                            overlap 6.0962 mm3
+ok    bar -y w=6.35 seated                                                           overlap 0.0000 mm3
+ok    bar -y w=6.35 0.02 mm past its seat MUST touch                                 overlap 0.0352 mm3
+ok    bar +x-y w=6.35 seated                                                         overlap 0.0000 mm3
+ok    bar +x-y w=6.35 0.02 mm past its x datum MUST touch                            overlap 6.0962 mm3
+ok    bar +x-y w=6.35 0.02 mm past its y datum MUST touch                            overlap 6.0962 mm3
+ok    bar +x w=6.45 seated                                                           overlap 0.0000 mm3
+ok    bar +x w=6.45 0.02 mm past its seat MUST touch                                 overlap 0.0352 mm3
+ok    bar +x+y w=6.45 seated                                                         overlap 0.0000 mm3
+ok    bar +x+y w=6.45 0.02 mm past its x datum MUST touch                            overlap 6.1978 mm3
+ok    bar +x+y w=6.45 0.02 mm past its y datum MUST touch                            overlap 6.1978 mm3
+ok    bar +y w=6.45 seated                                                           overlap 0.0000 mm3
+ok    bar +y w=6.45 0.02 mm past its seat MUST touch                                 overlap 0.0352 mm3
+ok    bar -x+y w=6.45 seated                                                         overlap 0.0000 mm3
+ok    bar -x+y w=6.45 0.02 mm past its x datum MUST touch                            overlap 6.1978 mm3
+ok    bar -x+y w=6.45 0.02 mm past its y datum MUST touch                            overlap 6.1978 mm3
+ok    bar -x w=6.45 seated                                                           overlap 0.0000 mm3
+ok    bar -x w=6.45 0.02 mm past its seat MUST touch                                 overlap 0.0352 mm3
+ok    bar -x-y w=6.45 seated                                                         overlap 0.0000 mm3
+ok    bar -x-y w=6.45 0.02 mm past its x datum MUST touch                            overlap 6.1978 mm3
+ok    bar -x-y w=6.45 0.02 mm past its y datum MUST touch                            overlap 6.1978 mm3
+ok    bar -y w=6.45 seated                                                           overlap 0.0000 mm3
+ok    bar -y w=6.45 0.02 mm past its seat MUST touch                                 overlap 0.0352 mm3
+ok    bar +x-y w=6.45 seated                                                         overlap 0.0000 mm3
+ok    bar +x-y w=6.45 0.02 mm past its x datum MUST touch                            overlap 6.1978 mm3
+ok    bar +x-y w=6.45 0.02 mm past its y datum MUST touch                            overlap 6.1978 mm3
+ok    TOO-WIDE bar MUST overlap                                                      overlap 98.2231 mm3
+ok    aux board, tip to past the near plate                                          overlap 0.0000 mm3
+ok    main board, tip to past the near plate                                         overlap 0.0000 mm3
+ok    2929SQ coil                                                                    overlap 0.0000 mm3
+ok    gradient stack envelope (the slot less 0.15 mm), far end to past the near plate overlap 0.0000 mm3
+ok    stack 0.05 mm bigger than the slot MUST overlap                                overlap 175.7300 mm3
+ok    5 mm NMR tube through the far plate and the bore                               overlap 0.0000 mm3
+ok    wall +x | +x+y >= 1.5                                                          2.681 mm
+ok    wall +x | bore >= 0.9                                                          0.900 mm
+ok    outer wall behind +x >= 4.0 (thread length)                                    5.929 mm
+ok    wall +x+y | +y >= 1.5                                                          2.631 mm
+ok    wall +x+y | bore >= 0.9                                                        0.900 mm
+ok    wall +y | -x+y >= 1.5                                                          2.631 mm
+ok    wall +y | bore >= 0.9                                                          0.900 mm
+ok    outer wall behind +y (its seat) >= 4.0                                         6.033 mm
+ok    wall -x+y | -x >= 1.5                                                          2.681 mm
+ok    wall -x+y | bore >= 0.9                                                        0.900 mm
+ok    wall -x | -x-y >= 1.5                                                          2.681 mm
+ok    wall -x | bore >= 0.9                                                          0.900 mm
+ok    outer wall behind -x >= 4.0 (thread length)                                    5.929 mm
+ok    wall -x-y | -y >= 1.5                                                          2.631 mm
+ok    wall -x-y | bore >= 0.9                                                        0.900 mm
+ok    wall -y | +x-y >= 1.5                                                          2.631 mm
+ok    wall -y | bore >= 0.9                                                          0.900 mm
+ok    outer wall behind -y (its seat) >= 4.0                                         6.033 mm
+ok    wall +x-y | +x >= 1.5                                                          2.681 mm
+ok    wall +x-y | bore >= 0.9                                                        0.900 mm
+ok    +x set screw z=-12 | slit 1 >= 0.8                                             0.800 mm
+ok    +x set screw z=-12 | slit 1 >= 0.8                                             0.800 mm
+ok    +x set screw z=+12 | slit 1 >= 0.8                                             0.800 mm
+ok    +x set screw z=+12 | slit 1 >= 0.8                                             0.800 mm
+ok    +x set screw z=-12 | +x set screw z=-12 >= 0.8                                 1.900 mm
+ok    +x set screw z=+12 | +x set screw z=+12 >= 0.8                                 1.900 mm
+ok    body: bottom face at the axis height below the axis, no wider than its profile y -22.480, x 22.480 mm
+ok    lugs below the heater films                                                    top -18.28 mm
+ok    near plate and its lugs 0.2 mm above the body's bottom (only the aluminium sits on the base) 0.200 mm
+ok    body clear of the near plate and its lugs                                      overlap 0.0000 mm3
+ok    far plate and its lugs 0.2 mm above the body's bottom (only the aluminium sits on the base) 0.200 mm
+ok    body clear of the far plate and its lugs                                       overlap 0.0000 mm3
+ok    foot hole x=+26.0 z=-24.5: >= 1.5 mm of lug round it                           1.60 mm
+ok    foot screw x=+26.0 z=-24.5: socket head clears every part                      overlap 0.0000 mm3
+ok    foot hole x=-26.0 z=-24.5: >= 1.5 mm of lug round it                           1.60 mm
+ok    foot screw x=-26.0 z=-24.5: socket head clears every part                      overlap 0.0000 mm3
+ok    foot hole x=+26.0 z=+24.5: >= 1.5 mm of lug round it                           1.60 mm
+ok    foot screw x=+26.0 z=+24.5: socket head clears every part                      overlap 0.0000 mm3
+ok    foot hole x=-26.0 z=+24.5: >= 1.5 mm of lug round it                           1.60 mm
+ok    foot screw x=-26.0 z=+24.5: socket head clears every part                      overlap 0.0000 mm3
+ok    a foot screw 1 mm closer to the body: its head MUST hit the x face             overlap 1.1426 mm3
+ok    sensor hole = the thermostat model's best hole                                 (4.37, -18.23) vs (4.37, -18.23)
+ok    sensor hole >= 0.65 from every cavity and face                                 0.791 mm (pocket -y)
+ok    sensor hole 0.19 mm toward the pocket -y MUST be too thin                      0.600 mm (pocket -y)
+ok    NTC (3 mm) from the hole's bottom out through the near plate's slot            overlap 0.0000 mm3
+ok    NTC 0.5 mm past the hole's bottom MUST overlap                                 overlap 3.5108 mm3
+ok    bar +x 0.12 mm toward the near plate MUST touch it                             overlap 0.7249 mm3
+ok    bar +x 0.12 mm toward the far plate MUST touch it                              overlap 0.7249 mm3
+ok    bar +x+y 0.12 mm toward the near plate MUST touch it                           overlap 0.7249 mm3
+ok    bar +x+y 0.12 mm toward the far plate MUST touch it                            overlap 0.7249 mm3
+ok    bar +y 0.12 mm toward the near plate MUST touch it                             overlap 0.7249 mm3
+ok    bar +y 0.12 mm toward the far plate MUST touch it                              overlap 0.7249 mm3
+ok    bar -x+y 0.12 mm toward the near plate MUST touch it                           overlap 0.7249 mm3
+ok    bar -x+y 0.12 mm toward the far plate MUST touch it                            overlap 0.7249 mm3
+ok    bar -x 0.12 mm toward the near plate MUST touch it                             overlap 0.7249 mm3
+ok    bar -x 0.12 mm toward the far plate MUST touch it                              overlap 0.7249 mm3
+ok    bar -x-y 0.12 mm toward the near plate MUST touch it                           overlap 0.7249 mm3
+ok    bar -x-y 0.12 mm toward the far plate MUST touch it                            overlap 0.7249 mm3
+ok    bar -y 0.12 mm toward the near plate MUST touch it                             overlap 0.7249 mm3
+ok    bar -y 0.12 mm toward the far plate MUST touch it                              overlap 0.7249 mm3
+ok    bar +x-y 0.12 mm toward the near plate MUST touch it                           overlap 0.7249 mm3
+ok    bar +x-y 0.12 mm toward the far plate MUST touch it                            overlap 0.7249 mm3
+ok    heater film 30 x 50 mm on the x faces' flat (36.96 x 51.0)                     
+ok    section at z = 6: seven closed pockets (bore and +x pocket open to the outside) 7 inner wires
+ok    +x+y clamps push the right way                                                 
+ok    +x+y clamps push the right way                                                 
+ok    +x+y clamps push the right way                                                 
+ok    +x+y clamps push the right way                                                 
+ok    +x+y clamps push the right way                                                 
+ok    +x+y: clamps need 95 N in all (32 N each of 3) for SF 2.0                      <= 60 N per clamp
+ok    +x+y: (clamps at the outer-y end instead would need 106 N, full ring)          
+ok    +x+y: clamps in line with the pivot corner MUST fail                           inf N
+ok    -x+y clamps push the right way                                                 
+ok    -x+y clamps push the right way                                                 
+ok    -x+y clamps push the right way                                                 
+ok    -x+y: clamps need 86 N in all (29 N each of 3) for SF 2.0                      <= 60 N per clamp
+ok    -x+y: (clamps at the outer-y end instead would need 106 N, full ring)          
+ok    -x+y: clamps in line with the pivot corner MUST fail                           inf N
+ok    -x-y clamps push the right way                                                 
+ok    -x-y clamps push the right way                                                 
+ok    -x-y clamps push the right way                                                 
+ok    -x-y clamps push the right way                                                 
+ok    -x-y: clamps need 82 N in all (27 N each of 3) for SF 2.0                      <= 60 N per clamp
+ok    -x-y: (clamps at the outer-y end instead would need 106 N, full ring)          
+ok    -x-y: clamps in line with the pivot corner MUST fail                           inf N
+ok    +x-y clamps push the right way                                                 
+ok    +x-y clamps push the right way                                                 
+ok    +x-y: clamps need 74 N in all (25 N each of 3) for SF 2.0                      <= 60 N per clamp
+ok    +x-y: (clamps at the outer-y end instead would need 106 N, full ring)          
+ok    +x-y: clamps in line with the pivot corner MUST fail                           inf N
+diagonal clamp force needed (total, SF 2): {'+x+y': 94.6, '-x+y': 86.0, '-x-y': 82.3, '+x-y': 73.7}
+all checks pass

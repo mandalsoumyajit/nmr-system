@@ -47,6 +47,7 @@ from pcbgen.timing import stage, summary  # noqa: E402
 from pcbgen import gate  # noqa: E402
 from pcbgen import fab  # noqa: E402
 from pcbgen import fabrication  # noqa: E402
+from pcbgen import kicad_install  # noqa: E402
 from pcbgen import board as pcb_board  # noqa: E402
 from pcbgen.project import (AFE_DATE, AFE_REV, DATE, DESIGN_RULES, NETCLASS_PATTERNS, NETCLASSES,  # noqa: E402
                             PROBE_MAIN_DATE, PROBE_MAIN_REV, REV,
@@ -57,7 +58,7 @@ LIB_DIR = KICAD_ROOT / "libraries"
 FP_LIB_DIR = LIB_DIR / "NMR_Custom.pretty"
 MODEL_DIR = LIB_DIR / "NMR_Custom.3dshapes"
 MODEL_VAR = "${KIPRJMOD}/../libraries/NMR_Custom.3dshapes"
-KICAD_CLI = pathlib.Path(__import__("os").environ.get("ProgramFiles", "/")) / "KiCad/10.0/bin/kicad-cli.exe"
+KICAD_CLI = kicad_install.KICAD_CLI
 
 for d in [KICAD_ROOT, LIB_DIR, FP_LIB_DIR, MODEL_DIR]:
     d.mkdir(parents=True, exist_ok=True)

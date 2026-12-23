@@ -1,0 +1,62 @@
+      right bar  stroke blob 0.042 mm2, closing fills 0.002 mm2, letter gap inf mm
+      top bar    stroke blob 0.126 mm2, closing fills 0.002 mm2, letter gap inf mm
+      left bar   stroke blob 0.123 mm2, closing fills 0.002 mm2, letter gap inf mm
+      bottom bar stroke blob 0.126 mm2, closing fills 0.002 mm2, letter gap inf mm
+      B0 arrow   stroke blob 0.110 mm2, closing fills 0.003 mm2, letter gap inf mm
+      B0 text    stroke blob 0.042 mm2, closing fills 0.002 mm2, letter gap 1.36 mm
+ok    bar right w=6.10 seated                                    overlap   0.0000 mm3
+ok    bar top w=6.10 seated                                      overlap   0.0000 mm3
+ok    bar left w=6.10 seated                                     overlap   0.0000 mm3
+ok    bar bottom w=6.10 seated                                   overlap   0.0000 mm3
+ok    bar right w=6.35 seated                                    overlap   0.0000 mm3
+ok    bar top w=6.35 seated                                      overlap   0.0000 mm3
+ok    bar left w=6.35 seated                                     overlap   0.0000 mm3
+ok    bar bottom w=6.35 seated                                   overlap   0.0000 mm3
+ok    bar right w=6.60 seated                                    overlap   0.0000 mm3
+ok    bar top w=6.60 seated                                      overlap   0.0000 mm3
+ok    bar left w=6.60 seated                                     overlap   0.0000 mm3
+ok    bar bottom w=6.60 seated                                   overlap   0.0000 mm3
+ok    bar right 0.3 mm long                                      overlap   0.0000 mm3
+ok    bar top 0.3 mm long                                        overlap   0.0000 mm3
+ok    bar left 0.3 mm long                                       overlap   0.0000 mm3
+ok    bar bottom 0.3 mm long                                     overlap   0.0000 mm3
+ok    aux board + tip                                            overlap   0.0000 mm3
+ok    main board + tip                                           overlap   0.0000 mm3
+ok    2929SQ coil                                                overlap   0.0000 mm3
+ok    NMR tube along the bore                                    overlap   0.0000 mm3
+ok    bar right w=6.10 0.02 mm past seat must touch              overlap   0.0174 mm3
+ok    bar top w=6.10 0.02 mm past seat must touch                overlap   0.0174 mm3
+ok    bar left w=6.10 0.02 mm past seat must touch               overlap   0.0174 mm3
+ok    bar bottom w=6.10 0.02 mm past seat must touch             overlap   0.0174 mm3
+ok    bar right w=6.35 0.02 mm past seat must touch              overlap   0.0174 mm3
+ok    bar top w=6.35 0.02 mm past seat must touch                overlap   0.0174 mm3
+ok    bar left w=6.35 0.02 mm past seat must touch               overlap   0.0174 mm3
+ok    bar bottom w=6.35 0.02 mm past seat must touch             overlap   0.0174 mm3
+ok    bar right w=6.60 0.02 mm past seat must touch              overlap   0.0174 mm3
+ok    bar top w=6.60 0.02 mm past seat must touch                overlap   0.0174 mm3
+ok    bar left w=6.60 0.02 mm past seat must touch               overlap   0.0174 mm3
+ok    bar bottom w=6.60 0.02 mm past seat must touch             overlap   0.0174 mm3
+ok    set-screw hole right z=-6.5 open                           overlap   0.0000 mm3
+ok    set-screw hole right z=+6.5 open                           overlap   0.0000 mm3
+ok    set-screw hole top z=-6.5 open                             overlap   0.0000 mm3
+ok    set-screw hole top z=+6.5 open                             overlap   0.0000 mm3
+ok    set-screw hole left z=-6.5 open                            overlap   0.0000 mm3
+ok    set-screw hole left z=+6.5 open                            overlap   0.0000 mm3
+ok    set-screw hole bottom z=-6.5 open                          overlap   0.0000 mm3
+ok    set-screw hole bottom z=+6.5 open                          overlap   0.0000 mm3
+ok    TOO-WIDE bar must overlap                                  overlap  98.3127 mm3
+ok    paddle 0.5 mm past slot bottom must overlap                overlap   0.8320 mm3
+ok    mark 'right bar': 2.44 mm of material round it             overlap   0.0000 mm3
+ok    mark 'right bar': strokes/gaps/counters >= 0.8 mm          overlap   0.0000 mm3
+ok    mark 'top bar': 2.02 mm of material round it               overlap   0.0000 mm3
+ok    mark 'top bar': strokes/gaps/counters >= 0.8 mm            overlap   0.0000 mm3
+ok    mark 'left bar': 2.50 mm of material round it              overlap   0.0000 mm3
+ok    mark 'left bar': strokes/gaps/counters >= 0.8 mm           overlap   0.0000 mm3
+ok    mark 'bottom bar': 2.02 mm of material round it            overlap   0.0000 mm3
+ok    mark 'bottom bar': strokes/gaps/counters >= 0.8 mm         overlap   0.0000 mm3
+ok    mark 'B0 arrow': 0.98 mm of material round it              overlap   0.0000 mm3
+ok    mark 'B0 arrow': strokes/gaps/counters >= 0.8 mm           overlap   0.0000 mm3
+ok    mark 'B0 text': 0.88 mm of material round it               overlap   0.0000 mm3
+ok    mark 'B0 text': strokes/gaps/counters >= 0.8 mm            overlap   0.0000 mm3
+ok    letter moved onto the corner MUST be < 0.8 mm (0.29)       overlap   0.0000 mm3
+all fits clear

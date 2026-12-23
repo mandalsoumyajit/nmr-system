@@ -10,6 +10,7 @@ what they find instead of waiving it.
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import time
 
@@ -122,12 +123,17 @@ ERC_SEVERITIES = {
 }
 
 
+def library_uri(lib: pathlib.Path, proj_dir: pathlib.Path) -> str:
+    """A library's path relative to the project, so the tables hold on any computer."""
+    return "${KIPRJMOD}/" + pathlib.Path(os.path.relpath(lib, proj_dir)).as_posix()
+
+
 def write_project(proj_dir: pathlib.Path, proj_name: str, sym_lib: pathlib.Path, fp_lib: pathlib.Path,
                   netclasses: list[dict], netclass_patterns: list[dict], rules: dict,
                   text_vars: dict | None = None) -> None:
-    sym_table = (f'(sym_lib_table\n  (version 7)\n  (lib (name "NMR")(type "KiCad")(uri "{sym_lib.as_posix()}")'
+    sym_table = (f'(sym_lib_table\n  (version 7)\n  (lib (name "NMR")(type "KiCad")(uri "{library_uri(sym_lib, proj_dir)}")'
                  f'(options "")(descr "EECS 397 NMR symbols"))\n)\n')
-    fp_table = (f'(fp_lib_table\n  (version 7)\n  (lib (name "NMR_Custom")(type "KiCad")(uri "{fp_lib.as_posix()}")'
+    fp_table = (f'(fp_lib_table\n  (version 7)\n  (lib (name "NMR_Custom")(type "KiCad")(uri "{library_uri(fp_lib, proj_dir)}")'
                 f'(options "")(descr "EECS 397 NMR footprints for parts KiCad does not carry"))\n)\n')
     (proj_dir / "sym-lib-table").write_text(sym_table, encoding="utf-8")
     (proj_dir / "fp-lib-table").write_text(fp_table, encoding="utf-8")

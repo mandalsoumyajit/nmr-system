@@ -16,7 +16,9 @@ import pathlib
 import uuid
 from dataclasses import dataclass, field
 
-KICAD_SHARE = pathlib.Path(__import__("os").environ.get("ProgramFiles", "/")) / "KiCad/10.0/share/kicad"
+from . import kicad_install
+
+KICAD_SHARE = kicad_install.KICAD_SHARE
 STD_FP_DIR = KICAD_SHARE / "footprints"
 STD_3D_DIR = KICAD_SHARE / "3dmodels"
 

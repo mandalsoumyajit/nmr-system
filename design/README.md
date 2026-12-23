@@ -50,7 +50,7 @@ python -m pytest tests/test_designdb.py
 ```
 
 `restore` writes a cell's bound views at their original repository paths, so a restored board opens
-in KiCad as it did (its footprint table points at `kicad/libraries` by absolute path).  The fit checks
+in KiCad as it did (its library tables point at `kicad/libraries`).  The fit checks
 filed as evidence were run with the CAD environment:
 `python magnet_holder/check_fit.py` (and `base/check_fit.py`,
 `magnet_holder/check_fit_rev4.py`), their output kept in `%TEMP%\nmr_checks\`.
@@ -78,7 +78,7 @@ the boards on the bench are the earlier views, which stay filed, unbound.
 | Cell | What | Views |
 |---|---|---|
 | `nmr_system` | the top: uses every cell below | doc_r3, procurement_r2 |
-| `halbach_magnet` | the four-bar dipole and its B0 model | model, results, doc |
+| `halbach_magnet` | the four-bar dipole and its B0 model | model, results, doc_r2 |
 | `magnet_holder` | the printed PA12 holder | source, cad, drawing, checks |
 | `system_base` | the two-tile printed base plate | source, cad, drawing, checks |
 | `afe_board` | AFE rev 4.1, not yet fabricated (rev 4 with thermal reliefs; rev 4 is rev 3 as fabricated, with the bridge logic on +3V3_AD3 and the +5 V LDO's input capacitor): transmitter, receiver, gradient driver, AD3 interface | kicad_r3, checks_r3, fabrication_r3, assembly_r3, drawing_r3 |

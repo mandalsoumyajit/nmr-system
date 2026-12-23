@@ -6,6 +6,7 @@ __pycache__/
 *.raw
 *.op.raw
 *.log
+!design_store/**/*.log
 *.net.bak
 
 # KiCad per-user state and automatic backups
@@ -36,3 +37,16 @@ nmr_ad3/native/*.obj
 nmr_ad3/native/*.exp
 nmr_ad3/native/*.lib
 magnet_holder/out/rev4_sections.json
+
+# manufacturers' copyrighted documents and models: docs/README.md says where to get them
+/docs/*.pdf
+/docs/EPC2152_LTSPICE/
+/docs/EPC2152_Behavioral_Model_LTSPICE.zip
+/docs/Analog Discovery 3 Specifications*
+/ltspice_sim/ad8045.cir
+/ltspice_sim/ad8045_raw.html
+/ltspice_sim/ref_lt3042.asc
+
+# order correspondence with the board house (personal details)
+JLCPCB_assembly_*
+JLCPCB_U_HBA_U_HBB_locations.*
