@@ -1,0 +1,283 @@
+{
+ "board": "NMR_Probe_Main",
+ "board_sha256": "597d64989b64f73ee5e682b871ab8a7081c54c7b65a3b2d580551a2e0303a6c1",
+ "vendor": "JLCPCB",
+ "smt_sides": "Both",
+ "counts": {
+  "smt_top": 10,
+  "smt_bottom": 12,
+  "smt_total": 22,
+  "bom_groups": 13,
+  "hand_solder": 6,
+  "not_listed": 7,
+  "catalog_parts": 17
+ },
+ "headers": {
+  "BOM": [
+   "Comment",
+   "Designator",
+   "Footprint",
+   "JLCPCB Part #（optional）"
+  ],
+  "CPL": [
+   "Designator",
+   "Mid X",
+   "Mid Y",
+   "Layer",
+   "Rotation"
+  ]
+ },
+ "jlc_sets": {
+  "top": {
+   "bom": "NMR_Probe_Main_BOM-JLCPCB-top.csv",
+   "cpl": "NMR_Probe_Main_CPL-JLCPCB-top.csv",
+   "zip": "NMR_Probe_Main_JLCPCB_Assembly-top.zip",
+   "bom_rows": 9,
+   "parts": 10,
+   "without_lcsc": [
+    "C1",
+    "C2A",
+    "C2B",
+    "C_TRIM",
+    "L1",
+    "T_RX"
+   ]
+  },
+  "bottom": {
+   "bom": "NMR_Probe_Main_BOM-JLCPCB-bottom.csv",
+   "cpl": "NMR_Probe_Main_CPL-JLCPCB-bottom.csv",
+   "zip": "NMR_Probe_Main_JLCPCB_Assembly-bottom.zip",
+   "bom_rows": 5,
+   "parts": 12,
+   "without_lcsc": []
+  },
+  "both": {
+   "bom": "NMR_Probe_Main_BOM-JLCPCB-both.csv",
+   "cpl": "NMR_Probe_Main_CPL-JLCPCB-both.csv",
+   "zip": "NMR_Probe_Main_JLCPCB_Assembly-both.zip",
+   "bom_rows": 13,
+   "parts": 22,
+   "without_lcsc": [
+    "C1",
+    "C2A",
+    "C2B",
+    "C_TRIM",
+    "L1",
+    "T_RX"
+   ]
+  }
+ },
+ "files": [
+  "NMR_Probe_Main-pos-native.csv",
+  "NMR_Probe_Main_BOM-JLCPCB-both.csv",
+  "NMR_Probe_Main_BOM-JLCPCB-bottom.csv",
+  "NMR_Probe_Main_BOM-JLCPCB-top.csv",
+  "NMR_Probe_Main_BOM-full.csv",
+  "NMR_Probe_Main_CPL-JLCPCB-both.csv",
+  "NMR_Probe_Main_CPL-JLCPCB-bottom.csv",
+  "NMR_Probe_Main_CPL-JLCPCB-top.csv"
+ ],
+ "coordinate_system": "KiCad absolute origin, mm, +X right, +Y up (Y negative); the Gerbers' frame when plotted without the drill/place file origin. Bottom placements are not mirrored.",
+ "rotation": "KiCad's position-file rotation normalised to [0, 360); no vendor-library offsets applied.",
+ "native_cross_check": {
+  "native": true,
+  "compared": 22,
+  "max_position_error_mm": 0.0
+ },
+ "build_checks": {
+  "erc_errors": 0,
+  "erc_warnings": 0,
+  "drc_errors": 0,
+  "drc_warnings": 0,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_drc_checks": 0,
+  "ignored_erc_checks": 0,
+  "sch_layout": 0
+ },
+ "problems": [],
+ "open_items": [
+  {
+   "refs": "C_TRIM",
+   "comment": "5-30pF non-magnetic SMD trimmer capacitor",
+   "item": "exact Voltronics JZ-series part to choose; unlikely to be stocked for SMT assembly"
+  },
+  {
+   "refs": "J_AFE_CTRL",
+   "comment": "Box header 2x4 2.54mm vertical (IDC)",
+   "item": "generic part: any shrouded 2x4 2.54 mm box header"
+  }
+ ],
+ "smt_without_lcsc_part": [
+  "C1",
+  "C2A",
+  "C2B",
+  "C_TRIM",
+  "L1",
+  "T_RX"
+ ],
+ "assumed_ratings": [
+  {
+   "refs": "C3,C4,C5,C_CLAMP_DEC",
+   "comment": "100nF 50V X7R 10% 0805",
+   "assumed": "50 V, X7R, 10%: the schematic gives the value only"
+  },
+  {
+   "refs": "C8",
+   "comment": "1uF 25V X7R 10% 0805",
+   "assumed": "25 V, X7R, 10%"
+  },
+  {
+   "refs": "C6,C7",
+   "comment": "4.7uF 25V X7R 10% 0805",
+   "assumed": "25 V and 10% where not stated"
+  },
+  {
+   "refs": "C1",
+   "comment": "180pF 250V C0G non-magnetic 0805",
+   "assumed": "tolerance not given"
+  },
+  {
+   "refs": "C2A,C2B",
+   "comment": "47pF 100V C0G 0805",
+   "assumed": "tolerance not given"
+  },
+  {
+   "refs": "R_BLEED_N,R_BLEED_P",
+   "comment": "100kΩ 1% 0805",
+   "assumed": "1%"
+  },
+  {
+   "refs": "R_SDO",
+   "comment": "10kΩ 1% 0805",
+   "assumed": "1%"
+  }
+ ],
+ "notes": [
+  {
+   "refs": "C6,C7",
+   "note": "0805 X7R loses much of its capacitance at DC bias: check the parts on the +-15 V and +12 V rails"
+  },
+  {
+   "refs": "C1",
+   "note": "non-magnetic terminations (no nickel barrier): the probe sits in the magnet bore"
+  },
+  {
+   "refs": "C2A,C2B",
+   "note": "matching capacitors beside the coil: consider non-magnetic parts, as for C1"
+  },
+  {
+   "refs": "L1",
+   "note": "tolerance and termination suffix to choose"
+  },
+  {
+   "refs": "J_AUX_BOT",
+   "note": "ONE header for both refs, no socket: it goes on the main board (J_AUX_BOT) and its posts pass through the aux board's holes (J_AUX_TOP), soldered on the aux board's outward face with the aux resting on the coil; a header + socket stack (11.05 mm) is taller than the 7.30 mm gap between the boards. Press the header's plastic about 1 mm towards the tails before soldering it"
+  }
+ ],
+ "origin_offsets": [],
+ "hand_solder": [
+  {
+   "ref": "J_AFE_CTRL",
+   "value": "IDC_2x04_IsoSPI_Pwr",
+   "footprint": "IDC-Header_2x04_P2.54mm_Vertical"
+  },
+  {
+   "ref": "J_AUX_BOT",
+   "value": "Stack_2x2_To_Aux",
+   "footprint": "PinHeader_2x02_P2.54mm_Vertical"
+  },
+  {
+   "ref": "J_GRAD_IN",
+   "value": "ScrewTerm_Grad_From_AFE",
+   "footprint": "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+  },
+  {
+   "ref": "J_RX",
+   "value": "SMA_RX_50Ohm_VNA",
+   "footprint": "SMA_Amphenol_132134_Vertical"
+  },
+  {
+   "ref": "J_TX_N",
+   "value": "SMA_TX_N_50Ohm",
+   "footprint": "SMA_Amphenol_132134_Vertical"
+  },
+  {
+   "ref": "J_TX_P",
+   "value": "SMA_TX_P_50Ohm",
+   "footprint": "SMA_Amphenol_132134_Vertical"
+  }
+ ],
+ "not_listed": [
+  {
+   "ref": "H1",
+   "value": "M2_Standoff_TL",
+   "footprint": "MountingHole_2.2mm_M2_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "H2",
+   "value": "M2_Standoff_TR",
+   "footprint": "MountingHole_2.2mm_M2_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "H3",
+   "value": "M2_Standoff_BL",
+   "footprint": "MountingHole_2.2mm_M2_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "H4",
+   "value": "M2_Standoff_BR",
+   "footprint": "MountingHole_2.2mm_M2_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "L_GBOT_L2",
+   "value": "Turn1_L2_In1Cu",
+   "footprint": "Gradient_Turn_L2_In1Cu",
+   "attrs": [
+    "through_hole",
+    "board_only",
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "L_GBOT_L3",
+   "value": "Turn2_L3_In2Cu",
+   "footprint": "Gradient_Turn_L3_In2Cu",
+   "attrs": [
+    "through_hole",
+    "board_only",
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "L_GBOT_L4",
+   "value": "Turn3_L4_BCu",
+   "footprint": "Gradient_Turn_L4_BCu",
+   "attrs": [
+    "through_hole",
+    "board_only",
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  }
+ ],
+ "ready_files": true
+}
