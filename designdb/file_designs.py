@@ -12,8 +12,9 @@ nmr_v1  the system that was fabricated.  The boards' fabrication and assembly pa
         and bound; rev 3's views stay filed.  Thermal reliefs for hand soldering (2026-12-23) made AFE
         rev 4.1 (_r3 views) and probe main rev 3.1 (_r2 views), with source_r3, doc_r3 and
         procurement_r2, all bound and NOT yet fabricated; every earlier view stays filed.  The aux board
-        is not re-filed: its record keeps the fabricated bytes.  The magnet holder gained four screw
-        holes for an insertion guide (2026-12-23: _r2 and guide_ views, bound, NOT yet printed).
+        is not re-filed: its record keeps the fabricated bytes.  The magnet holder gained two ears
+        and four screw holes for an insertion guide (2026-12-23: _r3 and guide_ _r2 views, bound, NOT yet
+        printed; the _r2 and first guide_ views, with the screws between the pockets, stay filed).
 nmr_v2  the eight-bar redesign: magnet, aluminium holder, thermostat and gradient stack, designed and
         checked to the level each record states; the four probe boards laid out and checked (2026-11-02);
         the firmware is v1's but for prep.py, whose split sequences v2 times with DigitalOut (its W2 is
@@ -135,40 +136,41 @@ def nmr_v1() -> None:
                 "Superseded attempts: "
                 "design/ATTEMPTS.md."})
     file_cell(L, "halbach_magnet", {
-        # (the first "model" stays filed, unbound: geometry.py now has the insertion guide's screws too)
-        "model_r2": view("model", ["magnet_holder/simulate_b0.py", "magnet_holder/geometry.py"],
+        # (the first "model" and "model_r2" stay filed, unbound: geometry.py now has the insertion guide's screws too)
+        "model_r3": view("model", ["magnet_holder/simulate_b0.py", "magnet_holder/geometry.py"],
                       "B0 from the holder's own pocket positions (MRSpinDynamics), forces, tolerances; the face "
                       "sampling was corrected 2026-10-31 (forces 10 % higher, field unchanged)", filed=FILED_R9),
         "results": view("results", ["results/magnet_holder_b0.json", "results/magnet_holder_b0.png"],
                         "B0 429.6 mT, f0 18.29 MHz, the spread over the water sample"),
-        # (the first "doc" and "doc_r2" stay filed, unbound: the write-up was corrected 2026-11-08, and has the guide since)
-        "doc_r3": view("doc", ["docs/Halbach_Magnet_and_Coil_Analysis.md"], "the magnet and RF coil analysis; section 5 is this "
+        # (the first "doc", "doc_r2" and "doc_r3" stay filed, unbound: corrected 2026-11-08, and the guide added since)
+        "doc_r4": view("doc", ["docs/Halbach_Magnet_and_Coil_Analysis.md"], "the magnet and RF coil analysis; section 5 is this "
                        "magnet, 5.8 its insertion guide", filed=FILED_R9),
     }, note="Four K&J BX044-N52 bars (1 x 1/4 x 1/4 in) at Rc 9.099 mm, held by nmr_v1/magnet_holder.")
     file_cell(L, "magnet_holder", {
         # (the first "source", "cad", "drawing" and "checks" stay filed, unbound: the holder as printed, 2026-10-22,
-        # without the insertion guide's screw holes)
-        "source_r2": view("source", [f"magnet_holder/{f}" for f in ("geometry.py", "build_holder.py", "check_fit.py",
+        # without the insertion guide's screw holes; and so do the "_r2" and first "guide_" views, whose guide had its
+        # screws between the pockets, where a steel key comes too near the bars when the guide is taken off)
+        "source_r3": view("source", [f"magnet_holder/{f}" for f in ("geometry.py", "build_holder.py", "check_fit.py",
                                                                     "render_holder.py", "jig_v1.py", "build_jig_v1.py",
                                                                     "check_jig_v1.py", "render_jig_v1.py",
                                                                     "model_v1_assembly.py")],
                           "geometry.py holds the holder's dimensions, jig_v1.py the guide's; build123d writes the solids",
                           filed=FILED_R9),
-        "cad_r2": view("cad", ["magnet_holder/out/halbach_holder.step", "magnet_holder/out/halbach_holder.stl"],
-                       "the holder with four M3 tap-drill holes in its insertion face for the guide, otherwise as printed; "
+        "cad_r3": view("cad", ["magnet_holder/out/halbach_holder.step", "magnet_holder/out/halbach_holder.stl"],
+                       "the holder with two ears and four M3 tap-drill holes for the guide, otherwise as printed; "
                        "not yet printed", filed=FILED_R9),
-        "drawing_r2": view("drawing", ["results/magnet_holder_views.png"], "views, the z = 0 section, the engraved face",
+        "drawing_r3": view("drawing", ["results/magnet_holder_views.png"], "views, the z = 0 section, the engraved face",
                            filed=FILED_R9),
-        "checks_r2": view("checks", [(CHECK_LOGS / "magnet_holder_check_fit_r2.py.log", "magnet_holder/check_fit.py, run 2026-12-23")],
+        "checks_r3": view("checks", [(CHECK_LOGS / "magnet_holder_check_fit_r3.py.log", "magnet_holder/check_fit.py, run 2026-12-23")],
                           "the fit checks on the built solid", generated_dir="check_fit", filed=FILED_R9),
-        "guide_cad": view("cad", [f"magnet_holder/out/v1_{p}.{e}" for p in ("guide", "push_rod") for e in ("step", "stl")],
+        "guide_cad_r2": view("cad", [f"magnet_holder/out/v1_{p}.{e}" for p in ("guide", "push_rod") for e in ("step", "stl")],
                           "the insertion guide and the push rod, PA12; not yet printed", filed=FILED_R9),
-        "guide_drawing": view("drawing", ["results/magnet_holder_v1_guide.png"], "the guide in use, in section, its loading "
+        "guide_drawing_r2": view("drawing", ["results/magnet_holder_v1_guide.png"], "the guide in use, in section, its loading "
                               "face, and the pull on each bar", filed=FILED_R9),
         "guide_results": view("results", ["results/magnet_v1_assembly.json"], "each bar slid in with the ones before it seated: "
                               "up to 16.6 N sideways, push 5-10 N; and two loose bars' pull against their gap", filed=FILED_R9),
-        "guide_checks": view("checks", [(CHECK_LOGS / "magnet_holder_check_jig_v1.py.log", "magnet_holder/check_jig_v1.py, run 2026-12-23")],
-                             "37 checks, all passing: the loads, the plug, every bar from channel to pocket, the rod, the screws, "
+        "guide_checks_r2": view("checks", [(CHECK_LOGS / "magnet_holder_check_jig_v1_r2.py.log", "magnet_holder/check_jig_v1.py, run 2026-12-23")],
+                             "41 checks, all passing: the loads, the plug, every bar from channel to pocket, the rod, the screws, "
                              "the letters, and the checks that must fail", generated_dir="check_jig", filed=FILED_R9),
     }, note="PA12, printed; the rev-3 holder of docs/Halbach_Magnet_and_Coil_Analysis.md section 5.  The one in use is the first "
             "\"cad\", without the guide's holes.")
@@ -259,8 +261,8 @@ def nmr_v2() -> None:
                 "list is what v2 does not have yet.  Superseded attempts: design/ATTEMPTS.md."})
     mh = "magnet_holder"
     file_cell(L, "halbach_magnet", {
-        # (the 2026-11-01 "model" stays filed, unbound: geometry.py has the v1 insertion guide's screws since)
-        "model_r2": view("model", [f"{mh}/{f}" for f in ("model_long_rods.py", "model_rod_octet.py", "model_octet_radii.py",
+        # (the 2026-11-01 "model" and "model_r2" stay filed, unbound: geometry.py has the v1 insertion guide's screws since)
+        "model_r3": view("model", [f"{mh}/{f}" for f in ("model_long_rods.py", "model_rod_octet.py", "model_octet_radii.py",
                                                        "model_octet_axial.py", "model_octet_split.py", "model_octet_tolerance.py",
                                                        "model_octet_forces.py", "plot_long_rods.py", "geometry.py")],
                       "the four- and eight-bar models, the two-radius ring, the f0 choice, split halves, tolerances, "
@@ -280,8 +282,8 @@ def nmr_v2() -> None:
     file_cell(L, "magnet_holder", {
         # (the 2026-11-01 "source" stays filed, unbound: its comments named spring plungers for the clamps;
         # the dimensions, the CAD and the checks are unchanged; and so do "source_r2",
-        # which had no jig, and "source_r3": geometry.py has the v1 insertion guide's screws since)
-        "source_r4": view("source", [f"{mh}/{f}" for f in ("geometry_rev4.py", "build_holder_rev4.py", "check_fit_rev4.py",
+        # which had no jig, "source_r3" and "source_r4": geometry.py has the v1 insertion guide's screws since)
+        "source_r5": view("source", [f"{mh}/{f}" for f in ("geometry_rev4.py", "build_holder_rev4.py", "check_fit_rev4.py",
                                                             "render_holder_rev4.py", "geometry.py", "jig_rev4.py",
                                                             "build_jig_rev4.py", "check_jig_rev4.py", "render_jig_rev4.py",
                                                             "model_octet_assembly.py")],
