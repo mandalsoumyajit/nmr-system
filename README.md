@@ -33,19 +33,24 @@ the train's effective decay constant, not a textbook T2.  Every run, its data an
 
 ## Building v1
 
+**Follow the [step-by-step build guide](docs/Build_v1.md).**  It covers ordering, soldering, the first power-up,
+filling the magnet, assembly, tuning, the first echoes, shutting down and troubleshooting.  These are the files it
+uses:
+
 | Part | Files |
 |---|---|
 | Transceiver and gradient board (AFE), 4 layers, 1.6 mm | [kicad/NMR_AFE_Transceiver_Gradient](kicad/NMR_AFE_Transceiver_Gradient) |
 | Probe main board, 4 layers, **0.8 mm** | [kicad/NMR_Probe_Main](kicad/NMR_Probe_Main) |
 | Probe auxiliary top board (gradient), 4 layers, **0.8 mm** | [kicad/NMR_Probe_Aux_Top](kicad/NMR_Probe_Aux_Top) |
-| Magnet holder, printed in nylon | `magnet_holder/out/halbach_holder.step`, `.stl` |
-| Magnet insertion guide and push rod, printed in nylon | `magnet_holder/out/v1_guide.*`, `v1_push_rod.*` |
-| Base plate, two printed tiles | `base/out/base_tile_A.*`, `base_tile_B.*`, with drawings of the brass inserts |
+| Magnet holder, printed in nylon (MJF PA12-HP) | `magnet_holder/out/halbach_holder.step`, `.stl` |
+| Magnet insertion guide and push rod, same nylon | `magnet_holder/out/v1_guide.*`, `v1_push_rod.*` |
+| Base plate, two tiles printed in SLA resin (9600), with brass inserts | `base/out/base_tile_A.*`, `base_tile_B.*`, with drawings of the brass inserts |
 | Hand-soldered parts and shopping lists | `kicad/hand_parts.csv`, `kicad/carts/` |
 
 Each board's `fabrication/` and `assembly/` folders hold the Gerbers, BOM and placement files, with a
-readme on how to order them.  You also need an AD3 with its BNC adapter, four K&J BX044-N52 magnets,
-two 12 V battery packs (or a bench supply) for the AFE's +-12 V, and coax cables.
+readme on what is in them.  **Set the thickness on the order form by hand**: it starts at 1.6 mm, and a 1.6 mm
+probe board does not fit the magnet.  The guide lists everything else to buy: the AD3 and its BNC adapter,
+the magnets, screws, cables and battery packs.
 
 ### Handle the magnets with care
 
@@ -156,8 +161,8 @@ pip install matplotlib
 python -m pytest
 ```
 
-The streaming helper is C: build it with `nmr_ad3/native/build.bat` (Visual Studio and the WaveForms
-SDK).  `measurements/v1_bringup/scripts/` holds the scripts that made the measurements above, which are
+The streaming helper is C: build it with `nmr_ad3/native/build.bat` (Visual Studio or its Build Tools, with
+"Desktop development with C++", and the WaveForms SDK).  Measurements do not run without it.  `measurements/v1_bringup/scripts/` holds the scripts that made the measurements above, which are
 the best examples to start from.
 
 ## Simulation: MRSpinDynamics
@@ -182,7 +187,7 @@ above does not need it.
 
 | Folder | What is in it |
 |---|---|
-| `docs/` | The logo and the design write-ups: magnet, RF front end, software, sequences, v2's gradients and controller |
+| `docs/` | The [build guide](docs/Build_v1.md), the logo and the design write-ups: magnet, RF front end, software, sequences, v2's gradients and controller |
 | `kicad/`, `pcbgen/` | The boards, and the Python that generates them (`NMR_v2_*` are v2's) |
 | `magnet_holder/`, `base/`, `base_v2/`, `gradients/` | Mechanics and gradient coils (`rev4` files are v2's magnet, `base_v2/` its [base](docs/Base_v2.md)) |
 | `nmr_ad3/`, `labs/`, `tests/` | The software |

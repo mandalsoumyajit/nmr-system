@@ -103,7 +103,7 @@ def main() -> None:
     ap.add_argument("command", choices=("cal", "tune", "quick"))
     ap.add_argument("--loads", default="open,short,50", help="known loads, comma-separated: open, short, or ohms")
     ap.add_argument("--cal", default="probe_cal.npz", help="the calibration file")
-    ap.add_argument("--f0", type=float, default=18.292e6, help="the target frequency, Hz")
+    ap.add_argument("--f0", type=float, default=17.46e6, help="the target frequency, Hz (17.46 MHz is v1's as measured)")
     ap.add_argument("--span", type=float, default=3e6, help="the sweep's span, Hz")
     ap.add_argument("--points", type=int, default=101)
     ap.add_argument("--amplitude", type=float, default=0.1, help="W1, V (small: the RX clamp's range is 0-5 V)")

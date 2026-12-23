@@ -1,5 +1,7 @@
 # Design write-ups, and the documents to fetch yourself
 
+**To build v1, start with [Build_v1.md](Build_v1.md).**  The other write-ups explain why the system is the way it is.
+
 The `.md` files here are this project's own.  The write-ups and scripts also refer to manufacturers'
 documents and models, which are copyrighted and not included.  Download them from the manufacturer and
 save them under these names; git ignores them.

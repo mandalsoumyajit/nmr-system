@@ -78,7 +78,7 @@ def cmd_nf(args) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=("through", "measure", "nf"))
-    ap.add_argument("--f0", type=float, default=18.292e6)
+    ap.add_argument("--f0", type=float, default=17.46e6)
     ap.add_argument("--f-lo", type=float, default=5e6)
     ap.add_argument("--f-hi", type=float, default=30e6, help="below W1's f_sys / 4 = 31.25 MHz")
     ap.add_argument("--points", type=int, default=101)

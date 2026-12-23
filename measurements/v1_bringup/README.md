@@ -1,5 +1,8 @@
 # v1 system bring-up: bench measurements
 
+This is the record of what we measured.  To run these tests on your own build, follow the
+[build guide](../../docs/Build_v1.md).
+
 The first measurements on the assembled v1 system: the AD3, the AFE (transceiver board) and the
 probe's main board in the rev-3 magnet (about 407 mT at the centre, 412 mT peak, so f0 = 17.33 to
 17.54 MHz).  The gradient is not connected, and the aux probe board is waiting for its 0.8 mm
@@ -23,7 +26,7 @@ probe's RX, TX+ and TX- SMAs are on the AFE as for an acquisition.
 | `scripts/rx_noise_repeat.py N` | The same noise measurement N times in each mode, as medians at f0, over 17.6-18.2 MHz and over 19.5-20.5 MHz |
 | `scripts/supply_diag.py` | When `status.py` reports V+ or V- out of tolerance: the AnalogIO nodes and their ranges, then each rail alone in small steps with its voltage and current (DIO lines undriven) |
 
-Run them with the NMR_System Python (`py -3`) from anywhere; they find `nmr_ad3` by absolute path.
+Run them with the NMR_System Python (`py -3`) from anywhere; they find `nmr_ad3` from their own place in the repository.
 The `.npz` holds `f`, `rx`, `cl` (band-pass: RF Hz, PSDs in V^2/Hz) and `fd`, `rxd`, `cld` (direct).
 
 ## Results
@@ -55,7 +58,8 @@ from USB.
   sign between the two sampling modes.
 * **The probe resonates above f0.**  With the probe connected the noise rises about 2 dB at
   17.33 MHz and about 11 dB over 17.6-18.2 MHz: the tank sits near 17.9 MHz, which the trimmer range
-  cannot bring down to 17.33 MHz without the extra 33 pF (RF doc, the 407 mT retune).
+  was not expected to bring down to 17.33 MHz without about 33 pF more across C1.  *(No capacitor was added: the
+  S11 of 2026-12-20, below, found the tank at 17.57 MHz, and the trimmer alone brought it to 17.45 MHz.)*
 * **The probe-connected noise has bursts.**  6-8 dB across the whole band, only with the probe
   connected, on both power sources (the 2026-11-29 direct and the 2026-12-13 band-pass readings were
   bursts).  Sharp spurs near 18.40 and 18.79 MHz also appear only with the probe connected, in both

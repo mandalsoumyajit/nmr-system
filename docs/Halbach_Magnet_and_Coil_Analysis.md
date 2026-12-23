@@ -166,6 +166,8 @@ The user chose the four-fold symmetric layout, so the field over the sample stay
 | Axial $\pm 0.1$ % / $\pm 1$ % length | 2.0 / 5.8 mm | 1.8 / 5.4 mm |
 | Spread over the water sample ($r \le 2.1$, $\lvert z \rvert \le 2.5$ mm) | 25.5 k ppm | 25.7 k ppm |
 
+**As built:** a gaussmeter read **407 mT at the centre and 412 mT at the peak** (17.3–17.5 MHz), and the water echoes are strongest near 17.46 MHz.  That is about 5 % below the calculated 429.6 mT, most likely because the model takes the top of the N52 grade's Br.
+
 **Magnet size tolerance** (bars of another width seat at another radius and carry more or less flux): 6.10 mm bars give 415.9 mT (17.71 MHz), 6.60 mm bars 442.8 mT (18.85 MHz).
 
 **The layout trade-off** (top/bottom bars at the minimum radius their bore-side wall allows): moving the side bars in toward the coil raises B0 but breaks the symmetry.
