@@ -444,8 +444,7 @@ python magnet_holder/render_jig_rev4.py
    * shims for the diagonal pair radius;
    * the assembly jig: drafted (section 12, The assembly jig).  Still open: print it, ask the
      shop to break the near-end pocket mouths, and pass a brass dummy bar through every channel;
-   * the base plate's inserts for the feet (`magnet_holder/geometry_rev4.py foot_holes()`; `base/`
-     still describes rev 3);
+   * the base plate: designed ([Base_v2.md](Base_v2.md)), its inserts from `foot_holes()`; not printed;
    * the slit ring's deflection under the 70 N loads (not computed; the loads sit next to the
      pocket walls that carry them).
 4. **RF retune to 16.5 MHz.**  Rev 2's coil and match were designed for 20.17 MHz and rev 3
@@ -571,7 +570,8 @@ Machined 6061-T6 aluminium, 44.96 x 44.96 x 51.0 mm with 4 mm edge fillets; abou
   face sits on the base plate and is the only thing that touches it.  The feet are on the end
   plates (below).  The body has no holes in its bottom face.
 * **Axis height 22.48 mm.**  The body's half-side is the axis height, so the larger ring raises
-  the axis: the probe's main board goes on 18 mm standoffs instead of rev 3's 15 mm.
+  the axis: the probe's main board goes on 18 mm standoffs instead of rev 3's 15 mm.  (That was for a
+  0.8 mm board; the 0.6 mm one as laid out belongs 18.2 mm up: [Base_v2.md](Base_v2.md).)
 * **The plus slot.**  In place of the rev-3 bore, a slot between the pockets: arms |x| <= 8.85 mm
   for |y| <= 5.11 mm and |x| <= 5.41 mm for |y| <= 8.75 mm, every wall 0.90 mm from a pocket.  The
   gradient stack fills it ([Gradient_Set_3D.md](Gradient_Set_3D.md)); the 2929SQ coil and the
@@ -678,7 +678,7 @@ Printed PA12 (JLC3DP, as rev 3), 3 mm thick, each held by four M2 screws.
   * Plastic feet add almost no outer area to the aluminium and conduct little heat to the base
     plate, so the thermal model (which has none) still holds.
   * The rev-3 base plate's inserts do not match (rev 3's were at x = +-19.33 mm, inside this
-    body); `base/` still describes rev 3.
+    body); v2 has its own base ([Base_v2.md](Base_v2.md)).
 * **Paddle tips.**  The probe paddle tips (14 mm beyond the coil centre) sit inside the 51 mm
   body.  How the probe and the gradient stack locate each other in the slot is part of the stack's
   design.

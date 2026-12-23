@@ -18,7 +18,7 @@ simulation package, [MRSpinDynamics](https://github.com/supertjhok/MRSpinDynamic
 | Magnet | Four 1 x 1/4 x 1/4 in N52 bars in a printed Halbach holder, about 0.41 T measured (protons at 17.3-17.5 MHz) | Eight 2 x 1/4 x 1/4 in N45 bars in an aluminium holder with a thermostat, 0.39 T (16.5 MHz) by design |
 | Field spread over the water, modelled | 28,460 ppm | 1,657 ppm |
 | Gradients | One channel | Three channels (x, y, z) on a laminated board stack |
-| Status | RF, receiver and CPMG work on water. The gradient channel is not yet connected or tested | Magnet, holder, probe boards and AFE are designed. Fabrication files, the base plate and the gradient firmware are not finished |
+| Status | RF, receiver and CPMG work on water. The gradient channel is not yet connected or tested | Magnet, holder, probe boards and AFE are designed. So is the base plate.  The boards' fabrication files and the gradient firmware are not finished |
 
 **To build one today, build v1.**  The v2 files are here to read and comment on, not to order.
 
@@ -184,7 +184,7 @@ above does not need it.
 |---|---|
 | `docs/` | The logo and the design write-ups: magnet, RF front end, software, sequences, v2's gradients and controller |
 | `kicad/`, `pcbgen/` | The boards, and the Python that generates them (`NMR_v2_*` are v2's) |
-| `magnet_holder/`, `base/`, `gradients/` | Mechanics and gradient coils (`rev4` files are v2's magnet) |
+| `magnet_holder/`, `base/`, `base_v2/`, `gradients/` | Mechanics and gradient coils (`rev4` files are v2's magnet, `base_v2/` its [base](docs/Base_v2.md)) |
 | `nmr_ad3/`, `labs/`, `tests/` | The software |
 | `measurements/` | Bench data, plots and scripts |
 | `design/`, `design_store/` | The archive of finished versions, `nmr_v1` and `nmr_v2` ([how it works](design/README.md)) |

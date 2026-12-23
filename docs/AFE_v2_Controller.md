@@ -648,6 +648,6 @@ Still to do or to settle:
   and the USB-C differ from their library copies, as before routing (placed alone, at every rotation, they
   do not);
 * the fabrication and assembly packages (the export now reads the board's layer count);
-* the base plate, which v2 does not have yet: the board's height against it, and, if it is printed in two
-  tiles, v1's drop-in joint between them (docs/Minimal_RF_Frontend_Analysis.md section 13), and the six-layer cost at the board house;
+* the base plate: designed ([Base_v2.md](Base_v2.md)), not printed;
+* the six-layer cost at the board house;
 * the Micro-Fit's current rating against Gz's 3.1 A, and the 0.6 mm necks into its GX and GY pins.

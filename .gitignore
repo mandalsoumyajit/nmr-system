@@ -24,6 +24,7 @@ kicad/**/*.net
 *-LIO-*.pdf
 magnet_holder/out/holder_section.json
 base/out/base_section.json
+base_v2/out/base_section.json
 
 # built from spikes/ad3_record/build.bat
 spikes/ad3_record/*.exe

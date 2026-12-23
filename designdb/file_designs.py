@@ -47,6 +47,7 @@ FILED_R8 = "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v1 AFE 
 FILED_R10 = "designdb/file_designs.py, 2026-12-23, power LEDs on both AFE boards"
 FILED_R11 = "designdb/file_designs.py, 2026-12-23, longer transformer pads and the base's drop-in joint"
 FILED_R12 = "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v2 probe's main board"
+FILED_R13 = "designdb/file_designs.py, 2026-12-23, the v2 base"
 FILED_R9 = "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide"
 
 
@@ -431,16 +432,29 @@ def nmr_v2() -> None:
                 "time their gap with DigitalOut and DigitalIn's detector (Preparation(timer=\"digital\")), "
                 "because v2's W2 is the gradient drivers' PWM carrier (docs/AFE_v2_Controller.md section 9).",
              r="_r2", filed=FILED_R2, extra_tests=("prep_v2",))
+    file_cell(L, "system_base", {
+        "source": view("source", tracked("base_v2/geometry.py", "base_v2/build_base.py", "base_v2/check_fit.py", "base_v2/render_base.py",
+                                         "base/geometry.py", "base/build_base.py", "tools/engraving.py"),
+                       "the four-tile printed base and the fan's stand, with the v1 modules they import", filed=FILED_R13),
+        "cad": view("cad", tracked(*(f"base_v2/out/{n}.{e}" for n in ("base_tile_v2_A", "base_tile_v2_B", "base_tile_v2_C",
+                                                                    "base_tile_v2_D", "fan_stand_v2") for e in ("step", "stl"))),
+                    "the four SLA tiles and the fan's stand; not printed", filed=FILED_R13),
+        "drawing": view("drawing", tracked(*(f"base_v2/out/base_tile_v2_{t}_inserts.pdf" for t in "ABCD"), "results/base_v2_layout.png"),
+                        "insert drawings for the print order, layout", filed=FILED_R13),
+        "checks": view("checks", ["results/base_v2_fit.json", "base_v2/out/marks.json",
+                                  (CHECK_LOGS / "base_v2_check_fit.py.log", "base_v2/check_fit.py, run 2026-12-23")],
+                       "the base's 367 fit checks and its engraving's", generated_dir="check_fit", filed=FILED_R13),
+    }, note="Carries the AD3, the AFE v2, the probe, the rev-4 magnet and the thermostat's fan.")
     file_cell(L, "nmr_system", {
-        # (the 2026-11-01 "doc", "doc_r2", "doc_r3", "doc_r4", "doc_r5", "doc_r6", "doc_r7", "doc_r8", "doc_r9" and "doc_r10" stay filed: the
+        # (the 2026-11-01 "doc", "doc_r2", "doc_r3", "doc_r4", "doc_r5", "doc_r6", "doc_r7", "doc_r8", "doc_r9", "doc_r10" and "doc_r11" stay filed: the
         # write-ups have changed since)
-        "doc_r11": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md",
+        "doc_r12": view("doc", ["docs/Base_v2.md", "docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md",
                                "docs/AFE_v2_Controller.md"],
                        "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, "
                        "and its board as laid out and routed (section 13); the holder's diagonal clamps chosen and its "
-                       "assembly jig drafted, with a handling warning; the power LEDs, thermal reliefs and transformer pads", filed=FILED_R12),
+                       "assembly jig drafted, with a handling warning; the power LEDs, thermal reliefs and transformer pads; the base", filed=FILED_R13),
     }, bom=[f"{L}/{c}" for c in ("halbach_magnet", "magnet_holder", "thermostat", "gradient_stack", "probe_main",
-                                  "probe_aux", "grad_x", "grad_y", "afe", "firmware")],
+                                  "probe_aux", "grad_x", "grad_y", "afe", "system_base", "firmware")],
         pending=[
             {"what": "the probe boards' fabrication and assembly packages",
              "why": "laid out and checked (nmr_v2/probe_main, probe_aux, grad_x, grad_y); no Gerbers, BOM or CPL yet"},
@@ -449,9 +463,9 @@ def nmr_v2() -> None:
                     "parity 0); no Gerbers, BOM or CPL yet.  Open: the CONFIRM values (docs/AFE_v2_Controller.md "
                     "section 11), the six-layer cost, the Micro-Fit's rating against Gz's 3.1 A with 0.6 mm "
                     "necks into its GX and GY pins, and DRC's six warnings (section 13)"},
-            {"what": "the base plate for v2: the holder's feet, the probe board's five slots, the AFE v2",
-             "why": "nmr_v1/system_base has rev 3's; v2's feet are at x = +-25.98, z = +-24.5 mm, and the probe "
-                    "stands on 18 mm standoffs"},
+            {"what": "the base's print, and its fan",
+             "why": "nmr_v2/system_base is designed and fit-checked, not printed; the fan's dimensions are the usual "
+                    "60 mm ones, not measured, and tools/wall_check.py has not been run on it (docs/Base_v2.md)"},
             {"what": "the thermostat's hardware and its loop in the host software",
              "why": "modelled only (nmr_v2/thermostat); the probe carries its pass-throughs"},
             {"what": "the firmware's three gradient channels and its pre-emphasis, and W2 as the drivers' carrier",
