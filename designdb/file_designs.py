@@ -447,9 +447,9 @@ def nmr_v2() -> None:
                        "the base's 367 fit checks and its engraving's", generated_dir="check_fit", filed=FILED_R13),
     }, note="Carries the AD3, the AFE v2, the probe, the rev-4 magnet and the thermostat's fan.")
     file_cell(L, "nmr_system", {
-        # (the 2026-11-01 "doc", "doc_r2", "doc_r3", "doc_r4", "doc_r5", "doc_r6", "doc_r7", "doc_r8", "doc_r9", "doc_r10" and "doc_r11" stay filed: the
+        # (the 2026-11-01 "doc", "doc_r2", "doc_r3", "doc_r4", "doc_r5", "doc_r6", "doc_r7", "doc_r8", "doc_r9", "doc_r10", "doc_r11" and "doc_r12" stay filed: the
         # write-ups have changed since)
-        "doc_r12": view("doc", ["docs/Base_v2.md", "docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md",
+        "doc_r13": view("doc", ["docs/Base_v2.md", "docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md",
                                "docs/AFE_v2_Controller.md"],
                        "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, "
                        "and its board as laid out and routed (section 13); the holder's diagonal clamps chosen and its "
@@ -466,7 +466,7 @@ def nmr_v2() -> None:
                     "necks into its GX and GY pins, and DRC's six warnings (section 13)"},
             {"what": "the base's print, and its fan",
              "why": "nmr_v2/system_base is designed and fit-checked, not printed; the fan's dimensions are the usual "
-                    "60 mm ones, not measured, and tools/wall_check.py has not been run on it (docs/Base_v2.md)"},
+                    "60 mm ones, not measured (docs/Base_v2.md)"},
             {"what": "the thermostat's hardware and its loop in the host software",
              "why": "modelled only (nmr_v2/thermostat); the probe carries its pass-throughs"},
             {"what": "the firmware's three gradient channels and its pre-emphasis, and W2 as the drivers' carrier",

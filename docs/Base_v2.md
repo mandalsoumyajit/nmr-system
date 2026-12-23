@@ -70,14 +70,14 @@ the magnet stands.
 
 `base_v2/check_fit.py` tests the built parts against everything that stands on them: 367 of 367 pass
 (`results/base_v2_fit.json`).  Some must fail, and do: the holder 0.05 mm low, a nut turned 20 degrees.  Sections at six
-heights show no wall under 0.8 mm.
+heights show no wall under 0.8 mm.  `tools/wall_check.py`, which scans each STL from 400,000 points as JLC3DP's review
+does, finds none in the four tiles or the fan's stand either (2026-12-23).
 
 Two faults it caught in the first version are fixed: a fan insert blocked the hex key for one of tile D's screws, and
 an engraved line ran 0.5 mm from tile A's edge.
 
 Not checked:
 
-* JLC3DP's own kind of wall scan (`tools/wall_check.py`), which needs the `trimesh` package.  Run it before ordering.
 * The holder's heat loss into the plate, which the thermostat's model leaves out.
 * What section 13.4 of v1's write-up assumes about the AD3 and the adapter.  v1's build shows whether they hold.
 
@@ -86,6 +86,7 @@ Not checked:
 ```
 python base_v2\build_base.py             # CAD Python (build123d): base_v2/out/
 python base_v2\check_fit.py
+python tools\wall_check.py base_v2\out\base_tile_v2_A.stl    # and the other four; needs trimesh and rtree
 python base_v2\render_base.py section
 python base_v2\render_base.py            # matplotlib: the picture, and each tile's insert drawing for the order
 ```
