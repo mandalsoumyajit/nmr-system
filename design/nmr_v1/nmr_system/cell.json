@@ -9,7 +9,7 @@
   "nmr_v1/firmware"
  ],
  "bound": {
-  "doc": "doc_r5",
+  "doc": "doc_r6",
   "procurement": "procurement_r3"
  },
  "cell": "nmr_system",
@@ -129,6 +129,36 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-12-23, longer transformer pads and the base's drop-in joint",
     "note": "why the system is built this way; the AFE's rev 4 in section 12.8, the thermal reliefs in 12.9, the power LEDs in 12.10, the transformer pads in 12.11, the base's drop-in joint in 13"
+   },
+   "type": "doc"
+  },
+  "doc_r6": {
+   "files": [
+    {
+     "bytes": 21656,
+     "commit": "a688e14 2026-12-23",
+     "md5": "8f6eec989c3095cb1da948d47e6ab9b9",
+     "origin": "docs/Build_v1.md",
+     "path": "nmr_v1/nmr_system/doc_r6/docs/Build_v1.md"
+    },
+    {
+     "bytes": 11803,
+     "commit": "41f68f4 2026-10-19",
+     "md5": "e30f16697e3c1b1edd2d04c3b5f0b265",
+     "origin": "docs/AD3_NMR_Feasibility_Analysis.md",
+     "path": "nmr_v1/nmr_system/doc_r6/docs/AD3_NMR_Feasibility_Analysis.md"
+    },
+    {
+     "bytes": 246259,
+     "commit": "a688e14 2026-12-23",
+     "md5": "fec4583193291d8a204803539b68841a",
+     "origin": "docs/Minimal_RF_Frontend_Analysis.md",
+     "path": "nmr_v1/nmr_system/doc_r6/docs/Minimal_RF_Frontend_Analysis.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v1 build guide",
+    "note": "how to build it, and why the system is built this way; the AFE's rev 4 in section 12.8, the thermal reliefs in 12.9, the power LEDs in 12.10, the transformer pads in 12.11, the base's drop-in joint in 13"
    },
    "type": "doc"
   },

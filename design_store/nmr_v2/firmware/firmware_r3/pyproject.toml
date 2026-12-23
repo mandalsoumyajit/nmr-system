@@ -1,0 +1,20 @@
+[project]
+name = "nmr_ad3"
+version = "0.1.0"
+description = "Python interface to the rev-3 educational NMR system on a Digilent Analog Discovery 3"
+requires-python = ">=3.10"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["nmr_ad3"]
+
+[tool.pytest.ini_options]
+# only tests/: the test_*.py scripts at the top level drive real hardware
+testpaths = ["tests"]
