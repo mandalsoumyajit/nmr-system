@@ -634,7 +634,8 @@ Joined solidly, because they are reflowed and carry pulse current or heat: the s
 LT3042, the L78M05 and every IC's exposed pad.  DRC asks for two spokes per pour, but for a few parts one
 is enough: J_PROBE_CTRL, as on v1, and the ground pads of J_SWD and the current monitors U_MONX, Y
 and Z, which also reach the In1 plane, and of R_HGP, the heater gate's 100 k pull-down (0.1 mA).  The two parts of the -12 V LED moved in the same rebuild, because their neighbours'
-printed names stood beside them.
+printed names stood beside them.  The probe's main board has the same reliefs, all but its switch U1
+joined solidly; no part of it moved, and it checks 0 errors / 0 warnings, 0 unconnected, parity 0.
 
 **Longer transformer pads (2026-12-23).**  T_TX_ISO, T_RX_ISO and the probe board's T_RX take v1's lengthened
 pads (docs/Minimal_RF_Frontend_Analysis.md section 12.11).  Nine small parts beside

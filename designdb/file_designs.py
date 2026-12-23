@@ -46,6 +46,7 @@ FILED_R7 = "designdb/file_designs.py, 2026-11-07, the v1 AFE re-spun as rev 4"
 FILED_R8 = "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v1 AFE and probe main board"
 FILED_R10 = "designdb/file_designs.py, 2026-12-23, power LEDs on both AFE boards"
 FILED_R11 = "designdb/file_designs.py, 2026-12-23, longer transformer pads and the base's drop-in joint"
+FILED_R12 = "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v2 probe's main board"
 FILED_R9 = "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide"
 
 
@@ -360,19 +361,19 @@ def nmr_v2() -> None:
     }, note="Board 1 (4 layers, with the RF coil) carries Gz; boards 2x and 2y (2 layers each) Gx and Gy.  Laid out as "
             "nmr_v2/probe_main, probe_aux, grad_x and grad_y: with every lead and link each gradient is within 5 %.")
     file_cell(L, "board_generator", {
-        # (the first "source" and "source_r2" to "source_r7" stay filed, unbound: afe_v2_layout.py
+        # (the first "source" and "source_r2" to "source_r8" stay filed, unbound: afe_v2_layout.py
         # has since laid out the AFE v2, on a pcbgen that takes six layers; and v1's AFE rev 4 (2026-11-07)
         # and its and the probe's thermal reliefs (2026-12-23) changed pcbgen; the AFE v2 was
         # rebuilt with its power LEDs, thermal reliefs and longer transformer pads on 2026-12-23, and the probe's
-        # main board with the pads; v2's other boards were not)
-        "source_r8": view("source", ["generate_kicad_v2.py", "probe_v2_boards.py", "probe_v2_interface_sketch.py",
+        # main board with the reliefs and the pads; v2's other boards were not)
+        "source_r9": view("source", ["generate_kicad_v2.py", "probe_v2_boards.py", "probe_v2_interface_sketch.py",
                                      "afe_v2_schematic.py", "afe_v2_layout.py", *tracked("pcbgen")],
                           "the four v2 boards' schematics (generate_kicad_v2.py) and layouts (probe_v2_boards.py); the "
                           "probe-AFE interface sketch; the AFE v2's schematic (afe_v2_schematic.py) and its placement "
                           "and routing on six layers (afe_v2_layout.py); and pcbgen as it now is, with the layer "
                           "count, search windows and a via's landing check that the AFE v2 needed, and v1's AFE "
                           "rev 4 (pcbgen/afe_board.py, AFE_REV in pcbgen/project.py; nmr_v1/board_generator "
-                          "source_r2) thermal reliefs (its source_r3) power LEDs (its source_r4) and longer transformer pads (its source_r5)", filed=FILED_R11),
+                          "source_r2) thermal reliefs (its source_r3) power LEDs (its source_r4) and longer transformer pads (its source_r5)", filed=FILED_R12),
     }, bom=["nmr_v1/board_generator", f"{L}/gradient_stack"],
         note="Run with KiCad's Python: generate_kicad_v2.py [main aux gx gy afe] [--afe-pcb].  The windings' "
              "footprints come from results/gradient_copper.json (nmr_v2/gradient_stack); generate_kicad_projects.py "
@@ -392,8 +393,9 @@ def nmr_v2() -> None:
              "ADGS5412 duplexer, balun and clamp, the bottom Gz winding, three gradient channels' RF chokes, the "
              "thermostat's pass-throughs; the AFE interface in one window on the rear edge (RX, TX+, TX- SMAs, the "
              "control IDC, J_GRAD: Micro-Fit 2x5, pins k and k+5 a pair: Gz, Gx, Gy, heater, NTC).  The balun's "
-             "pads were lengthened for hand soldering on 2026-12-23; the first views stay filed, unbound.",
-             extra_drawings=["results/probe_v2_interface.png"], filed=FILED_R11, r="_r2")
+             "pads were lengthened, and every pad but the switch's given thermal reliefs, for hand soldering on "
+             "2026-12-23; the first views and _r2 (without the reliefs) stay filed, unbound.",
+             extra_drawings=["results/probe_v2_interface.png"], filed=FILED_R12, r="_r3")
     v2_board(L, "probe_aux", "NMR_v2_Probe_Aux", "Board 1 above the coil, mounted turned over: the top Gz winding, "
              "the three stacking headers, the pins to the Gx and Gy boards above.")
     v2_board(L, "grad_x", "NMR_v2_Grad_X", "Board 2x (2 layers, 0.2 mm): the Gx winding and its two pins; one design "
@@ -430,13 +432,13 @@ def nmr_v2() -> None:
                 "because v2's W2 is the gradient drivers' PWM carrier (docs/AFE_v2_Controller.md section 9).",
              r="_r2", filed=FILED_R2, extra_tests=("prep_v2",))
     file_cell(L, "nmr_system", {
-        # (the 2026-11-01 "doc", "doc_r2", "doc_r3", "doc_r4", "doc_r5", "doc_r6", "doc_r7", "doc_r8" and "doc_r9" stay filed: the
+        # (the 2026-11-01 "doc", "doc_r2", "doc_r3", "doc_r4", "doc_r5", "doc_r6", "doc_r7", "doc_r8", "doc_r9" and "doc_r10" stay filed: the
         # write-ups have changed since)
-        "doc_r10": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md",
+        "doc_r11": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md", "docs/Gradient_Set_3D.md",
                                "docs/AFE_v2_Controller.md"],
                        "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, "
                        "and its board as laid out and routed (section 13); the holder's diagonal clamps chosen and its "
-                       "assembly jig drafted, with a handling warning; the AFE v2's power LEDs, thermal reliefs and transformer pads", filed=FILED_R11),
+                       "assembly jig drafted, with a handling warning; the power LEDs, thermal reliefs and transformer pads", filed=FILED_R12),
     }, bom=[f"{L}/{c}" for c in ("halbach_magnet", "magnet_holder", "thermostat", "gradient_stack", "probe_main",
                                   "probe_aux", "grad_x", "grad_y", "afe", "firmware")],
         pending=[
@@ -446,7 +448,7 @@ def nmr_v2() -> None:
              "why": "the board is laid out and routed on six layers (nmr_v2/afe: DRC 0 errors, 0 unconnected, "
                     "parity 0); no Gerbers, BOM or CPL yet.  Open: the CONFIRM values (docs/AFE_v2_Controller.md "
                     "section 11), the six-layer cost, the Micro-Fit's rating against Gz's 3.1 A with 0.6 mm "
-                    "necks into its GX and GY pins, and DRC's nine warnings (section 13)"},
+                    "necks into its GX and GY pins, and DRC's six warnings (section 13)"},
             {"what": "the base plate for v2: the holder's feet, the probe board's five slots, the AFE v2",
              "why": "nmr_v1/system_base has rev 3's; v2's feet are at x = +-25.98, z = +-24.5 mm, and the probe "
                     "stands on 18 mm standoffs"},

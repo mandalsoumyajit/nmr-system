@@ -401,10 +401,14 @@ def finish_main(L: Layout, pcb_path: pathlib.Path) -> pathlib.Path:
     # (and 1 mm past the rear strip's two inner sides, under its fence)
     L.zone("In1.Cu", "GND_AFE", [(x0, -3.6), (X_RS - 1.0, -3.6), (X_RS - 1.0, Y_SPLIT - 1.0), (xe, Y_SPLIT - 1.0), (xe, 17.4),
                                  (x0 - 3.2, 17.4), (x0 - 3.2, 11.0), (x0, 11.0)], priority=1)
-    L.zone("F.Cu", "GND_AFE", base, priority=1, thermal=False)
-    L.zone("B.Cu", "+5V_AFE", rf, priority=1, thermal=False)
-    L.zone("In2.Cu", "+12V_AFE", p12, priority=2, clearance=0.4, min_width=0.3, thermal=False)
-    L.zone("In2.Cu", "-12V_AFE", pm12, priority=3, clearance=0.4, min_width=0.3, thermal=False)
+    L.zone("F.Cu", "GND_AFE", base, priority=1)
+    L.zone("B.Cu", "+5V_AFE", rf, priority=1)
+    L.zone("In2.Cu", "+12V_AFE", p12, priority=2, clearance=0.4, min_width=0.3)
+    L.zone("In2.Cu", "-12V_AFE", pm12, priority=3, clearance=0.4, min_width=0.3)
+    # every pad joins its pours through thermal spokes, so the board can be soldered by hand (as v1's rev 3.1),
+    # but the switch: a reflowed LFCSP that sheds its heat through its pads
+    L.solid_pads({"U1"})
+    L.straight_spokes("J_AFE_CTRL")
     L.fanout("GND_AFE", only={"T_RX"})
     L.fanout("+5V_AFE", only={"R_SDO"}, region=rf)
 
