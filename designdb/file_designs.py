@@ -294,10 +294,11 @@ def nmr_v2() -> None:
                                                               "magnet_long_rods_maps.png")],
                         "the recommended ring is magnet_octet_axial.json by_f0['16.5']"),
         # (the 2026-11-01 "doc", "doc_r2", "doc_r3" and "doc_r4" stay filed, unbound: the write-up has changed since)
-        "doc_r5": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md"],
+        # ("doc_r5", filed before v2 had its own base, stays filed, unbound)
+        "doc_r6": view("doc", ["docs/Magnet_Rev4_Eight_Bar_Halbach.md"],
                        "the design write-up, with the thermostat's hardware as adopted for the AFE v2, the "
                        "diagonal clamps chosen (brass set screws on polyurethane pads), the assembly jig "
-                       "drafted, and a handling warning", filed=FILED_R9),
+                       "drafted, and a handling warning", filed=FILED_R13),
     }, note="r_ax 13.099 mm, r_dg 13.408 mm: B0 387.5 mT, f0 16.501 MHz, 1,657 ppm over the water.")
     file_cell(L, "magnet_holder", {
         # (the 2026-11-01 "source" stays filed, unbound: its comments named spring plungers for the clamps;
