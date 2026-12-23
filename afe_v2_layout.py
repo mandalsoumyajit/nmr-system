@@ -181,6 +181,12 @@ def anchors(pi: dict[str, tuple[float, float]]) -> dict[str, tuple]:
         "U_ORT": (88.0, 76.0, 0, True), "U_AND3": (102.0, 76.0, 90, True),
         # --- gradient supply on the bottom edge
         "J_GRAD_PWR": (118.0, H - 4.72 - 0.8, 0, False), "C_GBULK": (104.0, 179.5, 0, True),
+        # --- the supply LEDs, each with its resistor, beside its terminal, in room the placement left free:
+        # +12V_AFE and -12V_AFE in one column right of the RF battery, +12V_GRAD, +12V_CTL
+        "D_LED_P": (77.0, 2.8, 0, True), "R_LED_P": (77.0, 5.2, 0, True),
+        "R_LED_N": (77.0, 7.6, 0, True), "D_LED_N": (77.0, 10.0, 180, True),
+        "R_LED_G": (112.8, 179.5, 0, True), "D_LED_G": (112.8, 184.2, 0, True),
+        "R_LED_C": (25.4, 180.6, 0, True), "D_LED_C": (25.4, 183.2, 0, True),
         # --- mounting holes, as v1's corners
         "H1": (4.0, 4.0, 0, False), "H2": (W - 4.0, 4.0, 0, False), "H3": (4.0, H - 4.0, 0, False),
         "H4": (W - 4.0, H - 4.0, 0, False),
@@ -1133,6 +1139,8 @@ def build(pcb_path: pathlib.Path, proj: str, insts: list[dict], short_map: dict[
     if do_route:
         stats = route_board(L)
         L.prune_dangling()
+    for ref, t in (("D_LED_P", "+12V ON"), ("D_LED_N", "-12V ON"), ("D_LED_G", "GRAD"), ("D_LED_C", "CTL ON")):
+        L.label_part(ref, t)
     L.tidy_silk()
     L.fill_and_save(pcb_path)
     for line in L.report:

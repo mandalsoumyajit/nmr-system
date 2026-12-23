@@ -297,6 +297,8 @@ def power_sheet(P, root, sheet):
     s.place("NMR:R_V", "R_V12A", "100k", G(96), G(40), {"1": "+12V_CTL", "2": "V12_MON"})
     s.place("NMR:R_V", "R_V12B", "22k", G(96), G(60), {"1": "V12_MON", "2": GND})
     s.place("NMR:C_V", "C_V12", "100nF", G(84), G(60), {"1": "V12_MON", "2": GND})
+    s.place("NMR:R_V", "R_LED_C", "10k", G(105), G(40), {"1": "+12V_CTL", "2": "LED_C_A"})    # supply LED, as v1's
+    s.place("NMR:LED_V", "D_LED_C", "LED_Green_0805", G(105), G(45), {"2": "LED_C_A", "1": GND})
     s.labels("V12_RAW", "V12_MON", "DAC5_ADJ")  # (V12_FUSED and QREV_G are short wires)
     return s
 
@@ -473,6 +475,8 @@ def grad_supply_sheet(P, root, sheet):
     for k in range(2):
         s.place("NMR:C_V", f"C_GIN{k + 1}", "22uF_25V", G(96 + 8 * k), G(26), {"1": "+12V_GRAD", "2": GND},
                 fp_override="Capacitor_SMD:C_1210_3225Metric")
+    s.place("NMR:R_V", "R_LED_G", "10k", G(84), G(44), {"1": "+12V_GRAD", "2": "LED_G_A"})      # supply LED, as v1's
+    s.place("NMR:LED_V", "D_LED_G", "LED_Green_0805", G(84), G(49), {"2": "LED_G_A", "1": GND})
     s.labels("V12G_RAW")
     return s
 
@@ -738,6 +742,11 @@ def afe_power_sheet(P, root, sheet):
     s.place("NMR:AO3400A", "Q_REV_N", "AO3400A_RevPol", G(32), G(48), {"3": "BAT_N12_F", "2": "-12V_AFE", "1": "QN_GATE"})
     s.place("NMR:R", "R_QN1", "470k", G(39), G(52), {"1": "QN_GATE", "2": "-12V_AFE"})
     s.place("NMR:R_V", "R_QN2", "470k", G(35), G(55), {"1": "QN_GATE", "2": "GND_AFE"})
+    # v1's supply LEDs (its rev 4.2): one on each rail, after the fuse and the MOSFET
+    s.place("NMR:R_V", "R_LED_P", "10k", G(16), G(56), {"1": "+12V_AFE", "2": "LED_P_A"})
+    s.place("NMR:LED_V", "D_LED_P", "LED_Green_0805", G(16), G(61), {"2": "LED_P_A", "1": "GND_AFE"})
+    s.place("NMR:R_V", "R_LED_N", "10k", G(25), G(56), {"1": "-12V_AFE", "2": "LED_N_K"})
+    s.place("NMR:LED_V_KT", "D_LED_N", "LED_Green_0805", G(25), G(61), {"1": "LED_N_K", "2": "GND_AFE"})
     s.place("NMR:C_V", "C_LDO_IN", "4.7uF_25V_LDO_In", G(28), G(16), {"1": "+12V_AFE", "2": "GND_AFE"})
     s.place("NMR:LT3042", "U_LDO", "LT3042EDD_+10V_RX", G(52), G(16),
             {"1": "+12V_AFE", "2": "+12V_AFE", "3": "+12V_AFE", "4": "NC_LDO_PG", "5": "GND_AFE",

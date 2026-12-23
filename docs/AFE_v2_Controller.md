@@ -338,6 +338,10 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
   reverse-polarity P-FET, which conducts both ways once on.  It must stay within 11-13 V: the
   EPC2152's VDD (14 V absolute maximum) is tied to +12V_GRAD, as on v1.  VIN alone could take 60 V,
   so a later revision could give VDD its own regulator.
+* **Power LEDs (2026-12-23).**  A green LED through 10 k (about 0.9 mA) on each supply that comes in:
+  +12V_AFE and -12V_AFE beside the RF battery, +12V_GRAD and +12V_CTL beside their terminals.  Each is
+  fed after its fuse and reverse-polarity FET, so a blown fuse or a reversed supply leaves it dark.  The
+  part and its polarity are v1's (docs/Minimal_RF_Frontend_Analysis.md section 12.10).
 
 ## 9. What changes in the software
 
@@ -387,7 +391,7 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
 
 ## 11. The schematic so far (`kicad/NMR_v2_AFE`)
 
-`afe_v2_schematic.py`, built by `generate_kicad_v2.py afe`: 453 symbols on 18 sheets, ERC 0 errors
+`afe_v2_schematic.py`, built by `generate_kicad_v2.py afe`: 461 symbols on 18 sheets, ERC 0 errors
 0 warnings, the netlist as placed, and no sheet-layout findings.  Every pin number is read from
 KiCad's own library symbol for the part (`KI_SYM`), not typed in, except the LT1715's: KiCad has no
 LT1715, so its ten pins are typed from ADI's 1715fa.
@@ -395,19 +399,19 @@ LT1715, so its ten pins are typed from ADI's 1715fa.
 | Sheet | Contents |
 |---|---|
 | 2 RP2354A | supplies with decoupling; core regulator (L_CORE); 12 MHz crystal; USB-C device (27 R, 5.1 k CC, VBUS sensed); BOOTSEL; SWD |
-| 3 Supplies | 12 V in, fuse, reverse P-FET, +12V_CTL; L78M05, AP2112K, MCP1700; MIC5205 at 5.29 V for the DAC alone (+5V3_DAC); the 12 V monitor |
+| 3 Supplies | 12 V in, fuse, reverse P-FET, +12V_CTL; L78M05, AP2112K, MCP1700; MIC5205 at 5.29 V for the DAC alone (+5V3_DAC); the 12 V monitor; power LED |
 | 4 Set-points and gates | DAC80504 (OUT0-2 the commands, OUT3 GRAD_ZERO_DAC); the 74LVC08 gating (SAFE_SW = SCAN_ACTIVE and WDOG_OK; each EN and CLAMP AND GRAD_SAFE; HTR_GATE = HTR_PWM and HTR_OK); 74LVC1G123 watchdog; current-monitor dividers to the ADC |
 | 5 Thermostat | ADS1220; holder and room NTC dividers; LM393 window; heater FET; 4-wire fan; J_GRAD_OUT (the probe's J_GRAD, straight through: 1/6 Gz, 2/7 Gx, 3/8 Gy, 4/9 heater, 5/10 NTC) |
 | 6 AD3 header | DIO8 to GRAD_TRIG, DIO9 to SCAN_ACTIVE (100 R, 10 k pull-downs); FAULT to DIO11 through a 74LVC1G125 on the AD3's 3.3 V; DIO0-2 and DIO10 (header 15, 13, 11, 12) to the ISO7740, V- (24) to sheet 19, as v1; v1's four M3 standoffs |
 | 7 Test points | per channel SET, EN, CLAMP, IMON, VS, U; GRAD_ZERO, TRI, CARRIER_OK, GRAD_TRIP_OK, GRAD_SAFE |
-| 8 Gradient supply | J_GRAD_PWR; 10 A slow-blow fuse; AO4407A reverse protection (v1's, 470 k / 470 k gate); 470 uF bulk and 2 x 22 uF |
+| 8 Gradient supply | J_GRAD_PWR; 10 A slow-blow fuse; AO4407A reverse protection (v1's, 470 k / 470 k gate); 470 uF bulk and 2 x 22 uF; power LED |
 | 9 Carrier and safety | W2 on SMA, 49.9 R, 1 uF onto GRAD_ZERO through 10 k; ADA4807-4: TRI's buffer (24.9 R out) and GRAD_ZERO's (10 R into 10 uF); the carrier guard (LT1715 at 3.0 V, 74LVC1G123); the trip thresholds; the trip latch and GRAD_SAFE (74LVC2G04, 74LVC1G32, 74LVC08) |
 | 10, 12, 14 G{z,x,y} power stage | two EPC2152 (4.7 uF bootstrap, 1 uF VDD, 100 nF + 2 x 22 uF VIN each); per leg XAL6060-472ME, 100 nF C0G 1206, 6.8 R + 470 nF; 25 mOhm 2512 shunt after leg A's filter; AD8410A (REF1, REF2 on GRAD_ZERO); LM393 trip window on IMON / 2 |
 | 11, 13, 15 G{z,x,y} loop and gates | ADA4807-4: difference amplifier (44.2 k / 10 k 0.1 %, 4.7 pF), differential integrator (5.49 k, 1 nF C0G each side), u-inverter (10 k / 10 k); two TS5A3166 resetting both integrator capacitors while EN is low; LT1715 (U and 2 GRAD_ZERO - U against TRI); 74LVC08, 74LVC2G04 x 2, 74LVC1G32 (the gate network); fourth amplifier a follower at ground |
 
 | 16 RF transmitter | v1's sheet 2: PWB2010-1L, THS3092 BTL at 8.50 per side, 4.99 R, crossed BAS16J, SMAs to the probe |
 | 17 RF receiver | v1's sheet 3, retuned to 16.50 MHz (section 12): GALI-74+, the A2 LC band-pass (1515SQ-47N, 1.8 nF / 220 pF / 1.5 nF), two AD8045 MFB stages (36 pF), PWB1040L, 402 R |
-| 18 AFE battery and isolator | v1's sheet 4: +-12 V battery, fuses, reverse FETs; LT3042 +10 V and +5V_AFE; ISO7740; J_PROBE_CTRL (the v2 probe's J_AFE_CTRL, the same eight pins) |
+| 18 AFE battery and isolator | v1's sheet 4: +-12 V battery, fuses, reverse FETs, a power LED on each rail; LT3042 +10 V and +5V_AFE; ISO7740; J_PROBE_CTRL (the v2 probe's J_AFE_CTRL, the same eight pins) |
 | 19 AD3 analog interface | v1's sheet 7: W1 terminated into a THS3092 x2.5 on the AD3's +-5 V; the CH1 line driver (AD8045, 49.9 R back-termination) |
 
 The test points stay for bring-up.
@@ -539,7 +543,7 @@ assumption until the ring's own tolerance is modelled.
 
 ## 13. The layout (`afe_v2_layout.py`)
 
-`generate_kicad_v2.py afe --afe-pcb` places all 453 parts on `kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_pcb`
+`generate_kicad_v2.py afe --afe-pcb` places all 461 parts on `kicad/NMR_v2_AFE/NMR_v2_AFE.kicad_pcb`
 and routes them: every net routed, DRC 0 errors with every check on, 0 unconnected, schematic parity
 0.  A build takes about 13 minutes.
 

@@ -33,7 +33,7 @@
   "J_GRAD_OUT": 180.0
  },
  "violations": {
-  "clearance": 378,
+  "clearance": 382,
   "track_not_centered_on_via": 7,
   "lib_footprint_mismatch": 2
  },

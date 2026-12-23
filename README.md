@@ -85,8 +85,12 @@ reach 46 N.  It needs its own [assembly jig](docs/Magnet_Rev4_Eight_Bar_Halbach.
 * **Our boards were hard to hand-solder; the files here are fixed, but not yet built.**  On the boards
   we built (AFE rev 4.0 or earlier, probe main rev 3), the ground and supply pads join the copper planes
   directly, so the planes carry the heat away and they need a powerful iron.  The files here (AFE rev
-  4.1, probe main rev 3.1) add thermal reliefs to the hand-soldered pads and leave the circuit as it
-  was.  They pass every design check, but nobody has made these revisions yet.
+  4.2, probe main rev 3.1) add thermal reliefs to the hand-soldered pads.  They pass every design check,
+  but nobody has made these revisions yet.
+* **Our AFE does not show whether it is powered; the files here add lights.**  AFE rev 4.2 has a green LED
+  for each battery supply: +12 V and -12 V on the isolated RF side, and +12 V for the gradient driver.
+  They sit after the fuses and the reverse-battery protection, so a dark LED also means a blown fuse or
+  a battery connected backwards.  v2's AFE has the same three, and a fourth for its controller.
 * **The magnet insertion guide is new and untested.**  It has been designed and checked in CAD only.  The
   holder file here has two added ears and two screw holes for it, which our own printed holder lacks.
 * **The two base tiles are awkward to bolt together.**  Their four M3 screws and nuts are reached from
