@@ -87,6 +87,19 @@ A dedicated board with its own ADC and memory would remove these limits, at the 
 and its firmware.  The measurements behind this are in
 [docs/Software_Interface_Scope.md](docs/Software_Interface_Scope.md).
 
+### Digilent's own material
+
+* Analog Discovery 3: [overview](https://digilent.com/reference/test-and-measurement/analog-discovery-3/start),
+  [reference manual](https://digilent.com/reference/test-and-measurement/analog-discovery-3/reference-manual) and
+  [specifications](https://digilent.com/reference/test-and-measurement/analog-discovery-3/specifications)
+* BNC adapter: [overview](https://digilent.com/reference/test-and-measurement/bnc-adapter-board/start) and
+  [reference manual](https://digilent.com/reference/test-and-measurement/bnc-adapter-board/reference-manual)
+* [WaveForms](https://digilent.com/reference/software/waveforms/waveforms-3/start), the free application whose installer
+  includes the SDK, and the [SDK reference manual](https://digilent.com/reference/software/waveforms/waveforms-sdk/reference-manual)
+* SDK examples on GitHub: [Python](https://github.com/Digilent/WaveForms-SDK-Getting-Started-PY) and
+  [C++](https://github.com/Digilent/WaveForms-SDK-Getting-Started-Cpp), from
+  [Digilent's repositories](https://github.com/Digilent)
+
 ## Software
 
 `nmr_ad3/` is the Python package that runs the AD3.  It needs Python 3.10 or later and Digilent's
