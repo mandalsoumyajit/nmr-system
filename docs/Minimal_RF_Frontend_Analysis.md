@@ -1141,6 +1141,23 @@ The build also picked up a newer KiCad library: `U1`'s pin-1 mark is now printed
 
 Neither revision has been fabricated: the boards measured in `measurements/v1_bringup` have solid pads.
 
+### 12.10 AFE rev 4.2, 2026-12-23: a power LED on each battery rail
+
+The AFE had nothing to show which of its two supply domains was powered.  Rev 4.2 adds three green 0805 LEDs, each through 10 kΩ beside its own battery terminal; nothing else in the circuit or the placement changes, though the router redrew the board round them.
+
+| LED | Rail | Domain | Silkscreen |
+| :--- | :--- | :--- | :--- |
+| `D_LED_P` | +12V_AFE | isolated RF (`GND_AFE`) | +12V ON |
+| `D_LED_N` | -12V_AFE | isolated RF (`GND_AFE`) | -12V ON |
+| `D_LED_G` | +12V_GRAD | gradient driver (`GND_AD3`) | GRAD ON |
+
+1. **One per rail, not one per domain.**  The RF side runs on two batteries, and either can be flat, missing or fused on its own.
+2. **Each is fed after its fuse and reverse-polarity MOSFET**, so it shows the rail the circuit runs on: a blown fuse or a reversed battery leaves it dark.
+3. **About 0.9 mA each** ((12 V − 2.8 V) / 10 kΩ), 11 mW per rail.  The LED is lit but not a gauge: a partly flat battery still lights it.
+4. **The LED is Hubei KENTO's KT-0805G** (LCSC C2297, JLCPCB basic library; 30 mA and 5 V reverse at most).  Its drawing numbers the anode 1 and the cathode 2, the reverse of KiCad's footprint, whose pad 1 is the cathode; the green corner mark is the cathode.  Check its polarity in the assembler's preview.
+
+The AFE now places 134 SMD parts, 128 on top.  Checks: ERC 0/0, DRC 0 errors / 0 warnings, 0 unconnected, parity 0, schematic layout 0.  Not fabricated.
+
 ---
 
 ## 13. System Base (`base/`): One Printed Plate for the AD3, the AFE, the Probe and the Magnet

@@ -1,16 +1,16 @@
 {
  "board": "NMR_AFE_Transceiver_Gradient",
- "board_sha256": "9f7ccd3141e99ccc93ea7e39d2d071c635153bfd76d391c73bd683b8ad4d42d2",
+ "board_sha256": "2fe236931be2490e68bf198813aebd14f2c96a77b6ce0f8179ebd0718c29b950",
  "vendor": "JLCPCB",
  "smt_sides": "Both",
  "counts": {
-  "smt_top": 122,
+  "smt_top": 128,
   "smt_bottom": 6,
-  "smt_total": 128,
-  "bom_groups": 53,
+  "smt_total": 134,
+  "bom_groups": 54,
   "hand_solder": 13,
   "not_listed": 4,
-  "catalog_parts": 59
+  "catalog_parts": 60
  },
  "headers": {
   "BOM": [
@@ -32,8 +32,8 @@
    "bom": "NMR_AFE_Transceiver_Gradient_BOM-JLCPCB-top.csv",
    "cpl": "NMR_AFE_Transceiver_Gradient_CPL-JLCPCB-top.csv",
    "zip": "NMR_AFE_Transceiver_Gradient_JLCPCB_Assembly-top.zip",
-   "bom_rows": 53,
-   "parts": 122,
+   "bom_rows": 54,
+   "parts": 128,
    "without_lcsc": [
     "L_BIAS",
     "T_TX_ISO"
@@ -51,8 +51,8 @@
    "bom": "NMR_AFE_Transceiver_Gradient_BOM-JLCPCB-both.csv",
    "cpl": "NMR_AFE_Transceiver_Gradient_CPL-JLCPCB-both.csv",
    "zip": "NMR_AFE_Transceiver_Gradient_JLCPCB_Assembly-both.zip",
-   "bom_rows": 53,
-   "parts": 128,
+   "bom_rows": 54,
+   "parts": 134,
    "without_lcsc": [
     "L_BIAS",
     "T_TX_ISO"
@@ -73,7 +73,7 @@
  "rotation": "KiCad's position-file rotation normalised to [0, 360); no vendor-library offsets applied.",
  "native_cross_check": {
   "native": true,
-  "compared": 128,
+  "compared": 134,
   "max_position_error_mm": 0.0
  },
  "build_checks": {
@@ -181,7 +181,7 @@
    "assumed": "1% where not stated"
   },
   {
-   "refs": "R_CHD_B,R_CHD_V1,R_CHD_V2,R_PD_CLAMP,R_PD_GEN,R_VREF1,R_VREF2",
+   "refs": "R_CHD_B,R_CHD_V1,R_CHD_V2,R_LED_G,R_LED_N,R_LED_P,R_PD_CLAMP,R_PD_GEN,R_VREF1,R_VREF2",
    "comment": "10kΩ 1% 0805",
    "assumed": "1%"
   },
@@ -224,6 +224,10 @@
   {
    "refs": "C_GDEC1,C_GDEC2,C_LDO5_IN,C_LDO_IN,C_LDO_OUT,C_TX_BN,C_TX_BP",
    "note": "C_GDEC1/C_GDEC2 are valued 10uF_25V_X7R_1210 but placed on 0805 footprints; 10 uF 25 V X7R in 0805 is scarce and derates heavily at 12 V. Decide between X5R 0805 and a 1210 footprint before ordering"
+  },
+  {
+   "refs": "D_LED_G,D_LED_N,D_LED_P",
+   "note": "supply indicators, about 0.9 mA through 10k from 12 V; 30 mA and 5 V reverse at most. KiCad's pad 1 is the CATHODE, the end with the green corner mark; Kento's own drawing numbers it 2, so check the polarity in the assembler's preview"
   },
   {
    "refs": "U_HBA,U_HBB",

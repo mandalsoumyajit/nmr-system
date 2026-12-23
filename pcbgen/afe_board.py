@@ -145,6 +145,11 @@ def place(L) -> None:
     L.place("R_QN1", 76.0, 17.4, 0, center=True)
     L.place("R_QN2", 80.0, 17.4, 0, center=True)
     L.place("C_LDO_IN", 94.0, 13.0, 0, center=True)
+    # supply LEDs (rev 4.2), each on its own pole's side of the terminal, its resistor below it
+    L.place("D_LED_P", 105.0, 4.0, 0, center=True)          # cathode (pad 1) left, in the ground pour
+    L.place("R_LED_P", 105.0, 6.6, 0, center=True)
+    L.place("D_LED_N", 81.8, 4.0, 180, center=True)         # cathode right, over its resistor's pad 2
+    L.place("R_LED_N", 81.8, 6.6, 0, center=True)
     # +10 V LT3042: IN on the +12 V side above, OUT down into the receiver
     L.place("U_LDO", 94.0, 22.0, 270, center=True)
     L.place("R_SET", 89.5, 22.0, 90, center=True)
@@ -245,6 +250,8 @@ def place(L) -> None:
     L.place("R_QG1", 80.0, 75.2, 90, bottom=True, center=True)
     L.place("R_QG2", 83.0, 75.2, 90, bottom=True, center=True)
     L.place("R_SENSE", 80.0, 86.0, 0, center=True)
+    L.place("D_LED_G", 78.4, 89.6, 0, center=True)          # the gradient supply's LED, beside its terminal
+    L.place("R_LED_G", 82.4, 89.6, 180, center=True)
     L.place("L_EXT", 101.5, 74.5, 0, center=True)
     # output terminal on the right edge, wire entry outward (+x): pin 1 below pin 2
     L.place("J_GRAD_OUT", W - 4.72 - 0.8, 77.0, 90)
@@ -374,7 +381,8 @@ def finish(L, pcb_path):
                                 "AD3_GRAD_EN", "AD3_IDLE_CLAMP", "CMP_OUT", "CMP_INP", "W2_VREF", "VSENSE_OUT",
                                 "HSIN_A", "LSIN_A", "HSIN_B", "LSIN_B", "VBOOT_A", "VBOOT_B",
                                 "CMP_OUT_N", "AD3_GRAD_EN_N", "LSA_PWM", "LSA_CLAMP", "QP_GATE", "QN_GATE", "QG_GATE",
-                                "TXD_U_INN", "TXD_U_OUT", "CHD_VREF")]
+                                "TXD_U_INN", "TXD_U_OUT", "CHD_VREF",
+                                "LED_P_A", "LED_N_K", "LED_G_A")]
     epc = {"U_HBA", "U_HBB"}
 
     def stage():
@@ -425,6 +433,8 @@ def labels(L) -> None:
     L.text("probe ->", 122.0, 44.0, 0.7)
     for ref, t in (("J_W1_IN", "W1"), ("J_W2_IN", "W2"), ("J_CH1_OUT", "CH1"), ("J_CH2_MON", "CH2"),
                    ("J_TX_P", "TX+"), ("J_TX_N", "TX-"), ("J_RX_IN", "RX")):
+        L.label_part(ref, t)
+    for ref, t in (("D_LED_P", "+12V ON"), ("D_LED_N", "-12V ON"), ("D_LED_G", "GRAD ON")):
         L.label_part(ref, t)
     L.label_pins("J_BAT_AFE", {"1": "+12V", "2": "GND", "3": "-12V"}, hint=(0.0, 1.0))
     L.label_pins("J_BAT_GRAD", {"1": "+12V", "2": "GND"}, hint=(0.0, -1.0))

@@ -901,6 +901,57 @@
   "catalog": "100nF 50V X7R 10% 0805"
  },
  {
+  "ref": "D_LED_G",
+  "value": "LED_Green_0805",
+  "lib_id": "LED_SMD:LED_0805_2012Metric",
+  "side": "Top",
+  "x": 178.4,
+  "y": 189.6,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "LED_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "LED green 0805 KT-0805G"
+ },
+ {
+  "ref": "D_LED_N",
+  "value": "LED_Green_0805",
+  "lib_id": "LED_SMD:LED_0805_2012Metric",
+  "side": "Top",
+  "x": 181.8,
+  "y": 104.0,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "LED_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "LED green 0805 KT-0805G"
+ },
+ {
+  "ref": "D_LED_P",
+  "value": "LED_Green_0805",
+  "lib_id": "LED_SMD:LED_0805_2012Metric",
+  "side": "Top",
+  "x": 205.0,
+  "y": 104.0,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "LED_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "LED green 0805 KT-0805G"
+ },
+ {
   "ref": "D_TX_N1",
   "value": "BAS16J",
   "lib_id": "Diode_SMD:D_SOD-323",
@@ -1651,6 +1702,57 @@
   "smd": true,
   "listed": true,
   "catalog": "4.99Ω 1% 0805"
+ },
+ {
+  "ref": "R_LED_G",
+  "value": "10k",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Top",
+  "x": 182.4,
+  "y": 189.6,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "10kΩ 1% 0805"
+ },
+ {
+  "ref": "R_LED_N",
+  "value": "10k",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Top",
+  "x": 181.8,
+  "y": 106.6,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "10kΩ 1% 0805"
+ },
+ {
+  "ref": "R_LED_P",
+  "value": "10k",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Top",
+  "x": 205.0,
+  "y": 106.6,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "10kΩ 1% 0805"
  },
  {
   "ref": "R_MFB1_1",

@@ -168,6 +168,25 @@ def get_master_symbol_defs() -> dict[str, dict]:
                descr="Nexperia BAS16J 100 V 250 mA switching diode, SOD-323F, Cd 1.5 pF", hide_pins=True,
                pin_len=2.54, gfx=d_gfx, orient="H")
 
+    # --- 1c. Vertical LED (supply indicators), pin 1 cathode as the LED_0805 footprint: _V anode at the top
+    # (a positive rail, current down to ground), _V_KT cathode at the top (a negative rail) ---
+    for sid, sgn, pins in (
+        ("NMR:LED_V", 1.0, [("2", "A", 0.0, 5.08, 270, "passive"), ("1", "K", 0.0, -5.08, 90, "passive")]),
+        ("NMR:LED_V_KT", -1.0, [("1", "K", 0.0, 5.08, 270, "passive"), ("2", "A", 0.0, -5.08, 90, "passive")]),
+    ):
+        b, t = 1.27 * sgn, -1.27 * sgn         # triangle base (anode side) and tip (cathode bar)
+        arrow = "\t\t\t\t(polyline (pts (xy -1.4 {0}) (xy -2.5 {1})) (stroke (width 0.20) (type default)) (fill (type none)))"
+        head = "\t\t\t\t(polyline (pts (xy -2.0 {0}) (xy -2.5 {0}) (xy -2.5 {1})) (stroke (width 0.20) (type default)) (fill (type none)))"
+        led_gfx = [
+            f"\t\t\t\t(polyline (pts (xy -1.27 {b}) (xy 1.27 {b}) (xy 0 {t}) (xy -1.27 {b})) (stroke (width 0.254) (type default)) (fill (type background)))",
+            f"\t\t\t\t(polyline (pts (xy -1.27 {t}) (xy 1.27 {t})) (stroke (width 0.254) (type default)) (fill (type none)))",
+            "\t\t\t\t(polyline (pts (xy 0 2.54) (xy 0 1.27)) (stroke (width 0.20) (type default)) (fill (type none)))",
+            "\t\t\t\t(polyline (pts (xy 0 -1.27) (xy 0 -2.54)) (stroke (width 0.20) (type default)) (fill (type none)))",
+            arrow.format(0.4, -0.7), head.format(-0.7, -0.2), arrow.format(1.3, 0.2), head.format(0.2, 0.7),
+        ]
+        define(sid, "D", "LED_Green_0805", "LED_SMD:LED_0805_2012Metric", pins, bw=2.54, bh=5.08,
+               descr="Supply indicator LED, green, 0805", hide_pins=True, pin_len=2.54, gfx=led_gfx, orient="V")
+
     # --- 2. Vertical Resistor (Pin 1 Top +5.08, Pin 2 Bottom -5.08) ---
     r_v_gfx = [
         "\t\t\t\t(rectangle (start -1.016 2.54) (end 1.016 -2.54) (stroke (width 0.254) (type default)) (fill (type background)))"
@@ -1875,7 +1894,8 @@ def build_project_2_probe_aux_top() -> dict:
 # ===========================================================================
 def build_project_3_afe_board() -> dict:
     """The AFE board, under its own revision (AFE_REV, AFE_DATE): rev 4 moved the bridge logic to
-    +3V3_AD3 and gave the +5 V LT3042 its own input capacitor; 4.1 added thermal reliefs."""
+    +3V3_AD3 and gave the +5 V LT3042 its own input capacitor; 4.1 added thermal reliefs; 4.2 added
+    an LED on each battery rail."""
     global SCH_REV, SCH_DATE
     saved = (SCH_REV, SCH_DATE)
     SCH_REV, SCH_DATE = AFE_REV, AFE_DATE
@@ -2054,6 +2074,12 @@ def _build_project_3_afe_board() -> dict:
     s4.place("NMR:AO3400A", "Q_REV_N", "AO3400A_RevPol", G(32), G(48), {"3": "BAT_N12_F", "2": "-12V_AFE", "1": "QN_GATE"})
     s4.place("NMR:R", "R_QN1", "470k", G(39), G(52), {"1": "QN_GATE", "2": "-12V_AFE"})
     s4.place("NMR:R_V", "R_QN2", "470k", G(35), G(55), {"1": "QN_GATE", "2": "GND_AFE"})
+    # a green LED on each rail, after the fuse and the MOSFET: a flat, reversed or missing battery and a
+    # blown fuse all leave it dark.  About 0.9 mA each; two, since one battery can fail alone
+    s4.place("NMR:R_V", "R_LED_P", "10k", G(16), G(56), {"1": "+12V_AFE", "2": "LED_P_A"})
+    s4.place("NMR:LED_V", "D_LED_P", "LED_Green_0805", G(16), G(61), {"2": "LED_P_A", "1": "GND_AFE"})
+    s4.place("NMR:R_V", "R_LED_N", "10k", G(25), G(56), {"1": "-12V_AFE", "2": "LED_N_K"})
+    s4.place("NMR:LED_V_KT", "D_LED_N", "LED_Green_0805", G(25), G(61), {"1": "LED_N_K", "2": "GND_AFE"})
     s4.labels("BAT_P12", "BAT_N12")
     # each LT3042 has its own input capacitor beside its IN pins (3042fa p.12: "requires a bypass
     # capacitor at the IN pin"; p.16: stable with >= 4.7 uF there).  10 uF 25 V X7R 0805, since a
@@ -2126,6 +2152,9 @@ def _build_project_3_afe_board() -> dict:
               "1": "+12V_GRAD", "2": "+12V_GRAD", "3": "+12V_GRAD", "4": "QG_GATE"})
     s5.place("NMR:R_V", "R_QG1", "470k", G(50), G(61), {"1": "+12V_GRAD", "2": "QG_GATE"})
     s5.place("NMR:R_V", "R_QG2", "470k", G(58), G(61), {"1": "QG_GATE", "2": "GND_AD3"})
+    # the gradient supply's LED, as the two on sheet 4 (rev 4.2)
+    s5.place("NMR:R_V", "R_LED_G", "10k", G(92), G(12), {"1": "+12V_GRAD", "2": "LED_G_A"})
+    s5.place("NMR:LED_V", "D_LED_G", "LED_Green_0805", G(92), G(17), {"2": "LED_G_A", "1": "GND_AD3"})
     s5.place("NMR:C_V", "C_GDEC1", "10uF_25V_X7R_1210", G(12), G(34), {"1": "+12V_GRAD", "2": "GND_AD3"})
     s5.place("NMR:C_V", "C_GDEC2", "10uF_25V_X7R_1210", G(22), G(34), {"1": "+12V_GRAD", "2": "GND_AD3"})
     s5.place("NMR:C_V", "C_VIN_A", "100nF_VINA_Dec", G(12), G(52), {"1": "+12V_GRAD", "2": "GND_AD3"})

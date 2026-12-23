@@ -208,8 +208,9 @@ NETCLASS_PATTERNS = [{"netclass": cls, "pattern": pat} for cls, pats in _PATTERN
 REV = "3.0"
 DATE = "2026-10-19"
 # the AFE board's own revision (its schematic title blocks and board label): rev 4 runs the bridge
-# logic on +3V3_AD3 and gives the +5 V LT3042 its own input capacitor; 4.1 adds thermal reliefs, the circuit unchanged
-AFE_REV = "4.1"
+# logic on +3V3_AD3 and gives the +5 V LT3042 its own input capacitor; 4.1 adds thermal reliefs, the circuit unchanged;
+# 4.2 adds an LED on each battery rail
+AFE_REV = "4.2"
 AFE_DATE = "2026-12-23"
 # the probe's main board: rev 3 with thermal reliefs (the aux board has no pours, and stays rev 3)
 PROBE_MAIN_REV = "3.1"

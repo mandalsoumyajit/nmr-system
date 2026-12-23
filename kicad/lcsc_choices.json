@@ -2859,5 +2859,35 @@
   },
   "warning": "only 16 in stock",
   "refs": 1
+ },
+ "LED_0805_2012Metric|LED_Green_0805": {
+  "comment": "LED green 0805 KT-0805G",
+  "footprint": "LED_0805_2012Metric",
+  "how": "search KT-0805G: the part number's core, manufacturer Hubei KENTO, package checked",
+  "candidates": [
+   {
+    "lcsc": "C2297",
+    "mpn": "KT-0805G",
+    "brand": "Hubei KENTO Elec",
+    "package": "0805",
+    "library": "base",
+    "stock": 3144448,
+    "price_usd": 0.0163,
+    "describe": "-40℃~+85℃ 100mW 120° 2.6V~3.1V 430mcd 513nm~528nm 525nm 5mA Discrete Diode Emerald Green Water Clear 0805 LED Indication - Discrete ROHS"
+   }
+  ],
+  "checked": "2026-12-23",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C2297",
+   "mpn": "KT-0805G",
+   "brand": "Hubei KENTO Elec",
+   "package": "0805",
+   "library": "base",
+   "stock": 3144448,
+   "price_usd": 0.0163,
+   "describe": "-40℃~+85℃ 100mW 120° 2.6V~3.1V 430mcd 513nm~528nm 525nm 5mA Discrete Diode Emerald Green Water Clear 0805 LED Indication - Discrete ROHS"
+  },
+  "refs": 3
  }
 }

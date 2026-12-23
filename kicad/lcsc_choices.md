@@ -51,6 +51,7 @@ Written by `tools/jlc_parts.py` from JLCPCB's parts library; `pcbgen/fab.py` put
 | Fuse 7A slow-blow NANO2 Littelfuse 0454007.MR | 1 | auto | C179008 | 0454007.MR | Littelfuse | 2410 | expand | 1070 |  |
 | GALI-74+ | 1 | auto | C879860 | GALI-74+ | Mini-Circuits | SOT-89-3 | expand | 790 |  |
 | ISO7740DW | 1 | auto | C529547 | ISO7740DWR | Texas Instruments | SOIC-16-300mil | expand | 9219 |  |
+| LED green 0805 KT-0805G | 3 | auto | C2297 | KT-0805G | Hubei KENTO Elec | 0805 | base | 3144448 |  |
 | LT3042EDD | 2 | auto | C580010 | LT3042EDD#TRPBF | Analog Devices | TDFN-10-EP(3x3) | expand | 4865 |  |
 | MCP1700-3302E/TT | 1 | auto | C39051 | MCP1700T-3302E/TT | Microchip Tech | SOT-23 | expand | 17137 |  |
 | SN74LVC2G04DBVR | 1 | auto | C10428 | SN74LVC2G04DBVR | Texas Instruments | SOT-23-6 | expand | 1343 |  |

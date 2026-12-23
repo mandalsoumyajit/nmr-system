@@ -70,6 +70,7 @@ PACKAGES = (
     ("LFCSP-24-1EP_4X4MM", ("LFCSP-24(4X4)", "LFCSP-24-EP(4X4)", "QFN-24(4X4)", "QFN-24-EP(4X4)")),
     ("DFN-10-1EP_3X3MM", ("TDFN-10-EP(3X3)", "DFN-10-EP(3X3)", "DFN-10(3X3)", "TDFN-10(3X3)")),
     ("D_SOD-323", ("SOD-323", "SOD-323F")),
+    ("LED_0805", ("0805", "LED0805")),
 )
 
 

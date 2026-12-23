@@ -52,6 +52,8 @@
    "manufacturer": "Analog Devices", "mpn": "ADGS5412BCPZ"},
   {"comment": "LT3042EDD", "footprint": "DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm", "values": ["LT3042EDD_+10V_RX", "LT3042EDD_+5V_AFE"],
    "manufacturer": "Analog Devices", "mpn": "LT3042EDD#PBF"},
+  {"comment": "LED green 0805 KT-0805G", "footprint": "LED_0805_2012Metric", "values": ["LED_Green_0805"], "manufacturer": "Hubei KENTO", "mpn": "KT-0805G",
+   "note": "supply indicators, about 0.9 mA through 10k from 12 V; 30 mA and 5 V reverse at most. KiCad's pad 1 is the CATHODE, the end with the green corner mark; Kento's own drawing numbers it 2, so check the polarity in the assembler's preview"},
   {"comment": "BAS16J", "footprint": "D_SOD-323", "values": ["BAS16J"], "manufacturer": "Nexperia", "mpn": "BAS16J"},
   {"comment": "EPC2152", "footprint": "EPC2152", "values": ["EPC2152_Left_Leg", "EPC2152_Right_Leg"], "manufacturer": "EPC", "mpn": "EPC2152",
    "note": "chip-scale GaN half-bridge (LGA): confirm the assembler handles it, or hand-place"},
