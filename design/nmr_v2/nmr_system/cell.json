@@ -12,7 +12,7 @@
   "nmr_v2/firmware"
  ],
  "bound": {
-  "doc": "doc_r10"
+  "doc": "doc_r11"
  },
  "cell": "nmr_system",
  "library": "nmr_v2",
@@ -24,7 +24,7 @@
   },
   {
    "what": "the AFE v2's fabrication and assembly packages",
-   "why": "the board is laid out and routed on six layers (nmr_v2/afe: DRC 0 errors, 0 unconnected, parity 0); no Gerbers, BOM or CPL yet.  Open: the CONFIRM values (docs/AFE_v2_Controller.md section 11), the six-layer cost, the Micro-Fit's rating against Gz's 3.1 A with 0.6 mm necks into its GX and GY pins, and DRC's nine warnings (section 13)"
+   "why": "the board is laid out and routed on six layers (nmr_v2/afe: DRC 0 errors, 0 unconnected, parity 0); no Gerbers, BOM or CPL yet.  Open: the CONFIRM values (docs/AFE_v2_Controller.md section 11), the six-layer cost, the Micro-Fit's rating against Gz's 3.1 A with 0.6 mm necks into its GX and GY pins, and DRC's six warnings (section 13)"
   },
   {
    "what": "the base plate for v2: the holder's feet, the probe board's five slots, the AFE v2",
@@ -90,6 +90,36 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-12-23, longer transformer pads and the base's drop-in joint",
     "note": "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, and its board as laid out and routed (section 13); the holder's diagonal clamps chosen and its assembly jig drafted, with a handling warning; the AFE v2's power LEDs, thermal reliefs and transformer pads"
+   },
+   "type": "doc"
+  },
+  "doc_r11": {
+   "files": [
+    {
+     "bytes": 62650,
+     "commit": "e91872a 2026-12-23",
+     "md5": "2a8dd43ec54e662006d5dd9411eea389",
+     "origin": "docs/Magnet_Rev4_Eight_Bar_Halbach.md",
+     "path": "nmr_v2/nmr_system/doc_r11/docs/Magnet_Rev4_Eight_Bar_Halbach.md"
+    },
+    {
+     "bytes": 24633,
+     "commit": "ae1a01d 2026-11-02",
+     "md5": "33004c9b7ce6d9e8684db3811c6ed931",
+     "origin": "docs/Gradient_Set_3D.md",
+     "path": "nmr_v2/nmr_system/doc_r11/docs/Gradient_Set_3D.md"
+    },
+    {
+     "bytes": 50457,
+     "commit": "a3d1772 2026-12-23",
+     "md5": "6672bb0cbfa7835fa071648f5ceca9a6",
+     "origin": "docs/AFE_v2_Controller.md",
+     "path": "nmr_v2/nmr_system/doc_r11/docs/AFE_v2_Controller.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v2 probe's main board",
+    "note": "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, and its board as laid out and routed (section 13); the holder's diagonal clamps chosen and its assembly jig drafted, with a handling warning; the power LEDs, thermal reliefs and transformer pads"
    },
    "type": "doc"
   },
