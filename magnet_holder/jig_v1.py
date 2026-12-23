@@ -5,11 +5,13 @@ line and snaps on.  model_v1_assembly.py: on its own line a bar feels under 0.5 
 within 5 mm of the holder's face, then up to 17 N sideways.  So the guide takes the whole bar while it
 still feels nothing, and holds its line from there to home.
 
-* GUIDE: a block screwed to the insertion face (four M3 x 12, brass), with a channel in line with each
-  pocket, long enough for a whole bar.  A plug in the bore's mouth locates it.  Each channel's floor sits
+* GUIDE: a block on the insertion face with a channel in line with each pocket, long enough for a whole
+  bar.  Its foot flares out past the holder's body, where four short M3 x 10 screws hold it to the
+  holder's ears and front foot: open to a key from above, and away from the bars, which matters when
+  the guide comes off a full holder.  A plug in the bore's mouth locates it.  Each channel's floor sits
   a little further out than its pocket's, so a bar pulled toward the bore drops into the pocket instead
-  of catching on its edge; the other sides are covered by the pocket's lead-in.  The flange at the loading
-  end keeps fingers back and carries N and S where the holder does.
+  of catching on its edge; the other sides are covered by the pocket's lead-in.  Four tabs at the loading
+  end keep fingers back and carry N and S where the holder does; the corners stay open for the key.
 * PUSH ROD: round, longer than the channel, so it reaches a bar that is home.  The pockets are blind: the
   end wall stops the bar.
 
@@ -31,10 +33,12 @@ CHANNEL_FILLET = 0.4
 GUIDE_L = 32.0                  # holder's face to loading face
 
 # --- body
-FACE_T = 5.0                    # under the screw heads
-FLANGE_HALF, FLANGE_T, FLANGE_R = 22.5, 4.0, 8.0
+PLATE_T = 5.0                   # the flared plate, under the screw heads
+PLATE_HALF, PLATE_R = 20.75, 4.0
+TAB_HALF, TAB_W, TAB_T, TAB_R = 22.5, 20.0, 4.0, 3.0     # the loading end's cross: reach, arm width, thickness, corners
+SCREW_L = 10.0                  # M3 x 10
 SCREW_CLEAR_D = 3.4
-HEAD_D = 6.6                    # bore over an M3 socket head (5.5), for a long 2.5 mm key
+HEAD_D = 6.6                    # clear above each M3 socket head (5.5) all the way up, for the key
 PLUG_CLEAR = 0.20               # plug to bore, per side
 PLUG_L = 5.0
 PLUG_CHAMFER = 0.6

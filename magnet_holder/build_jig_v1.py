@@ -26,7 +26,7 @@ UP = (Align.CENTER, Align.CENTER, Align.MIN)
 
 
 def screw_xy() -> list[tuple[float, float]]:
-    return [(sx * g.GUIDE_SCREW, sy * g.GUIDE_SCREW) for sx in (1, -1) for sy in (1, -1)]
+    return [(x, y) for x, y, _ in g.guide_screws()]
 
 
 def bore(inset: float):
@@ -37,7 +37,9 @@ def build_guide(engraved: bool = True):
     z0, z1 = g.Z_OPEN, g.Z_OPEN + j.GUIDE_L
     s = g.HOLDER_S
     guide = Pos(0, 0, z0) * extrude(RectangleRounded(2 * s, 2 * s, OUT_RADIUS), j.GUIDE_L)
-    guide += Pos(0, 0, z1 - j.FLANGE_T) * extrude(RectangleRounded(2 * j.FLANGE_HALF, 2 * j.FLANGE_HALF, j.FLANGE_R), j.FLANGE_T)
+    guide += Pos(0, 0, z0) * extrude(RectangleRounded(2 * j.PLATE_HALF, 2 * j.PLATE_HALF, j.PLATE_R), j.PLATE_T)
+    for w, h in ((2 * j.TAB_HALF, j.TAB_W), (j.TAB_W, 2 * j.TAB_HALF)):
+        guide += Pos(0, 0, z1 - j.TAB_T) * extrude(RectangleRounded(w, h, j.TAB_R), j.TAB_T)
     guide += Pos(0, 0, z0 - j.PLUG_L + j.PLUG_CHAMFER) * extrude(bore(j.PLUG_CLEAR), j.PLUG_L - j.PLUG_CHAMFER)
     guide += loft([Plane.XY.offset(z0 - j.PLUG_L) * bore(j.PLUG_CLEAR + j.PLUG_CHAMFER),
                    Plane.XY.offset(z0 - j.PLUG_L + j.PLUG_CHAMFER) * bore(j.PLUG_CLEAR)])
@@ -49,7 +51,7 @@ def build_guide(engraved: bool = True):
                        Plane.XY.offset(z1 + 0.01) * Pos(x, y) * RectangleRounded(wl, wl, j.CHANNEL_FILLET + j.LEAD_IN)])
     for x, y in screw_xy():
         guide -= Pos(x, y, z0 - 0.5) * Cylinder(j.SCREW_CLEAR_D / 2, j.GUIDE_L + 1.0, align=UP)
-        guide -= Pos(x, y, z0 + j.FACE_T) * Cylinder(j.HEAD_D / 2, j.GUIDE_L, align=UP)
+        guide -= Pos(x, y, z0 + j.PLATE_T) * Cylinder(j.HEAD_D / 2, j.GUIDE_L, align=UP)
     if engraved:
         for ch, x, y in j.letters():
             guide -= Pos(x, y, z1 - j.ENGRAVE) * extrude(text_sketch(ch), j.ENGRAVE + 0.01)

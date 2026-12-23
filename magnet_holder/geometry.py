@@ -150,10 +150,17 @@ def foot_holes() -> list[tuple[float, float]]:
 SET_SCREW_TAP_D = 2.5           # M3 tap drill (tap after printing, or use self-tapping nylon screws)
 SET_SCREW_Z = (-6.5, 6.5)       # two per bar, along its length
 
-# --- insertion guide's screws (jig_v1.py): four M3 holes in the insertion face, on the diagonals
-# between the pockets, tapped like the set screws
-GUIDE_SCREW = 9.5               # at x, y = +-9.5
-GUIDE_SCREW_DEPTH = 10.0        # M3 x 12 through the guide's 5 mm face plate: 7 mm of thread
+# --- insertion guide's screws (jig_v1.py): four short M3 screws outside the body, so that a steel key
+# stays away from the bars: two in ears on the upper corners, two in the front foot, inboard of its
+# base screws.  Holes along z, right through, tapped like the set screws
+EAR = (17.0, 17.0)              # ears at x = +-17, y = +17
+EAR_R, EAR_T = 3.75, 8.0        # radius; thickness along z, back from the insertion face
+FOOT_SCREW, FOOT_BOSS_R = (13.6, -16.4), 3.0    # in a boss where the foot meets the body, clear of the base screws' heads
+
+
+def guide_screws() -> list[tuple[float, float, float]]:
+    """(x, y, thread length) of the guide's four screws."""
+    return [(sx * x, y, t) for (x, y), t in ((EAR, EAR_T), (FOOT_SCREW, FOOT_T)) for sx in (1, -1)]
 
 
 def pocket_frame(b: Bar) -> tuple[float, float, float, float]:

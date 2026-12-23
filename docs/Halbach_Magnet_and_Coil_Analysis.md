@@ -217,25 +217,25 @@ The probe boards' gradient is $\partial B_x / \partial x$ with the wires across 
 
 These are for a bar on its own line, where it feels under 0.5 N until its leading end is within 5 mm of the holder's face.  Off that line, toward a seated bar, the pull is larger and grows as the bar moves, so a bar held in the fingers swings over and snaps on.  The guide holds the line from where the bar still feels nothing.
 
-**The parts** (`jig_v1.py`; built by `build_jig_v1.py`; 37 checks in `check_jig_v1.py`), in the same PA12-HP nylon as the holder:
+**The parts** (`jig_v1.py`; built by `build_jig_v1.py`; 41 checks in `check_jig_v1.py`), in the same PA12-HP nylon as the holder:
 
-* **Guide**: a block on the insertion face with four channels, 6.85 mm square and 32 mm long, so the whole 25.4 mm bar is inside before it reaches the holder.  A plug in the bore's mouth locates it to 0.2 mm.  Four **brass M3 x 12** screws hold it, reached with a long 2.5 mm key.  Each channel's floor is 0.45 mm further out than its pocket's, so a bar pulled toward the bore drops into the pocket and does not catch on its edge.  The flange keeps fingers back, and carries N and S where the holder does.
+* **Guide**: a block on the insertion face with four channels, 6.85 mm square and 32 mm long, so the whole 25.4 mm bar is inside before it reaches the holder.  A plug in the bore's mouth locates it to 0.2 mm.  Its foot flares out past the holder's body, where four short **brass M3 x 10** screws hold it to the holder; they are open to a 2.5 mm key from above.  Each channel's floor is 0.45 mm further out than its pocket's, so a bar pulled toward the bore drops into the pocket and does not catch on its edge.  Four tabs at the loading end keep fingers back, and carry N and S where the holder does.
 * **Push rod**: 5.5 mm, 3 mm longer than it needs to be to push a bar home.
-* **Holder**: four 2.5 mm holes, 10 mm deep, at $x, y = \pm 9.5$ mm in the insertion face, tapped M3 like the set screws' holes.  Nothing else in it changed.
+* **Holder**: two ears on its upper corners ($x = \pm 17$, $y = 17$ mm) and two holes in small bosses on its front foot ($x = \pm 13.6$, $y = -16.4$ mm), all 2.5 mm right through, tapped M3 like the set screws' holes.  The screws are outside the body because the guide comes off when the holder is full: a steel key then works 11-14 mm from the nearest bar in 7-11 mT, where screws between the pockets would put it in 29 mT.  Nothing else in the holder changed.
 
 **How to use it.**  Read [the handling warnings](../README.md#handle-the-magnets-with-care) first.
 
 1. Tap the holder's four new holes and the set screws' holes.  Stand the holder on its far face (the B0 face) on a wooden or plastic bench, with no steel nearby.
-2. Screw the guide on.  Slide a 1/4 in square brass or wooden bar, not a magnet, down every channel into its pocket and out again.  If it catches, ease the edge with a file now, while the holder is empty.
+2. Screw the guide on: M3 x 10 down through its flared plate into the ears and the front foot, finger-tight and a little more, as the threads are nylon.  Slide a 1/4 in square brass or wooden bar, not a magnet, down every channel into its pocket and out again.  If it catches, ease the edge with a file now, while the holder is empty.
 3. Mark the N face of every magnet, one magnet at a time, with a compass or a marked magnet.  Put the others away.
 4. For each bar, in the order **right, left, top, bottom**:
    1. Check its N face against the letters, then lower it into its channel.
    2. Push it down with the rod until it stops on the end wall.
-   3. **Keep the rod on it** and tighten its two set screws.  Only then take the rod out: a bar that is not yet screwed down can be pushed back out, the first one by up to 1.3 N when the second goes in.
+   3. **Keep the rod on it** and tighten its two set screws.  A steel key is pulled hard here (about 130 mT at the holder's side), so use a non-magnetic one, or hold it firmly.  Only then take the rod out: a bar that is not yet screwed down can be pushed back out, the first one by up to 1.3 N when the second goes in.
 5. With all four in, take the guide off and screw the holder to the base.
 
 To take a bar out, fit the guide first, loosen that bar's screws and draw it up the channel; the end wall is closed, so it cannot be pushed out from behind.  There is no puller for this yet.
 
-**An older holder** without the four holes can be drilled while it is **empty**, with the guide as the template.  Never drill a holder with magnets in it.
+**An older holder** has no ears, so the guide does not fit it: print the new one.  Never drill a holder with magnets in it.
 
-**Not yet proven:** neither the guide nor the holder with its new holes has been printed.  MJF nylon holds about $\pm 0.3$ mm, more than the 0.12 mm a side that the widest bar (6.60 mm) has in a channel, so step 2 matters; a nominal 6.35 mm bar has 0.25 mm a side.
+**Not yet proven:** neither the guide nor the holder with its ears has been printed.  MJF nylon holds about $\pm 0.3$ mm, more than the 0.12 mm a side that the widest bar (6.60 mm) has in a channel, so step 2 matters; a nominal 6.35 mm bar has 0.25 mm a side.

@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-from build123d import Box, Circle, Cylinder, Polygon, Pos, Rectangle, extrude
+from build123d import Box, Circle, Cylinder, Polygon, Pos, Rectangle, Rot, extrude
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -93,27 +93,35 @@ def main() -> int:
     # --- screws
     bars = [bar_at(b.cx, b.cy, g.Z_FLOOR) for b in g.bars(w=g.BAR_W_RANGE[1])]
     pockets = [Pos(j.channel(b)[0], j.channel(b)[1], g.Z_OPEN + j.GUIDE_L / 2) * Box(j.CHANNEL_W, j.CHANNEL_W, j.GUIDE_L) for b in g.bars()]
-    for x, y in screw_xy():
-        hole = Pos(x, y, g.Z_OPEN - g.GUIDE_SCREW_DEPTH / 2) * Cylinder(g.SET_SCREW_TAP_D / 2 - 0.01, g.GUIDE_SCREW_DEPTH - 0.02)
-        head = Pos(x, y, g.Z_OPEN + j.FACE_T + 14) * Cylinder(2.75, 27.9)
-        web_h = min(hole.distance_to(b) for b in bars)
-        web_g = min((Pos(x, y, g.Z_OPEN + j.GUIDE_L / 2) * Cylinder(j.HEAD_D / 2, j.GUIDE_L)).distance_to(p) for p in pockets)
-        record(f"screw ({x:+.1f}, {y:+.1f}): holder's hole open, head and key clear, webs >= {j.MIN_WEB} mm",
-               vol(hole, holder) < TOL and vol(head, guide) < TOL and min(web_h, web_g) >= j.MIN_WEB, f"{web_h:.2f} / {web_g:.2f} mm")
-    record("M3 x 12 does not bottom in the holder", 12 - j.FACE_T < g.GUIDE_SCREW_DEPTH - 1)
+    base_holes = [Pos(hx, -g.AXIS_HEIGHT, hz) * Rot(90, 0, 0) * Cylinder(g.FOOT_HOLE_D / 2, 40) for hx, hz in g.foot_holes()]
+    for x, y, t in g.guide_screws():
+        hole = Pos(x, y, g.Z_OPEN - t / 2) * Cylinder(g.SET_SCREW_TAP_D / 2 - 0.01, t + 0.5)
+        ring = Pos(x, y, g.Z_OPEN - t / 2) * (Cylinder(g.SET_SCREW_TAP_D / 2 + 1.5, t - 1.2) - Cylinder(g.SET_SCREW_TAP_D / 2 + 0.02, t))
+        key = Pos(x, y, g.Z_OPEN + j.PLATE_T + 60) * Cylinder(2.75, 119.9)
+        steel = min((Pos(x, y, g.Z_OPEN + j.PLATE_T + 60) * Cylinder(1.45, 119.9)).distance_to(b) for b in bars)      # a 2.5 mm hex key
+        web = min((Pos(x, y, g.Z_OPEN + j.GUIDE_L / 2) * Cylinder(j.HEAD_D / 2, j.GUIDE_L)).distance_to(p) for p in pockets)
+        full = vol(ring, holder) / ring.volume
+        to_base = min(hole.distance_to(b) for b in base_holes)
+        record(f"screw ({x:+.1f}, {y:+.1f}): holder's hole open, 1.5 mm of nylon all round it, head and key clear",
+               vol(hole, holder) < TOL and full > 0.999 and vol(key, guide) < TOL and min(web, to_base) >= j.MIN_WEB,
+               f"{full:.4f} solid; {web:.2f} mm to a channel, {to_base:.2f} to a base screw")
+        record(f"   its key stays >= 9.5 mm from every bar; thread >= {g.FOOT_T:.0f} mm", steel >= 9.5 and min(t, j.SCREW_L - j.PLATE_T) >= g.FOOT_T,
+               f"{steel:.1f} mm")
 
     # --- letters
     for (ch, x, y) in j.letters():
         sk = Pos(x, y, 0) * engraving.text_sketch(ch)
         cut = Pos(x, y, z_load - j.ENGRAVE - 0.8) * extrude(engraving.text_sketch(ch), j.ENGRAVE + 0.79)
         solid_under = vol(cut, plain) / cut.volume
-        edge = j.FLANGE_HALF - max(abs(v) for v in (sk.bounding_box().max.X, sk.bounding_box().min.X, sk.bounding_box().max.Y, sk.bounding_box().min.Y))
+        edge = j.TAB_HALF - max(abs(v) for v in (sk.bounding_box().max.X, sk.bounding_box().min.X, sk.bounding_box().max.Y, sk.bounding_box().min.Y))
         gap = min(sk.distance_to(Pos(*j.channel(b)) * Rectangle(j.CHANNEL_W + 2 * j.LEAD_IN, j.CHANNEL_W + 2 * j.LEAD_IN)) for b in g.bars())
         gap = min(gap, min(((Pos(x - sx, y - sy) * engraving.text_sketch(ch)).distance_to(Pos(0, 0, 0) * Circle(j.HEAD_D / 2)))
                            for sx, sy in screw_xy()))
         record(f"letter {ch} at ({x:+.1f}, {y:+.1f}): on solid material, >= 0.8 mm round it", solid_under > 0.999 and min(edge, gap) >= 0.8,
                f"{min(edge, gap):.2f} mm")
     outer = {(b.name): b for b in g.bars()}
+    heads = [Pos(hx, -g.HOLDER_S + 1.5 + 5, hz) * Rot(90, 0, 0) * Cylinder(3.0, 9.9) for hx, hz in g.foot_holes()]
+    record("the base screws' heads (6 mm) still clear the holder", max(vol(h, holder) for h in heads) < TOL)
     record("letters agree with the holder's", len(marks()) == 6 and
            {(c, round(x), round(y)) for c, x, y in j.letters()} == {("N", 18, 0), ("S", -18, 0), ("N", -5, 18), ("S", 5, 18), ("N", -5, -18), ("S", 5, -18)}
            and outer["right"].mx > 0 > outer["top"].mx)

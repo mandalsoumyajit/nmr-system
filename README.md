@@ -88,7 +88,7 @@ reach 46 N.  It needs its own [assembly jig](docs/Magnet_Rev4_Eight_Bar_Halbach.
   4.1, probe main rev 3.1) add thermal reliefs to the hand-soldered pads and leave the circuit as it
   was.  They pass every design check, but nobody has made these revisions yet.
 * **The magnet insertion guide is new and untested.**  It has been designed and checked in CAD only.  The
-  holder file here has four added screw holes for it, which our own printed holder lacks.
+  holder file here has two added ears and two screw holes for it, which our own printed holder lacks.
 * **The two base tiles are awkward to bolt together.**  Their four M3 screws and nuts are reached from
   underneath, with very little room for fingers.  The joint needs a redesign.
 * **Check the brass inserts when the base arrives.**  On our tile B, which carries the probe and the
