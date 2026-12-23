@@ -1,11 +1,11 @@
 {
  "bom": [],
  "bound": {
-  "cad": "cad_r2",
-  "checks": "checks_r2",
-  "drawing": "drawing_r2",
+  "cad": "cad_r3",
+  "checks": "checks_r3",
+  "drawing": "drawing_r3",
   "results": "guide_results",
-  "source": "source_r2"
+  "source": "source_r3"
  },
  "cell": "magnet_holder",
  "library": "nmr_v1",
@@ -58,6 +58,29 @@
    },
    "type": "cad"
   },
+  "cad_r3": {
+   "files": [
+    {
+     "bytes": 20556864,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "9ecfc711bfd87201faa32f8fa0bc52cd",
+     "origin": "magnet_holder/out/halbach_holder.step",
+     "path": "nmr_v1/magnet_holder/cad_r3/magnet_holder/out/halbach_holder.step"
+    },
+    {
+     "bytes": 1775384,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "eb2453e42019547e908fec6d1babaf9e",
+     "origin": "magnet_holder/out/halbach_holder.stl",
+     "path": "nmr_v1/magnet_holder/cad_r3/magnet_holder/out/halbach_holder.stl"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
+    "note": "the holder with two ears and four M3 tap-drill holes for the guide, otherwise as printed; not yet printed"
+   },
+   "type": "cad"
+  },
   "checks": {
    "files": [
     {
@@ -90,6 +113,22 @@
    },
    "type": "checks"
   },
+  "checks_r3": {
+   "files": [
+    {
+     "bytes": 5306,
+     "commit": "generated",
+     "md5": "e3ff824fea262641f5d10a2a779bd007",
+     "origin": "magnet_holder/check_fit.py, run 2026-12-23",
+     "path": "nmr_v1/magnet_holder/checks_r3/check_fit/magnet_holder_check_fit_r3.py.log"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
+    "note": "the fit checks on the built solid"
+   },
+   "type": "checks"
+  },
   "drawing": {
    "files": [
     {
@@ -114,6 +153,22 @@
      "md5": "acc8d04145e9da94a26479996c9bf5ad",
      "origin": "results/magnet_holder_views.png",
      "path": "nmr_v1/magnet_holder/drawing_r2/results/magnet_holder_views.png"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
+    "note": "views, the z = 0 section, the engraved face"
+   },
+   "type": "drawing"
+  },
+  "drawing_r3": {
+   "files": [
+    {
+     "bytes": 339618,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "e244c2f8c975bb3e659cc6997fdae5b5",
+     "origin": "results/magnet_holder_views.png",
+     "path": "nmr_v1/magnet_holder/drawing_r3/results/magnet_holder_views.png"
     }
    ],
    "provenance": {
@@ -159,6 +214,43 @@
    },
    "type": "cad"
   },
+  "guide_cad_r2": {
+   "files": [
+    {
+     "bytes": 12998451,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "fb1ec655f9b569310b4135699e63254c",
+     "origin": "magnet_holder/out/v1_guide.step",
+     "path": "nmr_v1/magnet_holder/guide_cad_r2/magnet_holder/out/v1_guide.step"
+    },
+    {
+     "bytes": 1087884,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "f1941ea737766eeb722b9c850f109727",
+     "origin": "magnet_holder/out/v1_guide.stl",
+     "path": "nmr_v1/magnet_holder/guide_cad_r2/magnet_holder/out/v1_guide.stl"
+    },
+    {
+     "bytes": 12173,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "ad1533eb8ad27260f92873b551170b62",
+     "origin": "magnet_holder/out/v1_push_rod.step",
+     "path": "nmr_v1/magnet_holder/guide_cad_r2/magnet_holder/out/v1_push_rod.step"
+    },
+    {
+     "bytes": 75484,
+     "commit": "e91872a 2026-12-23",
+     "md5": "ef072ed012180116828e02922694023e",
+     "origin": "magnet_holder/out/v1_push_rod.stl",
+     "path": "nmr_v1/magnet_holder/guide_cad_r2/magnet_holder/out/v1_push_rod.stl"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
+    "note": "the insertion guide and the push rod, PA12; not yet printed"
+   },
+   "type": "cad"
+  },
   "guide_checks": {
    "files": [
     {
@@ -175,6 +267,22 @@
    },
    "type": "checks"
   },
+  "guide_checks_r2": {
+   "files": [
+    {
+     "bytes": 3207,
+     "commit": "generated",
+     "md5": "a37f5d2645d830e37524453504ea4bb2",
+     "origin": "magnet_holder/check_jig_v1.py, run 2026-12-23",
+     "path": "nmr_v1/magnet_holder/guide_checks_r2/check_jig/magnet_holder_check_jig_v1_r2.py.log"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
+    "note": "41 checks, all passing: the loads, the plug, every bar from channel to pocket, the rod, the screws, the letters, and the checks that must fail"
+   },
+   "type": "checks"
+  },
   "guide_drawing": {
    "files": [
     {
@@ -183,6 +291,22 @@
      "md5": "74f15d5c297e385f6dfc58d3c7ebee05",
      "origin": "results/magnet_holder_v1_guide.png",
      "path": "nmr_v1/magnet_holder/guide_drawing/results/magnet_holder_v1_guide.png"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
+    "note": "the guide in use, in section, its loading face, and the pull on each bar"
+   },
+   "type": "drawing"
+  },
+  "guide_drawing_r2": {
+   "files": [
+    {
+     "bytes": 246548,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "84bed222c4f37a8311649adedd86367e",
+     "origin": "results/magnet_holder_v1_guide.png",
+     "path": "nmr_v1/magnet_holder/guide_drawing_r2/results/magnet_holder_v1_guide.png"
     }
    ],
    "provenance": {
@@ -308,6 +432,78 @@
      "md5": "c373165206089f270063d8a1b2226969",
      "origin": "magnet_holder/model_v1_assembly.py",
      "path": "nmr_v1/magnet_holder/source_r2/magnet_holder/model_v1_assembly.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
+    "note": "geometry.py holds the holder's dimensions, jig_v1.py the guide's; build123d writes the solids"
+   },
+   "type": "source"
+  },
+  "source_r3": {
+   "files": [
+    {
+     "bytes": 10801,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "38def5093a816ff567f547197aa21870",
+     "origin": "magnet_holder/geometry.py",
+     "path": "nmr_v1/magnet_holder/source_r3/magnet_holder/geometry.py"
+    },
+    {
+     "bytes": 11916,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "9ce60d5eca90e380546e1fe543aa0318",
+     "origin": "magnet_holder/build_holder.py",
+     "path": "nmr_v1/magnet_holder/source_r3/magnet_holder/build_holder.py"
+    },
+    {
+     "bytes": 6248,
+     "commit": "6e04772 2026-10-22",
+     "md5": "5675929a51d277db4c2ef60351cf954e",
+     "origin": "magnet_holder/check_fit.py",
+     "path": "nmr_v1/magnet_holder/source_r3/magnet_holder/check_fit.py"
+    },
+    {
+     "bytes": 5902,
+     "commit": "27ef61f 2026-10-21",
+     "md5": "f2e6a3dc76be302f1646963fd81db64d",
+     "origin": "magnet_holder/render_holder.py",
+     "path": "nmr_v1/magnet_holder/source_r3/magnet_holder/render_holder.py"
+    },
+    {
+     "bytes": 3844,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "e91257f97e52e4d87f3652b18867f2dc",
+     "origin": "magnet_holder/jig_v1.py",
+     "path": "nmr_v1/magnet_holder/source_r3/magnet_holder/jig_v1.py"
+    },
+    {
+     "bytes": 3562,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "87a3298a49beef85c0af8ac87f38dc12",
+     "origin": "magnet_holder/build_jig_v1.py",
+     "path": "nmr_v1/magnet_holder/source_r3/magnet_holder/build_jig_v1.py"
+    },
+    {
+     "bytes": 7478,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "5a44c12924463ac770a1ca8deacf34f0",
+     "origin": "magnet_holder/check_jig_v1.py",
+     "path": "nmr_v1/magnet_holder/source_r3/magnet_holder/check_jig_v1.py"
+    },
+    {
+     "bytes": 8426,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "da4585f9109c5aef367acb69b236208e",
+     "origin": "magnet_holder/render_jig_v1.py",
+     "path": "nmr_v1/magnet_holder/source_r3/magnet_holder/render_jig_v1.py"
+    },
+    {
+     "bytes": 4544,
+     "commit": "e91872a 2026-12-23",
+     "md5": "c373165206089f270063d8a1b2226969",
+     "origin": "magnet_holder/model_v1_assembly.py",
+     "path": "nmr_v1/magnet_holder/source_r3/magnet_holder/model_v1_assembly.py"
     }
    ],
    "provenance": {

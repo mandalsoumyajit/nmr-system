@@ -1,0 +1,43 @@
+ok   guide and rod are one valid solid each
+ok   fill order is the modelled one
+ok   push within a hand's (<= 20 N) at friction 0.5: 10.1 N
+ok   at the loading face a bar on its line feels under 0.5 N: 0.19 N
+ok   a whole bar fits in the guide before it reaches the holder
+ok   guide clears the holder
+ok   guide sits on its face (0.02 mm lower MUST touch)
+ok   plug locates it in x: free to 0.18 mm, stopped by 0.25
+ok   plug locates it in y: free to 0.18 mm, stopped by 0.25
+ok   right: the widest bar slides in its channel; a seated bar clears the guide
+ok   right: lands in its pocket's mouth from anywhere in the channel, guide 0.3 mm off: 0.0004 mm2 outside
+ok   right: guide 1 mm off MUST miss
+ok   right: rod reaches the bar when it is home, clear of guide and holder
+ok   top: the widest bar slides in its channel; a seated bar clears the guide
+ok   top: lands in its pocket's mouth from anywhere in the channel, guide 0.3 mm off: 0.0004 mm2 outside
+ok   top: guide 1 mm off MUST miss
+ok   top: rod reaches the bar when it is home, clear of guide and holder
+ok   left: the widest bar slides in its channel; a seated bar clears the guide
+ok   left: lands in its pocket's mouth from anywhere in the channel, guide 0.3 mm off: 0.0004 mm2 outside
+ok   left: guide 1 mm off MUST miss
+ok   left: rod reaches the bar when it is home, clear of guide and holder
+ok   bottom: the widest bar slides in its channel; a seated bar clears the guide
+ok   bottom: lands in its pocket's mouth from anywhere in the channel, guide 0.3 mm off: 0.0004 mm2 outside
+ok   bottom: guide 1 mm off MUST miss
+ok   bottom: rod reaches the bar when it is home, clear of guide and holder
+ok   screw (+17.0, +17.0): holder's hole open, 1.5 mm of nylon all round it, head and key clear: 1.0000 solid; 10.83 mm to a channel, 15.25 to a base screw
+ok      its key stays >= 9.5 mm from every bar; thread >= 5 mm: 14.1 mm
+ok   screw (-17.0, +17.0): holder's hole open, 1.5 mm of nylon all round it, head and key clear: 1.0000 solid; 10.83 mm to a channel, 15.25 to a base screw
+ok      its key stays >= 9.5 mm from every bar; thread >= 5 mm: 14.1 mm
+ok   screw (+13.6, -16.4): holder's hole open, 1.5 mm of nylon all round it, head and key clear: 1.0000 solid; 7.40 mm to a channel, 2.79 to a base screw
+ok      its key stays >= 9.5 mm from every bar; thread >= 5 mm: 11.1 mm
+ok   screw (-13.6, -16.4): holder's hole open, 1.5 mm of nylon all round it, head and key clear: 1.0000 solid; 7.40 mm to a channel, 2.79 to a base screw
+ok      its key stays >= 9.5 mm from every bar; thread >= 5 mm: 11.1 mm
+ok   letter N at (+17.8, +0.0): on solid material, >= 0.8 mm round it: 1.41 mm
+ok   letter N at (-5.0, +17.8): on solid material, >= 0.8 mm round it: 1.18 mm
+ok   letter S at (+5.0, +17.8): on solid material, >= 0.8 mm round it: 1.09 mm
+ok   letter S at (-17.8, +0.0): on solid material, >= 0.8 mm round it: 1.54 mm
+ok   letter N at (-5.0, -17.8): on solid material, >= 0.8 mm round it: 1.18 mm
+ok   letter S at (+5.0, -17.8): on solid material, >= 0.8 mm round it: 1.13 mm
+ok   the base screws' heads (6 mm) still clear the holder
+ok   letters agree with the holder's
+
+41 of 41 checks pass

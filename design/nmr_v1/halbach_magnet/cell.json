@@ -1,8 +1,8 @@
 {
  "bom": [],
  "bound": {
-  "doc": "doc_r3",
-  "model": "model_r2",
+  "doc": "doc_r4",
+  "model": "model_r3",
   "results": "results"
  },
  "cell": "halbach_magnet",
@@ -58,6 +58,22 @@
    },
    "type": "doc"
   },
+  "doc_r4": {
+   "files": [
+    {
+     "bytes": 31667,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "a57327fc056b6d3b9d6a70f6765abe08",
+     "origin": "docs/Halbach_Magnet_and_Coil_Analysis.md",
+     "path": "nmr_v1/halbach_magnet/doc_r4/docs/Halbach_Magnet_and_Coil_Analysis.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
+    "note": "the magnet and RF coil analysis; section 5 is this magnet, 5.8 its insertion guide"
+   },
+   "type": "doc"
+  },
   "model": {
    "files": [
     {
@@ -96,6 +112,29 @@
      "md5": "a7f1b999a6969c5a6ef90483348d6033",
      "origin": "magnet_holder/geometry.py",
      "path": "nmr_v1/halbach_magnet/model_r2/magnet_holder/geometry.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
+    "note": "B0 from the holder's own pocket positions (MRSpinDynamics), forces, tolerances; the face sampling was corrected 2026-10-31 (forces 10 % higher, field unchanged)"
+   },
+   "type": "model"
+  },
+  "model_r3": {
+   "files": [
+    {
+     "bytes": 10149,
+     "commit": "1e2222c 2026-10-31",
+     "md5": "f4e805137198845f92d68d5832b9eaf3",
+     "origin": "magnet_holder/simulate_b0.py",
+     "path": "nmr_v1/halbach_magnet/model_r3/magnet_holder/simulate_b0.py"
+    },
+    {
+     "bytes": 10801,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "38def5093a816ff567f547197aa21870",
+     "origin": "magnet_holder/geometry.py",
+     "path": "nmr_v1/halbach_magnet/model_r3/magnet_holder/geometry.py"
     }
    ],
    "provenance": {
