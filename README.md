@@ -1,3 +1,5 @@
+![Desktop NMR: open hardware and software for magnetic resonance](docs/logo/logo_banner.svg)
+
 # A desktop NMR system you can build
 
 A small pulsed proton NMR system built around a Digilent Analog Discovery 3 (AD3): the permanent
@@ -119,7 +121,7 @@ the best examples to start from.
 
 | Folder | What is in it |
 |---|---|
-| `docs/` | The design write-ups: magnet, RF front end, software, sequences, v2's gradients and controller |
+| `docs/` | The logo and the design write-ups: magnet, RF front end, software, sequences, v2's gradients and controller |
 | `kicad/`, `pcbgen/` | The boards, and the Python that generates them (`NMR_v2_*` are v2's) |
 | `magnet_holder/`, `base/`, `gradients/` | Mechanics and gradient coils (`rev4` files are v2's magnet) |
 | `nmr_ad3/`, `labs/`, `tests/` | The software |
