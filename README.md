@@ -5,7 +5,8 @@
 A small pulsed proton NMR system built around a Digilent Analog Discovery 3 (AD3): the permanent
 magnet, the probe, the RF and gradient electronics, the printed mechanics and the Python software.
 It was designed for teaching (EECS 397), with extensive use of AI (Claude Code) for the design,
-the code, the measurements and the analysis.
+the code, the measurements and the analysis.  Much of the modelling behind it was done with our open
+simulation package, [MRSpinDynamics](https://github.com/supertjhok/MRSpinDynamics) ([more below](#simulation-mrspindynamics)).
 
 ![The v1 system on the bench](measurements/v1_bringup/2026-12-20_summary/nmr_setup_labelled.jpg)
 
@@ -117,6 +118,24 @@ The streaming helper is C: build it with `nmr_ad3/native/build.bat` (Visual Stud
 SDK).  `measurements/v1_bringup/scripts/` holds the scripts that made the measurements above, which are
 the best examples to start from.
 
+## Simulation: MRSpinDynamics
+
+[MRSpinDynamics](https://github.com/supertjhok/MRSpinDynamics) is a companion open-source project (GPL-3.0):
+tools for simulating NMR, MRI, ESR and NQR, including spin dynamics, magnet and coil fields, probes,
+receivers and data inversion.  Here it was used for:
+
+| Part of this project | Where |
+|---|---|
+| Magnet field maps, v1 and v2 | `model_halbach_bore.py`, `magnet_holder/simulate_b0.py`, `magnet_holder/model_long_rods.py` |
+| RF coil and gradient coil fields and impedance | `model_coil_candidates.py`, `analyze_four_wire_z_gradient.py` |
+| Matching network and receiver noise | `model_minimal_frontend.py`, `model_adgs5412_frontend.py` |
+| CPMG signal-to-noise against pulse length | `simulate_cpmg_snr_vs_t90.py` |
+| 2D maps, such as T1-T2 and D-T2 | `nmr_ad3/twod.py` |
+
+For the models, clone it next to this folder or set `MRSPINDYNAMICS` to where it is.  For the 2D maps,
+install it: `pip install -e <MRSpinDynamics>/PythonSpinDynamics`.  Building v1 and taking the measurements
+above does not need it.
+
 ## Finding your way around
 
 | Folder | What is in it |
@@ -129,9 +148,7 @@ the best examples to start from.
 | `design/`, `design_store/` | The archive of finished versions, `nmr_v1` and `nmr_v2` ([how it works](design/README.md)) |
 
 The KiCad projects find their libraries by relative path, and the generator looks for KiCad under
-Program Files; set `KICAD_DIR` if yours is elsewhere.  The magnet and coil field models also need a separate
-package, [MRSpinDynamics](https://github.com/supertjhok/MRSpinDynamics): clone it next to this folder, or
-set `MRSPINDYNAMICS` to where it is.  Building and running v1 does not need it.
+Program Files; set `KICAD_DIR` if yours is elsewhere.
 
 ## License
 
