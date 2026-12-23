@@ -182,9 +182,9 @@ def anchors(pi: dict[str, tuple[float, float]]) -> dict[str, tuple]:
         # --- gradient supply on the bottom edge
         "J_GRAD_PWR": (118.0, H - 4.72 - 0.8, 0, False), "C_GBULK": (104.0, 179.5, 0, True),
         # --- the supply LEDs, each with its resistor, beside its terminal, in room the placement left free:
-        # +12V_AFE and -12V_AFE in one column right of the RF battery, +12V_GRAD, +12V_CTL
+        # +12V_AFE right of the RF battery and -12V_AFE below its -12 V end, +12V_GRAD, +12V_CTL
         "D_LED_P": (77.0, 2.8, 0, True), "R_LED_P": (77.0, 5.2, 0, True),
-        "R_LED_N": (77.0, 7.6, 0, True), "D_LED_N": (77.0, 10.0, 180, True),
+        "R_LED_N": (62.6, 13.4, 180, True), "D_LED_N": (58.4, 13.4, 180, True),
         "R_LED_G": (112.8, 179.5, 0, True), "D_LED_G": (112.8, 184.2, 0, True),
         "R_LED_C": (25.4, 180.6, 0, True), "D_LED_C": (25.4, 183.2, 0, True),
         # --- mounting holes, as v1's corners
@@ -420,6 +420,12 @@ CHANNELS = "ZXY"
 FINE = (["U_MCU", "U_DAC", "U_ADC", "U_LDO", "U_LDO_5V", "J_USB", "U_CG", "U_CGT", "U_WDT", "U_CAR"]
         + [f"{p}{c}" for c in CHANNELS for p in ("U_CMP", "U_OA")]
         + [f"U_HB{c}{leg}" for c in CHANNELS for leg in "AB"])
+
+# pads joined solidly to their pours; ONE_SPOKE: signal grounds hemmed in by their neighbours, where a
+# single spoke in a pour is enough (J_SWD's pin and the monitors' vias also reach the In1 plane; R_HGP is
+# the heater gate's 100 k pull-down, 0.1 mA, tied to Q_HTR's source too)
+SOLID = {f"U_HB{c}{leg}" for c in CHANNELS for leg in "AB"} | {"U_LDO", "U_LDO_5V", "U_5V"}
+ONE_SPOKE = ("J_SWD", "R_HGP", *(f"U_MON{c}" for c in CHANNELS))
 
 # planes.  GND on In1 in each domain, on F.Cu and B.Cu as pours (B.Cu is -12 V in the RF block, as
 # v1); In4 carries the domain's rails as islands, and a supply pad off its rail's island is routed
@@ -997,6 +1003,10 @@ def route_board(L: Layout) -> dict:
         L.keepout(layer, OUTLINE, vias_ok=True)
     for layer in ("In2.Cu", "In3.Cu"):                       # ground, not signal, in the RF block
         L.keepout(layer, AFEP, vias_ok=True)
+    # -12V_AFE's way out of the probe's header on B.Cu, from its pin 2 down to the pour along the moat: a
+    # +12V_AFE link across it, with SPI_SDI above, once cut the header off from the rest of the pour
+    x, y = L._centre("J_PROBE_CTRL")
+    L.keepout("B.Cu", [(x - 2.5, y + 4.7), (x - 0.1, y + 4.7), (x - 0.1, MOAT_H[0][1] - 0.2), (x - 2.5, MOAT_H[0][1] - 0.2)])
     L.escape("U_LDO", {"GND_AFE", "+12V_AFE", "+10V_LT3042"})
     L.escape("U_LDO_5V", {"GND_AFE", "+5V_AFE"})          # in the +5V_AFE island: +12V_AFE is stray()'s
     for c in CHANNELS:
@@ -1034,9 +1044,18 @@ def route_board(L: Layout) -> dict:
             and any(math.hypot(L._centre(r)[0] - a, L._centre(r)[1] - b) < 8.0 for a, b in near)}
     for rail, layer, prio, poly in PLANES:
         if layer == "In4.Cu":
-            L.zone(layer, rail, poly, priority=prio, clearance=0.4, min_width=0.3, thermal=False)
+            L.zone(layer, rail, poly, priority=prio, clearance=0.4, min_width=0.3)
         else:
-            L.zone(layer, rail, poly, priority=prio, thermal=False)
+            L.zone(layer, rail, poly, priority=prio)
+    # every pad joins its pours through thermal spokes, so the board can be soldered by hand (as v1's rev 4.1),
+    # but the bridge ICs, the regulators and every exposed pad: reflowed, carrying the pulse current or heat
+    L.solid_pads(SOLID)
+    for ref, fp in L.fps.items():
+        if ref.startswith("U_"):
+            for pad in fp.Pads():
+                if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and min(pcbnew.ToMM(pad.GetSize().x), pcbnew.ToMM(pad.GetSize().y)) >= 1.2:
+                    pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+    L.straight_spokes("J_PROBE_CTRL")
     todo = jobs(L)
     stats = {}
 

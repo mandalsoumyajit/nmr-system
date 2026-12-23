@@ -141,10 +141,12 @@ FINE_PITCH = {"NMR_v2_Probe_Main": ["U1"]}
 
 
 def tables(proj_dir: pathlib.Path, proj_name: str, nmr_lib: pathlib.Path | None = None,
-           patterns: list[dict] | None = None, fine: list[str] | None = None) -> None:
+           patterns: list[dict] | None = None, fine: list[str] | None = None,
+           one_spoke: tuple[str, ...] = ()) -> None:
     """``nmr_lib``: the file the project's "NMR" symbols come from (v1's NMR_Custom unless the project
     needs rails v1 does not have: afe_v2_schematic.AFE_LIB).  ``patterns``, ``fine``: the project's
-    own net-class patterns and fine-pitch parts (the AFE's: afe_v2_layout), else the probe boards'."""
+    own net-class patterns and fine-pitch parts (the AFE's: afe_v2_layout), else the probe boards'.  ``one_spoke``: parts whose
+    pads may join a pour by one thermal spoke."""
     pj.write_project(proj_dir, proj_name, nmr_lib or gk.LIB_DIR / "NMR_Custom.kicad_sym", gk.FP_LIB_DIR, NETCLASSES,
                      patterns or PATTERNS, RULES)
     pj.write_dru(proj_dir, proj_name, fine if fine is not None else FINE_PITCH.get(proj_name, []))
@@ -154,6 +156,10 @@ def tables(proj_dir: pathlib.Path, proj_name: str, nmr_lib: pathlib.Path | None 
     wind = "(A.memberOfFootprint('L_G*') || A.hasNetclass('WIND'))"
     dru.write_text(dru.read_text(encoding="utf-8") + f'(rule "windings and their leads"\n  (condition "{wind} && '
                    f'{wind.replace("A.", "B.")}")\n  (constraint clearance (min 0.127mm)))\n', encoding="utf-8")
+    with dru.open("a", encoding="utf-8") as fh:
+        for ref in one_spoke:
+            fh.write(f'(rule "one spoke {ref}"\n  (condition "A.memberOfFootprint(\'{ref}\') || B.memberOfFootprint(\'{ref}\')")\n'
+                     "  (constraint min_resolved_spokes 1))\n")
     for table, nick, uri, descr in (
             ("sym-lib-table", "NMR_v2", pj.library_uri(gk.LIB_DIR / "NMR_v2.kicad_sym", proj_dir), "EECS 397 NMR v2 symbols"),
             ("fp-lib-table", FP_LIB, pj.library_uri(gk.LIB_DIR / f"{FP_LIB}.pretty", proj_dir), "EECS 397 NMR v2 footprints (windings)")):
@@ -496,9 +502,9 @@ def main() -> None:
         if key == "afe" and "--afe-pcb" in sys.argv:
             import afe_v2_layout as al
             pcb = p["dir"] / f"{p['name']}.kicad_pcb"
-            tables(p["dir"], p["name"], afe.AFE_LIB, al.PATTERNS, al.FINE)
+            tables(p["dir"], p["name"], afe.AFE_LIB, al.PATTERNS, al.FINE, al.ONE_SPOKE)
             res = al.build(pcb, p["name"], p["insts"], p["short_map"], do_route="--place-only" not in sys.argv)
-            tables(p["dir"], p["name"], afe.AFE_LIB, al.PATTERNS, al.FINE)
+            tables(p["dir"], p["name"], afe.AFE_LIB, al.PATTERNS, al.FINE, al.ONE_SPOKE)
             res.update(al.placement_check(p["name"], pcb, str(gk.KICAD_CLI)))
             (p["dir"] / f"{p['name']}.place_check.json").write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
             print(f"   not placed: {res['not_placed']}")

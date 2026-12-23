@@ -74,3 +74,18 @@
 (rule "windings and their leads"
   (condition "(A.memberOfFootprint('L_G*') || A.hasNetclass('WIND')) && (B.memberOfFootprint('L_G*') || B.hasNetclass('WIND'))")
   (constraint clearance (min 0.127mm)))
+(rule "one spoke J_SWD"
+  (condition "A.memberOfFootprint('J_SWD') || B.memberOfFootprint('J_SWD')")
+  (constraint min_resolved_spokes 1))
+(rule "one spoke R_HGP"
+  (condition "A.memberOfFootprint('R_HGP') || B.memberOfFootprint('R_HGP')")
+  (constraint min_resolved_spokes 1))
+(rule "one spoke U_MONZ"
+  (condition "A.memberOfFootprint('U_MONZ') || B.memberOfFootprint('U_MONZ')")
+  (constraint min_resolved_spokes 1))
+(rule "one spoke U_MONX"
+  (condition "A.memberOfFootprint('U_MONX') || B.memberOfFootprint('U_MONX')")
+  (constraint min_resolved_spokes 1))
+(rule "one spoke U_MONY"
+  (condition "A.memberOfFootprint('U_MONY') || B.memberOfFootprint('U_MONY')")
+  (constraint min_resolved_spokes 1))

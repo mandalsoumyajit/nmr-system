@@ -339,7 +339,8 @@ The precise gradient calibration still uses the AD3's CH2, in a separate calibra
   EPC2152's VDD (14 V absolute maximum) is tied to +12V_GRAD, as on v1.  VIN alone could take 60 V,
   so a later revision could give VDD its own regulator.
 * **Power LEDs (2026-12-23).**  A green LED through 10 k (about 0.9 mA) on each supply that comes in:
-  +12V_AFE and -12V_AFE beside the RF battery, +12V_GRAD and +12V_CTL beside their terminals.  Each is
+  +12V_AFE beside the RF battery's terminal and -12V_AFE below its -12 V end, +12V_GRAD and +12V_CTL
+  beside their terminals.  Each is
   fed after its fuse and reverse-polarity FET, so a blown fuse or a reversed supply leaves it dark.  The
   part and its polarity are v1's (docs/Minimal_RF_Frontend_Analysis.md section 12.10).
 
@@ -627,11 +628,25 @@ were not:
   track fits on the new layer (`Router.check_via_landing`, on for this board only).  Without that
   check, a 1.2 mm track came off a 1.0 mm via 0.33 mm from a pad that needed 0.35.
 
+**Thermal reliefs (2026-12-23).**  Every pad now joins its copper pours through spokes (0.4 mm wide, 0.3 mm
+gap), so the board can be soldered by hand, as on v1 (docs/Minimal_RF_Frontend_Analysis.md section 12.9).
+Joined solidly, because they are reflowed and carry pulse current or heat: the six EPC2152 bridges, both
+LT3042, the L78M05 and every IC's exposed pad.  DRC asks for two spokes per pour, but for a few parts one
+is enough: J_PROBE_CTRL, as on v1, and the ground pads of J_SWD and the current monitors U_MONX, Y
+and Z, which also reach the In1 plane, and of R_HGP, the heater gate's 100 k pull-down (0.1 mA).  The two parts of the -12 V LED moved in the same rebuild, because their neighbours'
+printed names stood beside them.
+
+**Longer transformer pads (2026-12-23).**  T_TX_ISO, T_RX_ISO and the probe board's T_RX take v1's lengthened
+pads (docs/Minimal_RF_Frontend_Analysis.md section 12.11).  Nine small parts beside
+them on the AFE shifted by up to 1.0 mm to make room; none did on the probe.  The new routing once
+cut the probe header's -12V_AFE off from its pour on B.Cu, so a strip under its pin 2 is now kept clear.
+
 Still to do or to settle:
-* DRC's nine warnings: seven tracks end inside a via of their own net, off its centre (four of v1's escape stubs at the
-  LDOs, and three gradient paths where a sense tap's via sits 0.1-0.2 mm from the path's end), and the IDC
+* DRC's six warnings: four tracks end inside a via of their own net, off its centre (v1's escape stubs at the
+  LDOs), and the IDC
   and the USB-C differ from their library copies, as before routing (placed alone, at every rotation, they
   do not);
 * the fabrication and assembly packages (the export now reads the board's layer count);
-* the board's height against the base plate, and the six-layer cost at the board house;
+* the base plate, which v2 does not have yet: the board's height against it, and, if it is printed in two
+  tiles, v1's drop-in joint between them (docs/Minimal_RF_Frontend_Analysis.md section 13), and the six-layer cost at the board house;
 * the Micro-Fit's current rating against Gz's 3.1 A, and the 0.6 mm necks into its GX and GY pins.
