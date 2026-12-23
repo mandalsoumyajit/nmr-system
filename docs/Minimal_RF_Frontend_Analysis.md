@@ -1137,6 +1137,8 @@ The boards as built were hard to solder by hand: every pour but the In1 ground j
 2. **Reflowed power parts stay solid** (`Layout.solid_pads`): `U_HBA`, `U_HBB`, `U_LDO` and `U_LDO_5V` on the AFE and `U1` on the probe, whose pads carry the pulse current or the heat, and every exposed pad and mounting hole, as before.
 3. **The control headers' pins get one spoke per pour** (`J_PROBE_CTRL`, `J_AFE_CTRL`; a rule in each `.kicad_dru`).  The 2x4 header's pads stand 0.84 mm apart, too close for a spoke between them, so an inner pin can only reach its pour outward.  These pins carry the probe's bias supplies, not its RF or gradient current.
 
+The build also picked up a newer KiCad library: `U1`'s pin-1 mark is now printed at the package's corner, no longer beside pin 1; its pads are the same.
+
 Neither revision has been fabricated: the boards measured in `measurements/v1_bringup` have solid pads.
 
 ---

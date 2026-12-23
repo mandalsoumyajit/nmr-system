@@ -69,19 +69,23 @@ gradient bridge logic moved to +3V3_AD3, an input capacitor for the +5 V LT3042;
 `docs/Minimal_RF_Frontend_Analysis.md` section 12.8): `afe_board` gained `kicad_r2`, `checks_r2`,
 `fabrication_r2`, `assembly_r2` and `drawing_r2`, `board_generator` `source_r2` and `nmr_system`
 `doc_r2`, all bound; rev 3's views, the bytes JLCPCB first made, stay filed, unbound.  The reorder
-package is `afe_board`'s `fabrication_r2` and `assembly_r2`.
+package was `afe_board`'s `fabrication_r2` and `assembly_r2`.  On 2026-12-23 the AFE and the probe's main
+board gained **thermal reliefs** for hand soldering (section 12.9), every track, via and part unchanged:
+AFE rev 4.1 is `afe_board`'s `_r3` views, probe main rev 3.1 is `probe_main`'s `_r2` views, with
+`source_r3`, `doc_r3` and `procurement_r2`, all bound.  **These two revisions are not yet fabricated**:
+the boards on the bench are the earlier views, which stay filed, unbound.
 
 | Cell | What | Views |
 |---|---|---|
-| `nmr_system` | the top: uses every cell below | doc_r2, procurement |
+| `nmr_system` | the top: uses every cell below | doc_r3, procurement_r2 |
 | `halbach_magnet` | the four-bar dipole and its B0 model | model, results, doc |
 | `magnet_holder` | the printed PA12 holder | source, cad, drawing, checks |
 | `system_base` | the two-tile printed base plate | source, cad, drawing, checks |
-| `afe_board` | AFE rev 4 (rev 3 as fabricated, with the bridge logic on +3V3_AD3 and the +5 V LDO's input capacitor): transmitter, receiver, gradient driver, AD3 interface | kicad_r2, checks_r2, fabrication_r2, assembly_r2, drawing_r2 |
-| `probe_main` | the coil, its match at 18.29 MHz, duplexer, z gradient | kicad, checks, fabrication, assembly, drawing |
+| `afe_board` | AFE rev 4.1, not yet fabricated (rev 4 with thermal reliefs; rev 4 is rev 3 as fabricated, with the bridge logic on +3V3_AD3 and the +5 V LDO's input capacitor): transmitter, receiver, gradient driver, AD3 interface | kicad_r3, checks_r3, fabrication_r3, assembly_r3, drawing_r3 |
+| `probe_main` | rev 3.1, not yet fabricated (rev 3 with thermal reliefs): the coil, its match at 18.29 MHz, duplexer, z gradient | kicad_r2, checks_r2, fabrication_r2, assembly_r2, drawing_r2 |
 | `probe_aux_top` | the probe's top auxiliary board | kicad, checks, fabrication, assembly, drawing |
-| `board_generator` | the generator of all three boards, and its gate | source_r2, checks |
-| `kicad_libraries` | NMR_Custom footprints and symbols | library |
+| `board_generator` | the generator of all three boards, and its gate | source_r3, checks |
+| `kicad_libraries` | NMR_Custom footprints and symbols | library_r2 |
 | `firmware` | `nmr_ad3`, the AD3 host software, bench-tested | firmware, tools, checks, results, doc |
 
 ### `nmr_v2`: the eight-bar redesign (designed, not built)
@@ -103,8 +107,8 @@ layers: DRC 0 errors, 0 unconnected, parity 0 (2026-11-03).
 | `probe_aux` | board 1 above the coil: the top Gz, the stacking headers | kicad, checks, drawing |
 | `grad_x`, `grad_y` | boards 2x and 2y: the Gx and Gy windings | kicad, checks, drawing |
 | `afe` | the AFE v2: controller, three voltage-mode gradient drivers, v1's RF with the receiver retuned to 16.50 MHz, laid out and routed on six layers; the drivers' and receiver's simulations | kicad_r2, checks_r2, drawing_r2, model, results |
-| `board_generator` | `generate_kicad_v2.py`, `probe_v2_boards.py`, the interface sketch, the AFE v2's schematic and layout (`afe_v2_schematic.py`, `afe_v2_layout.py`), and `pcbgen` as it now is (six layers, search windows; v1's AFE rev 4) | source_r5 |
-| `kicad_libraries` | NMR_Custom (v1's bytes), NMR_v2 (the winding elements, the M2 slot, the v2 symbols and the AFE v2's parts) and NMR_v2_AFE | library_r3 |
+| `board_generator` | `generate_kicad_v2.py`, `probe_v2_boards.py`, the interface sketch, the AFE v2's schematic and layout (`afe_v2_schematic.py`, `afe_v2_layout.py`), and `pcbgen` as it now is (six layers, search windows; v1's AFE rev 4 and thermal reliefs) | source_r6 |
+| `kicad_libraries` | NMR_Custom (v1's bytes), NMR_v2 (the winding elements, the M2 slot, the v2 symbols and the AFE v2's parts) and NMR_v2_AFE | library_r4 |
 | `firmware` | v1's, run at f0 = 16.50 MHz, but for its split sequences' timer (DigitalOut: v2's W2 is the gradient drivers' carrier) | firmware_r2, tools, checks_r2, results, doc |
 
 `gradient_stack` and `nmr_system` were re-filed on 2026-11-02 as new views (`model_r2`, `results_r2`,

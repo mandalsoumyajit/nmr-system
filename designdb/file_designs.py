@@ -9,8 +9,10 @@ nmr_v1  the system that was fabricated.  The boards' fabrication and assembly pa
         generator and the boards' work files have since moved on (2026-11-03, the boards' copper unchanged).
         The AFE was re-spun as rev 4 for its reorder (2026-11-07: the bridge logic on +3V3_AD3, an input
         capacitor for the +5 V LT3042), filed as afe_board's _r2 views with board_generator's source_r2
-        and bound; rev 3's views stay filed.  The probe boards are not re-filed: their records keep the
-        fabricated bytes.
+        and bound; rev 3's views stay filed.  Thermal reliefs for hand soldering (2026-12-23) made AFE
+        rev 4.1 (_r3 views) and probe main rev 3.1 (_r2 views), with source_r3, doc_r3 and
+        procurement_r2, all bound and NOT yet fabricated; every earlier view stays filed.  The aux board
+        is not re-filed: its record keeps the fabricated bytes.
 nmr_v2  the eight-bar redesign: magnet, aluminium holder, thermostat and gradient stack, designed and
         checked to the level each record states; the four probe boards laid out and checked (2026-11-02);
         the firmware is v1's but for prep.py, whose split sequences v2 times with DigitalOut (its W2 is
@@ -37,6 +39,7 @@ FILED_R4 = "designdb/file_designs.py, 2026-11-03, the AFE v2 laid out"
 FILED_R5 = "designdb/file_designs.py, 2026-11-03, the holder's clamps chosen"
 FILED_R6 = "designdb/file_designs.py, 2026-11-03, the holder's assembly jig drafted"
 FILED_R7 = "designdb/file_designs.py, 2026-11-07, the v1 AFE re-spun as rev 4"
+FILED_R8 = "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v1 AFE and probe main board"
 
 
 def tracked(*paths, exclude=()) -> list[str]:
@@ -125,7 +128,9 @@ def nmr_v1() -> None:
         "note": "Boards exported 2026-10-20/21 (JLCPCB order record dated 10-21, not filed: it holds a contact's "
                 "details); printed parts exported 2026-10-22 for JLC3DP.  Every design file is unchanged since but "
                 "the AFE, re-spun as rev 4 for its reorder (2026-11-07: the bridge logic on +3V3_AD3, an input "
-                "capacitor for the +5 V LT3042); the procurement lists were added 10-31.  Superseded attempts: "
+                "capacitor for the +5 V LT3042) and with the probe main board given thermal reliefs (2026-12-23: AFE "
+                "rev 4.1, probe main rev 3.1, not yet fabricated); the procurement lists were added 10-31.  "
+                "Superseded attempts: "
                 "design/ATTEMPTS.md."})
     file_cell(L, "halbach_magnet", {
         "model": view("model", ["magnet_holder/simulate_b0.py", "magnet_holder/geometry.py"],
@@ -163,42 +168,55 @@ def nmr_v1() -> None:
     # unchanged (every track, via, footprint position and zone compared with the fabricated files).  So
     # the probe boards are not re-filed: file_cell would refuse the new bytes, and the records keep the
     # old ones.  The AFE was re-spun as rev 4 for its reorder (2026-11-07, docs/Minimal_RF_Frontend_Analysis.md
-    # section 12.8): its _r2 views and board_generator's source_r2 are bound; the first views stay filed.
+    # section 12.8): its _r2 views and board_generator's source_r2.  Thermal reliefs (2026-12-23, section
+    # 12.9) made AFE rev 4.1 (_r3), probe main rev 3.1 (_r2) and source_r3, now bound; the rest stay filed.
     file_cell(L, "board_generator", {
-        # (the first "source" stays filed, unbound: the generator rev 3 was fabricated from)
-        "source_r2": view("source", ["generate_kicad_projects.py", *tracked("pcbgen"),
+        # (the first "source" and "source_r2" stay filed, unbound: the generators of rev 3 and AFE rev 4)
+        "source_r3": view("source", ["generate_kicad_projects.py", *tracked("pcbgen"),
                                      *(f"tools/{t}.py" for t in ("check_gate", "check_gradient_logic",
                                                                  "check_schematic_layout", "engraving", "hand_parts",
                                                                  "jlc_parts", "wall_check"))],
-                          "the generator as it built AFE rev 4 (the bridge logic on +3V3_AD3, C_LDO5_IN; AFE_REV "
-                          "and AFE_DATE in pcbgen/project.py) and the probe boards, their copper unchanged; pcbgen "
-                          "as it now is, shared with nmr_v2/board_generator", filed=FILED_R7),
+                          "the generator as it built AFE rev 4.1 and probe main rev 3.1 (thermal reliefs; "
+                          "Layout.solid_pads and straight_spokes; the revisions in pcbgen/project.py) and the aux "
+                          "board, unchanged; pcbgen as it now is, shared with nmr_v2/board_generator", filed=FILED_R8),
         "checks": view("checks", tracked(*(f"tests/test_{t}.py" for t in
                                             ("fab", "fabrication", "hand_parts", "jlc_parts", "sources"))),
                        "the fabrication, assembly and sourcing tests"),
     }, note="Changing it requires a full KiCad build before committing (the pre-commit gate).")
     board(L, "afe_board", "NMR_AFE_Transceiver_Gradient",
-          "AFE rev 4 (2026-11-07), rev 3 as fabricated with the bridge logic (74LVC08A, 74LVC2G04, 74LVC2G32) moved "
+          "AFE rev 4.1 (2026-12-23, not yet fabricated): rev 4 with thermal reliefs for hand soldering, its circuit, "
+          "parts, placement and tracks unchanged (section 12.9).  Rev 4 (2026-11-07): rev 3 as fabricated with the bridge logic (74LVC08A, 74LVC2G04, 74LVC2G32) moved "
           "to +3V3_AD3 and a 10 uF input capacitor for the +5 V LT3042 (docs/Minimal_RF_Frontend_Analysis.md "
           "section 12.8): THS3092 transmitter, GALI-74 / AD8045 receiver band-pass (15.1-22.3 MHz), LT3042 and "
           "ISO7740, the EPC2152 H-bridge and bang-bang current controller for the four-wire gradient, AD3 matched "
-          "50 ohm interfaces.  Rev 3's views (kicad, checks, fabrication, assembly, drawing) stay filed, unbound.",
-          r="_r2", filed=FILED_R7)
+          "50 ohm interfaces.  Rev 3's views (kicad, checks, fabrication, assembly, drawing) and rev 4's (_r2) stay "
+          "filed, unbound.",
+          r="_r3", filed=FILED_R8)
+    board(L, "probe_main", "NMR_Probe_Main",
+          "Probe main board rev 3.1 (2026-12-23, not yet fabricated): rev 3 with thermal reliefs for hand soldering, "
+          "its circuit, parts, placement and tracks unchanged (docs/Minimal_RF_Frontend_Analysis.md section 12.9): "
+          "the coil, its balanced match at 18.29 MHz, the ADGS5412 duplexer and the bottom z-gradient winding.  "
+          "Rev 3's views (kicad, checks, fabrication, assembly, drawing), as fabricated, stay filed, unbound.",
+          r="_r2", filed=FILED_R8)
     file_cell(L, "kicad_libraries", {
         # (kicad/libraries now also holds v2's NMR_v2 symbols and footprints: nmr_v2/kicad_libraries)
-        "library": view("library", tracked("kicad/libraries", exclude=("NMR_v2",)), "NMR_Custom footprints and symbols"),
+        # (the first "library" stays filed, unbound: KiCad's stock LFCSP-24 has since moved its pin-1 mark)
+        "library_r2": view("library", tracked("kicad/libraries", exclude=("NMR_v2",)), "NMR_Custom footprints and "
+                           "symbols, as the 2026-12-23 build copied them from KiCad's libraries", filed=FILED_R8),
     })
     # firmware: filed 2026-11-01 from the bytes bench-tested on 2026-10-20 (WP1-WP6) and frozen.  nmr_ad3
     # has moved on for v2 (prep.py's DigitalOut timer), so v1's cell is not re-filed; file_cell would
     # refuse the new bytes, and the record keeps the old ones.  v1's filed checks pass against the new
     # package (2026-11-02: 94 passed, 2 skipped), because v1's default timer is unchanged.
     file_cell(L, "nmr_system", {
-        # (the 2026-11-01 "doc" stays filed, unbound: the RF front end's write-up has since gained rev 4)
-        "doc_r2": view("doc", ["docs/AD3_NMR_Feasibility_Analysis.md", "docs/Minimal_RF_Frontend_Analysis.md"],
-                       "why the system is built this way; the AFE's rev 4 in section 12.8", filed=FILED_R7),
-        "procurement": view("procurement", tracked("kicad/sourcing.json", "kicad/parts_catalog.json", "kicad/lcsc_choices.json",
+        # (the first "doc" and "doc_r2" stay filed, unbound: the RF front end's write-up has since gained
+        # rev 4 and rev 4.1; "procurement" named a value no v1 board has used since rev 4)
+        "doc_r3": view("doc", ["docs/AD3_NMR_Feasibility_Analysis.md", "docs/Minimal_RF_Frontend_Analysis.md"],
+                       "why the system is built this way; the AFE's rev 4 in section 12.8, the "
+                       "thermal reliefs in 12.9", filed=FILED_R8),
+        "procurement_r2": view("procurement", tracked("kicad/sourcing.json", "kicad/parts_catalog.json", "kicad/lcsc_choices.json",
                                                     "kicad/lcsc_choices.md", "kicad/hand_parts.csv", "kicad/carts"),
-                            "parts JLCPCB placed, the parts it would not (with sources), and the carts"),
+                            "parts JLCPCB placed, the parts it would not (with sources), and the carts", filed=FILED_R8),
     }, bom=[f"{L}/{c}" for c in ("halbach_magnet", "magnet_holder", "system_base", "afe_board", "probe_main",
                                   "probe_aux_top", "firmware")],
         note="The fabricated system.  Bought, not designed: the Analog Discovery 3, the bars, the 2929SQ coil.")
@@ -298,28 +316,28 @@ def nmr_v2() -> None:
     }, note="Board 1 (4 layers, with the RF coil) carries Gz; boards 2x and 2y (2 layers each) Gx and Gy.  Laid out as "
             "nmr_v2/probe_main, probe_aux, grad_x and grad_y: with every lead and link each gradient is within 5 %.")
     file_cell(L, "board_generator", {
-        # (the first "source", "source_r2", "source_r3" and "source_r4" stay filed, unbound: afe_v2_layout.py
+        # (the first "source" and "source_r2" to "source_r5" stay filed, unbound: afe_v2_layout.py
         # has since laid out the AFE v2, on a pcbgen that takes six layers; and v1's AFE rev 4 (2026-11-07)
-        # changed pcbgen/afe_board.py and pcbgen/project.py, which v2's boards do not use)
-        "source_r5": view("source", ["generate_kicad_v2.py", "probe_v2_boards.py", "probe_v2_interface_sketch.py",
+        # and its and the probe's thermal reliefs (2026-12-23) changed pcbgen; v2's boards were not rebuilt)
+        "source_r6": view("source", ["generate_kicad_v2.py", "probe_v2_boards.py", "probe_v2_interface_sketch.py",
                                      "afe_v2_schematic.py", "afe_v2_layout.py", *tracked("pcbgen")],
                           "the four v2 boards' schematics (generate_kicad_v2.py) and layouts (probe_v2_boards.py); the "
                           "probe-AFE interface sketch; the AFE v2's schematic (afe_v2_schematic.py) and its placement "
                           "and routing on six layers (afe_v2_layout.py); and pcbgen as it now is, with the layer "
                           "count, search windows and a via's landing check that the AFE v2 needed, and v1's AFE "
                           "rev 4 (pcbgen/afe_board.py, AFE_REV in pcbgen/project.py; nmr_v1/board_generator "
-                          "source_r2)", filed=FILED_R7),
+                          "source_r2) and thermal reliefs (its source_r3)", filed=FILED_R8),
     }, bom=["nmr_v1/board_generator", f"{L}/gradient_stack"],
         note="Run with KiCad's Python: generate_kicad_v2.py [main aux gx gy afe] [--afe-pcb].  The windings' "
              "footprints come from results/gradient_copper.json (nmr_v2/gradient_stack); generate_kicad_projects.py "
              "and tools/ are v1's (nmr_v1/board_generator); pcbgen is this cell's.")
     file_cell(L, "kicad_libraries", {
-        # (the first "library" and "library_r2" stay filed, unbound: NMR_v2.kicad_sym has since grown the
-        # gradient drivers' parts)
-        "library_r3": view("library", tracked("kicad/libraries"), "NMR_Custom (v1's, the same bytes), NMR_v2 (the "
+        # (the first "library", "library_r2" and "library_r3" stay filed, unbound: NMR_v2.kicad_sym has since
+        # grown the gradient drivers' parts, and NMR_Custom's LFCSP-24 moved its pin-1 mark)
+        "library_r4": view("library", tracked("kicad/libraries"), "NMR_Custom (v1's, the same bytes), NMR_v2 (the "
                            "winding elements as net-tie footprints, the M2 slot, the v2 symbols, the AFE v2's "
                            "parts with the gradient drivers') and NMR_v2_AFE (v1's symbols plus the controller's "
-                           "rails)", filed=FILED_R3),
+                           "rails)", filed=FILED_R8),
     })
     v2_board(L, "probe_main", "NMR_v2_Probe_Main",
              "Board 1 below the coil (4 layers, 0.6 mm): the 2929SQ coil and its balanced match at 16.50 MHz, v1's "
