@@ -7,7 +7,7 @@
 	(title_block
 		(title "Sheet 2: Balanced 100-Ohm RF Probe & Matching Network")
 		(date "2026-12-23")
-		(rev "3.1")
+		(rev "3.2")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
 		(comment 1 "Bore Tip (z = 0 mm) on Top/Bottom (F.Cu & B.Cu, GND_AFE)")
 		(comment 2 "Tuned to f0 = 20.170 MHz (100 Ohm Diff Match, Q = 114.3)")

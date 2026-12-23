@@ -85,16 +85,21 @@ reach 46 N.  It needs its own [assembly jig](docs/Magnet_Rev4_Eight_Bar_Halbach.
 * **Our boards were hard to hand-solder; the files here are fixed, but not yet built.**  On the boards
   we built (AFE rev 4.0 or earlier, probe main rev 3), the ground and supply pads join the copper planes
   directly, so the planes carry the heat away and they need a powerful iron.  The files here (AFE rev
-  4.2, probe main rev 3.1) add thermal reliefs to the hand-soldered pads.  They pass every design check,
-  but nobody has made these revisions yet.
-* **Our AFE does not show whether it is powered; the files here add lights.**  AFE rev 4.2 has a green LED
+  4.3, probe main rev 3.2) add thermal reliefs to the hand-soldered pads, and lengthen the Coilcraft
+  transformers' pads, which barely showed past the parts, so that an iron can reach them.  They pass
+  every design check, but nobody has made these revisions yet.
+* **Our AFE does not show whether it is powered; the files here add lights.**  AFE rev 4.3 has a green LED
   for each battery supply: +12 V and -12 V on the isolated RF side, and +12 V for the gradient driver.
   They sit after the fuses and the reverse-battery protection, so a dark LED also means a blown fuse or
   a battery connected backwards.  v2's AFE has the same three, and a fourth for its controller.
 * **The magnet insertion guide is new and untested.**  It has been designed and checked in CAD only.  The
-  holder file here has two added ears and two screw holes for it, which our own printed holder lacks.
-* **The two base tiles are awkward to bolt together.**  Their four M3 screws and nuts are reached from
-  underneath, with very little room for fingers.  The joint needs a redesign.
+  holder file here has two added ears and four screw holes for it, which our own printed holder lacks.
+* **Our two base tiles were awkward to bolt together; the files here are fixed, but not yet printed.**
+  The four M3 screws had to be fed in sideways, with no room to do it, and the nuts kept falling off.  Now
+  you put each screw, its washers and its nut together in your fingers and drop them into slots from
+  underneath.  Use socket-head M3 x 16 screws and a 2.5 mm hex key: no screwdriver fits in line.  Tiles
+  already printed can be opened up the same way: file each hole into a 3.5 mm slot down to the underside
+  (wet, with a dust mask), and hold the nut with a 5.5 mm wrench.
 * **Check the brass inserts when the base arrives.**  On our tile B, which carries the probe and the
   magnet, they had been fitted upside down.  `base/out/base_tile_B_inserts.pdf` shows the right way.
 * **RF leaks into the receiver at the echo times.**  Phase cycling cancels most of it, so a single scan

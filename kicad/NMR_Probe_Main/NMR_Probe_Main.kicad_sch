@@ -7,7 +7,7 @@
 	(title_block
 		(title "NMR Main Probe Board (Bottom) — Hierarchy Overview")
 		(date "2026-12-23")
-		(rev "3.1")
+		(rev "3.2")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
 		(comment 1 "Double-Sided 4-Layer 0.80 mm FR-4 with M3 Corner Standoffs")
 		(comment 2 "Galvanic Isolation: L1 RF (GND_AFE) vs L2-L4 Grad (GND_AD3)")

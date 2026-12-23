@@ -68,11 +68,16 @@ def coilcraft_1515sq() -> CustomFootprint:
 def coilcraft_pwb() -> CustomFootprint:
     """Coilcraft PWB surface-mount wideband RF transformers (Document 591-1, the course's
     'Coilcraft PWB Designer's Kit.pdf'): body 6.77 x 6.48 x 4.45 mm; recommended land
-    pattern 1.52 x 1.27 mm pads, 2.54 mm pitch, 7.37 mm outer span.  Pins 1-2-3 down the
+    pattern 1.52 x 1.27 mm pads, 2.54 mm pitch, 7.37 mm outer span.  That leaves 0.3 mm of pad past
+    the body, too little for a soldering iron, so the pads run on to a 10.0 mm outer span (1.6 mm
+    past the body); their inner ends, and so the primary-to-secondary gap, are Coilcraft's.  Pins 1-2-3 down the
     pin-1 side (primary, 2 = centre tap on type C), 6-5-4 down the other (secondary,
     5 = centre tap on types B and C)."""
-    span, pw, ph = 7.37, 1.52, 1.27
-    cx = (span - pw) / 2
+    span, hand_span, ph = 7.37, 10.0, 1.27
+    inner = span / 2 - 1.52
+    pw = hand_span / 2 - inner
+    cx = inner + pw / 2
+    pin = (span - 1.52) / 2                 # the part's own terminals: where Coilcraft's pads are centred
     pads = []
     for i, n in enumerate(("1", "2", "3")):
         pads.append(Pad(n, -cx, (i - 1) * 2.54, pw, ph))
@@ -82,9 +87,9 @@ def coilcraft_pwb() -> CustomFootprint:
     terms = []
     for p in pads:
         sx = 1 if p.x > 0 else -1
-        terms.append(Terminal(p.x - 0.35, p.y - 0.25, p.x + 0.35, p.y + 0.25, 0.0, 0.5))
+        terms.append(Terminal(sx * pin - 0.35, p.y - 0.25, sx * pin + 0.35, p.y + 0.25, 0.0, 0.5))
         terms.append(Terminal(sx * 6.77 / 2 - 0.05, p.y - 0.25, sx * 6.77 / 2 + 0.05, p.y + 0.25, 0.0, 1.0))
-    return CustomFootprint("Coilcraft_PWB", "Coilcraft PWB wideband RF transformer, 6.77 x 6.48 x 4.45 mm, land pattern per Doc 591-1",
+    return CustomFootprint("Coilcraft_PWB", "Coilcraft PWB wideband RF transformer, 6.77 x 6.48 x 4.45 mm, land pattern per Doc 591-1 with its pads lengthened outward for hand soldering",
                            pads, body, pin1=(-cx, -2.54 - 1.3), terminals=terms,
                            datasheet="Coilcraft Document 591 (PWB Designer's Kit)")
 

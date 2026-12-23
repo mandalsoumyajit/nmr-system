@@ -7,7 +7,7 @@
 	(title_block
 		(title "Sheet 3: Case 5 RF Receiver (GALI-74+ LNA & Dual AD8045 BPF)")
 		(date "2026-12-23")
-		(rev "4.2")
+		(rev "4.3")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
 		(comment 1 "GALI-74+ + 2-resonator LC BPF + Dual AD8045 MFB BPF (f0 = 18.29 MHz, +61 dB)")
 		(comment 2 "Dedicated Local 100nF+1uF Decoupling on U_LNA, U_BPF1, U_BPF2")

@@ -7,7 +7,7 @@
 	(title_block
 		(title "Sheet 6: Bang-Bang Controller, Direct AD3 2x15 Plug & M3 Holes")
 		(date "2026-12-23")
-		(rev "4.2")
+		(rev "4.3")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
 		(comment 1 "Direct AD3 2x15 Socket J_AD3_PLUG (Digital) + Coaxial SMA Analog")
 		(comment 2 "AD8410A + TLV3501 + 74LVC08 / 2G04 / 2G32 + MCP1700-3V3 + 4x M3 Standoffs")

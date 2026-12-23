@@ -13,7 +13,7 @@ Drill file 'NMR_Probe_Main-PTH.drl' contains
     plated through holes:
     =============================================================
     T1  0.200mm  0.0079"  (10 holes))
-    T2  0.250mm  0.0098"  (7 holes))
+    T2  0.250mm  0.0098"  (9 holes))
     T3  0.300mm  0.0118"  (69 holes))
     T4  0.400mm  0.0157"  (2 holes))
     T5  0.400mm  0.0157"  (32 holes))
@@ -25,7 +25,7 @@ Drill file 'NMR_Probe_Main-PTH.drl' contains
     T11  1.700mm  0.0669"  (12 holes))
     T12  2.200mm  0.0866"  (4 holes))
 
-    Total plated holes count 164
+    Total plated holes count 166
 
 
 Drill file 'NMR_Probe_Main-NPTH.drl' contains

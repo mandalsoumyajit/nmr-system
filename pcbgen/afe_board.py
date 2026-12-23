@@ -91,7 +91,7 @@ def place(L) -> None:
     L.place("R_TXD_G", 33.0, 9.6, 0, center=True)
     L.place("R_TXD_S", 36.6, 9.4, 0, center=True)
     L.place("R_TXD_U", 39.6, 14.0, 90, center=True)
-    L.place("C_TXD_DP", 40.4, 10.0, 90, center=True)
+    L.place("C_TXD_DP", 39.4, 10.0, 90, center=True)
     L.place("C_TXD_BP", 36.0, 18.4, 0, center=True)
     L.place("C_TXD_DN", 30.4, 18.4, 0, center=True)
     L.place("C_TXD_BN", 26.6, 18.4, 90, center=True)
@@ -324,17 +324,18 @@ def finish(L, pcb_path):
     # AD3 domain: GND on F.Cu, B.Cu and In1; In2 is +5 V_AD3 with a +3V3 island (the
     # isolator side 1) and the +12 V gradient battery under the bridge
     # (from the isolator's AD3 side west to its decoupler, and down to the LDO under the socket rows;
-    # rev 4: on down a 3 mm strip beside the moat to an island under the bridge logic, x 40.6-60,
+    # rev 4: on down a 5 mm strip beside the moat (3 mm until rev 4.3, whose T_RX_ISO's longer pads put
+    # their ground vias in it) to an island under the bridge logic, x 40.6-60,
     # y 58.4-75.4, which stops above the current-sense amplifier and the comparator, still +5 V)
     xa = XM - MOAT / 2 - 0.4            # 44.6, the AD3 domain's edge at the vertical moat
     ya = YM + MOAT / 2 + 0.4            # 58.4, its edge at the horizontal moat
     p3v3 = [(38.4, 17.0), (xa, 17.0), (xa, ya), (60.0, ya), (60.0, 75.4), (40.6, 75.4), (40.6, ya),
-            (41.6, ya), (41.6, 40.0), (19.0, 40.0), (19.0, 31.0), (38.4, 31.0)]
+            (39.6, ya), (39.6, 40.0), (19.0, 40.0), (19.0, 31.0), (38.4, 31.0)]
     pg = [(60.4, YM + MOAT / 2 + 0.4), (W - 0.6, YM + MOAT / 2 + 0.4), (W - 0.6, H - 0.6), (60.4, H - 0.6)]
     # where In2 really is +5 V_AD3 for a via: the AD3 domain less the +12V_GRAD island (pg), which
     # has the higher priority (a +5 V via east of x = 60.4 below the moat would land in +12V_GRAD),
     # and less the rev-4 strip and logic island of +3V3 (with 0.6 mm to spare)
-    p5ad3 = [(0.6, 0.6), (xa, 0.6), (xa, 39.4), (40.0, 39.4), (40.0, 76.0), (60.0, 76.0),
+    p5ad3 = [(0.6, 0.6), (xa, 0.6), (xa, 39.4), (39.0, 39.4), (39.0, 76.0), (60.0, 76.0),
              (60.0, H - 0.6), (0.6, H - 0.6)]
     L.zone("F.Cu", "GND_AFE", AFE, priority=1)
     L.zone("In1.Cu", "GND_AFE", AFE, priority=1)

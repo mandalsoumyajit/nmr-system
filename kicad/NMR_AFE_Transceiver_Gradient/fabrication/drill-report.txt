@@ -12,7 +12,7 @@ Copper Layer Stackup:
 Drill file 'NMR_AFE_Transceiver_Gradient-PTH.drl' contains
     plated through holes:
     =============================================================
-    T1  0.200mm  0.0079"  (51 holes))
+    T1  0.200mm  0.0079"  (53 holes))
     T2  0.250mm  0.0098"  (27 holes))
     T3  0.300mm  0.0118"  (358 holes))
     T4  0.500mm  0.0197"  (7 holes))
@@ -24,7 +24,7 @@ Drill file 'NMR_AFE_Transceiver_Gradient-PTH.drl' contains
     T10  2.400mm  0.0945"  (2 holes))
     T11  3.200mm  0.1260"  (4 holes))
 
-    Total plated holes count 561
+    Total plated holes count 563
 
 
 Drill file 'NMR_AFE_Transceiver_Gradient-NPTH.drl' contains

@@ -7,7 +7,7 @@
 	(title_block
 		(title "Sheet 2: Galvanically Isolated RF Transmit Chain (THS3092 BTL)")
 		(date "2026-12-23")
-		(rev "4.2")
+		(rev "4.3")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
 		(comment 1 "20.4 V_pk,diff (2.08 W_pk) on +-12 V_AFE -> t_90 = 3.32 us")
 		(comment 2 "Includes Local 100nF + 10uF Supply Decoupling on V+ and V- (B.Cu)")

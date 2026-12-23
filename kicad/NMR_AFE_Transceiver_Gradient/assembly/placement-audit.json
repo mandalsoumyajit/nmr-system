@@ -735,7 +735,7 @@
   "value": "100nF_TXD_V+",
   "lib_id": "Capacitor_SMD:C_0805_2012Metric",
   "side": "Top",
-  "x": 140.4,
+  "x": 139.4,
   "y": 110.0,
   "angle": 90.0,
   "attrs": [

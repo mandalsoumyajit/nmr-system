@@ -7,7 +7,7 @@
 	(title_block
 		(title "NMR AFE Board — Multi-Sheet Hierarchy Overview")
 		(date "2026-12-23")
-		(rev "4.2")
+		(rev "4.3")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
 		(comment 1 "Double-Sided 4L PCB: Direct AD3 2x15 Plug + Coax Analog + Screw Terms")
 		(comment 2 "100% Decoupled ICs, 4x M3 Standoff Holes, & Complete 4-Layer Routing")

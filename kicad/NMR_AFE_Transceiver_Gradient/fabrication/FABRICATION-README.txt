@@ -20,7 +20,7 @@ Layer stack, TOP TO BOTTOM:
   NMR_AFE_Transceiver_Gradient-job.gbrjob: the Gerber job file (each file's function, the board size and thickness).
 
 Drill files (Excellon):
-  NMR_AFE_Transceiver_Gradient-PTH.drl: 561 plated holes (51 x 0.20 mm vias, 27 x 0.25 mm vias, 358 x 0.30 mm vias, 32 x 0.50 mm component holes, 7 x 0.50 mm vias, 38 x 1.00 mm component holes, 7 x 1.30 mm component holes, 7 x 1.50 mm component holes, 28 x 1.70 mm component holes, 2 x 2.40 mm component holes, 4 x 3.20 mm component holes)
+  NMR_AFE_Transceiver_Gradient-PTH.drl: 563 plated holes (53 x 0.20 mm vias, 27 x 0.25 mm vias, 358 x 0.30 mm vias, 32 x 0.50 mm component holes, 7 x 0.50 mm vias, 38 x 1.00 mm component holes, 7 x 1.30 mm component holes, 7 x 1.50 mm component holes, 28 x 1.70 mm component holes, 2 x 2.40 mm component holes, 4 x 3.20 mm component holes)
   NMR_AFE_Transceiver_Gradient-NPTH.drl: 0 unplated holes
   drill-report.txt: KiCad's hole report.
 Hole diameters are finished-hole design targets; the fab applies its plating/tool compensation.
@@ -37,5 +37,5 @@ zones refilled -- 0 errors, 0 warnings, 0 unconnected, 0 schematic-parity issues
 The paste layers are for JLCPCB's SMT stencil; a bare-board order ignores them.
 This package is bare-PCB fabrication data; the assembly files are in ../assembly/.
 
-Board file sha256 (line endings normalised): 2fe236931be2490e68bf198813aebd14f2c96a77b6ce0f8179ebd0718c29b950
+Board file sha256 (line endings normalised): ec6c9b6f26b34a4a2f70a86fe0842c6c073ef20f35e363ef8edb47963004ac18
 export-manifest.json holds each file's sha256.
