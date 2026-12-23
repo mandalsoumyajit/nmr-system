@@ -12,7 +12,7 @@
   "nmr_v2/firmware"
  ],
  "bound": {
-  "doc": "doc_r8"
+  "doc": "doc_r9"
  },
  "cell": "nmr_system",
  "library": "nmr_v2",
@@ -263,6 +263,36 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
     "note": "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, and its board as laid out and routed (section 13); the holder's diagonal clamps chosen and its assembly jig drafted, with a handling warning"
+   },
+   "type": "doc"
+  },
+  "doc_r9": {
+   "files": [
+    {
+     "bytes": 62650,
+     "commit": "e91872a 2026-12-23",
+     "md5": "2a8dd43ec54e662006d5dd9411eea389",
+     "origin": "docs/Magnet_Rev4_Eight_Bar_Halbach.md",
+     "path": "nmr_v2/nmr_system/doc_r9/docs/Magnet_Rev4_Eight_Bar_Halbach.md"
+    },
+    {
+     "bytes": 24633,
+     "commit": "ae1a01d 2026-11-02",
+     "md5": "33004c9b7ce6d9e8684db3811c6ed931",
+     "origin": "docs/Gradient_Set_3D.md",
+     "path": "nmr_v2/nmr_system/doc_r9/docs/Gradient_Set_3D.md"
+    },
+    {
+     "bytes": 49061,
+     "commit": "b356e78 2026-12-23",
+     "md5": "a3ad7c06c6ef8f02a98628838fd0ea53",
+     "origin": "docs/AFE_v2_Controller.md",
+     "path": "nmr_v2/nmr_system/doc_r9/docs/AFE_v2_Controller.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, power LEDs on both AFE boards",
+    "note": "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, and its board as laid out and routed (section 13); the holder's diagonal clamps chosen and its assembly jig drafted, with a handling warning; the AFE v2's power LEDs"
    },
    "type": "doc"
   }

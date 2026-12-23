@@ -1,0 +1,208 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-23T15:53:31",
+    "ignored_checks": [],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "NMR_v2_AFE.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND_AFE] on F.Cu, length 0.5657 mm",
+                    "pos": {
+                        "x": 120.0,
+                        "y": 70.9
+                    },
+                    "uuid": "42c7544a-190f-4905-aea1-3ff84d2f92c5"
+                },
+                {
+                    "description": "Via [GND_AFE] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 119.52,
+                        "y": 70.6
+                    },
+                    "uuid": "be68a213-e485-43d0-8aac-e22a115ac938"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND_AFE] on F.Cu, length 0.9000 mm",
+                    "pos": {
+                        "x": 119.6,
+                        "y": 70.5
+                    },
+                    "uuid": "4ba0a551-73b2-4d7e-a910-c4af7eececc2"
+                },
+                {
+                    "description": "Via [GND_AFE] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 119.52,
+                        "y": 70.6
+                    },
+                    "uuid": "be68a213-e485-43d0-8aac-e22a115ac938"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND_AFE] on F.Cu, length 0.9000 mm",
+                    "pos": {
+                        "x": 108.4,
+                        "y": 22.5
+                    },
+                    "uuid": "bf1d97c9-abad-4321-b442-ed4310caf13e"
+                },
+                {
+                    "description": "Via [GND_AFE] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 108.48,
+                        "y": 22.6
+                    },
+                    "uuid": "5b657954-dd64-4398-a219-d3497496c15c"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND_AFE] on F.Cu, length 0.5657 mm",
+                    "pos": {
+                        "x": 108.0,
+                        "y": 22.9
+                    },
+                    "uuid": "f11daee4-a4f0-4732-b763-fc18e8e645d4"
+                },
+                {
+                    "description": "Via [GND_AFE] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 108.48,
+                        "y": 22.6
+                    },
+                    "uuid": "5b657954-dd64-4398-a219-d3497496c15c"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GX_DRV_N] on B.Cu, length 8.6267 mm",
+                    "pos": {
+                        "x": 130.1,
+                        "y": 134.0
+                    },
+                    "uuid": "4dd7b777-9520-4249-a451-a93e8fc31032"
+                },
+                {
+                    "description": "Via [GX_DRV_N] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 130.1,
+                        "y": 133.9
+                    },
+                    "uuid": "4bded31d-2dea-4052-8650-2c1dcc69ba18"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GY_DRV_N] on B.Cu, length 1.2728 mm",
+                    "pos": {
+                        "x": 124.1,
+                        "y": 155.9
+                    },
+                    "uuid": "ec3fc549-25dd-4496-a290-e0a746ed18e9"
+                },
+                {
+                    "description": "Via [GY_DRV_N] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 123.2,
+                        "y": 155.1
+                    },
+                    "uuid": "d60a5972-eac6-4426-96b5-6d37c12d95f0"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GX_DRV_P] on B.Cu, length 7.3539 mm",
+                    "pos": {
+                        "x": 141.0,
+                        "y": 130.1
+                    },
+                    "uuid": "debfc1d5-d937-45e4-9621-c0d9722d098e"
+                },
+                {
+                    "description": "Via [GX_DRV_P] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 141.0,
+                        "y": 129.9
+                    },
+                    "uuid": "72f68e55-b6b0-4f4e-9772-17aa28414df3"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Footprint 'USB_C_Receptacle_HRO_TYPE-C-31-M-12' does not match copy in library 'Connector_USB'",
+            "items": [
+                {
+                    "description": "Footprint J_USB",
+                    "pos": {
+                        "x": 23.945,
+                        "y": 94.0
+                    },
+                    "uuid": "644845af-c838-43fa-bb57-6bc488782189"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'IDC-Header_2x04_P2.54mm_Vertical' does not match copy in library 'Connector_IDC'",
+            "items": [
+                {
+                    "description": "Footprint J_PROBE_CTRL",
+                    "pos": {
+                        "x": 149.27,
+                        "y": 72.276666
+                    },
+                    "uuid": "e90b5004-8a18-4816-a329-624617688b11"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        }
+    ]
+}

@@ -1,0 +1,76 @@
+(version 1)
+(rule "fine pitch U_MCU"
+  (condition "A.intersectsArea('ESC_U_MCU') && B.intersectsArea('ESC_U_MCU')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_DAC"
+  (condition "A.intersectsArea('ESC_U_DAC') && B.intersectsArea('ESC_U_DAC')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_ADC"
+  (condition "A.intersectsArea('ESC_U_ADC') && B.intersectsArea('ESC_U_ADC')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_LDO"
+  (condition "A.intersectsArea('ESC_U_LDO') && B.intersectsArea('ESC_U_LDO')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_LDO_5V"
+  (condition "A.intersectsArea('ESC_U_LDO_5V') && B.intersectsArea('ESC_U_LDO_5V')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch J_USB"
+  (condition "A.intersectsArea('ESC_J_USB') && B.intersectsArea('ESC_J_USB')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_CG"
+  (condition "A.intersectsArea('ESC_U_CG') && B.intersectsArea('ESC_U_CG')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_CGT"
+  (condition "A.intersectsArea('ESC_U_CGT') && B.intersectsArea('ESC_U_CGT')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_WDT"
+  (condition "A.intersectsArea('ESC_U_WDT') && B.intersectsArea('ESC_U_WDT')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_CAR"
+  (condition "A.intersectsArea('ESC_U_CAR') && B.intersectsArea('ESC_U_CAR')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_CMPZ"
+  (condition "A.intersectsArea('ESC_U_CMPZ') && B.intersectsArea('ESC_U_CMPZ')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_OAZ"
+  (condition "A.intersectsArea('ESC_U_OAZ') && B.intersectsArea('ESC_U_OAZ')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_CMPX"
+  (condition "A.intersectsArea('ESC_U_CMPX') && B.intersectsArea('ESC_U_CMPX')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_OAX"
+  (condition "A.intersectsArea('ESC_U_OAX') && B.intersectsArea('ESC_U_OAX')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_CMPY"
+  (condition "A.intersectsArea('ESC_U_CMPY') && B.intersectsArea('ESC_U_CMPY')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_OAY"
+  (condition "A.intersectsArea('ESC_U_OAY') && B.intersectsArea('ESC_U_OAY')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_HBZA"
+  (condition "A.intersectsArea('ESC_U_HBZA') && B.intersectsArea('ESC_U_HBZA')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_HBZB"
+  (condition "A.intersectsArea('ESC_U_HBZB') && B.intersectsArea('ESC_U_HBZB')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_HBXA"
+  (condition "A.intersectsArea('ESC_U_HBXA') && B.intersectsArea('ESC_U_HBXA')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_HBXB"
+  (condition "A.intersectsArea('ESC_U_HBXB') && B.intersectsArea('ESC_U_HBXB')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_HBYA"
+  (condition "A.intersectsArea('ESC_U_HBYA') && B.intersectsArea('ESC_U_HBYA')")
+  (constraint clearance (min 0.15mm)))
+(rule "fine pitch U_HBYB"
+  (condition "A.intersectsArea('ESC_U_HBYB') && B.intersectsArea('ESC_U_HBYB')")
+  (constraint clearance (min 0.15mm)))
+(rule "one spoke J_PROBE_CTRL"
+  (condition "A.memberOfFootprint('J_PROBE_CTRL') || B.memberOfFootprint('J_PROBE_CTRL')")
+  (constraint min_resolved_spokes 1))
+(rule "one spoke J_AFE_CTRL"
+  (condition "A.memberOfFootprint('J_AFE_CTRL') || B.memberOfFootprint('J_AFE_CTRL')")
+  (constraint min_resolved_spokes 1))
+(rule "windings and their leads"
+  (condition "(A.memberOfFootprint('L_G*') || A.hasNetclass('WIND')) && (B.memberOfFootprint('L_G*') || B.hasNetclass('WIND'))")
+  (constraint clearance (min 0.127mm)))

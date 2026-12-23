@@ -9,8 +9,8 @@
   "nmr_v1/firmware"
  ],
  "bound": {
-  "doc": "doc_r3",
-  "procurement": "procurement_r2"
+  "doc": "doc_r4",
+  "procurement": "procurement_r3"
  },
  "cell": "nmr_system",
  "library": "nmr_v1",
@@ -83,6 +83,29 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v1 AFE and probe main board",
     "note": "why the system is built this way; the AFE's rev 4 in section 12.8, the thermal reliefs in 12.9"
+   },
+   "type": "doc"
+  },
+  "doc_r4": {
+   "files": [
+    {
+     "bytes": 11803,
+     "commit": "41f68f4 2026-10-19",
+     "md5": "e30f16697e3c1b1edd2d04c3b5f0b265",
+     "origin": "docs/AD3_NMR_Feasibility_Analysis.md",
+     "path": "nmr_v1/nmr_system/doc_r4/docs/AD3_NMR_Feasibility_Analysis.md"
+    },
+    {
+     "bytes": 243993,
+     "commit": "e70ded5 2026-12-23",
+     "md5": "86184db1264c53d492f62c1aa22219fd",
+     "origin": "docs/Minimal_RF_Frontend_Analysis.md",
+     "path": "nmr_v1/nmr_system/doc_r4/docs/Minimal_RF_Frontend_Analysis.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, power LEDs on both AFE boards",
+    "note": "why the system is built this way; the AFE's rev 4 in section 12.8, the thermal reliefs in 12.9, the power LEDs in 12.10"
    },
    "type": "doc"
   },
@@ -212,6 +235,71 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v1 AFE and probe main board",
+    "note": "parts JLCPCB placed, the parts it would not (with sources), and the carts"
+   },
+   "type": "procurement"
+  },
+  "procurement_r3": {
+   "files": [
+    {
+     "bytes": 1101,
+     "commit": "ac7d44e 2026-11-26",
+     "md5": "27baa05dc958e76488e2021a3e6e51e2",
+     "origin": "kicad/carts/digikey_cart.csv",
+     "path": "nmr_v1/nmr_system/procurement_r3/kicad/carts/digikey_cart.csv"
+    },
+    {
+     "bytes": 820,
+     "commit": "ac7d44e 2026-11-26",
+     "md5": "5a3511cca3abfde2f9596352fc65d9d7",
+     "origin": "kicad/carts/digikey_quickadd.txt",
+     "path": "nmr_v1/nmr_system/procurement_r3/kicad/carts/digikey_quickadd.txt"
+    },
+    {
+     "bytes": 737,
+     "commit": "7087424 2026-10-31",
+     "md5": "73da6411c9d37d012a84e3403b5a7ec6",
+     "origin": "kicad/carts/direct_orders.csv",
+     "path": "nmr_v1/nmr_system/procurement_r3/kicad/carts/direct_orders.csv"
+    },
+    {
+     "bytes": 15369,
+     "commit": "ac7d44e 2026-11-26",
+     "md5": "f1127310a011a6e1629f08b21bdf97e5",
+     "origin": "kicad/hand_parts.csv",
+     "path": "nmr_v1/nmr_system/procurement_r3/kicad/hand_parts.csv"
+    },
+    {
+     "bytes": 90069,
+     "commit": "e70ded5 2026-12-23",
+     "md5": "bf2d42c3af342d60335e97d96eafd86e",
+     "origin": "kicad/lcsc_choices.json",
+     "path": "nmr_v1/nmr_system/procurement_r3/kicad/lcsc_choices.json"
+    },
+    {
+     "bytes": 7851,
+     "commit": "e70ded5 2026-12-23",
+     "md5": "09a45bc35078b9a5045af5cbee561672",
+     "origin": "kicad/lcsc_choices.md",
+     "path": "nmr_v1/nmr_system/procurement_r3/kicad/lcsc_choices.md"
+    },
+    {
+     "bytes": 13684,
+     "commit": "e70ded5 2026-12-23",
+     "md5": "7fd643e6942838a15a8e89f2b982cd0a",
+     "origin": "kicad/parts_catalog.json",
+     "path": "nmr_v1/nmr_system/procurement_r3/kicad/parts_catalog.json"
+    },
+    {
+     "bytes": 19560,
+     "commit": "046a8be 2026-12-23",
+     "md5": "1e48e8ab844a356e8acd032050d5b635",
+     "origin": "kicad/sourcing.json",
+     "path": "nmr_v1/nmr_system/procurement_r3/kicad/sourcing.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, power LEDs on both AFE boards",
     "note": "parts JLCPCB placed, the parts it would not (with sources), and the carts"
    },
    "type": "procurement"
