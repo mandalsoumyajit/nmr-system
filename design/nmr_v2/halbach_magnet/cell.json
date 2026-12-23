@@ -1,8 +1,8 @@
 {
  "bom": [],
  "bound": {
-  "doc": "doc_r4",
-  "model": "model",
+  "doc": "doc_r5",
+  "model": "model_r2",
   "results": "results"
  },
  "cell": "halbach_magnet",
@@ -74,6 +74,22 @@
    },
    "type": "doc"
   },
+  "doc_r5": {
+   "files": [
+    {
+     "bytes": 62650,
+     "commit": "e91872a 2026-12-23",
+     "md5": "2a8dd43ec54e662006d5dd9411eea389",
+     "origin": "docs/Magnet_Rev4_Eight_Bar_Halbach.md",
+     "path": "nmr_v2/halbach_magnet/doc_r5/docs/Magnet_Rev4_Eight_Bar_Halbach.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
+    "note": "the design write-up, with the thermostat's hardware as adopted for the AFE v2, the diagonal clamps chosen (brass set screws on polyurethane pads), the assembly jig drafted, and a handling warning"
+   },
+   "type": "doc"
+  },
   "model": {
    "files": [
     {
@@ -142,6 +158,78 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the four- and eight-bar models, the two-radius ring, the f0 choice, split halves, tolerances, forces; geometry.py (rev 3) supplies the sample and coil volumes"
+   },
+   "type": "model"
+  },
+  "model_r2": {
+   "files": [
+    {
+     "bytes": 11227,
+     "commit": "d260437 2026-10-31",
+     "md5": "8b0ee62ceffa8f4cc51c9498b971adb7",
+     "origin": "magnet_holder/model_long_rods.py",
+     "path": "nmr_v2/halbach_magnet/model_r2/magnet_holder/model_long_rods.py"
+    },
+    {
+     "bytes": 4566,
+     "commit": "d260437 2026-10-31",
+     "md5": "b35ea3f10ac36706213dea66126a54c3",
+     "origin": "magnet_holder/model_rod_octet.py",
+     "path": "nmr_v2/halbach_magnet/model_r2/magnet_holder/model_rod_octet.py"
+    },
+    {
+     "bytes": 5671,
+     "commit": "d260437 2026-10-31",
+     "md5": "31bb8616f41de4f1c28ea12b007288ff",
+     "origin": "magnet_holder/model_octet_radii.py",
+     "path": "nmr_v2/halbach_magnet/model_r2/magnet_holder/model_octet_radii.py"
+    },
+    {
+     "bytes": 9708,
+     "commit": "90c58a2 2026-11-01",
+     "md5": "6462ecb3cba32a6b142abe6c2f5eb442",
+     "origin": "magnet_holder/model_octet_axial.py",
+     "path": "nmr_v2/halbach_magnet/model_r2/magnet_holder/model_octet_axial.py"
+    },
+    {
+     "bytes": 3372,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "48fb22ce3f44db5eaa9702d298f54f4a",
+     "origin": "magnet_holder/model_octet_split.py",
+     "path": "nmr_v2/halbach_magnet/model_r2/magnet_holder/model_octet_split.py"
+    },
+    {
+     "bytes": 3177,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "0a0c813a405d599b733104cd43f9ea73",
+     "origin": "magnet_holder/model_octet_tolerance.py",
+     "path": "nmr_v2/halbach_magnet/model_r2/magnet_holder/model_octet_tolerance.py"
+    },
+    {
+     "bytes": 11718,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "10f751c88267e8a73cc9fbbaf8ccac2f",
+     "origin": "magnet_holder/model_octet_forces.py",
+     "path": "nmr_v2/halbach_magnet/model_r2/magnet_holder/model_octet_forces.py"
+    },
+    {
+     "bytes": 3584,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "158ba67edac9169df220fe207f8bfcf9",
+     "origin": "magnet_holder/plot_long_rods.py",
+     "path": "nmr_v2/halbach_magnet/model_r2/magnet_holder/plot_long_rods.py"
+    },
+    {
+     "bytes": 10326,
+     "commit": "e91872a 2026-12-23",
+     "md5": "a7f1b999a6969c5a6ef90483348d6033",
+     "origin": "magnet_holder/geometry.py",
+     "path": "nmr_v2/halbach_magnet/model_r2/magnet_holder/geometry.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
     "note": "the four- and eight-bar models, the two-radius ring, the f0 choice, split halves, tolerances, forces; geometry.py (rev 3) supplies the sample and coil volumes"
    },
    "type": "model"
