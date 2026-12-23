@@ -1,7 +1,7 @@
 {
  "bom": [],
  "bound": {
-  "doc": "doc",
+  "doc": "doc_r2",
   "model": "model",
   "results": "results"
  },
@@ -22,6 +22,22 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "the magnet and RF coil analysis; section 5 is this magnet"
+   },
+   "type": "doc"
+  },
+  "doc_r2": {
+   "files": [
+    {
+     "bytes": 27362,
+     "commit": "21f9fc3 2026-11-08",
+     "md5": "7a9fdaa39137043234096642e165c294",
+     "origin": "docs/Halbach_Magnet_and_Coil_Analysis.md",
+     "path": "nmr_v1/halbach_magnet/doc_r2/docs/Halbach_Magnet_and_Coil_Analysis.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v1 AFE and probe main board",
     "note": "the magnet and RF coil analysis; section 5 is this magnet"
    },
    "type": "doc"

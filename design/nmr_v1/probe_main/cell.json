@@ -4,15 +4,15 @@
   "nmr_v1/kicad_libraries"
  ],
  "bound": {
-  "assembly": "assembly",
-  "checks": "checks",
-  "drawing": "drawing",
-  "fabrication": "fabrication",
-  "kicad": "kicad"
+  "assembly": "assembly_r2",
+  "checks": "checks_r2",
+  "drawing": "drawing_r2",
+  "fabrication": "fabrication_r2",
+  "kicad": "kicad_r2"
  },
  "cell": "probe_main",
  "library": "nmr_v1",
- "note": "The main probe board: the 2929SQ coil, its balanced match at 18.29 MHz, the ADGS5412 duplexer and baluns, the six-wire z gradient.",
+ "note": "Probe main board rev 3.1 (2026-12-23, not yet fabricated): rev 3 with thermal reliefs for hand soldering, its circuit, parts, placement and tracks unchanged (docs/Minimal_RF_Frontend_Analysis.md section 12.9): the coil, its balanced match at 18.29 MHz, the ADGS5412 duplexer and the bottom z-gradient winding.  Rev 3's views (kicad, checks, fabrication, assembly, drawing), as fabricated, stay filed, unbound.",
  "pending": [],
  "views": {
   "assembly": {
@@ -122,6 +122,113 @@
    },
    "type": "assembly"
   },
+  "assembly_r2": {
+   "files": [
+    {
+     "bytes": 3993,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "a156cbf065242d700bdac93202e1b223",
+     "origin": "kicad/NMR_Probe_Main/assembly/ASSEMBLY-README.txt",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/ASSEMBLY-README.txt"
+    },
+    {
+     "bytes": 2744,
+     "commit": "632fe61 2026-10-20",
+     "md5": "89ae4eb35cff9506d96088f533db0db0",
+     "origin": "kicad/NMR_Probe_Main/assembly/NMR_Probe_Main-pos-native.csv",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/NMR_Probe_Main-pos-native.csv"
+    },
+    {
+     "bytes": 898,
+     "commit": "1e33500 2026-10-21",
+     "md5": "8b9e1cf73eb6957bbcb4d06177a773a3",
+     "origin": "kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_BOM-JLCPCB-both.csv",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_BOM-JLCPCB-both.csv"
+    },
+    {
+     "bytes": 369,
+     "commit": "1e33500 2026-10-21",
+     "md5": "b69f137fb5ca4c6aaa04bc4d12390071",
+     "origin": "kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_BOM-JLCPCB-bottom.csv",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_BOM-JLCPCB-bottom.csv"
+    },
+    {
+     "bytes": 645,
+     "commit": "1e33500 2026-10-21",
+     "md5": "504962dcdfcf7ba9e6d18b09dd225d8f",
+     "origin": "kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_BOM-JLCPCB-top.csv",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_BOM-JLCPCB-top.csv"
+    },
+    {
+     "bytes": 4721,
+     "commit": "ac7d44e 2026-11-26",
+     "md5": "b2ad1a8d45fbe9ceb04850df258fbef5",
+     "origin": "kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_BOM-full.csv",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_BOM-full.csv"
+    },
+    {
+     "bytes": 1154,
+     "commit": "1e33500 2026-10-21",
+     "md5": "8d0d7fb98ef9b97318b69d4ea3fc65de",
+     "origin": "kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_CPL-JLCPCB-both.csv",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_CPL-JLCPCB-both.csv"
+    },
+    {
+     "bytes": 662,
+     "commit": "1e33500 2026-10-21",
+     "md5": "f7738ef3afa5925d260464c3279210fc",
+     "origin": "kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_CPL-JLCPCB-bottom.csv",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_CPL-JLCPCB-bottom.csv"
+    },
+    {
+     "bytes": 540,
+     "commit": "1e33500 2026-10-21",
+     "md5": "cf89912eb66d782d97015284028f2d33",
+     "origin": "kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_CPL-JLCPCB-top.csv",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_CPL-JLCPCB-top.csv"
+    },
+    {
+     "bytes": 3159,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "14c60b25e96edaa99967e82d71279f7b",
+     "origin": "kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_JLCPCB_Assembly-both.zip",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_JLCPCB_Assembly-both.zip"
+    },
+    {
+     "bytes": 2776,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "efec24fa76b76108c4e3088f862c530d",
+     "origin": "kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_JLCPCB_Assembly-bottom.zip",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_JLCPCB_Assembly-bottom.zip"
+    },
+    {
+     "bytes": 2939,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "93ae58c1a75f89e169f3e736089cfa69",
+     "origin": "kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_JLCPCB_Assembly-top.zip",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/NMR_Probe_Main_JLCPCB_Assembly-top.zip"
+    },
+    {
+     "bytes": 6524,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "166a343fb809c0ce1e49296f8caa7c61",
+     "origin": "kicad/NMR_Probe_Main/assembly/assembly-validation.json",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/assembly-validation.json"
+    },
+    {
+     "bytes": 12232,
+     "commit": "632fe61 2026-10-20",
+     "md5": "0a60e82fd5bb2731d383faeb98c7d0b3",
+     "origin": "kicad/NMR_Probe_Main/assembly/placement-audit.json",
+     "path": "nmr_v1/probe_main/assembly_r2/kicad/NMR_Probe_Main/assembly/placement-audit.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v1 AFE and probe main board",
+    "note": "JLCPCB BOM and CPL (top, bottom, both) and the full BOM"
+   },
+   "type": "assembly"
+  },
   "checks": {
    "files": [
     {
@@ -148,6 +255,36 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "KiCad DRC and ERC reports and the build gate's verdict for this board"
+   },
+   "type": "checks"
+  },
+  "checks_r2": {
+   "files": [
+    {
+     "bytes": 11073,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "69965b6e19af0c36ebc10253ddade8c8",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main.gate.json",
+     "path": "nmr_v1/probe_main/checks_r2/kicad/NMR_Probe_Main/NMR_Probe_Main.gate.json"
+    },
+    {
+     "bytes": 394,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "961407c4d5dc9f0cf9362e91190aa8f7",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main_drc.json",
+     "path": "nmr_v1/probe_main/checks_r2/kicad/NMR_Probe_Main/NMR_Probe_Main_drc.json"
+    },
+    {
+     "bytes": 1130,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "17bd668ee6f4bc846256ff9b53c72f03",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main_erc.json",
+     "path": "nmr_v1/probe_main/checks_r2/kicad/NMR_Probe_Main/NMR_Probe_Main_erc.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v1 AFE and probe main board",
     "note": "KiCad DRC and ERC reports and the build gate's verdict for this board"
    },
    "type": "checks"
@@ -206,6 +343,64 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-01",
+    "note": "schematic and layout plots"
+   },
+   "type": "drawing"
+  },
+  "drawing_r2": {
+   "files": [
+    {
+     "bytes": 276624,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "8c5ba694dc5e471ab2c07b4046a832c5",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main-1_RF_Probe_And_Balanced_100Ohm_Match.svg",
+     "path": "nmr_v1/probe_main/drawing_r2/kicad/NMR_Probe_Main/NMR_Probe_Main-1_RF_Probe_And_Balanced_100Ohm_Match.svg"
+    },
+    {
+     "bytes": 806466,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "d0ab160ee9d760464e2154e84eaf0350",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main-2_ADGS5412_Duplexer_And_PWB2010L_Baluns.svg",
+     "path": "nmr_v1/probe_main/drawing_r2/kicad/NMR_Probe_Main/NMR_Probe_Main-2_ADGS5412_Duplexer_And_PWB2010L_Baluns.svg"
+    },
+    {
+     "bytes": 357364,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "66b831c0c378fdd92eba0608674570d0",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main-3_Bottom_6Wire_zGradient_And_RF_Ferrites.svg",
+     "path": "nmr_v1/probe_main/drawing_r2/kicad/NMR_Probe_Main/NMR_Probe_Main-3_Bottom_6Wire_zGradient_And_RF_Ferrites.svg"
+    },
+    {
+     "bytes": 325339,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "f55ecc195d32b41206381915030353a3",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main.svg",
+     "path": "nmr_v1/probe_main/drawing_r2/kicad/NMR_Probe_Main/NMR_Probe_Main.svg"
+    },
+    {
+     "bytes": 222119,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "9e695b0bc1fa5d21f561d67c2575734b",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main_pcb.pdf",
+     "path": "nmr_v1/probe_main/drawing_r2/kicad/NMR_Probe_Main/NMR_Probe_Main_pcb.pdf"
+    },
+    {
+     "bytes": 671222,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "59d9a9f302e05394577fc999a4b2286f",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main_pcb.svg",
+     "path": "nmr_v1/probe_main/drawing_r2/kicad/NMR_Probe_Main/NMR_Probe_Main_pcb.svg"
+    },
+    {
+     "bytes": 283728,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "a33d38715af7c66cb56df7b150d5a414",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main_schematic.pdf",
+     "path": "nmr_v1/probe_main/drawing_r2/kicad/NMR_Probe_Main/NMR_Probe_Main_schematic.pdf"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v1 AFE and probe main board",
     "note": "schematic and layout plots"
    },
    "type": "drawing"
@@ -345,6 +540,141 @@
    },
    "type": "fabrication"
   },
+  "fabrication_r2": {
+   "files": [
+    {
+     "bytes": 2963,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "89abb25567ffb3ad91930c155b6c8385",
+     "origin": "kicad/NMR_Probe_Main/fabrication/FABRICATION-README.txt",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/FABRICATION-README.txt"
+    },
+    {
+     "bytes": 113814,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "84f50fec16bd226dcf40265aa04b9eff",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-B_Cu.gbl",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-B_Cu.gbl"
+    },
+    {
+     "bytes": 5257,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "6e2cdce31e448a1c476c2397ce3eff28",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-B_Mask.gbs",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-B_Mask.gbs"
+    },
+    {
+     "bytes": 2525,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "a33f9b81f2c5c404bb836ed3621be7b1",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-B_Paste.gbp",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-B_Paste.gbp"
+    },
+    {
+     "bytes": 28512,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "1dda18a8095f2561871e0b3dd3edef66",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-B_Silkscreen.gbo",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-B_Silkscreen.gbo"
+    },
+    {
+     "bytes": 1588,
+     "commit": "046a8be 2026-12-23",
+     "md5": "f19b1e033635e8fcef8e49cd17de0825",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-Edge_Cuts.gm1",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-Edge_Cuts.gm1"
+    },
+    {
+     "bytes": 116251,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "a15f15f34987a5b08049dfcddc1dfebc",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-F_Cu.gtl",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-F_Cu.gtl"
+    },
+    {
+     "bytes": 6328,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "de6db9769b89f9ecfda6e1ae00c057a5",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-F_Mask.gts",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-F_Mask.gts"
+    },
+    {
+     "bytes": 3748,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "570bef126c5acd27dbb9fb63a6ede64b",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-F_Paste.gtp",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-F_Paste.gtp"
+    },
+    {
+     "bytes": 76270,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "2ef54c16367124b28390c80211f85208",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-F_Silkscreen.gto",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-F_Silkscreen.gto"
+    },
+    {
+     "bytes": 67612,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "4f40eab3143182975a70f670d97893ae",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-In1_Cu.g1",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-In1_Cu.g1"
+    },
+    {
+     "bytes": 94992,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "a3361ff9a708bc68b637b64b08b6d1e5",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-In2_Cu.g2",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-In2_Cu.g2"
+    },
+    {
+     "bytes": 276,
+     "commit": "046a8be 2026-12-23",
+     "md5": "43a6b6b4dfac9c9b5f725b3c251b7baf",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-NPTH.drl",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-NPTH.drl"
+    },
+    {
+     "bytes": 3620,
+     "commit": "046a8be 2026-12-23",
+     "md5": "078530d5d57f26d0fee05c57ec41ec05",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-PTH.drl",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-PTH.drl"
+    },
+    {
+     "bytes": 3920,
+     "commit": "046a8be 2026-12-23",
+     "md5": "732f89d256c64c39631ed6fd6ceaf554",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-job.gbrjob",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main-job.gbrjob"
+    },
+    {
+     "bytes": 120221,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "5e90c82c5fbbc894c5040a92c126e546",
+     "origin": "kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main_Gerber_Drill.zip",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/NMR_Probe_Main_Gerber_Drill.zip"
+    },
+    {
+     "bytes": 1126,
+     "commit": "d03d315 2026-10-20",
+     "md5": "2a47e6fcacf822e5fa71fa93071aaed7",
+     "origin": "kicad/NMR_Probe_Main/fabrication/drill-report.txt",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/drill-report.txt"
+    },
+    {
+     "bytes": 6050,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "81b06416b635c0c30ffa0862e53c9cee",
+     "origin": "kicad/NMR_Probe_Main/fabrication/export-manifest.json",
+     "path": "nmr_v1/probe_main/fabrication_r2/kicad/NMR_Probe_Main/fabrication/export-manifest.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v1 AFE and probe main board",
+    "note": "Gerber X2 and Excellon, as zipped for the board house"
+   },
+   "type": "fabrication"
+  },
   "kicad": {
    "files": [
     {
@@ -414,6 +744,78 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-01",
     "note": "the KiCad project as generated by generate_kicad_projects.py (nmr_v1/board_generator); fp-lib-table points at kicad/libraries by absolute path (nmr_v1/kicad_libraries)"
+   },
+   "type": "kicad"
+  },
+  "kicad_r2": {
+   "files": [
+    {
+     "bytes": 460,
+     "commit": "046a8be 2026-12-23",
+     "md5": "1a1ad763c62499799069ab010efd344d",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main.kicad_dru",
+     "path": "nmr_v1/probe_main/kicad_r2/kicad/NMR_Probe_Main/NMR_Probe_Main.kicad_dru"
+    },
+    {
+     "bytes": 551431,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "20dfae7f49a506a2efd5558742164e78",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main.kicad_pcb",
+     "path": "nmr_v1/probe_main/kicad_r2/kicad/NMR_Probe_Main/NMR_Probe_Main.kicad_pcb"
+    },
+    {
+     "bytes": 11236,
+     "commit": "70760b0 2026-10-19",
+     "md5": "205c992725de3e4245aa51c301b3aff0",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main.kicad_pro",
+     "path": "nmr_v1/probe_main/kicad_r2/kicad/NMR_Probe_Main/NMR_Probe_Main.kicad_pro"
+    },
+    {
+     "bytes": 5642,
+     "commit": "046a8be 2026-12-23",
+     "md5": "b08c6db9c15f5bedeaf0cb0977b8d0fe",
+     "origin": "kicad/NMR_Probe_Main/NMR_Probe_Main.kicad_sch",
+     "path": "nmr_v1/probe_main/kicad_r2/kicad/NMR_Probe_Main/NMR_Probe_Main.kicad_sch"
+    },
+    {
+     "bytes": 198,
+     "commit": "70760b0 2026-10-19",
+     "md5": "4534c5c87baa125361ab9908b325e0de",
+     "origin": "kicad/NMR_Probe_Main/fp-lib-table",
+     "path": "nmr_v1/probe_main/kicad_r2/kicad/NMR_Probe_Main/fp-lib-table"
+    },
+    {
+     "bytes": 25042,
+     "commit": "046a8be 2026-12-23",
+     "md5": "8bcf8f6c05f4fb9d2e6a2d970243588f",
+     "origin": "kicad/NMR_Probe_Main/probe_bottom_gradient.kicad_sch",
+     "path": "nmr_v1/probe_main/kicad_r2/kicad/NMR_Probe_Main/probe_bottom_gradient.kicad_sch"
+    },
+    {
+     "bytes": 95117,
+     "commit": "046a8be 2026-12-23",
+     "md5": "252234716feea6899ad23285188b44c1",
+     "origin": "kicad/NMR_Probe_Main/probe_duplexer_baluns.kicad_sch",
+     "path": "nmr_v1/probe_main/kicad_r2/kicad/NMR_Probe_Main/probe_duplexer_baluns.kicad_sch"
+    },
+    {
+     "bytes": 14928,
+     "commit": "046a8be 2026-12-23",
+     "md5": "53f2ff06c76a2e382a9eec9c00243680",
+     "origin": "kicad/NMR_Probe_Main/probe_rf_match.kicad_sch",
+     "path": "nmr_v1/probe_main/kicad_r2/kicad/NMR_Probe_Main/probe_rf_match.kicad_sch"
+    },
+    {
+     "bytes": 161,
+     "commit": "70760b0 2026-10-19",
+     "md5": "3960af7466371d6e278695bff5d13c23",
+     "origin": "kicad/NMR_Probe_Main/sym-lib-table",
+     "path": "nmr_v1/probe_main/kicad_r2/kicad/NMR_Probe_Main/sym-lib-table"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v1 AFE and probe main board",
+    "note": "the KiCad project as generated by generate_kicad_projects.py (nmr_v1/board_generator); its library tables point at kicad/libraries (nmr_v1/kicad_libraries)"
    },
    "type": "kicad"
   }

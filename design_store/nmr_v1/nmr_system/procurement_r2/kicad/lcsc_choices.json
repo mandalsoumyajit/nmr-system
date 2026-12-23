@@ -1,0 +1,2863 @@
+{
+ "C_0805_2012Metric|100nF,100nF_BPF1_Dec,100nF_BPF2_Dec,100nF_CHD_Dec,100nF_CMP_Dec,100nF_CS_Dec,100nF_Clamp_Dec,100nF_INV_Dec,100nF_LNA_Dec,100nF_LOG_Dec,100nF_OR_Dec,100nF_TXD_V+,100nF_TXD_V-,100nF_V+_Dec,100nF_V-_Dec,100nF_VCC1_Dec,100nF_VCC2_Dec,100nF_VDD,100nF_VINA_Dec,100nF_VINB_Dec,100nF_VL,100nF_VSS": {
+  "comment": "100nF 50V X7R 10% 0805",
+  "footprint": "C_0805_2012Metric",
+  "how": "search 100nF 50V X7R 0805: value 100nF, tolerance <= 10.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C49678",
+    "mpn": "CC0805KRX7R9BB104",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "base",
+    "stock": 21852057,
+    "price_usd": 0.0205,
+    "describe": "100nF 50V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C111492",
+    "mpn": "CC0805JRX7R9BB104",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 1081754,
+    "price_usd": 0.0105,
+    "describe": "100nF 50V X7R ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C277502",
+    "mpn": "AC0805KRX7R9BB104",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 128217,
+    "price_usd": 0.0303,
+    "describe": "100nF 50V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C695378",
+    "mpn": "CEU4J2X7R1H104KT0Y0S",
+    "brand": "TDK",
+    "package": "0805",
+    "library": "expand",
+    "stock": 2123,
+    "price_usd": 0.1019,
+    "describe": "100nF 50V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C49678",
+   "mpn": "CC0805KRX7R9BB104",
+   "brand": "YAGEO",
+   "package": "0805",
+   "library": "base",
+   "stock": 21852057,
+   "price_usd": 0.0205,
+   "describe": "100nF 50V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  "refs": 23
+ },
+ "C_0805_2012Metric|1.0uF_3V3_Dec,1.0uF_BPF1_Bulk,1.0uF_BPF2_Bulk,1.0uF_CHD_Bulk,1.0uF_VDDA_Dec,1.0uF_VDDB_Dec,1.0uF_VL,1.0uF_X7R": {
+  "comment": "1uF 25V X7R 10% 0805",
+  "footprint": "C_0805_2012Metric",
+  "how": "search 1uF 25V X7R 0805: value 1uF, tolerance <= 10.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C91186",
+    "mpn": "CC0805KKX7R8BB105",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 68142,
+    "price_usd": 0.0551,
+    "describe": "1uF 25V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C5963464",
+    "mpn": "CC0805JKX7R8BB105",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 7176,
+    "price_usd": 0.0394,
+    "describe": "1uF 25V X7R ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C427112",
+    "mpn": "AC0805KKX7R8BB105",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 3771,
+    "price_usd": 0.0501,
+    "describe": "1uF 25V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C272869",
+    "mpn": "CS0805KKX7R8BB105",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 2548,
+    "price_usd": 0.0329,
+    "describe": "1uF 25V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C91186",
+   "mpn": "CC0805KKX7R8BB105",
+   "brand": "YAGEO",
+   "package": "0805",
+   "library": "expand",
+   "stock": 68142,
+   "price_usd": 0.0551,
+   "describe": "1uF 25V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  "refs": 8
+ },
+ "C_0805_2012Metric|4.7uF_25V_X7R_VDD,4.7uF_25V_X7R_VSS,4.7uF_TXD_V+,4.7uF_TXD_V-,4.7uF_X7R,4.7uF_X7R_0805": {
+  "comment": "4.7uF 25V X7R 10% 0805",
+  "footprint": "C_0805_2012Metric",
+  "how": "search 4.7uF 25V X7R 0805: value 4.7uF, tolerance <= 10.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C354262",
+    "mpn": "CC0805KKX7R8BB475",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 574281,
+    "price_usd": 0.0805,
+    "describe": "25V 4.7uF X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C76642",
+    "mpn": "C2012X7R1E475KT000N",
+    "brand": "TDK",
+    "package": "0805",
+    "library": "expand",
+    "stock": 23563,
+    "price_usd": 0.0968,
+    "describe": "25V 4.7uF X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C76713",
+    "mpn": "CGA4J1X7R1E475KT0Y0E",
+    "brand": "TDK",
+    "package": "0805",
+    "library": "expand",
+    "stock": 8919,
+    "price_usd": 0.1004,
+    "describe": "25V 4.7uF X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C380351",
+    "mpn": "TCC0805X7R475K250FT",
+    "brand": "CCTC",
+    "package": "0805",
+    "library": "expand",
+    "stock": 3514,
+    "price_usd": 0.0772,
+    "describe": "25V 4.7uF X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C354262",
+   "mpn": "CC0805KKX7R8BB475",
+   "brand": "YAGEO",
+   "package": "0805",
+   "library": "expand",
+   "stock": 574281,
+   "price_usd": 0.0805,
+   "describe": "25V 4.7uF X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  "refs": 8
+ },
+ "C_0805_2012Metric|10uF_25V_X7R_1210,10uF_25V_X7R_V+_Bulk,10uF_25V_X7R_V-_Bulk,10uF_X7R": {
+  "comment": "10uF 25V X7R 10% 0805",
+  "footprint": "C_0805_2012Metric",
+  "how": "search 10uF 25V X7R 0805: value 10uF, tolerance <= 10.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C6119932",
+    "mpn": "CGA0805X7R106K250MT",
+    "brand": "HRE",
+    "package": "0805",
+    "library": "expand",
+    "stock": 33451,
+    "price_usd": 0.0906,
+    "describe": "10uF 25V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C2835529",
+    "mpn": "C0805X7R106K250NT",
+    "brand": "SANYEAR",
+    "package": "0805",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.0826,
+    "describe": "10uF 25V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C17414226",
+    "mpn": "GMC21X7R106K25NT",
+    "brand": "CAL-CHIP ELECTRONICS, INC.",
+    "package": "0805",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.2353,
+    "describe": "10uF 25V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C6119932",
+   "mpn": "CGA0805X7R106K250MT",
+   "brand": "HRE",
+   "package": "0805",
+   "library": "expand",
+   "stock": 33451,
+   "price_usd": 0.0906,
+   "describe": "10uF 25V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  "refs": 5
+ },
+ "C_0805_2012Metric|10uF_16V_X7R": {
+  "comment": "10uF 16V X7R 10% 0805",
+  "footprint": "C_0805_2012Metric",
+  "how": "search 10uF 16V X7R 0805: value 10uF, tolerance <= 10.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C326595",
+    "mpn": "CC0805KKX7R7BB106",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 261489,
+    "price_usd": 0.1325,
+    "describe": "10uF 16V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C380347",
+    "mpn": "TCC0805X7R106K160FT",
+    "brand": "CCTC",
+    "package": "0805",
+    "library": "expand",
+    "stock": 362040,
+    "price_usd": 0.0391,
+    "describe": "10uF 16V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C6119931",
+    "mpn": "CGA0805X7R106K160MT",
+    "brand": "HRE",
+    "package": "0805",
+    "library": "expand",
+    "stock": 13354,
+    "price_usd": 0.0878,
+    "describe": "10uF 16V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C17440479",
+    "mpn": "GMC21X7R106K16NT",
+    "brand": "CAL-CHIP ELECTRONICS, INC.",
+    "package": "0805",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.0551,
+    "describe": "10uF 16V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C326595",
+   "mpn": "CC0805KKX7R7BB106",
+   "brand": "YAGEO",
+   "package": "0805",
+   "library": "expand",
+   "stock": 261489,
+   "price_usd": 0.1325,
+   "describe": "10uF 16V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  "refs": 1
+ },
+ "C_0805_2012Metric|10nF_C0G": {
+  "comment": "10nF 50V C0G 5% 0805",
+  "footprint": "C_0805_2012Metric",
+  "how": "search 10nF 50V C0G 0805: value 10nF, tolerance <= 5.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C237168",
+    "mpn": "0805N103J500CT",
+    "brand": "Walsin Tech Corp",
+    "package": "0805",
+    "library": "expand",
+    "stock": 25178,
+    "price_usd": 0.0301,
+    "describe": "10nF 50V NP0 ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C527201",
+    "mpn": "CC0805JKNPO9BN103",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 18260,
+    "price_usd": 0.0923,
+    "describe": "10nF 50V NP0 ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C20043351",
+    "mpn": "GCM2195C1H103FA16D",
+    "brand": "Murata Electronics",
+    "package": "0805",
+    "library": "expand",
+    "stock": 1897,
+    "price_usd": 0.3622,
+    "describe": "10nF 50V NP0、C0G ±1% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C2178829",
+    "mpn": "CGA4C2NP01H103J060AA",
+    "brand": "TDK",
+    "package": "0805",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.5412,
+    "describe": "10nF 50V NP0 ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C237168",
+   "mpn": "0805N103J500CT",
+   "brand": "Walsin Tech Corp",
+   "package": "0805",
+   "library": "expand",
+   "stock": 25178,
+   "price_usd": 0.0301,
+   "describe": "10nF 50V NP0 ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  "refs": 6
+ },
+ "C_0805_2012Metric|470pF_C0G": {
+  "comment": "470pF 50V C0G 5% 0805",
+  "footprint": "C_0805_2012Metric",
+  "how": "search 470pF 50V C0G 0805: value 470pF, tolerance <= 5.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C62771",
+    "mpn": "CC0805JRNPO9BN471",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 181482,
+    "price_usd": 0.0132,
+    "describe": "470pF 50V NP0 ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C163163",
+    "mpn": "0805N471J500CT",
+    "brand": "Walsin Tech Corp",
+    "package": "0805",
+    "library": "expand",
+    "stock": 14290,
+    "price_usd": 0.0115,
+    "describe": "470pF 50V NP0 ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C118895",
+    "mpn": "CC0805FRNPO9BN471",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 11751,
+    "price_usd": 0.039,
+    "describe": "470pF 50V NP0 ±1% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C520090",
+    "mpn": "CC0805GRNPO9BN471",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 3721,
+    "price_usd": 0.0234,
+    "describe": "470pF 50V NP0 ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C62771",
+   "mpn": "CC0805JRNPO9BN471",
+   "brand": "YAGEO",
+   "package": "0805",
+   "library": "expand",
+   "stock": 181482,
+   "price_usd": 0.0132,
+   "describe": "470pF 50V NP0 ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  "refs": 1
+ },
+ "C_0805_2012Metric|33pF_C0G_2%": {
+  "comment": "33pF 50V C0G 2% 0805",
+  "footprint": "C_0805_2012Metric",
+  "how": "search 33pF 50V C0G 0805: value 33pF, tolerance <= 2.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C541516",
+    "mpn": "CC0805FRNPO9BN330",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 5446,
+    "price_usd": 0.043,
+    "describe": "33pF 50V NP0 ±1% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C520060",
+    "mpn": "CC0805GRNPO9BN330",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 3023,
+    "price_usd": 0.0324,
+    "describe": "33pF 50V NP0 ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C1853120",
+    "mpn": "CC0805FPNPO9BN330",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.047,
+    "describe": "33pF 50V NP0 ±1% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C19320812",
+    "mpn": "CL21C330GBANNNC",
+    "brand": "Samsung Electro-Mechanics",
+    "package": "0805",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.1469,
+    "describe": "33pF 50V NP0、C0G ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C541516",
+   "mpn": "CC0805FRNPO9BN330",
+   "brand": "YAGEO",
+   "package": "0805",
+   "library": "expand",
+   "stock": 5446,
+   "price_usd": 0.043,
+   "describe": "33pF 50V NP0 ±1% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  "refs": 4
+ },
+ "C_0805_2012Metric|200pF_C0G_2%": {
+  "comment": "200pF 50V C0G 2% 0805",
+  "footprint": "C_0805_2012Metric",
+  "how": "search 200pF 50V C0G 0805: value 200pF, tolerance <= 2.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C541504",
+    "mpn": "CC0805GRNPO9BN201",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 206,
+    "price_usd": 0.0249,
+    "describe": "200pF 50V NP0 ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C541566",
+    "mpn": "CC0805FRNPO9BN201",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 3,
+    "price_usd": 0.0466,
+    "describe": "200pF 50V NP0 ±1% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C541504",
+   "mpn": "CC0805GRNPO9BN201",
+   "brand": "YAGEO",
+   "package": "0805",
+   "library": "expand",
+   "stock": 206,
+   "price_usd": 0.0249,
+   "describe": "200pF 50V NP0 ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  "refs": 1
+ },
+ "C_0805_2012Metric|1.2nF_C0G_2%": {
+  "comment": "1.2nF 50V C0G 2% 0805",
+  "footprint": "C_0805_2012Metric",
+  "how": "search 1.2nF 50V C0G 0805: value 1.2nF, tolerance <= 2.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C541552",
+    "mpn": "CC0805GRNPO9BN122",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 23,
+    "price_usd": 0.0471,
+    "describe": "1.2nF 50V NP0 ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C3847393",
+    "mpn": "0805N122F500CT",
+    "brand": "Walsin Tech Corp",
+    "package": "0805",
+    "library": "expand",
+    "stock": 15,
+    "price_usd": 0.0406,
+    "describe": "1.2nF 50V NP0 ±1% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C541571",
+    "mpn": "CC0805FRNPO9BN122",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 4,
+    "price_usd": 0.1925,
+    "describe": "1.2nF 50V NP0 ±1% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C1853446",
+    "mpn": "CC0805GPNPO9BN122",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.0767,
+    "describe": "1.2nF 50V NP0 ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C541552",
+   "mpn": "CC0805GRNPO9BN122",
+   "brand": "YAGEO",
+   "package": "0805",
+   "library": "expand",
+   "stock": 23,
+   "price_usd": 0.0471,
+   "describe": "1.2nF 50V NP0 ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  "warning": "only 23 in stock",
+  "refs": 1
+ },
+ "C_0805_2012Metric|1.5nF_C0G_2%": {
+  "comment": "1.5nF 50V C0G 2% 0805",
+  "footprint": "C_0805_2012Metric",
+  "how": "search 1.5nF 50V C0G 0805: value 1.5nF, tolerance <= 2.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C296085",
+    "mpn": "0805N152G500CT",
+    "brand": "Walsin Tech Corp",
+    "package": "0805",
+    "library": "expand",
+    "stock": 3631,
+    "price_usd": 0.0206,
+    "describe": "1.5nF 50V NP0 ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C541572",
+    "mpn": "CC0805FRNPO9BN152",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 2223,
+    "price_usd": 0.1946,
+    "describe": "1.5nF 50V NP0 ±1% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C541553",
+    "mpn": "CC0805GRNPO9BN152",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 3,
+    "price_usd": 0.0287,
+    "describe": "1.5nF 50V NP0 ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C1853431",
+    "mpn": "CC0805GPNPO9BN152",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.0805,
+    "describe": "1.5nF 50V NP0 ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C296085",
+   "mpn": "0805N152G500CT",
+   "brand": "Walsin Tech Corp",
+   "package": "0805",
+   "library": "expand",
+   "stock": 3631,
+   "price_usd": 0.0206,
+   "describe": "1.5nF 50V NP0 ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  "refs": 1
+ },
+ "C_0805_2012Metric|180pF_C0G_250V_NonMag": {
+  "comment": "180pF 250V C0G non-magnetic 0805",
+  "footprint": "C_0805_2012Metric",
+  "how": "search 180pF 250V C0G 0805: value 180pF, tolerance <= 5.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C1853992",
+    "mpn": "CC0805JRNPOYBN181",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.0042,
+    "describe": "180pF 250V NP0 ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C2289616",
+    "mpn": "0805J2500181JCT",
+    "brand": "Knowles",
+    "package": "0805",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.1413,
+    "describe": "180pF 250V NP0 ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C2294283",
+    "mpn": "251R15S181GV4E",
+    "brand": "Johanson Dielectrics",
+    "package": "0805",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.1854,
+    "describe": "180pF 250V NP0 ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C2331074",
+    "mpn": "0805J2500181GCT",
+    "brand": "Knowles",
+    "package": "0805",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.2064,
+    "describe": "180pF 250V NP0 ±2% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "manual",
+  "reason": "non-magnetic required (the probe's tank sits in the magnet): choose terminations without a nickel barrier",
+  "refs": 1
+ },
+ "C_0805_2012Metric|47pF_C0G_100V_MatchN,47pF_C0G_100V_MatchP": {
+  "comment": "47pF 100V C0G 0805",
+  "footprint": "C_0805_2012Metric",
+  "how": "search 47pF 100V C0G 0805: value 47pF, tolerance <= 5.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C113821",
+    "mpn": "CC0805JRNPO0BN470",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 5807,
+    "price_usd": 0.0256,
+    "describe": "100V 47pF NP0 ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C576899",
+    "mpn": "CC0805FRNPO0BN470",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 3915,
+    "price_usd": 0.0617,
+    "describe": "100V 47pF NP0 ±1% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C5139605",
+    "mpn": "MT21N470J101CT",
+    "brand": "Walsin Tech Corp",
+    "package": "0805",
+    "library": "expand",
+    "stock": 449,
+    "price_usd": 0.0411,
+    "describe": "100V 47pF NP0 ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   },
+   {
+    "lcsc": "C431651",
+    "mpn": "TFCT101G470J1GV001T",
+    "brand": "Johanson Dielectrics",
+    "package": "0805",
+    "library": "expand",
+    "stock": 804,
+    "price_usd": 0.0155,
+    "describe": "100V 47pF NP0 ±5% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "manual",
+  "reason": "non-magnetic required (the probe's tank sits in the magnet): choose terminations without a nickel barrier",
+  "refs": 2
+ },
+ "C_Trimmer_Voltronics_JZ|5-30pF_NonMag_Trim": {
+  "comment": "5-30pF non-magnetic SMD trimmer capacitor",
+  "footprint": "C_Trimmer_Voltronics_JZ",
+  "how": "search 5-30pF: the part number's core, manufacturer Voltronics, package not checked (no family for C_Trimmer_Voltronics_JZ)",
+  "candidates": [],
+  "checked": "2026-10-21",
+  "status": "manual",
+  "reason": "non-magnetic required (the probe's tank sits in the magnet): choose terminations without a nickel barrier",
+  "refs": 1
+ },
+ "Coilcraft_1515SQ|47nH_1515SQ-47NGE": {
+  "comment": "47nH 2% air-core inductor Coilcraft 1515SQ-47NGE",
+  "footprint": "Coilcraft_1515SQ",
+  "how": "search 1515SQ-47NGE: the part number's core, manufacturer Coilcraft, package not checked (no family for Coilcraft_1515SQ)",
+  "candidates": [
+   {
+    "lcsc": "C20417065",
+    "mpn": "1515SQ-47NGEC",
+    "brand": "Coilcraft",
+    "package": "SMD,4x3.5mm",
+    "library": "expand",
+    "stock": 398,
+    "price_usd": 2.794,
+    "describe": "SMD,4x3.5mm Inductors (SMD) ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C20417065",
+   "mpn": "1515SQ-47NGEC",
+   "brand": "Coilcraft",
+   "package": "SMD,4x3.5mm",
+   "library": "expand",
+   "stock": 398,
+   "price_usd": 2.794,
+   "describe": "SMD,4x3.5mm Inductors (SMD) ROHS"
+  },
+  "refs": 2
+ },
+ "Coilcraft_2929SQ|2929SQ-331_330nH_Q114": {
+  "comment": "330nH air-core inductor Coilcraft 2929SQ-331",
+  "footprint": "Coilcraft_2929SQ",
+  "how": "search 2929SQ-331: the part number's core, manufacturer Coilcraft, package not checked (no family for Coilcraft_2929SQ)",
+  "candidates": [
+   {
+    "lcsc": "C20623511",
+    "mpn": "2929SQ-331GEC",
+    "brand": "Coilcraft",
+    "package": "SMD,10.2x7.4mm",
+    "library": "expand",
+    "stock": 1,
+    "price_usd": 2.0109,
+    "describe": "SMD,10.2x7.4mm Inductors (SMD) ROHS"
+   },
+   {
+    "lcsc": "C19271242",
+    "mpn": "2929SQ-331JEC",
+    "brand": "Coilcraft",
+    "package": "IND-SMD",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.0205,
+    "describe": "IND-SMD New Arrivals ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "manual",
+  "reason": "the catalog leaves a choice open: tolerance and termination suffix to choose",
+  "refs": 1
+ },
+ "Coilcraft_PWB|PWB-2-BLC_1:2_RX": {
+  "comment": "1:2 balun transformer Coilcraft PWB-2-BLC",
+  "footprint": "Coilcraft_PWB",
+  "how": "search PWB-2-BLC: the part number's core, manufacturer Coilcraft, package not checked (no family for Coilcraft_PWB)",
+  "candidates": [],
+  "checked": "2026-10-21",
+  "status": "none",
+  "reason": "nothing in JLCPCB's library matches: consign it, or hand-solder",
+  "refs": 1
+ },
+ "Coilcraft_PWB|PWB1040L_1:2_StepUp": {
+  "comment": "1:2 wideband transformer Coilcraft PWB1040L",
+  "footprint": "Coilcraft_PWB",
+  "how": "search PWB1040L: the part number's core, manufacturer Coilcraft, package not checked (no family for Coilcraft_PWB)",
+  "candidates": [
+   {
+    "lcsc": "C50132491",
+    "mpn": "PWB1040L",
+    "brand": "Coilcraft",
+    "package": "SMD-6P,6.8x6.5mm",
+    "library": "expand",
+    "stock": 5,
+    "price_usd": 5.704,
+    "describe": "0.25W 1 1 1:4 250mA 25uH 300V SMD-6P,6.8x6.5mm Power Transformers ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C50132491",
+   "mpn": "PWB1040L",
+   "brand": "Coilcraft",
+   "package": "SMD-6P,6.8x6.5mm",
+   "library": "expand",
+   "stock": 5,
+   "price_usd": 5.704,
+   "describe": "0.25W 1 1 1:4 250mA 25uH 300V SMD-6P,6.8x6.5mm Power Transformers ROHS"
+  },
+  "warning": "only 5 in stock",
+  "refs": 1
+ },
+ "Coilcraft_PWB|PWB2010-1L_1:1_CT": {
+  "comment": "1:1 CT wideband transformer Coilcraft PWB2010-1L",
+  "footprint": "Coilcraft_PWB",
+  "how": "search PWB2010-1L: the part number's core, manufacturer Coilcraft, package not checked (no family for Coilcraft_PWB)",
+  "candidates": [],
+  "checked": "2026-10-21",
+  "status": "none",
+  "reason": "nothing in JLCPCB's library matches: consign it, or hand-solder",
+  "refs": 1
+ },
+ "L_1210_3225Metric|4.7uH_RF_Choke": {
+  "comment": "4.7uH RF choke 1210",
+  "footprint": "L_1210_3225Metric",
+  "how": "search 4.7uH: the part number's core, manufacturer any, package not checked (no family for L_1210_3225Metric)",
+  "candidates": [],
+  "checked": "2026-10-21",
+  "status": "manual",
+  "reason": "unresolved in the catalog: part to choose: the schematic gives the inductance only (needs SRF well above 18.3 MHz and the LNA's bias current)",
+  "refs": 1
+ },
+ "L_1812_4532Metric|74279226101_100R_6A": {
+  "comment": "Ferrite bead 100R@100MHz 6A 1812 Wurth 74279226101",
+  "footprint": "L_1812_4532Metric",
+  "how": "search 74279226101: the part number's core, manufacturer Wurth Elektronik, package not checked (no family for L_1812_4532Metric)",
+  "candidates": [
+   {
+    "lcsc": "C5155961",
+    "mpn": "74279226101",
+    "brand": "Wurth Elektronik",
+    "package": "1812",
+    "library": "expand",
+    "stock": 8538,
+    "price_usd": 0.5036,
+    "describe": "-55℃~+85℃ 1 100Ω@100MHz 6mΩ 1812 Ferrite Beads ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C5155961",
+   "mpn": "74279226101",
+   "brand": "Wurth Elektronik",
+   "package": "1812",
+   "library": "expand",
+   "stock": 8538,
+   "price_usd": 0.5036,
+   "describe": "-55℃~+85℃ 1 100Ω@100MHz 6mΩ 1812 Ferrite Beads ROHS"
+  },
+  "refs": 6
+ },
+ "LFCSP-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm|ADGS5412BCPZ": {
+  "comment": "ADGS5412BCPZ",
+  "footprint": "LFCSP-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm",
+  "how": "search ADGS5412BCPZ: the part number's core, manufacturer Analog Devices, package checked",
+  "candidates": [
+   {
+    "lcsc": "C657726",
+    "mpn": "ADGS5412BCPZ-RL7",
+    "brand": "Analog Devices",
+    "package": "LFCSP-24(4x4)",
+    "library": "expand",
+    "stock": 20,
+    "price_usd": 12.1224,
+    "describe": "-22V~-9V、9V~40V -40℃~+125℃ 167MHz 185ns 1:1 4 460ns 57pF 9.8Ω LFCSP-24(4x4) Analog Switches, Multiplexers ROHS"
+   },
+   {
+    "lcsc": "C657725",
+    "mpn": "ADGS5412BCPZ",
+    "brand": "Analog Devices",
+    "package": "LFCSP-24(4x4)",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 6.8451,
+    "describe": "-22V~-9V、9V~40V、9V~22V -40℃~+125℃ 167MHz 1:1 4 460ns 540ns 57pF 9.8Ω LFCSP-24(4x4) Analog Switches, Multiplexers ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C657726",
+   "mpn": "ADGS5412BCPZ-RL7",
+   "brand": "Analog Devices",
+   "package": "LFCSP-24(4x4)",
+   "library": "expand",
+   "stock": 20,
+   "price_usd": 12.1224,
+   "describe": "-22V~-9V、9V~40V -40℃~+125℃ 167MHz 185ns 1:1 4 460ns 57pF 9.8Ω LFCSP-24(4x4) Analog Switches, Multiplexers ROHS"
+  },
+  "warning": "only 20 in stock",
+  "refs": 1
+ },
+ "DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm|LT3042EDD_+10V_RX,LT3042EDD_+5V_AFE": {
+  "comment": "LT3042EDD",
+  "footprint": "DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm",
+  "how": "search LT3042EDD: the part number's core, manufacturer Analog Devices, package checked",
+  "candidates": [
+   {
+    "lcsc": "C580010",
+    "mpn": "LT3042EDD#TRPBF",
+    "brand": "Analog Devices",
+    "package": "TDFN-10-EP(3x3)",
+    "library": "expand",
+    "stock": 4865,
+    "price_usd": 6.2566,
+    "describe": "-40℃~+125℃@(Tj) 0.8uVrms 0V~15V 1 200mA 20V 2mA 350mV@(200mA) 79dB@(1MHz) Adjustable Over Current Protection、Over Temperature Protection、Enable Positive TDFN-10-EP(3x3) Voltage Regulators - Linear, Low Drop Out (LDO) Regulators ROHS"
+   },
+   {
+    "lcsc": "C580009",
+    "mpn": "LT3042EDD#PBF",
+    "brand": "Analog Devices",
+    "package": "DFN-10-EP(3x3)",
+    "library": "expand",
+    "stock": 75,
+    "price_usd": 6.9432,
+    "describe": "-40℃~+125℃@(Tj) 0.8uVrms 0V~15V 1 200mA 20V 350mV 79dB@(1MHz) Adjustable PG Pin、Over Current Protection、Over Temperature Protection、Reverse connection protection、Enable Positive DFN-10-EP(3x3) Voltage Regulators - Linear, Low Drop Out (LDO) Regulators ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C580010",
+   "mpn": "LT3042EDD#TRPBF",
+   "brand": "Analog Devices",
+   "package": "TDFN-10-EP(3x3)",
+   "library": "expand",
+   "stock": 4865,
+   "price_usd": 6.2566,
+   "describe": "-40℃~+125℃@(Tj) 0.8uVrms 0V~15V 1 200mA 20V 2mA 350mV@(200mA) 79dB@(1MHz) Adjustable Over Current Protection、Over Temperature Protection、Enable Positive TDFN-10-EP(3x3) Voltage Regulators - Linear, Low Drop Out (LDO) Regulators ROHS"
+  },
+  "refs": 2
+ },
+ "D_SOD-323|BAS16J": {
+  "comment": "BAS16J",
+  "footprint": "D_SOD-323",
+  "how": "search BAS16J: the part number's core, manufacturer Nexperia, package checked; refused for their package: BAS16J-QX (SOD323F), BAS16J-QF (SC-90)",
+  "candidates": [
+   {
+    "lcsc": "C549198",
+    "mpn": "BAS16J,135",
+    "brand": "Nexperia",
+    "package": "SOD-323F",
+    "library": "expand",
+    "stock": 304249,
+    "price_usd": 0.0241,
+    "describe": "1.25V@150mA 100V 250mA 4A 4ns 500nA@80V 550mW Independent SOD-323F Switching Diodes ROHS"
+   },
+   {
+    "lcsc": "C282360",
+    "mpn": "BAS16J,115",
+    "brand": "Nexperia",
+    "package": "SOD-323F",
+    "library": "expand",
+    "stock": 263169,
+    "price_usd": 0.0185,
+    "describe": "1.25V@150mA 100V 250mA 4A 4ns 500nA@80V 550mW Independent SOD-323F Switching Diodes ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C549198",
+   "mpn": "BAS16J,135",
+   "brand": "Nexperia",
+   "package": "SOD-323F",
+   "library": "expand",
+   "stock": 304249,
+   "price_usd": 0.0241,
+   "describe": "1.25V@150mA 100V 250mA 4A 4ns 500nA@80V 550mW Independent SOD-323F Switching Diodes ROHS"
+  },
+  "refs": 4
+ },
+ "EPC2152|EPC2152_Left_Leg,EPC2152_Right_Leg": {
+  "comment": "EPC2152",
+  "footprint": "EPC2152",
+  "how": "search EPC2152: the part number's core, manufacturer EPC, package not checked (no family for EPC2152)",
+  "candidates": [
+   {
+    "lcsc": "C2596034",
+    "mpn": "EPC2152ENGRT",
+    "brand": "EPC",
+    "package": "LGA-12(2.6x3.9)",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 8.6549,
+    "describe": "LGA-12(2.6x3.9) Power Management - Specialized ROHS"
+   },
+   {
+    "lcsc": "C21791538",
+    "mpn": "EPC2152",
+    "brand": "EPC",
+    "package": "-",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 15.5425,
+    "describe": "- Gate Drivers ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C2596034",
+   "mpn": "EPC2152ENGRT",
+   "brand": "EPC",
+   "package": "LGA-12(2.6x3.9)",
+   "library": "expand",
+   "stock": 0,
+   "price_usd": 8.6549,
+   "describe": "LGA-12(2.6x3.9) Power Management - Specialized ROHS"
+  },
+  "warning": "only 0 in stock",
+  "refs": 2
+ },
+ "Fuse_1206_3216Metric|2A_Fast_Littelfuse_0466002.NR": {
+  "comment": "Fuse 2A fast 1206 Littelfuse 0466002.NR",
+  "footprint": "Fuse_1206_3216Metric",
+  "how": "search 0466002.NR: the part number's core, manufacturer Littelfuse, package not checked (no family for Fuse_1206_3216Metric)",
+  "candidates": [
+   {
+    "lcsc": "C3105",
+    "mpn": "0466002.NRHF",
+    "brand": "Littelfuse",
+    "package": "1206",
+    "library": "expand",
+    "stock": 29370,
+    "price_usd": 0.0733,
+    "describe": "-55℃~+90℃ 0.2326 1.6mm 2A 3.2mm 50A 63V 63V Surface Mount Fuse 1206 Disposable fuses ROHS"
+   },
+   {
+    "lcsc": "C187595",
+    "mpn": "0466002.NR",
+    "brand": "Littelfuse",
+    "package": "1206",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.0671,
+    "describe": "-55℃~+90℃ 0.2326 1.6mm 2A 3.2mm 50A 63V 63V Surface Mount Fuse 1206 Disposable fuses ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C3105",
+   "mpn": "0466002.NRHF",
+   "brand": "Littelfuse",
+   "package": "1206",
+   "library": "expand",
+   "stock": 29370,
+   "price_usd": 0.0733,
+   "describe": "-55℃~+90℃ 0.2326 1.6mm 2A 3.2mm 50A 63V 63V Surface Mount Fuse 1206 Disposable fuses ROHS"
+  },
+  "refs": 2
+ },
+ "Fuse_Littelfuse-NANO2-451_453|7A_SlowBlow_Littelfuse_0454007.MR": {
+  "comment": "Fuse 7A slow-blow NANO2 Littelfuse 0454007.MR",
+  "footprint": "Fuse_Littelfuse-NANO2-451_453",
+  "how": "search 0454007.MR: the part number's core, manufacturer Littelfuse, package not checked (no family for Fuse_Littelfuse-NANO2-451_453)",
+  "candidates": [
+   {
+    "lcsc": "C179008",
+    "mpn": "0454007.MR",
+    "brand": "Littelfuse",
+    "package": "2410",
+    "library": "expand",
+    "stock": 1070,
+    "price_usd": 0.4758,
+    "describe": "-55℃~+125℃ 123.83 2.5mm 2.69mm 50A 6.1mm 75V 7A Surface Mount Fuse 2410 Disposable fuses ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C179008",
+   "mpn": "0454007.MR",
+   "brand": "Littelfuse",
+   "package": "2410",
+   "library": "expand",
+   "stock": 1070,
+   "price_usd": 0.4758,
+   "describe": "-55℃~+125℃ 123.83 2.5mm 2.69mm 50A 6.1mm 75V 7A Surface Mount Fuse 2410 Disposable fuses ROHS"
+  },
+  "refs": 1
+ },
+ "SOIC-14_3.9x8.7mm_P1.27mm|74LVC08AD_GateCtrl": {
+  "comment": "74LVC08AD",
+  "footprint": "SOIC-14_3.9x8.7mm_P1.27mm",
+  "how": "search 74LVC08AD: the part number's core, manufacturer Nexperia, package checked; refused for their package: 74LVC08AD,112 (SOP-14-4.4mm), 74LVC08ADB,112 (SSOP-14-208mil), 74LVC08ADB,118 (SSOP-14-208mil)",
+  "candidates": [
+   {
+    "lcsc": "C6052",
+    "mpn": "74LVC08AD,118",
+    "brand": "Nexperia",
+    "package": "SOIC-14",
+    "library": "expand",
+    "stock": 1782,
+    "price_usd": 0.2142,
+    "describe": "-40℃~+125℃ 1.05V、1.65V、2V、2.05V、2.25V 1.08V~2V 1.2V~3.6V 120mV~800mV 2 24mA 24mA 300mV、650mV、800mV 4 4.1ns@3.3V,50pF 40uA 74LVC Series AND Gate SOIC-14 Logic Gates ROHS"
+   },
+   {
+    "lcsc": "C548068",
+    "mpn": "74LVC08AD-Q100,118",
+    "brand": "Nexperia",
+    "package": "SOP-14",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.3319,
+    "describe": "-40℃~+125℃ 1.08V~2V 1.2V~3.6V 120mV~800mV 24mA 24mA 4 4.1ns@3.3V,50pF 40uA 74LVC Series AND Gate SOP-14 Logic Gates ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C6052",
+   "mpn": "74LVC08AD,118",
+   "brand": "Nexperia",
+   "package": "SOIC-14",
+   "library": "expand",
+   "stock": 1782,
+   "price_usd": 0.2142,
+   "describe": "-40℃~+125℃ 1.05V、1.65V、2V、2.05V、2.25V 1.08V~2V 1.2V~3.6V 120mV~800mV 2 24mA 24mA 300mV、650mV、800mV 4 4.1ns@3.3V,50pF 40uA 74LVC Series AND Gate SOIC-14 Logic Gates ROHS"
+  },
+  "refs": 1
+ },
+ "SOIC-16W_7.5x10.3mm_P1.27mm|ISO7740DW": {
+  "comment": "ISO7740DW",
+  "footprint": "SOIC-16W_7.5x10.3mm_P1.27mm",
+  "how": "search ISO7740DW: the part number's core, manufacturer Texas Instruments, package checked",
+  "candidates": [
+   {
+    "lcsc": "C529547",
+    "mpn": "ISO7740DWR",
+    "brand": "Texas Instruments",
+    "package": "SOIC-16-300mil",
+    "library": "expand",
+    "stock": 9219,
+    "price_usd": 1.8474,
+    "describe": "-55℃~+125℃ 0 10.7ns 100Mbps 100kV/us 2.25V~5.5V 2.25V~5.5V 4 5000 High Level SOIC-16-300mil Digital Isolators ROHS"
+   },
+   {
+    "lcsc": "C2863321",
+    "mpn": "ISO7740DW",
+    "brand": "Texas Instruments",
+    "package": "SOIC-16-300mil",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 6.0882,
+    "describe": "-55℃~+125℃ 0 100Mbps 100kV/us 4 5000 High Level SOIC-16-300mil Digital Isolators ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C529547",
+   "mpn": "ISO7740DWR",
+   "brand": "Texas Instruments",
+   "package": "SOIC-16-300mil",
+   "library": "expand",
+   "stock": 9219,
+   "price_usd": 1.8474,
+   "describe": "-55℃~+125℃ 0 10.7ns 100Mbps 100kV/us 2.25V~5.5V 2.25V~5.5V 4 5000 High Level SOIC-16-300mil Digital Isolators ROHS"
+  },
+  "refs": 1
+ },
+ "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm|AD8045ARDZ_CH1_Driver,AD8045ARDZ_MFB1,AD8045ARDZ_MFB2": {
+  "comment": "AD8045ARDZ",
+  "footprint": "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm",
+  "how": "search AD8045ARDZ: the part number's core, manufacturer Analog Devices, package checked",
+  "candidates": [
+   {
+    "lcsc": "C578611",
+    "mpn": "AD8045ARDZ-REEL7",
+    "brand": "Analog Devices",
+    "package": "SOIC-8-EP",
+    "library": "expand",
+    "stock": 105,
+    "price_usd": 6.6931,
+    "describe": "-40℃~+125℃ -6V~6V 1 1.35V/ns 19mA 1GHz 1mV 200nA 3.3V~12V 3nV/√Hz@100kHz 55mA 6.3uA 8uV/℃ 91dB Built-in compensation SOIC-8-EP Operational Amplifier ROHS"
+   },
+   {
+    "lcsc": "C578610",
+    "mpn": "AD8045ARDZ",
+    "brand": "Analog Devices",
+    "package": "SOIC-8-EP",
+    "library": "expand",
+    "stock": 97,
+    "price_usd": 6.5558,
+    "describe": "-40℃~+125℃ -6V~6V 1 1.35V/ns 1.3uA 15mA 170mA 1GHz 1mV 3.3V~12V 3nV/√Hz@100kHz 6.3uA 8uV/℃ 91dB Built-in compensation SOIC-8-EP Operational Amplifier ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C578611",
+   "mpn": "AD8045ARDZ-REEL7",
+   "brand": "Analog Devices",
+   "package": "SOIC-8-EP",
+   "library": "expand",
+   "stock": 105,
+   "price_usd": 6.6931,
+   "describe": "-40℃~+125℃ -6V~6V 1 1.35V/ns 19mA 1GHz 1mV 200nA 3.3V~12V 3nV/√Hz@100kHz 55mA 6.3uA 8uV/℃ 91dB Built-in compensation SOIC-8-EP Operational Amplifier ROHS"
+  },
+  "refs": 3
+ },
+ "SOIC-8_3.9x4.9mm_P1.27mm|AD8410AWBRZ_1.0V_A": {
+  "comment": "AD8410AWBRZ",
+  "footprint": "SOIC-8_3.9x4.9mm_P1.27mm",
+  "how": "search AD8410AWBRZ: the part number's core, manufacturer Analog Devices, package checked",
+  "candidates": [
+   {
+    "lcsc": "C22433088",
+    "mpn": "AD8410AWBRZ",
+    "brand": "Analog Devices",
+    "package": "SOIC-8",
+    "library": "expand",
+    "stock": 50,
+    "price_usd": 8.0369,
+    "describe": "SOIC-8 Current Sense Amplifiers ROHS"
+   },
+   {
+    "lcsc": "C7471468",
+    "mpn": "AD8410AWBRZ",
+    "brand": "Analog Devices Inc./Maxim Integrated",
+    "package": "SOIC-8-150mil",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.0398,
+    "describe": "SOIC-8-150mil Current Sense Amplifiers ROHS"
+   },
+   {
+    "lcsc": "C20047587",
+    "mpn": "AD8410AWBRZ-RL",
+    "brand": "Analog Devices",
+    "package": "SOIC-8",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 4.7427,
+    "describe": "-2V~70V -40℃~+125℃ 0.71uV/℃、1.51uV/℃、1.84uV/℃ 1 10V/us 142dB 2.2MHz 20V/V 7.8mA Bidirectional detection、Zero drift / auto-zero、Programmable output reference level ±20V SOIC-8 Current Sense Amplifiers ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C22433088",
+   "mpn": "AD8410AWBRZ",
+   "brand": "Analog Devices",
+   "package": "SOIC-8",
+   "library": "expand",
+   "stock": 50,
+   "price_usd": 8.0369,
+   "describe": "SOIC-8 Current Sense Amplifiers ROHS"
+  },
+  "warning": "only 50 in stock",
+  "refs": 1
+ },
+ "SOIC-8_3.9x4.9mm_P1.27mm|AO4407A_RevPol": {
+  "comment": "AO4407A",
+  "footprint": "SOIC-8_3.9x4.9mm_P1.27mm",
+  "how": "search AO4407A: the part number's core, manufacturer Alpha & Omega Semiconductor, package checked",
+  "candidates": [
+   {
+    "lcsc": "C16072",
+    "mpn": "AO4407A",
+    "brand": "Alpha & Omega Semicon",
+    "package": "SOIC-8",
+    "library": "expand",
+    "stock": 13496,
+    "price_usd": 0.336,
+    "describe": "1 P-Channel 12A 2.6nF 3.1W 30V 38mΩ@5V 39nC@10V 3V P-Channel SOIC-8 MOSFETs ROHS"
+   },
+   {
+    "lcsc": "C20613356",
+    "mpn": "AO4407AL",
+    "brand": "Alpha & Omega Semicon",
+    "package": "SOIC-8",
+    "library": "expand",
+    "stock": 22,
+    "price_usd": 0.2546,
+    "describe": "-55℃~+150℃ 1 P-Channel 11mΩ@20V 12A 2.6nF 295pF 3.1W 30V 370pF 39nC@10V 3V P-Channel SOIC-8 MOSFETs ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C16072",
+   "mpn": "AO4407A",
+   "brand": "Alpha & Omega Semicon",
+   "package": "SOIC-8",
+   "library": "expand",
+   "stock": 13496,
+   "price_usd": 0.336,
+   "describe": "1 P-Channel 12A 2.6nF 3.1W 30V 38mΩ@5V 39nC@10V 3V P-Channel SOIC-8 MOSFETs ROHS"
+  },
+  "refs": 1
+ },
+ "SOIC-8_3.9x4.9mm_P1.27mm|TLV3501AID_BangBang": {
+  "comment": "TLV3501AID",
+  "footprint": "SOIC-8_3.9x4.9mm_P1.27mm",
+  "how": "search TLV3501AID: the part number's core, manufacturer Texas Instruments, package checked; refused for their package: TLV3501AIDBVR (SOT-23-6), TLV3501AIDBVT (SOT-23-6), TLV3501AIDBVRG4 (SOT-23-6), TLV3501AIDBVTG4 (SOT-23-6)",
+  "candidates": [
+   {
+    "lcsc": "C43484",
+    "mpn": "TLV3501AIDR",
+    "brand": "Texas Instruments",
+    "package": "SOP-8",
+    "library": "expand",
+    "stock": 5091,
+    "price_usd": 3.4937,
+    "describe": "-2.75V~-1.35V、1.35V~2.75V -40℃~+125℃ 1 1mV 2.7V~5.5V 2pA 2pA 3.2mA 4.5ns 5.5V 55dB 6mV Enable/shutdown function、Overvoltage protection Push-pull Rail-to-Rail Input, Rail-to-Rail Output TTL、CMOS SOP-8 Comparators ROHS"
+   },
+   {
+    "lcsc": "C2861858",
+    "mpn": "TLV3501AID",
+    "brand": "Texas Instruments",
+    "package": "SOIC-8",
+    "library": "expand",
+    "stock": 253,
+    "price_usd": 3.4823,
+    "describe": "-2.75V~-1.35V、1.35V~2.75V -40℃~+125℃ 1 1.5ns 1mV 2.7V~5.5V 2pA 2pA 3.2mA 4.5ns 5.5V 5uV/℃ 6mV 70dB CMOS Enable/shutdown function、Overvoltage protection Push-pull Rail-to-Rail Input, Rail-to-Rail Output SOIC-8 Comparators ROHS"
+   },
+   {
+    "lcsc": "C3658996",
+    "mpn": "TLV3501AIDG4",
+    "brand": "Texas Instruments",
+    "package": "SOIC-8",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 3.2501,
+    "describe": "Enable/shutdown function、Overvoltage protection SOIC-8 Comparators ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C43484",
+   "mpn": "TLV3501AIDR",
+   "brand": "Texas Instruments",
+   "package": "SOP-8",
+   "library": "expand",
+   "stock": 5091,
+   "price_usd": 3.4937,
+   "describe": "-2.75V~-1.35V、1.35V~2.75V -40℃~+125℃ 1 1mV 2.7V~5.5V 2pA 2pA 3.2mA 4.5ns 5.5V 55dB 6mV Enable/shutdown function、Overvoltage protection Push-pull Rail-to-Rail Input, Rail-to-Rail Output TTL、CMOS SOP-8 Comparators ROHS"
+  },
+  "refs": 1
+ },
+ "SOT-23|AO3400A_RevPol": {
+  "comment": "AO3400A",
+  "footprint": "SOT-23",
+  "how": "search AO3400A: the part number's core, manufacturer Alpha & Omega Semiconductor, package checked; refused for their package: AO3400A (-), [JLCSMT]-AO3400A (SOT-23-3L)",
+  "candidates": [
+   {
+    "lcsc": "C20917",
+    "mpn": "AO3400A",
+    "brand": "Alpha & Omega Semicon",
+    "package": "SOT-23",
+    "library": "base",
+    "stock": 1024150,
+    "price_usd": 0.0973,
+    "describe": "-55℃~+150℃ 1 N-channel 1.45V 1.4W 30V 48mΩ@2.5V 5.7A 50pF 630pF 75pF 7nC@10V N-Channel SOT-23 MOSFETs ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C20917",
+   "mpn": "AO3400A",
+   "brand": "Alpha & Omega Semicon",
+   "package": "SOT-23",
+   "library": "base",
+   "stock": 1024150,
+   "price_usd": 0.0973,
+   "describe": "-55℃~+150℃ 1 N-channel 1.45V 1.4W 30V 48mΩ@2.5V 5.7A 50pF 630pF 75pF 7nC@10V N-Channel SOT-23 MOSFETs ROHS"
+  },
+  "refs": 1
+ },
+ "SOT-23|AO3407A_RevPol": {
+  "comment": "AO3407A",
+  "footprint": "SOT-23",
+  "how": "search AO3407A: the part number's core, manufacturer Alpha & Omega Semiconductor, package checked",
+  "candidates": [
+   {
+    "lcsc": "C15155",
+    "mpn": "AO3407A",
+    "brand": "Alpha & Omega Semicon",
+    "package": "SOT-23",
+    "library": "expand",
+    "stock": 106698,
+    "price_usd": 0.106,
+    "describe": "1 P-Channel 16nC@10V 2.5V 30V 4.3A 48mΩ@10V 830pF 92pF SOT-23 MOSFETs ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C15155",
+   "mpn": "AO3407A",
+   "brand": "Alpha & Omega Semicon",
+   "package": "SOT-23",
+   "library": "expand",
+   "stock": 106698,
+   "price_usd": 0.106,
+   "describe": "1 P-Channel 16nC@10V 2.5V 30V 4.3A 48mΩ@10V 830pF 92pF SOT-23 MOSFETs ROHS"
+  },
+  "refs": 1
+ },
+ "SOT-23|MCP1700-3302E_3V3": {
+  "comment": "MCP1700-3302E/TT",
+  "footprint": "SOT-23",
+  "how": "search MCP1700-3302E/TT / MCP1700T-3302E/TT: the part number's core, manufacturer Microchip, package checked",
+  "candidates": [
+   {
+    "lcsc": "C39051",
+    "mpn": "MCP1700T-3302E/TT",
+    "brand": "Microchip Tech",
+    "package": "SOT-23",
+    "library": "expand",
+    "stock": 17137,
+    "price_usd": 0.4774,
+    "describe": "-40℃~+125℃@(Tj) 1 1.6uA 178mV@(250mA) 250mA 3.3V 44dB@(100Hz) 6V Fixed Over Temperature Protection、Short Circuit Protection Positive SOT-23 Voltage Regulators - Linear, Low Drop Out (LDO) Regulators ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C39051",
+   "mpn": "MCP1700T-3302E/TT",
+   "brand": "Microchip Tech",
+   "package": "SOT-23",
+   "library": "expand",
+   "stock": 17137,
+   "price_usd": 0.4774,
+   "describe": "-40℃~+125℃@(Tj) 1 1.6uA 178mV@(250mA) 250mA 3.3V 44dB@(100Hz) 6V Fixed Over Temperature Protection、Short Circuit Protection Positive SOT-23 Voltage Regulators - Linear, Low Drop Out (LDO) Regulators ROHS"
+  },
+  "refs": 1
+ },
+ "SOT-23-5|TS5A3166DBVR_RX_Clamp": {
+  "comment": "TS5A3166DBVR",
+  "footprint": "SOT-23-5",
+  "how": "search TS5A3166DBVR: the part number's core, manufacturer Texas Instruments, package checked",
+  "candidates": [
+   {
+    "lcsc": "C353035",
+    "mpn": "TS5A3166DBVR",
+    "brand": "Texas Instruments",
+    "package": "SOT-23-5",
+    "library": "expand",
+    "stock": 10948,
+    "price_usd": 0.3785,
+    "describe": "-40℃~+85℃ 1 1.65V~5.5V 1:1 2.5ns 200MHz 35.5pF 900mΩ 9ns SOT-23-5 Analog Switches, Multiplexers ROHS"
+   },
+   {
+    "lcsc": "C2871829",
+    "mpn": "TS5A3166DBVRG4",
+    "brand": "Texas Instruments",
+    "package": "SOT-23-5",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.2083,
+    "describe": "-40℃~+85℃ 1.65V~5.5V 1:1 200MHz 4.5ns 900mΩ 9ns SOT-23-5 Analog Switches, Multiplexers ROHS"
+   },
+   {
+    "lcsc": "C2673545",
+    "mpn": "TS5A3166DBVRE4",
+    "brand": "Texas Instruments",
+    "package": "SOT-23-5",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.3999,
+    "describe": "-40℃~+85℃ 1 1.65V~5.5V 1:1 200MHz 4.5ns 900mΩ 9ns SOT-23-5 Analog Switches, Multiplexers ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C353035",
+   "mpn": "TS5A3166DBVR",
+   "brand": "Texas Instruments",
+   "package": "SOT-23-5",
+   "library": "expand",
+   "stock": 10948,
+   "price_usd": 0.3785,
+   "describe": "-40℃~+85℃ 1 1.65V~5.5V 1:1 2.5ns 200MHz 35.5pF 900mΩ 9ns SOT-23-5 Analog Switches, Multiplexers ROHS"
+  },
+  "refs": 1
+ },
+ "SOT-23-6|74LVC2G04_Inv": {
+  "comment": "SN74LVC2G04DBVR",
+  "footprint": "SOT-23-6",
+  "how": "search SN74LVC2G04DBVR: the part number's core, manufacturer Texas Instruments, package checked",
+  "candidates": [
+   {
+    "lcsc": "C10428",
+    "mpn": "SN74LVC2G04DBVR",
+    "brand": "Texas Instruments",
+    "package": "SOT-23-6",
+    "library": "expand",
+    "stock": 1343,
+    "price_usd": 0.4614,
+    "describe": "-40℃~+85℃ 1.65V~5.5V 1.7V~2V 10uA 2 2 2.4V 3.2ns@5V,50pF 32mA 32mA 550mV 700mV~800mV 74LVC 电源关断保护 SOT-23-6 Inverters ROHS"
+   },
+   {
+    "lcsc": "C2865019",
+    "mpn": "SN74LVC2G04DBVRG4",
+    "brand": "Texas Instruments",
+    "package": "SOT-23-6",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.235,
+    "describe": "-40℃~+125℃ 1.65V~5.5V 10uA 2 3.8V 32mA 32mA 4.1ns@3.3V,50pF 550mV 74LVC 电源关断保护 SOT-23-6 Inverters ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C10428",
+   "mpn": "SN74LVC2G04DBVR",
+   "brand": "Texas Instruments",
+   "package": "SOT-23-6",
+   "library": "expand",
+   "stock": 1343,
+   "price_usd": 0.4614,
+   "describe": "-40℃~+85℃ 1.65V~5.5V 1.7V~2V 10uA 2 2 2.4V 3.2ns@5V,50pF 32mA 32mA 550mV 700mV~800mV 74LVC 电源关断保护 SOT-23-6 Inverters ROHS"
+  },
+  "refs": 1
+ },
+ "SOT-89-3|GALI-74+_MMIC": {
+  "comment": "GALI-74+",
+  "footprint": "SOT-89-3",
+  "how": "search GALI-74+: the part number's core, manufacturer Mini-Circuits, package checked",
+  "candidates": [
+   {
+    "lcsc": "C879860",
+    "mpn": "GALI-74+",
+    "brand": "Mini-Circuits",
+    "package": "SOT-89-3",
+    "library": "expand",
+    "stock": 790,
+    "price_usd": 4.1199,
+    "describe": "-45℃~+85℃ 0Hz~1GHz 12.5dB 19.2dBm 2.7dB 21dB 25.1dB 38dBm 4.3V~5.3V 80mA SOT-89-3 RF Amplifiers ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C879860",
+   "mpn": "GALI-74+",
+   "brand": "Mini-Circuits",
+   "package": "SOT-89-3",
+   "library": "expand",
+   "stock": 790,
+   "price_usd": 4.1199,
+   "describe": "-45℃~+85℃ 0Hz~1GHz 12.5dB 19.2dBm 2.7dB 21dB 25.1dB 38dBm 4.3V~5.3V 80mA SOT-89-3 RF Amplifiers ROHS"
+  },
+  "refs": 1
+ },
+ "SSOP-8_2.95x2.8mm_P0.65mm|74LVC2G32_Or": {
+  "comment": "SN74LVC2G32DCTR",
+  "footprint": "SSOP-8_2.95x2.8mm_P0.65mm",
+  "how": "search SN74LVC2G32DCTR: the part number's core, manufacturer Texas Instruments, package checked",
+  "candidates": [
+   {
+    "lcsc": "C2862085",
+    "mpn": "SN74LVC2G32DCTR",
+    "brand": "Texas Instruments",
+    "package": "MSOP-8",
+    "library": "expand",
+    "stock": 2359,
+    "price_usd": 0.6769,
+    "describe": "-40℃~+125℃ 1.65V~5.5V 1.7V~2V 10uA 2 2 3.2ns@5V,50pF 32mA 32mA 700mV~800mV 74LVC Series OR Gate Overvoltage-tolerant input、Rear drive protection、Local shutdown mode、Live insertion protection MSOP-8 Logic Gates ROHS"
+   },
+   {
+    "lcsc": "C4469840",
+    "mpn": "SN74LVC2G32DCTRE4",
+    "brand": "Texas Instruments",
+    "package": "MSOP-8",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.2845,
+    "describe": "-40℃~+125℃ 1.65V~5.5V 1.7V、2V 10uA 2 2 2.3V、2.4V 24mA 24mA 5.8ns@3.3V,50pF 600mV 700mV、800mV 74LVC OR Gate Overvoltage-tolerant input、Rear drive protection、Local shutdown mode、Live insertion protection MSOP-8 Logic Gates ROHS"
+   },
+   {
+    "lcsc": "C4472328",
+    "mpn": "SN74LVC2G32DCTRG4",
+    "brand": "Texas Instruments",
+    "package": "MSOP-8",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.2845,
+    "describe": "-40℃~+125℃ 1.65V~5.5V 10uA 2 2 2.3V 24mA 24mA 5.8ns@3.3V,50pF 600mV 74LVC OR Gate Overvoltage-tolerant input、Rear drive protection、Local shutdown mode、Live insertion protection MSOP-8 Logic Gates ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C2862085",
+   "mpn": "SN74LVC2G32DCTR",
+   "brand": "Texas Instruments",
+   "package": "MSOP-8",
+   "library": "expand",
+   "stock": 2359,
+   "price_usd": 0.6769,
+   "describe": "-40℃~+125℃ 1.65V~5.5V 1.7V~2V 10uA 2 2 3.2ns@5V,50pF 32mA 32mA 700mV~800mV 74LVC Series OR Gate Overvoltage-tolerant input、Rear drive protection、Local shutdown mode、Live insertion protection MSOP-8 Logic Gates ROHS"
+  },
+  "refs": 1
+ },
+ "TI_SO-PowerPAD-8|THS3092DDA_+-5V,THS3092DDA_BTL": {
+  "comment": "THS3092DDA",
+  "footprint": "TI_SO-PowerPAD-8",
+  "how": "search THS3092DDA: the part number's core, manufacturer Texas Instruments, package checked; refused for their package: THS3092DDAG3 (Power-Pad-SO-8)",
+  "candidates": [
+   {
+    "lcsc": "C2060569",
+    "mpn": "THS3092DDAR",
+    "brand": "Texas Instruments",
+    "package": "SOP-8-EP",
+    "library": "expand",
+    "stock": 5,
+    "price_usd": 19.8029,
+    "describe": "-15V~-5V、5V~15V -40℃~+85℃ 10V~30V 10uV/℃ 15uA 160MHz 2 20uA 250mA 2nV/√Hz@1kHz 4mV 5.7V/ns 78dB 9.5mA Built-in compensation SOP-8-EP Operational Amplifier ROHS"
+   },
+   {
+    "lcsc": "C1347840",
+    "mpn": "THS3092DDA",
+    "brand": "Texas Instruments",
+    "package": "SOPowerPAD-8",
+    "library": "expand",
+    "stock": 1,
+    "price_usd": 17.743,
+    "describe": "-15V~-5V、5V~15V -40℃~+85℃ 10V~30V 10uA 10uV/℃ 160MHz 2 20uA 250mA 2nV/√Hz@10kHz 4mV 5.7V/ns 78dB 9.5mA SOPowerPAD-8 Operational Amplifier ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C2060569",
+   "mpn": "THS3092DDAR",
+   "brand": "Texas Instruments",
+   "package": "SOP-8-EP",
+   "library": "expand",
+   "stock": 5,
+   "price_usd": 19.8029,
+   "describe": "-15V~-5V、5V~15V -40℃~+85℃ 10V~30V 10uV/℃ 15uA 160MHz 2 20uA 250mA 2nV/√Hz@1kHz 4mV 5.7V/ns 78dB 9.5mA Built-in compensation SOP-8-EP Operational Amplifier ROHS"
+  },
+  "warning": "only 5 in stock",
+  "refs": 2
+ },
+ "R_0805_2012Metric|1.00k_1%,1.0k": {
+  "comment": "1kΩ 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 1k 1% 0805 / 0805W8F1001T5E: value 1kΩ, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C17513",
+    "mpn": "0805W8F1001T5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "base",
+    "stock": 43657573,
+    "price_usd": 0.0035,
+    "describe": "-55℃~+155℃ 125mW 150V 1kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C2907232",
+    "mpn": "FRC0805F1001TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 7257564,
+    "price_usd": 0.0031,
+    "describe": "-55℃~+155℃ 125mW 150V 1kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C22356684",
+    "mpn": "RCA051KFLF",
+    "brand": "HKR(Hong Kong Resistors)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 3674106,
+    "price_usd": 0.0024,
+    "describe": "-55℃~+155℃ 125mW 150V 1kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C95781",
+    "mpn": "RC0805FR-071KL",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 3165702,
+    "price_usd": 0.0037,
+    "describe": "-55℃~+155℃ 125mW 150V 1kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C17513",
+   "mpn": "0805W8F1001T5E",
+   "brand": "UNI-ROYAL(Uniroyal Elec)",
+   "package": "0805",
+   "library": "base",
+   "stock": 43657573,
+   "price_usd": 0.0035,
+   "describe": "-55℃~+155℃ 125mW 150V 1kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 3
+ },
+ "R_0805_2012Metric|100k_0.1%": {
+  "comment": "100kΩ 0.1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 100k 0.1% 0805: value 100kΩ, tolerance <= 0.1%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C478884",
+    "mpn": "PTFR0805B100KP9",
+    "brand": "RESI",
+    "package": "0805",
+    "library": "expand",
+    "stock": 305767,
+    "price_usd": 0.0663,
+    "describe": "-55℃~+125℃ 100kΩ 130mW 150V Thin Film Resistor ±0.1% ±25ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C122537",
+    "mpn": "RT0805BRD07100KL",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 278657,
+    "price_usd": 0.0406,
+    "describe": "-55℃~+155℃ 100kΩ 125mW 150V Thin Film Resistor ±0.1% ±25ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C5713386",
+    "mpn": "FRH0805B1003TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 109826,
+    "price_usd": 0.0171,
+    "describe": "-55℃~+155℃ 100kΩ 125mW 150V Thick Film Resistor ±0.1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C406726",
+    "mpn": "ARG05BTC1003",
+    "brand": "Viking Tech",
+    "package": "0805",
+    "library": "expand",
+    "stock": 57883,
+    "price_usd": 0.0323,
+    "describe": "-55℃~+155℃ 100kΩ 125mW 150V Thin Film Resistor ±0.1% ±25ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C478884",
+   "mpn": "PTFR0805B100KP9",
+   "brand": "RESI",
+   "package": "0805",
+   "library": "expand",
+   "stock": 305767,
+   "price_usd": 0.0663,
+   "describe": "-55℃~+125℃ 100kΩ 130mW 150V Thin Film Resistor ±0.1% ±25ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 1
+ },
+ "R_0805_2012Metric|100k_Bleed": {
+  "comment": "100kΩ 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 100k 1% 0805 / 0805W8F1003T5E: value 100kΩ, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C149504",
+    "mpn": "0805W8F1003T5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "base",
+    "stock": 3505514,
+    "price_usd": 0.006,
+    "describe": "-55℃~+155℃ 100kΩ 125mW 150V Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C2907217",
+    "mpn": "FRC0805F1003TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 2054701,
+    "price_usd": 0.0033,
+    "describe": "-55℃~+155℃ 100kΩ 125mW 150V Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C96346",
+    "mpn": "RC0805FR-07100KL",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 844574,
+    "price_usd": 0.0068,
+    "describe": "-55℃~+155℃ 100kΩ 125mW 150V Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C144587",
+    "mpn": "AC0805FR-07100KL",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 39687,
+    "price_usd": 0.0109,
+    "describe": "-55℃~+155℃ 100kΩ 125mW 150V Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C149504",
+   "mpn": "0805W8F1003T5E",
+   "brand": "UNI-ROYAL(Uniroyal Elec)",
+   "package": "0805",
+   "library": "base",
+   "stock": 3505514,
+   "price_usd": 0.006,
+   "describe": "-55℃~+155℃ 100kΩ 125mW 150V Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 2
+ },
+ "R_0805_2012Metric|10k,10k_PullDown": {
+  "comment": "10kΩ 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 10k 1% 0805 / 0805W8F1002T5E: value 10kΩ, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C17414",
+    "mpn": "0805W8F1002T5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "base",
+    "stock": 55223349,
+    "price_usd": 0.0034,
+    "describe": "-55℃~+155℃ 10kΩ 125mW 150V Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C2907219",
+    "mpn": "FRC0805F1002TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 9198775,
+    "price_usd": 0.0027,
+    "describe": "-55℃~+155℃ 10kΩ 125mW 150V Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C84376",
+    "mpn": "RC0805FR-0710KL",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 1818329,
+    "price_usd": 0.0053,
+    "describe": "-55℃~+155℃ 10kΩ 125mW 150V Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C140868",
+    "mpn": "AC0805FR-0710KL",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 533388,
+    "price_usd": 0.0062,
+    "describe": "-55℃~+155℃ 10kΩ 125mW 150V Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C17414",
+   "mpn": "0805W8F1002T5E",
+   "brand": "UNI-ROYAL(Uniroyal Elec)",
+   "package": "0805",
+   "library": "base",
+   "stock": 55223349,
+   "price_usd": 0.0034,
+   "describe": "-55℃~+155℃ 10kΩ 125mW 150V Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 8
+ },
+ "R_0805_2012Metric|240R": {
+  "comment": "240Ω 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 240R 1% 0805 / 0805W8F2400T5E: value 240Ω, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C17572",
+    "mpn": "0805W8F2400T5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 138522,
+    "price_usd": 0.0079,
+    "describe": "-55℃~+155℃ 125mW 150V 240Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C185292",
+    "mpn": "RC0805FR-07240RL",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 75107,
+    "price_usd": 0.0073,
+    "describe": "-55℃~+155℃ 125mW 150V 240Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C2933376",
+    "mpn": "FRC0805F2400TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 61142,
+    "price_usd": 0.0033,
+    "describe": "-55℃~+155℃ 125mW 150V 240Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C543539",
+    "mpn": "ERJP06F2400V",
+    "brand": "PANASONIC",
+    "package": "0805",
+    "library": "expand",
+    "stock": 24951,
+    "price_usd": 0.0416,
+    "describe": "-55℃~+155℃ 240Ω 400V 500mW Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C17572",
+   "mpn": "0805W8F2400T5E",
+   "brand": "UNI-ROYAL(Uniroyal Elec)",
+   "package": "0805",
+   "library": "expand",
+   "stock": 138522,
+   "price_usd": 0.0079,
+   "describe": "-55℃~+155℃ 125mW 150V 240Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 2
+ },
+ "R_0805_2012Metric|249k_Hyst18mA": {
+  "comment": "249kΩ 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 249k 1% 0805 / 0805W8F2493T5E: value 249kΩ, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C3000730",
+    "mpn": "FRC0805F2493TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 56717,
+    "price_usd": 0.0033,
+    "describe": "-55℃~+155℃ 125mW 150V 249kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C25825",
+    "mpn": "0805W8F2493T5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 18929,
+    "price_usd": 0.0046,
+    "describe": "-55℃~+155℃ 125mW 150V 249kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C54830493",
+    "mpn": "FRQ0805F2493TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 4798,
+    "price_usd": 0.0044,
+    "describe": "-55℃~+155℃ 125mW 150V 249kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C365271",
+    "mpn": "HPCR0805F249KK9",
+    "brand": "RESI",
+    "package": "0805",
+    "library": "expand",
+    "stock": 3973,
+    "price_usd": 0.0164,
+    "describe": "-55℃~+125℃ 150V 249kΩ 250mW Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C3000730",
+   "mpn": "FRC0805F2493TS",
+   "brand": "FOJAN",
+   "package": "0805",
+   "library": "expand",
+   "stock": 56717,
+   "price_usd": 0.0033,
+   "describe": "-55℃~+155℃ 125mW 150V 249kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 1
+ },
+ "R_0805_2012Metric|4.99R_1%": {
+  "comment": "4.99Ω 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 4.99R 1% 0805 / 0805W8F499KT5E: value 4.99Ω, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C5121542",
+    "mpn": "FRC0805F4R99TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 60078,
+    "price_usd": 0.0041,
+    "describe": "-55℃~+155℃ 125mW 150V 4.99Ω Thick Film Resistor ±1% ±200ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C25273",
+    "mpn": "0805W8F499KT5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 24437,
+    "price_usd": 0.0091,
+    "describe": "-55℃~+155℃ 125mW 150V 4.99Ω Thick Film Resistor ±1% ±200ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C483152",
+    "mpn": "RC0805FR-074R99L",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 12426,
+    "price_usd": 0.0169,
+    "describe": "-55℃~+155℃ 125mW 150V 4.99Ω Thick Film Resistor ±1% ±200ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C322762",
+    "mpn": "RS-05L4R99FT",
+    "brand": "FH (Guangdong Fenghua Advanced Tech)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 10909,
+    "price_usd": 0.0062,
+    "describe": "-55℃~+155℃ 125mW 150V 4.99Ω Thick Film Resistor ±1% ±250ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C5121542",
+   "mpn": "FRC0805F4R99TS",
+   "brand": "FOJAN",
+   "package": "0805",
+   "library": "expand",
+   "stock": 60078,
+   "price_usd": 0.0041,
+   "describe": "-55℃~+155℃ 125mW 150V 4.99Ω Thick Film Resistor ±1% ±200ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 3
+ },
+ "R_0805_2012Metric|402R_1%": {
+  "comment": "402Ω 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 402R 1% 0805 / 0805W8F4020T5E: value 402Ω, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C17681",
+    "mpn": "0805W8F4020T5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 29,
+    "price_usd": 0.0033,
+    "describe": "-55℃~+155℃ 125mW 150V 402Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C17681",
+   "mpn": "0805W8F4020T5E",
+   "brand": "UNI-ROYAL(Uniroyal Elec)",
+   "package": "0805",
+   "library": "expand",
+   "stock": 29,
+   "price_usd": 0.0033,
+   "describe": "-55℃~+155℃ 125mW 150V 402Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "warning": "only 29 in stock",
+  "refs": 1
+ },
+ "R_0805_2012Metric|470k": {
+  "comment": "470kΩ 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 470k 1% 0805 / 0805W8F4703T5E: value 470kΩ, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C17709",
+    "mpn": "0805W8F4703T5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "base",
+    "stock": 398715,
+    "price_usd": 0.0027,
+    "describe": "-55℃~+155℃ 125mW 150V 470kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C2960743",
+    "mpn": "FRC0805F4703TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 325212,
+    "price_usd": 0.0031,
+    "describe": "-55℃~+155℃ 125mW 150V 470kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C89104",
+    "mpn": "RC0805FR-07470KL",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 149313,
+    "price_usd": 0.008,
+    "describe": "-55℃~+155℃ 125mW 150V 470kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C844627",
+    "mpn": "CRCW0805470KFKEA",
+    "brand": "Vishay Intertech",
+    "package": "0805",
+    "library": "expand",
+    "stock": 7442,
+    "price_usd": 0.0097,
+    "describe": "-55℃~+155℃ 125mW 150V 470kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C17709",
+   "mpn": "0805W8F4703T5E",
+   "brand": "UNI-ROYAL(Uniroyal Elec)",
+   "package": "0805",
+   "library": "base",
+   "stock": 398715,
+   "price_usd": 0.0027,
+   "describe": "-55℃~+155℃ 125mW 150V 470kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 6
+ },
+ "R_0805_2012Metric|49.9R_1%": {
+  "comment": "49.9Ω 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 49.9R 1% 0805 / 0805W8F499JT5E: value 49.9Ω, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C17720",
+    "mpn": "0805W8F499JT5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "base",
+    "stock": 576267,
+    "price_usd": 0.0049,
+    "describe": "-55℃~+155℃ 125mW 150V 49.9Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C218599",
+    "mpn": "ARG05FTC49R9",
+    "brand": "Viking Tech",
+    "package": "0805",
+    "library": "expand",
+    "stock": 120757,
+    "price_usd": 0.0091,
+    "describe": "-55℃~+155℃ 125mW 150V 49.9Ω Thin Film Resistor ±1% ±25ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C132320",
+    "mpn": "RC0805FR-0749R9L",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 117379,
+    "price_usd": 0.0089,
+    "describe": "-55℃~+155℃ 125mW 150V 49.9Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C2933455",
+    "mpn": "FRC0805F49R9TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 103794,
+    "price_usd": 0.0035,
+    "describe": "-55℃~+155℃ 125mW 150V 49.9Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C17720",
+   "mpn": "0805W8F499JT5E",
+   "brand": "UNI-ROYAL(Uniroyal Elec)",
+   "package": "0805",
+   "library": "base",
+   "stock": 576267,
+   "price_usd": 0.0049,
+   "describe": "-55℃~+155℃ 125mW 150V 49.9Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 2
+ },
+ "R_0805_2012Metric|49.9k_0.1%": {
+  "comment": "49.9kΩ 0.1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 49.9k 0.1% 0805: value 49.9kΩ, tolerance <= 0.1%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C2849249",
+    "mpn": "PTFR0805B49K9P9",
+    "brand": "RESI",
+    "package": "0805",
+    "library": "expand",
+    "stock": 199722,
+    "price_usd": 0.0643,
+    "describe": "-55℃~+155℃ 130mW 150V 49.9kΩ Thin Film Resistor ±0.1% ±25ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C469661",
+    "mpn": "RT0805BRD0749K9L",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 20971,
+    "price_usd": 0.0517,
+    "describe": "-55℃~+155℃ 125mW 150V 49.9kΩ Thin Film Resistor ±0.1% ±25ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C864401",
+    "mpn": "RT0805BRB0749K9L",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 6854,
+    "price_usd": 0.2902,
+    "describe": "-55℃~+155℃ 125mW 49.9kΩ Thin Film Resistor ±0.1% ±10ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C5382601",
+    "mpn": "PTFR0805B49K9N9",
+    "brand": "RESI",
+    "package": "0805",
+    "library": "expand",
+    "stock": 6332,
+    "price_usd": 0.1777,
+    "describe": "-55℃~+155℃ 125mW 150V 49.9kΩ Thin Film Resistor ±0.1% ±10ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C2849249",
+   "mpn": "PTFR0805B49K9P9",
+   "brand": "RESI",
+   "package": "0805",
+   "library": "expand",
+   "stock": 199722,
+   "price_usd": 0.0643,
+   "describe": "-55℃~+155℃ 130mW 150V 49.9kΩ Thin Film Resistor ±0.1% ±25ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 1
+ },
+ "R_0805_2012Metric|499R_1%": {
+  "comment": "499Ω 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 499R 1% 0805 / 0805W8F4990T5E: value 499Ω, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C2933453",
+    "mpn": "FRC0805F4990TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 622843,
+    "price_usd": 0.0034,
+    "describe": "-55℃~+155℃ 125mW 150V 499Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C17722",
+    "mpn": "0805W8F4990T5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 214371,
+    "price_usd": 0.003,
+    "describe": "-55℃~+155℃ 125mW 150V 499Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C869472",
+    "mpn": "RT0805FRE07499RL",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 40186,
+    "price_usd": 0.0357,
+    "describe": "-55℃~+155℃ 125mW 150V 499Ω Thin Film Resistor ±1% ±50ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C218597",
+    "mpn": "ARG05FTC4990",
+    "brand": "Viking Tech",
+    "package": "0805",
+    "library": "expand",
+    "stock": 5919,
+    "price_usd": 0.0097,
+    "describe": "-55℃~+155℃ 125mW 150V 499Ω Thin Film Resistor ±1% ±25ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C2933453",
+   "mpn": "FRC0805F4990TS",
+   "brand": "FOJAN",
+   "package": "0805",
+   "library": "expand",
+   "stock": 622843,
+   "price_usd": 0.0034,
+   "describe": "-55℃~+155℃ 125mW 150V 499Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 2
+ },
+ "R_0805_2012Metric|56R": {
+  "comment": "56Ω 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 56R 1% 0805 / 0805W8F560JT5E: value 56Ω, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C17757",
+    "mpn": "0805W8F560JT5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 75431,
+    "price_usd": 0.0042,
+    "describe": "-55℃~+155℃ 125mW 150V 56Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C2930207",
+    "mpn": "FRC0805F56R0TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 487226,
+    "price_usd": 0.0036,
+    "describe": "-55℃~+155℃ 125mW 150V 56Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C137507",
+    "mpn": "RC0805FR-0756RL",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 60750,
+    "price_usd": 0.0052,
+    "describe": "-55℃~+155℃ 125mW 150V 56Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C2771092",
+    "mpn": "CQ05W8F560JT5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 29102,
+    "price_usd": 0.0021,
+    "describe": "-55℃~+155℃ 125mW 150V 56Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C17757",
+   "mpn": "0805W8F560JT5E",
+   "brand": "UNI-ROYAL(Uniroyal Elec)",
+   "package": "0805",
+   "library": "expand",
+   "stock": 75431,
+   "price_usd": 0.0042,
+   "describe": "-55℃~+155℃ 125mW 150V 56Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 2
+ },
+ "R_0805_2012Metric|604R_1%": {
+  "comment": "604Ω 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 604R 1% 0805 / 0805W8F6040T5E: value 604Ω, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C22375096",
+    "mpn": "FRQ0805F6040TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 31170,
+    "price_usd": 0.0041,
+    "describe": "-55℃~+155℃ 125mW 150V 604Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C2999510",
+    "mpn": "FRC0805F6040TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 18818,
+    "price_usd": 0.0034,
+    "describe": "-55℃~+155℃ 125mW 150V 604Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C2828872",
+    "mpn": "ARG05FTC6040",
+    "brand": "Viking Tech",
+    "package": "0805",
+    "library": "expand",
+    "stock": 9223,
+    "price_usd": 0.0082,
+    "describe": "-55℃~+155℃ 125mW 150V 604Ω Thin Film Resistor ±1% ±25ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C228933",
+    "mpn": "AC0805FR-07604RL",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 4316,
+    "price_usd": 0.0059,
+    "describe": "-55℃~+155℃ 125mW 150V 604Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C22375096",
+   "mpn": "FRQ0805F6040TS",
+   "brand": "FOJAN",
+   "package": "0805",
+   "library": "expand",
+   "stock": 31170,
+   "price_usd": 0.0041,
+   "describe": "-55℃~+155℃ 125mW 150V 604Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 1
+ },
+ "R_0805_2012Metric|634R_1%": {
+  "comment": "634Ω 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 634R 1% 0805 / 0805W8F6340T5E: value 634Ω, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C17787",
+    "mpn": "0805W8F6340T5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 4475,
+    "price_usd": 0.0028,
+    "describe": "-55℃~+155℃ 125mW 150V 634Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C2077303",
+    "mpn": "ERJ6ENF6340V",
+    "brand": "PANASONIC",
+    "package": "0805",
+    "library": "expand",
+    "stock": 498,
+    "price_usd": 0.0078,
+    "describe": "-55℃~+155℃ 125mW 150V 634Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C218654",
+    "mpn": "ARG05FTC6340",
+    "brand": "Viking Tech",
+    "package": "0805",
+    "library": "expand",
+    "stock": 262,
+    "price_usd": 0.0121,
+    "describe": "-55℃~+155℃ 125mW 150V 634Ω Thin Film Resistor ±1% ±25ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C228943",
+    "mpn": "AC0805FR-07634RL",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 217,
+    "price_usd": 0.0043,
+    "describe": "-55℃~+155℃ 125mW 150V 634Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C17787",
+   "mpn": "0805W8F6340T5E",
+   "brand": "UNI-ROYAL(Uniroyal Elec)",
+   "package": "0805",
+   "library": "expand",
+   "stock": 4475,
+   "price_usd": 0.0028,
+   "describe": "-55℃~+155℃ 125mW 150V 634Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 2
+ },
+ "R_0805_2012Metric|84.5R_1%": {
+  "comment": "84.5Ω 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 84.5R 1% 0805 / 0805W8F845JT5E: value 84.5Ω, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C7467331",
+    "mpn": "FRC0805F84R5TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 14891,
+    "price_usd": 0.0026,
+    "describe": "-55℃~+155℃ 125mW 150V 84.5Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C17843",
+    "mpn": "0805W8F845JT5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 510,
+    "price_usd": 0.0026,
+    "describe": "-55℃~+155℃ 125mW 150V 84.5Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C334943",
+    "mpn": "WR08X84R5FTL",
+    "brand": "Walsin Tech Corp",
+    "package": "0805",
+    "library": "expand",
+    "stock": 503,
+    "price_usd": 0.0023,
+    "describe": "-55℃~+155℃ 125mW 150V 84.5Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C416872",
+    "mpn": "ERJ6ENF84R5V",
+    "brand": "PANASONIC",
+    "package": "0805",
+    "library": "expand",
+    "stock": 250,
+    "price_usd": 0.015,
+    "describe": "-55℃~+155℃ 125mW 200V 84.5Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C7467331",
+   "mpn": "FRC0805F84R5TS",
+   "brand": "FOJAN",
+   "package": "0805",
+   "library": "expand",
+   "stock": 14891,
+   "price_usd": 0.0026,
+   "describe": "-55℃~+155℃ 125mW 150V 84.5Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 2
+ },
+ "R_0805_2012Metric|9.09k_Imax4.5A": {
+  "comment": "9.09kΩ 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 9.09k 1% 0805 / 0805W8F9091T5E: value 9.09kΩ, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C2930209",
+    "mpn": "FRC0805F9091TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 19921,
+    "price_usd": 0.003,
+    "describe": "-55℃~+155℃ 125mW 150V 9.09kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C17854",
+    "mpn": "0805W8F9091T5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 1449,
+    "price_usd": 0.0021,
+    "describe": "-55℃~+155℃ 125mW 150V 9.09kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C169896",
+    "mpn": "RM10FTN9091",
+    "brand": "TA-I Tech",
+    "package": "0805",
+    "library": "expand",
+    "stock": 1287,
+    "price_usd": 0.007,
+    "describe": "-55℃~+155℃ 125mW 150V 9.09kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C212433",
+    "mpn": "RMS10FT9091",
+    "brand": "TA-I Tech",
+    "package": "0805",
+    "library": "expand",
+    "stock": 443,
+    "price_usd": 0.0036,
+    "describe": "-55℃~+155℃ 125mW 150V 9.09kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C2930209",
+   "mpn": "FRC0805F9091TS",
+   "brand": "FOJAN",
+   "package": "0805",
+   "library": "expand",
+   "stock": 19921,
+   "price_usd": 0.003,
+   "describe": "-55℃~+155℃ 125mW 150V 9.09kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 1
+ },
+ "R_0805_2012Metric|909R_1%": {
+  "comment": "909Ω 1% 0805",
+  "footprint": "R_0805_2012Metric",
+  "how": "search 909R 1% 0805 / 0805W8F9090T5E: value 909Ω, tolerance <= 1.0%, package 0805",
+  "candidates": [
+   {
+    "lcsc": "C5445382",
+    "mpn": "AC0805FR-7W909RL",
+    "brand": "YAGEO",
+    "package": "0805",
+    "library": "expand",
+    "stock": 8224,
+    "price_usd": 0.0098,
+    "describe": "-55℃~+155℃ 150V 250mW 909Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C17863",
+    "mpn": "0805W8F9090T5E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 4908,
+    "price_usd": 0.0026,
+    "describe": "-55℃~+155℃ 125mW 150V 909Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C3013230",
+    "mpn": "FRC0805F9090TS",
+    "brand": "FOJAN",
+    "package": "0805",
+    "library": "expand",
+    "stock": 4901,
+    "price_usd": 0.0032,
+    "describe": "-55℃~+155℃ 125mW 150V 909Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C22356720",
+    "mpn": "RCA05909RFLF",
+    "brand": "HKR(Hong Kong Resistors)",
+    "package": "0805",
+    "library": "expand",
+    "stock": 3477,
+    "price_usd": 0.0023,
+    "describe": "-55℃~+155℃ 125mW 150V 909Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C5445382",
+   "mpn": "AC0805FR-7W909RL",
+   "brand": "YAGEO",
+   "package": "0805",
+   "library": "expand",
+   "stock": 8224,
+   "price_usd": 0.0098,
+   "describe": "-55℃~+155℃ 150V 250mW 909Ω Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
+  },
+  "refs": 2
+ },
+ "R_2512_6332Metric|50mOhm_1W_2512": {
+  "comment": "50mΩ 1% 1W 2512 current sense",
+  "footprint": "R_2512_6332Metric",
+  "how": "search 50mR 1% 2512: value 50mΩ, tolerance <= 1.0%, package 2512",
+  "candidates": [
+   {
+    "lcsc": "C459687",
+    "mpn": "RLP25FEGR050",
+    "brand": "TA-I Tech",
+    "package": "2512",
+    "library": "expand",
+    "stock": 217932,
+    "price_usd": 0.0654,
+    "describe": "3W 50mΩ Current Sense Resistor SMD ±1% ±50ppm/℃ 2512 Current Sense Resistors / Shunt Resistors ROHS"
+   },
+   {
+    "lcsc": "C127698",
+    "mpn": "25121WF500MT4E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "2512",
+    "library": "expand",
+    "stock": 121269,
+    "price_usd": 0.0424,
+    "describe": "-55℃~+155℃ 1W 200V 50mΩ Thick Film Resistor ±1% ±800ppm/℃ 2512 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C160588",
+    "mpn": "RLP25FEER050",
+    "brand": "TA-I Tech",
+    "package": "2512",
+    "library": "expand",
+    "stock": 51521,
+    "price_usd": 0.065,
+    "describe": "2W 50mΩ Current Sense Resistor SMD ±1% ±50ppm/℃ 2512 Current Sense Resistors / Shunt Resistors ROHS"
+   },
+   {
+    "lcsc": "C413486",
+    "mpn": "WSL2512R0500FEA",
+    "brand": "Vishay Intertech",
+    "package": "2512",
+    "library": "expand",
+    "stock": 46910,
+    "price_usd": 0.2329,
+    "describe": "-65℃~+170℃ 1W 50mΩ ±1% ±75ppm/℃ 2512 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C459687",
+   "mpn": "RLP25FEGR050",
+   "brand": "TA-I Tech",
+   "package": "2512",
+   "library": "expand",
+   "stock": 217932,
+   "price_usd": 0.0654,
+   "describe": "3W 50mΩ Current Sense Resistor SMD ±1% ±50ppm/℃ 2512 Current Sense Resistors / Shunt Resistors ROHS"
+  },
+  "refs": 1
+ },
+ "R_2512_6332Metric|66.5R_1%_1W": {
+  "comment": "66.5Ω 1% 1W 2512",
+  "footprint": "R_2512_6332Metric",
+  "how": "search 66.5R 1% 2512: value 66.5Ω, tolerance <= 1.0%, package 2512",
+  "candidates": [
+   {
+    "lcsc": "C421518",
+    "mpn": "25121WF665JT4E",
+    "brand": "UNI-ROYAL(Uniroyal Elec)",
+    "package": "2512",
+    "library": "expand",
+    "stock": 16,
+    "price_usd": 0.0264,
+    "describe": "-55℃~+155℃ 1W 200V 66.5Ω Thick Film Resistor ±1% ±100ppm/℃ 2512 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C2125223",
+    "mpn": "CRCW251266R5FKEG",
+    "brand": "Vishay Intertech",
+    "package": "2512",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.0122,
+    "describe": "-55℃~+155℃ 1W 500V 66.5Ω Thick Film Resistor ±1% ±100ppm/℃ 2512 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C52033526",
+    "mpn": "FRC2512F66R5TS",
+    "brand": "FOJAN",
+    "package": "2512",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.022,
+    "describe": "1W 200V 66.5Ω Thick Film Resistor ±1% 2512 Chip Resistor - Surface Mount ROHS"
+   },
+   {
+    "lcsc": "C878163",
+    "mpn": "RC2512FK-0766R5L",
+    "brand": "YAGEO",
+    "package": "2512",
+    "library": "expand",
+    "stock": 0,
+    "price_usd": 0.0455,
+    "describe": "-55℃~+155℃ 1W 66.5Ω Thick Film Resistor ±1% ±100ppm/℃ 2512 Chip Resistor - Surface Mount ROHS"
+   }
+  ],
+  "checked": "2026-10-21",
+  "status": "auto",
+  "choice": {
+   "lcsc": "C421518",
+   "mpn": "25121WF665JT4E",
+   "brand": "UNI-ROYAL(Uniroyal Elec)",
+   "package": "2512",
+   "library": "expand",
+   "stock": 16,
+   "price_usd": 0.0264,
+   "describe": "-55℃~+155℃ 1W 200V 66.5Ω Thick Film Resistor ±1% ±100ppm/℃ 2512 Chip Resistor - Surface Mount ROHS"
+  },
+  "warning": "only 16 in stock",
+  "refs": 1
+ }
+}

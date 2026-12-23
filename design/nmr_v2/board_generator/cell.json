@@ -4,7 +4,7 @@
   "nmr_v2/gradient_stack"
  ],
  "bound": {
-  "source": "source_r5"
+  "source": "source_r6"
  },
  "cell": "board_generator",
  "library": "nmr_v2",
@@ -438,6 +438,176 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-07, the v1 AFE re-spun as rev 4",
     "note": "the four v2 boards' schematics (generate_kicad_v2.py) and layouts (probe_v2_boards.py); the probe-AFE interface sketch; the AFE v2's schematic (afe_v2_schematic.py) and its placement and routing on six layers (afe_v2_layout.py); and pcbgen as it now is, with the layer count, search windows and a via's landing check that the AFE v2 needed, and v1's AFE rev 4 (pcbgen/afe_board.py, AFE_REV in pcbgen/project.py; nmr_v1/board_generator source_r2)"
+   },
+   "type": "source"
+  },
+  "source_r6": {
+   "files": [
+    {
+     "bytes": 33005,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "86be4442b1665ee5d11a589f1e30b9dd",
+     "origin": "generate_kicad_v2.py",
+     "path": "nmr_v2/board_generator/source_r6/generate_kicad_v2.py"
+    },
+    {
+     "bytes": 29838,
+     "commit": "c2f01d3 2026-11-02",
+     "md5": "6b801042985061652b79ad9f8d11c64c",
+     "origin": "probe_v2_boards.py",
+     "path": "nmr_v2/board_generator/source_r6/probe_v2_boards.py"
+    },
+    {
+     "bytes": 19099,
+     "commit": "c2f01d3 2026-11-02",
+     "md5": "7f7f0cb0f2857689a0b61110b064c393",
+     "origin": "probe_v2_interface_sketch.py",
+     "path": "nmr_v2/board_generator/source_r6/probe_v2_interface_sketch.py"
+    },
+    {
+     "bytes": 64920,
+     "commit": "69391a6 2026-11-02",
+     "md5": "9a72d847a3d24fb9ed807217321a11c1",
+     "origin": "afe_v2_schematic.py",
+     "path": "nmr_v2/board_generator/source_r6/afe_v2_schematic.py"
+    },
+    {
+     "bytes": 64366,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "c3ba34054cbafb9728ca26a67738daa5",
+     "origin": "afe_v2_layout.py",
+     "path": "nmr_v2/board_generator/source_r6/afe_v2_layout.py"
+    },
+    {
+     "bytes": 26275,
+     "commit": "046a8be 2026-12-23",
+     "md5": "944ce2f58a1448a2fa9c82f16ef71ed1",
+     "origin": "pcbgen/afe_board.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/afe_board.py"
+    },
+    {
+     "bytes": 13219,
+     "commit": "5777667 2026-10-19",
+     "md5": "de93c9b1c6b81d784d1c5812f626b7de",
+     "origin": "pcbgen/board.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/board.py"
+    },
+    {
+     "bytes": 7734,
+     "commit": "abaac99 2026-10-20",
+     "md5": "b42649451da2f127a71964027268340a",
+     "origin": "pcbgen/custom_parts.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/custom_parts.py"
+    },
+    {
+     "bytes": 26194,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "4c3c7c34b4330dd6a849e690d4968794",
+     "origin": "pcbgen/fab.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/fab.py"
+    },
+    {
+     "bytes": 24157,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "d7c430da8fa8f36e4fcd7e825a259d35",
+     "origin": "pcbgen/fabrication.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/fabrication.py"
+    },
+    {
+     "bytes": 17104,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "4de11cee81dc8a1c410c2e6ff85ec5a5",
+     "origin": "pcbgen/fpgen.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/fpgen.py"
+    },
+    {
+     "bytes": 5938,
+     "commit": "4e24440 2026-10-19",
+     "md5": "88e68369f1ec3d40a3b8698fb53aa0cd",
+     "origin": "pcbgen/gate.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/gate.py"
+    },
+    {
+     "bytes": 1052,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "ebb38d2f6c1e018de61a2b520f70ef3f",
+     "origin": "pcbgen/kicad_install.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/kicad_install.py"
+    },
+    {
+     "bytes": 46818,
+     "commit": "046a8be 2026-12-23",
+     "md5": "ef97af46e6412da4a1c491841b5c65d1",
+     "origin": "pcbgen/layout.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/layout.py"
+    },
+    {
+     "bytes": 5516,
+     "commit": "4f17992 2026-10-19",
+     "md5": "c546e2032bd819748b8e069c9cbd968f",
+     "origin": "pcbgen/logo.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/logo.py"
+    },
+    {
+     "bytes": 4473,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "1c7fcc136dc58d1a2531c67357bf0126",
+     "origin": "pcbgen/netlist.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/netlist.py"
+    },
+    {
+     "bytes": 9943,
+     "commit": "70760b0 2026-10-19",
+     "md5": "53b10e8b736689e9f577d7e9c75fe4e8",
+     "origin": "pcbgen/planes.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/planes.py"
+    },
+    {
+     "bytes": 22283,
+     "commit": "046a8be 2026-12-23",
+     "md5": "d6b966d7b97c7f7b74c60724a3dd6bcb",
+     "origin": "pcbgen/probe_boards.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/probe_boards.py"
+    },
+    {
+     "bytes": 11335,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "adfd3678a35647eaacf6de8e5ea7a067",
+     "origin": "pcbgen/project.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/project.py"
+    },
+    {
+     "bytes": 3942,
+     "commit": "c3e7725 2026-12-23",
+     "md5": "a331d413805eed4ab44f8a21ff22abeb",
+     "origin": "pcbgen/render.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/render.py"
+    },
+    {
+     "bytes": 37048,
+     "commit": "2834f2b 2026-11-03",
+     "md5": "eac25e2b164f987206d9f0ce45e6b0fe",
+     "origin": "pcbgen/router.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/router.py"
+    },
+    {
+     "bytes": 9946,
+     "commit": "4f17992 2026-10-19",
+     "md5": "dda5d7505bf0e9721504a95302008fbe",
+     "origin": "pcbgen/silk.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/silk.py"
+    },
+    {
+     "bytes": 907,
+     "commit": "aa8078e 2026-10-19",
+     "md5": "e692a4c9de7aa8920dc0fc045b26a2c7",
+     "origin": "pcbgen/timing.py",
+     "path": "nmr_v2/board_generator/source_r6/pcbgen/timing.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v1 AFE and probe main board",
+    "note": "the four v2 boards' schematics (generate_kicad_v2.py) and layouts (probe_v2_boards.py); the probe-AFE interface sketch; the AFE v2's schematic (afe_v2_schematic.py) and its placement and routing on six layers (afe_v2_layout.py); and pcbgen as it now is, with the layer count, search windows and a via's landing check that the AFE v2 needed, and v1's AFE rev 4 (pcbgen/afe_board.py, AFE_REV in pcbgen/project.py; nmr_v1/board_generator source_r2) and thermal reliefs (its source_r3)"
    },
    "type": "source"
   }

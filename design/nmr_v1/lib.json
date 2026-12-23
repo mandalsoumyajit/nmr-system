@@ -1,6 +1,6 @@
 {
  "library": "nmr_v1",
- "note": "Boards exported 2026-10-20/21 (JLCPCB order record dated 10-21, not filed: it holds a contact's details); printed parts exported 2026-10-22 for JLC3DP.  Every design file is unchanged since but the AFE, re-spun as rev 4 for its reorder (2026-11-07: the bridge logic on +3V3_AD3, an input capacitor for the +5 V LT3042); the procurement lists were added 10-31.  Superseded attempts: design/ATTEMPTS.md.",
+ "note": "Boards exported 2026-10-20/21 (JLCPCB order record dated 10-21, not filed: it holds a contact's details); printed parts exported 2026-10-22 for JLC3DP.  Every design file is unchanged since but the AFE, re-spun as rev 4 for its reorder (2026-11-07: the bridge logic on +3V3_AD3, an input capacitor for the +5 V LT3042) and with the probe main board given thermal reliefs (2026-12-23: AFE rev 4.1, probe main rev 3.1, not yet fabricated); the procurement lists were added 10-31.  Superseded attempts: design/ATTEMPTS.md.",
  "project": "the EECS 397 NMR system as fabricated: four K&J BX044-N52 bars in a printed Halbach holder (B0 429.6 mT, f0 18.29 MHz), the AFE transceiver and gradient board, the two probe boards, the printed base, and the AD3 host software",
  "status": "fabricated"
 }

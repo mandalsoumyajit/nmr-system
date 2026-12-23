@@ -1,0 +1,230 @@
+{
+ "board": "NMR_AFE_Transceiver_Gradient",
+ "board_sha256": "9f7ccd3141e99ccc93ea7e39d2d071c635153bfd76d391c73bd683b8ad4d42d2",
+ "board_sha256_note": "sha256 of the .kicad_pcb with line endings normalised, as in assembly-validation.json",
+ "title": "NMR AFE (transceiver and gradient driver)",
+ "kicad": "10.0.8",
+ "board_size_mm": {
+  "width": 134.0,
+  "height": 92.0,
+  "thickness": 1.6
+ },
+ "format": {
+  "gerber": "Gerber X2, metric (mm), format 4.6, absolute, leading zeros omitted; silkscreen clipped against solder-mask openings",
+  "drill": "Excellon, metric (mm), decimal, absolute, unmirrored, PTH and NPTH in separate files"
+ },
+ "origin": "KiCad absolute origin, +Y up (Y negative), NOT the drill/place file origin: the frame of assembly/NMR_AFE_Transceiver_Gradient_CPL-JLCPCB-<side>.csv",
+ "creation_date": "KiCad's export-time stamps set to 2026-10-19T00:00:00+00:00 (pcbgen.project.DATE, the board revision date) so a rebuild of the same board writes the same bytes",
+ "layers": [
+  {
+   "file": "NMR_AFE_Transceiver_Gradient-F_Paste.gtp",
+   "function": "SolderPaste,Top",
+   "what": "top paste (SMT stencil only)"
+  },
+  {
+   "file": "NMR_AFE_Transceiver_Gradient-F_Silkscreen.gto",
+   "function": "Legend,Top",
+   "what": "top silkscreen"
+  },
+  {
+   "file": "NMR_AFE_Transceiver_Gradient-F_Mask.gts",
+   "function": "SolderMask,Top",
+   "what": "top solder mask"
+  },
+  {
+   "file": "NMR_AFE_Transceiver_Gradient-F_Cu.gtl",
+   "function": "Copper,L1,Top",
+   "what": "L1 top copper",
+   "layer": "F.Cu",
+   "zones": [
+    "GND_AD3",
+    "GND_AFE"
+   ]
+  },
+  {
+   "file": "NMR_AFE_Transceiver_Gradient-In1_Cu.g1",
+   "function": "Copper,L2,Inr",
+   "what": "L2 inner copper",
+   "layer": "In1.Cu",
+   "zones": [
+    "GND_AD3",
+    "GND_AFE"
+   ]
+  },
+  {
+   "file": "NMR_AFE_Transceiver_Gradient-In2_Cu.g2",
+   "function": "Copper,L3,Inr",
+   "what": "L3 inner copper",
+   "layer": "In2.Cu",
+   "zones": [
+    "+10V_LT3042",
+    "+12V_AFE",
+    "+12V_GRAD",
+    "+3V3_AD3",
+    "+5V_AD3",
+    "+5V_AFE",
+    "-5V_AD3"
+   ]
+  },
+  {
+   "file": "NMR_AFE_Transceiver_Gradient-B_Cu.gbl",
+   "function": "Copper,L4,Bot",
+   "what": "L4 bottom copper",
+   "layer": "B.Cu",
+   "zones": [
+    "-12V_AFE",
+    "GND_AD3"
+   ]
+  },
+  {
+   "file": "NMR_AFE_Transceiver_Gradient-B_Mask.gbs",
+   "function": "SolderMask,Bot",
+   "what": "bottom solder mask"
+  },
+  {
+   "file": "NMR_AFE_Transceiver_Gradient-B_Silkscreen.gbo",
+   "function": "Legend,Bot",
+   "what": "bottom silkscreen"
+  },
+  {
+   "file": "NMR_AFE_Transceiver_Gradient-B_Paste.gbp",
+   "function": "SolderPaste,Bot",
+   "what": "bottom paste (SMT stencil only)"
+  },
+  {
+   "file": "NMR_AFE_Transceiver_Gradient-Edge_Cuts.gm1",
+   "function": "Profile",
+   "what": "board outline"
+  }
+ ],
+ "drill_counts": {
+  "NMR_AFE_Transceiver_Gradient-PTH.drl": 555,
+  "NMR_AFE_Transceiver_Gradient-NPTH.drl": 0
+ },
+ "drills": {
+  "NMR_AFE_Transceiver_Gradient-PTH.drl": {
+   "plated": true,
+   "holes": 555,
+   "slots": 0,
+   "by_diameter": [
+    {
+     "diameter_mm": 0.2,
+     "function": "ViaDrill",
+     "count": 51
+    },
+    {
+     "diameter_mm": 0.25,
+     "function": "ViaDrill",
+     "count": 27
+    },
+    {
+     "diameter_mm": 0.3,
+     "function": "ViaDrill",
+     "count": 352
+    },
+    {
+     "diameter_mm": 0.5,
+     "function": "ComponentDrill",
+     "count": 32
+    },
+    {
+     "diameter_mm": 0.5,
+     "function": "ViaDrill",
+     "count": 7
+    },
+    {
+     "diameter_mm": 1.0,
+     "function": "ComponentDrill",
+     "count": 38
+    },
+    {
+     "diameter_mm": 1.3,
+     "function": "ComponentDrill",
+     "count": 7
+    },
+    {
+     "diameter_mm": 1.5,
+     "function": "ComponentDrill",
+     "count": 7
+    },
+    {
+     "diameter_mm": 1.7,
+     "function": "ComponentDrill",
+     "count": 28
+    },
+    {
+     "diameter_mm": 2.4,
+     "function": "ComponentDrill",
+     "count": 2
+    },
+    {
+     "diameter_mm": 3.2,
+     "function": "ComponentDrill",
+     "count": 4
+    }
+   ],
+   "positions_checked": 555
+  },
+  "NMR_AFE_Transceiver_Gradient-NPTH.drl": {
+   "plated": false,
+   "holes": 0,
+   "slots": 0,
+   "by_diameter": [],
+   "positions_checked": 0
+  }
+ },
+ "outline_check": {
+  "board_vertices": 16,
+  "found": 16,
+  "extent_mm": {
+   "x": [
+    100.0,
+    234.0
+   ],
+   "y": [
+    -192.0,
+    -100.0
+   ]
+  }
+ },
+ "checks": {
+  "erc_errors": 0,
+  "erc_warnings": 0,
+  "drc_errors": 0,
+  "drc_warnings": 0,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_drc_checks": 0,
+  "ignored_erc_checks": 0,
+  "sch_layout": 0
+ },
+ "checks_from": "the build that wrote this board",
+ "drc": {
+  "errors": 0,
+  "warnings": 0,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_checks": 0
+ },
+ "zip": "NMR_AFE_Transceiver_Gradient_Gerber_Drill.zip",
+ "problems": [],
+ "ready_files": true,
+ "files": {
+  "NMR_AFE_Transceiver_Gradient-F_Paste.gtp": "6816507e55781d32eeb3dc1a7fe45c5669023571afccbafc0bc6b97b0bfd007f",
+  "NMR_AFE_Transceiver_Gradient-F_Silkscreen.gto": "66bec094fd249cb4ea0ad4374c11247085aa43df693c5a1cf47624c25f5c28fd",
+  "NMR_AFE_Transceiver_Gradient-F_Mask.gts": "8abc068708b99ffe7a33bccfe1f80ada85b4ef27a780a8e88bfb2e342393b405",
+  "NMR_AFE_Transceiver_Gradient-F_Cu.gtl": "70391e742aa04e86c94be22ee92bb51623eea7e8d63f8e0097e034eed355d2ac",
+  "NMR_AFE_Transceiver_Gradient-In1_Cu.g1": "c85bcb4d7c853b1f14d432d5e3dcb23ca85f2b10c6d7c582cab7a247a69cccea",
+  "NMR_AFE_Transceiver_Gradient-In2_Cu.g2": "93aeb8588ef9e1707935650222b1d151a750f6c0a36dcbb5377811fb9a2e963b",
+  "NMR_AFE_Transceiver_Gradient-B_Cu.gbl": "798eeec9130c92779e296e2628097f644467bd62f61ad9cbd7d0dbf83da9edf7",
+  "NMR_AFE_Transceiver_Gradient-B_Mask.gbs": "4e976d92eff5d0c06bc29a4362338a506f24abc1d8d2284e69367721cd0a8f19",
+  "NMR_AFE_Transceiver_Gradient-B_Silkscreen.gbo": "771273d546598cc263ab2863ecffe4b0cd423537cbe9ac247cc1ffebfa54c9a5",
+  "NMR_AFE_Transceiver_Gradient-B_Paste.gbp": "4821a3365c52831c95cdc2061dec5a2617b911ebf275f2fa807552dd07d36313",
+  "NMR_AFE_Transceiver_Gradient-Edge_Cuts.gm1": "a3338becdbebc5d3ae6fde68790402daa206c38610027dd11dec59f5a883946b",
+  "NMR_AFE_Transceiver_Gradient-job.gbrjob": "b1440235e991b32e494cb65266482202f30cc89981a4fecd82317ac1cedcec24",
+  "NMR_AFE_Transceiver_Gradient-NPTH.drl": "fbbb1c50f4f769980f5c11696912df617a24466db026baecc2e355e21757ff67",
+  "NMR_AFE_Transceiver_Gradient-PTH.drl": "d90ee2d46a34f03c53b1aad240b3e63ced93fc3d21a8d35deed3747fc00d2bce",
+  "drill-report.txt": "427611800e3577bfc2cb4d68c44a303730e00df776d35fa8780a819c16e33958",
+  "FABRICATION-README.txt": "08dbc0cdadb500f4f97f9abc7f00c970227728f942ab1c6dd956bde101c3cbea"
+ }
+}
