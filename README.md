@@ -165,6 +165,9 @@ The streaming helper is C: build it with `nmr_ad3/native/build.bat` (Visual Stud
 "Desktop development with C++", and the WaveForms SDK).  Measurements do not run without it.  `measurements/v1_bringup/scripts/` holds the scripts that made the measurements above, which are
 the best examples to start from.
 
+`webui/` is a web page for running the instrument and looking at past runs. `py -3 -m webui` starts it with a simulated
+instrument, so it can be tried without any hardware: see [docs/Web_UI.md](docs/Web_UI.md).
+
 ## Simulation: MRSpinDynamics
 
 [MRSpinDynamics](https://github.com/supertjhok/MRSpinDynamics) is a companion open-source project (GPL-3.0):

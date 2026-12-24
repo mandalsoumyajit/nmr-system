@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop NMR</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 8h3l2-6 3 12 2-6h4' fill='none' stroke='%23257de0' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="mode" hidden></div>
+<header>
+  <h1>Desktop NMR</h1>
+  <nav role="tablist">
+    <button role="tab" id="tab-measure" aria-controls="measure">Measure</button>
+    <button role="tab" id="tab-past" aria-controls="past">Past runs</button>
+  </nav>
+  <div id="status" aria-label="Instrument"></div>
+</header>
+<div id="lost" class="msg bad" role="alert" hidden>No answer from the program. If its window was closed, start it again: py -3 -m webui</div>
+<main>
+  <section id="measure" role="tabpanel" aria-labelledby="tab-measure">
+    <form id="setup" autocomplete="off">
+      <label class="field wide"><span>Experiment</span><select id="experiment"></select></label>
+      <p id="summary"></p>
+      <div id="fields"></div>
+      <details id="more"><summary>More settings</summary><div id="more-fields"></div></details>
+      <label class="field wide"><span>Name</span><input id="name" maxlength="40" placeholder="optional, e.g. tap_water"></label>
+      <label class="field wide"><span>Note</span><input id="note" maxlength="500" placeholder="sample, tube, anything unusual"></label>
+      <div id="go"><div id="plan" aria-live="polite"></div>
+      <div class="buttons"><button type="submit" id="start" class="primary">Start</button><button type="button" id="reset">Defaults</button></div></div>
+    </form>
+    <div id="live"></div>
+  </section>
+  <section id="past" role="tabpanel" aria-labelledby="tab-past" hidden>
+    <div id="list">
+      <div class="filters">
+        <select id="where" aria-label="Which runs"><option value="">All runs</option><option value="measured">Measured here</option><option value="simulated">Simulated</option><option value="bringup">Bring-up</option></select>
+        <input id="search" type="search" placeholder="Search" aria-label="Search runs">
+      </div>
+      <div id="rows"></div>
+    </div>
+    <div id="run"></div>
+  </section>
+</main>
+<dialog id="confirm"><h2>Start on the real instrument?</h2><p id="confirm-text"></p><div class="buttons"><button id="confirm-yes" class="primary">Transmit</button><button id="confirm-no">Cancel</button></div></dialog>
+<script src="/charts.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
