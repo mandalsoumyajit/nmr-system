@@ -2,7 +2,8 @@
 itself through the package's own functions, and the analysis.
 
 Limits kept here on top of the package's ``cpmg.check``: ``max_tx_duty`` is never a setting and stays at the package's
-10 %, W1 is at most v1's full drive, and at least 5 s pass between scans (tap water)."""
+10 %, W1 is at most v1's full drive, and the pulses fill at most ``MAX_MEAN_DUTY`` of the time, waits included.  The wait between scans
+belongs to the sample: about 5 T1."""
 
 from __future__ import annotations
 
@@ -26,7 +27,10 @@ if str(SCRIPTS) not in sys.path:
     sys.path.append(str(SCRIPTS))           # the bring-up scripts' analysis functions are reused, not copied
 
 FULL_DRIVE_V = 3.8
-MIN_RECOVERY_S = 5.0
+MIN_RECOVERY_S = 0.1
+WATER_RECOVERY_S = 5.0          # tap water, T1 2.5 s: shorter only for samples that recover faster
+FIRST_WAIT_S = 5.0              # before a run's first scan (Instrument.RECOVERY_S)
+MAX_MEAN_DUTY = 0.02            # pulse time / all the time: no thermal measurement yet, so well below the 10 % within a train
 MAX_POINTS = 60
 OVERHEAD_S = 0.4                            # a scan's set-up, transfer and safe state, beside its repetition time
 
@@ -73,7 +77,7 @@ PAIRS = Field("cycle", "Phase cycle", "pap", options=(("pap", "PAP (2 scans)"), 
               help="Eight scans take four times as long. The analysis tells the leak from the water by the PAP pairs, so the cycles without them are left out.")
 CYCLE_SCANS = {"none": 1, "pap": 2, "cyclops": 4, "pap_cyclops": 8}
 RECOVERY = Field("recovery_s", "Wait between scans", 5.0, "s", MIN_RECOVERY_S, 60.0,
-                 help="The water needs about 5 s to recover. Shorter is not allowed.")
+                 help="About 5 times the sample's T1. Tap water (T1 2.5 s): 5 s or more. An oil with a T1 of 0.2 s: 1 s.")
 PASSES = "Passes"
 
 
@@ -92,6 +96,7 @@ class Plan:
     problems: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     phases: list[list[str]] = field(default_factory=list)       # of each scan of the cycle: the 90, the 180, the receiver
+    calibration: dict | None = None                     # the gradient a diffusion run is read with (analysis.gradients)
     count: int | None = None                            # for the tools, which have no CPMGs: how many steps, and how long
     time_s: float | None = None
 
@@ -101,7 +106,7 @@ class Plan:
 
     @property
     def seconds(self) -> float:
-        return self.time_s if self.time_s is not None else MIN_RECOVERY_S + sum(p.n_scans * (p.repetition_s + OVERHEAD_S) for _, p, _ in self.steps)
+        return self.time_s if self.time_s is not None else FIRST_WAIT_S + sum(p.n_scans * (p.repetition_s + OVERHEAD_S) for _, p, _ in self.steps)
 
 
 class Context:
@@ -135,7 +140,7 @@ class Experiment:
     def read(self, raw: dict) -> tuple[dict, list[str]]:
         out, bad = {}, []
         for f in self.fields:
-            if f.when and str(raw.get(f.when[0], next(g.default for g in self.fields if g.key == f.when[0]))) != f.when[1]:
+            if not self.asked(f, raw):
                 out[f.key] = f.default
                 continue
             try:
@@ -143,6 +148,13 @@ class Experiment:
             except ValueError as exc:
                 bad.append(str(exc))
         return out, bad
+
+    def asked(self, f: Field, raw: dict) -> bool:
+        """Whether a setting applies: the one it hangs on has the value it needs, and applies itself."""
+        if f.when is None:
+            return True
+        on = next(g for g in self.fields if g.key == f.when[0])
+        return str(raw.get(on.key, on.default)) == f.when[1] and self.asked(on, raw)
 
     def base(self, x: dict, **kw: Any) -> cpmg.CPMGParams:
         """The settings every experiment shares, as the bring-up scripts set them.  ``max_tx_duty`` is left alone."""
@@ -188,10 +200,21 @@ class Experiment:
                     probs = exc.problems
             for text, bucket in [(t, "problems") for t in probs] + [(t, "warnings") for t in warns]:
                 where.setdefault((bucket, text), []).append(what)
+        share, on, total = max((self.pulse_s(p) / p.repetition_s, self.pulse_s(p), p.repetition_s) for _, p, _ in plan.steps)
+        if share > MAX_MEAN_DUTY:
+            plan.problems.append(f"The pulses would fill {share * 100:.1f} % of the time. The page allows {MAX_MEAN_DUTY * 100:.0f} %, because the probe's heating has not "
+                                 f"been measured. Wait {math.ceil(10 * (on / MAX_MEAN_DUTY - total)) / 10:.1f} s longer between scans, or take fewer echoes.")
+        if x.get("recovery_s", WATER_RECOVERY_S) < WATER_RECOVERY_S:
+            plan.warnings.append(f"A wait of {x['recovery_s']:g} s suits samples with a T1 up to about {x['recovery_s'] / 5:.2g} s. Tap water needs 5 s or more.")
         for (bucket, text), at in where.items():
             some = f"{at[0]}: " if len(at) == 1 and len(seen) > 1 else f"{at[0]} and {len(at) - 1} more: " if len(at) < len(seen) else ""
             getattr(plan, bucket).append(some + text)
         return x, plan
+
+    @staticmethod
+    def pulse_s(p: cpmg.CPMGParams) -> float:
+        """How long a scan transmits: the train, and one more 180 for a preparation."""
+        return p.t90_s + (p.n_echoes + 1) * (2 * p.t90_s if p.t180_s is None else p.t180_s)
 
     def run(self, c: Context) -> Outcome:
         raise NotImplementedError
@@ -555,12 +578,21 @@ def leak_free(run: Any) -> bool:
 
 
 # ------------------------------------------------------------------ the static gradient
+KNOWN = (("water", "tap or pure water"), ("other", "another sample with a known D"))
+D_UNIT = "\u00d7 10\u207b\u2079 m\u00b2/s"
+
+
 class Gradient(Experiment):
     key, title, folder = "gradient", "Diffusion (static gradient)", "gradient"
-    summary = "Molecules that diffuse in the magnet's own gradient weaken later echoes. With water this gives the gradient; then another sample's diffusion follows, on the Analysis page."
-    fields = (Field("passes", PASSES, 4, "", 2, 12, True), Field("te_max_ms", "Longest first echo", 8.2, "ms", 2.0, 20.0),
+    summary = "Molecules that diffuse in the magnet's own gradient weaken later echoes. First measure the gradient with a sample whose diffusion is known; then any other sample's diffusion can be measured."
+    fields = (Field("find", "Measure", "gradient", options=(("gradient", "1. The gradient, with a known sample"), ("d", "2. The diffusion coefficient of a sample")),
+                    help="2 needs 1 to have been done once, with the same pulses."),
+              Field("known", "Known sample", "water", options=KNOWN, when=("find", "gradient")),
               Field("temp_c", "Water temperature", 20.0, "\u00b0C", 5.0, 45.0, help="Sets the water's diffusion: 1 \u00b0C changes the gradient by 1.2 %. "
-                    "The room thermometer is used instead if one is heard."),
+                    "The room thermometer is used instead if one is heard.", when=("known", "water")),
+              Field("known_d", "Its D", 2.0, D_UNIT, 0.001, 20.0, when=("known", "other")),
+              Field("passes", PASSES, 4, "", 2, 12, True),
+              Field("te_max_ms", "Longest first echo", 8.2, "ms", 2.0, 20.0, help="8 ms suits water. Slow liquids such as oils need 15 to 20 ms."),
               F0, T90, PAIRS, RECOVERY, echoes(900, more=True), W1)
 
     def steps(self, x: dict) -> list:
@@ -572,7 +604,7 @@ class Gradient(Experiment):
                 for m in ms] * x["passes"]
 
     @staticmethod
-    def curve(te1: Any, m: Any, err: Any, fits: Any = None, d: float = 0.0, note: str = "") -> dict:
+    def curve(te1: Any, m: Any, err: Any, fits: Any = None, d: float = 0.0, note: str = "", name: str = "sample") -> dict:
         import static_gradient as sg
         te1, data = np.asarray(te1), []
         if fits is not None:
@@ -581,22 +613,31 @@ class Gradient(Experiment):
             data = [v.series("one gradient", tt * 1e3, sg.model(tt, one[0], one[1], 0.0, d), "line", "muted"),
                     v.series("a spread of gradients", tt * 1e3, sg.model(tt, two[0], two[1], two[2], d), "line", "fit")]
         return v.plot("curve", "Diffusion in the magnet's gradient", "time of the first echo (ms)", "signal (mV at CH1)",
-                      [*data, v.series("water", te1 * 1e3, m, err=err)], note=note)
+                      [*data, v.series(name, te1 * 1e3, m, err=err)], note=note)
 
     @classmethod
-    def report(cls, a: Any, temp_c: float) -> Outcome:
+    def report(cls, a: Any, temp_c: float, known_d: float | None = None) -> Outcome:
+        """The gradient, from water at ``temp_c`` or from a sample whose D is ``known_d`` (m^2/s)."""
         import static_gradient as sg
+
+        from .analysis import relaxation
         te1 = np.asarray(a["taus_s"], float)
-        d = sg.water_d(temp_c)
-        y = sg.first_signal(tm_run(a, np.argsort(te1)[:3]), te1, d)[0]
+        d = sg.water_d(temp_c) if known_d is None else known_d
+        run = tm_run(a, np.argsort(te1)[:3])
+        y = sg.first_signal(run, te1, d)[0]
         m, err, fits = sg.fit(te1, y, d)
+        for _ in range(3 if known_d is not None else 0):        # water's own T2, 2 s, takes 0.4 % at 8 ms: left out, as in the bring-up script
+            rate = relaxation(run, te1, fits[1][0][1], fits[1][0][2], d)[0]
+            m, err, fits = sg.fit(te1, y * np.exp(rate * te1), d)
         (one, e1, c1), (two, e2, c2) = fits
         numbers = [v.number("Gradient (median)", two[1], e2[1], "T/m", main=True), v.number("Its spread (rms of ln G)", two[2], e2[2]),
                    v.number("With one gradient only", one[1], e1[1], "T/m"),
                    v.number("Misfit, one / spread", f"{c1:.1f} / {c2:.1f}", help="Chi-squared per degree of freedom: near 1 is a good fit.")]
-        rec = dict(te1_s=te1, signal_mv=m, err_mv=float(err[0]), d_m2_s=d, temperature_assumed_c=temp_c,
+        rec = dict(te1_s=te1, signal_mv=m, err_mv=float(err[0]), d_m2_s=d, temperature_assumed_c=temp_c if known_d is None else None,
+                   known=f"water at {temp_c:.1f} \u00b0C" if known_d is None else f"D = {known_d * 1e9:g} {D_UNIT}",
                    one=dict(g_t_per_m=one[1], err=e1[1], chi2=c1), spread=dict(median_g_t_per_m=two[1], err=e2[1], rms_ln_g=two[2], spread_err=e2[2], chi2=c2))
-        return Outcome([cls.curve(te1, m, err, fits, d, "the first point is not fitted: other echo pathways add to it")], numbers, rec, {})
+        return Outcome([cls.curve(te1, m, err, fits, d, "the first point is not fitted: other echo pathways add to it", "water" if known_d is None else "known sample")], numbers, rec, {},
+                       [f"The gradient is right only if the sample was {'water' if known_d is None else 'the one with this D'}: D was taken as {d * 1e9:.3g} {D_UNIT}."])
 
     def run(self, c: Context) -> Outcome:
         import io
@@ -626,11 +667,16 @@ class Gradient(Experiment):
         buf.seek(0)
         arrays = dict(np.load(buf))
         room = c.temperature_c()
-        out = self.report(arrays, room if room is not None else x["temp_c"])
+        if x["find"] == "d":
+            from .analysis import diffusion, reading
+            out = diffusion([arrays], reading(c.plan.calibration, x["temp_c"] if room is None else room))
+        else:
+            out = self.report(arrays, room if room is not None else x["temp_c"], x["known_d"] * 1e-9 if x["known"] == "other" else None)
         out.arrays, out.plots = arrays, out.plots + last
         out.numbers += quality([r for _, r in c.points])
         out.record["attempts"] = [r.attempts for _, r in c.points]
-        out.notes.append(f"Water temperature taken as {room if room is not None else x['temp_c']:.1f} \u00b0C ({'thermometer' if room is not None else 'as set'}).")
+        if x["find"] == "gradient" and x["known"] == "water":
+            out.notes.append(f"Water temperature taken as {room if room is not None else x['temp_c']:.1f} \u00b0C ({'thermometer' if room is not None else 'as set'}).")
         return out
 
 

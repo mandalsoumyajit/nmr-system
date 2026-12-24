@@ -40,8 +40,20 @@ class Session:
         if key not in EXPERIMENTS:
             raise Refused("no such experiment")
         x, plan = EXPERIMENTS[key].plan(raw)
-        return dict(problems=plan.problems + self.blocked(key), warnings=plan.warnings, seconds=None if plan.problems else plan.seconds, scans=plan.n_scans,
+        self.calibrate(key, x, plan)
+        return dict(problems=plan.problems + self.blocked(key), using=plan.calibration and plan.calibration["told"], warnings=plan.warnings, seconds=None if plan.problems else plan.seconds, scans=plan.n_scans,
                     points=len(plan.steps), sequence=None if plan.problems or not plan.steps else sequence.describe(key, x, plan))
+
+    def calibrate(self, key: str, x: dict, plan: Plan) -> None:
+        """A diffusion coefficient needs a gradient that was measured before."""
+        if key != "gradient" or plan.problems or x["find"] != "d":
+            return
+        used = [x["t90_us"], x["w1_v"], x["f_mhz"]]
+        c = analysis.choose(analysis.gradients(self.library, not self.instrument.hardware), used)
+        if c is None:
+            plan.problems.append(analysis.NO_GRADIENT)
+        else:
+            plan.calibration = dict(c, told=analysis.told(c, used))
 
     def blocked(self, key: str) -> list[str]:
         """What the cables or the calibration forbid."""
@@ -54,6 +66,7 @@ class Session:
             raise Refused("no such experiment")
         e = EXPERIMENTS[key]
         values, plan = e.plan(raw)                  # checked here again, whatever the page showed
+        self.calibrate(key, values, plan)
         problems = plan.problems + self.blocked(key)
         if key == "s11" and not problems and not self.tuning.cal.freqs_hz[0] <= values["f_mhz"] * 1e6 <= self.tuning.cal.freqs_hz[-1]:
             problems.append("The target is outside the calibrated range: calibrate again around it.")
