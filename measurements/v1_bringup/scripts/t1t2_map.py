@@ -18,8 +18,9 @@ What a measured run needs beyond the ideal S(tau, t) = sum F (1 - 2 e^-tau/T1) e
   efficiency c inverts what has come back:  1 - [1 + c (1 - e^-W/T1)] e^-tau/T1.  A saturation comb leaves a
   fraction 1 - e of the full signal:  1 - e e^-tau/T1.  c (or e) is fitted with the map, over T1 above 8 of the
   shortest delays (0.1 s): a part that recovers faster would look the same as a weaker preparation.
-Each peak's error is a jackknife over the passes.  A peak's WIDTH is the smoothing's, not the sample's: the same
-inversion of one exact (T1, T2) with the run's noise is drawn as a dashed outline to compare with.
+Each peak's error is a jackknife over the passes.  The smoothing widens every peak: the same inversion of one exact
+(T1, T2) with the run's noise is drawn as a dashed outline to compare with.  T2 here is the train's effective one; on
+water most of its spread is diffusion in the magnet's own gradient (gradient_vs_train.py).
 Writes the picture, and <out>.json with the peaks."""
 import json
 import pathlib

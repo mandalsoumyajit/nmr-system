@@ -5,12 +5,13 @@ Usage: static_gradient.py <tag> [passes=4] [TE1 max ms=8.2] [recovery_s=5] [f_MH
 A 90, a first echo at TE1 = (2 m + 1) tE (``hahn_periods`` = m), then a CPMG train at tE 130 us.  In a steady
 gradient G the first echo is weakened by diffusion,
     S(TE1) = S0 exp(-(gamma G)^2 D TE1^3 / 12),
-and the train, the same after every TE1, only reads it: all its echoes add up.  Two scans PAP a point; passes run
+and the train, the same after every TE1, only reads it: all its echoes add up.  The point at TE1 = tE (m = 0) is measured but not
+fitted: there every pathway through the imperfect 180s refocuses together, and at all longer TE1 only the direct one does,
+which costs 7 % (50 kHz line) to 27 % (200 kHz) without any diffusion (hard-pulse simulation), the same at every m >= 1.  Two scans PAP a point; passes run
 short to long, then long to short.  G follows from water's D, 2.02e-9 m^2/s at 20 C, + 2.6 % a degree, so 1 C is 1.2 % of G.
 
 The trains are read as t1t2_map.py reads them (along the leak; its flat part discounted).  Two fits are printed: one
-gradient, and a spread of gradients (Gaussian, by the second cumulant of G^2), since a curved log S against TE1^3 means the
-field is not one linear slope.  A transverse relaxation during TE1 (T2 of 2 s: 0.4 % at 8 ms) is left out.
+gradient, and a log-normal spread of gradients, since a curved log S against TE1^3 means the field is not one linear slope.  A transverse relaxation during TE1 (T2 of 2 s: 0.4 % at 8 ms) is left out.
 Writes <date>_gradient/<tag>.npz/.json/.png next to scripts/, and <tag>_temp.csv if a thermometer is heard."""
 import datetime
 import json
@@ -37,24 +38,29 @@ def water_d(temp_c):
 
 
 def model(te1, s0, g, spread=0.0, d=water_d(20.0)):
-    """``spread``: rms of G^2 over its mean.  The log is cut at its turning point, so it never rises again."""
-    x = (GAMMA * g) ** 2 * d * te1 ** 3 / 12
-    if spread > 0:
-        x = np.minimum(x, 1 / spread ** 2)
-    return s0 * np.exp(-x + (spread * x) ** 2 / 2)
+    """``g``: the (median) gradient; ``spread``: the rms of ln G over a log-normal distribution of gradients."""
+    x = (GAMMA * g) ** 2 * d * np.asarray(te1, float) ** 3 / 12
+    if spread <= 0:
+        return s0 * np.exp(-x)
+    u = np.linspace(-3, 3, 61)
+    w = np.exp(-u * u / 2) / np.exp(-u * u / 2).sum()
+    return s0 * np.exp(-np.multiply.outer(x, np.exp(2 * spread * u))) @ w
 
 
 def fit(te1, y, d):
-    """The mean over the passes, its error (the passes' scatter, pooled), and the two fits as (values, errors, chi2/dof)."""
+    """The mean over the passes, its error (the passes' scatter, pooled), and the two fits as (values, errors, chi2/dof).
+    The point at TE1 = tE is left out: there the other echo pathways add to the direct one (see the top)."""
     m = y.mean(axis=0)
     err = np.full(len(te1), np.sqrt(y.var(axis=0, ddof=1).mean() / len(y)))
-    half = te1[np.argmin(np.abs(m / m.max() - math.exp(-1)))]
+    use = te1 > 1.5 * TE
+    t, v, e = te1[use], m[use], err[use]
+    half = t[np.argmin(np.abs(v / v.max() - math.exp(-1)))]
     g0 = math.sqrt(12 / d / half ** 3) / GAMMA
     out = []
-    for f, p0, hi in ((lambda t, s, g: model(t, s, g, 0.0, d), [m.max(), g0], [np.inf, np.inf]),
-                      (lambda t, s, g, w: model(t, s, g, w, d), [m.max(), g0, 0.3], [np.inf, np.inf, 2.0])):
-        p, c = curve_fit(f, te1, m, p0, sigma=err, absolute_sigma=True, bounds=(0, hi))
-        out.append((p, np.sqrt(np.diag(c)), float((((m - f(te1, *p)) / err) ** 2).sum() / (len(m) - len(p)))))
+    for f, p0, hi in ((lambda t, s, g: model(t, s, g, 0.0, d), [v.max(), g0], [np.inf, np.inf]),
+                      (lambda t, s, g, w: model(t, s, g, w, d), [v.max(), g0, 0.4], [np.inf, np.inf, 3.0])):
+        p, c = curve_fit(f, t, v, p0, sigma=e, absolute_sigma=True, bounds=(0, hi))
+        out.append((p, np.sqrt(np.diag(c)), float((((v - f(t, *p)) / e) ** 2).sum() / (len(v) - len(p)))))
     return m, err, out
 
 
@@ -75,12 +81,12 @@ def analyse(paths, out, temp_c=20.0):
     (s1, g1), (_, e1), c1 = one
     (s2, g2, w2), (_, e2, ew), c2 = two
     print(f"one gradient:          G = {g1:.3f} +- {e1:.3f} T/m, S0 {s1:.1f} mV, chi2/dof {c1:.2f}")
-    print(f"a spread of gradients: rms G = {g2:.3f} +- {e2:.3f} T/m, spread of G^2 {w2:.2f} +- {ew:.2f}, S0 {s2:.1f} mV, chi2/dof {c2:.2f}")
+    print(f"a spread of gradients: median G = {g2:.3f} +- {e2:.3f} T/m, rms of ln G {w2:.2f} +- {ew:.2f}, S0 {s2:.1f} mV, chi2/dof {c2:.2f}")
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 5))
     tt = np.linspace(0, te1.max() * 1.02, 300)
     for a, x, xx, lab in ((a1, te1 * 1e3, tt * 1e3, "first echo time TE1 (ms)"), (a2, (te1 * 1e3) ** 3, (tt * 1e3) ** 3, "TE1^3 (ms^3)")):
         a.plot(xx, model(tt, s1, g1, 0, d), color="C3", lw=1.8, label=f"one gradient: {g1:.2f} T/m (chi2/dof {c1:.1f})")
-        a.plot(xx, model(tt, s2, g2, w2, d), "--", color="0.3", lw=1.5, label=f"spread: rms {g2:.2f} T/m (chi2/dof {c2:.1f})")
+        a.plot(xx, model(tt, s2, g2, w2, d), "--", color="0.3", lw=1.5, label=f"spread: median {g2:.2f} T/m, rms ln G {w2:.2f} (chi2/dof {c2:.1f})")
         a.errorbar(x, m, err, fmt="o", color="C0", capsize=3, label=f"water, mean of {len(y)} passes")
         a.set_xlabel(lab)
         a.set_ylabel("signal (mV at CH1)")
@@ -96,16 +102,15 @@ def analyse(paths, out, temp_c=20.0):
     pathlib.Path(out).with_suffix(".json").write_text(json.dumps(dict(
         runs=[pathlib.Path(p).name for p in paths], te1_s=te1.tolist(), signal_mv=m.tolist(), err_mv=float(err[0]), d_m2_s=d,
         temperature_assumed_c=temp_c, one=dict(g_t_per_m=g1, err=e1, chi2=c1),
-        spread=dict(rms_g_t_per_m=g2, err=e2, spread_of_g2=w2, spread_err=ew, chi2=c2)), indent=1) + "\n", encoding="utf-8")
+        spread=dict(median_g_t_per_m=g2, err=e2, rms_ln_g=w2, spread_err=ew, chi2=c2)), indent=1) + "\n", encoding="utf-8")
     print("plot", out)
     return one, two
 
 
 def periods(te1_max):
-    """m of each point: 0, then nine in equal ratios up to TE1 max, since G is not known to a factor of 5:
-    8.2 ms covers 0.3 to 3 T/m."""
+    """m of each point: 0 to 3, then six more in equal ratios up to TE1 max.  8.2 ms covers 0.3 to 8 T/m."""
     top = int((te1_max / TE - 1) / 2)
-    return sorted({0} | {int(round(m)) for m in np.geomspace(0.13 * top, top, 9)})
+    return sorted({0, 1, 2, 3} | {int(round(m)) for m in np.geomspace(4.6, top, 6)})
 
 
 def measure(ad3, p, ms, passes, recovery_s, progress=None, sample=None):

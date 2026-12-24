@@ -228,6 +228,7 @@ room was a couple of degrees colder than on 2026-12-20; no temperature was logge
 | `scripts/t1_compare.py <out.png> <run.npz>...` | The T1 fits of several saved runs side by side, with residuals, each pass alone, and the decaying part of the train alone.  `a.npz+b.npz` joins runs of one measurement |
 | `scripts/t1t2_map.py <out.png> <run.npz>...` | A T1-T2 map from the same files, by the regularised inverse Laplace transform of [MR Spin Dynamics](https://github.com/supertjhok/MRSpinDynamics) (set `SPIN_DYNAMICS_SRC` to its `PythonSpinDynamics/src`) |
 | `scripts/static_gradient.py <tag> [passes]` | The magnet's own gradient over the sample, from water's diffusion: a first echo at 0.13-8.2 ms, then a CPMG train that only reads it.  `--fit <out.png> <run.npz>` fits a saved run without hardware |
+| `scripts/gradient_vs_train.py <out.png> <gradient run.npz> <T1 run.npz>...` | Whether that gradient explains the CPMG decay of the T1 runs |
 
 **Room temperature.**  `cpmg_first.py`, `freq_sweep.py`, `nutation_len.py`, `t2_scan.py` and `t1_ir.py` save the
 temperature at every scan in `<tag>_temp.csv` (`nutation_len.py`: `room_temp.csv`) if they hear a Govee H5103
@@ -262,33 +263,40 @@ message, not yet on the thermometer itself.*
 
 ### T1-T2 maps (`2026-12-24_t1/t1t2_map.png`, `.json`)
 
-**The water has one T1 and two T2s.**  From the long runs, inversion / saturation:
+**The maps give one T1, 2.4 to 2.7 s, and a broad smear in T2.  The smear is mostly the magnet's gradient, not the
+inversion's blur and not the water** (next section).
 
-| Part | Signal | T2 (effective) | T1 |
-| :--- | :--- | :--- | :--- |
-| Main | 32 / 28 mV | about 760 ms (peak near 650) | 2.65 / 2.59 s |
-| Fast | 9.0 / 8.6 mV | about 100 ms | 1.9 / 2.6 s |
-
-* **The fast part is real.**  It is 8.5-9.7 mV in each of the four long runs alone.  Made-up data with one
-  T2 and the same noise gave none in 8 tries.  One exponential fits the decay 8 to 11 times worse than the noise allows.
-* The sample is plain water, so the two parts come from the measurement: these are the train's effective decays in a
-  strong field gradient, not the water's own T2.  Which effect makes the fast part is not known.  Diffusion would change it
-  with the square of tE, so a run at another tE is the test.
-* The short runs (133 ms) give the same T1 (2.42 and 2.51 s) but cannot fix T2: the train ends before most of the signal has gone.
+* The decays are not one exponential: chi2 3987 for 523 numbers over the four long runs.  Two T2s (87 and 712 ms) and one
+  continuous spread fit equally well (573 each), so the two peaks in the long runs' maps are **not** evidence of two kinds of water.
+* The short runs (133 ms) say even less: the train ends before most of the signal has gone.
 * T1 is best taken from the fits.  One exact component with the same noise reads within 0.06 s of its true T1 in these maps.
 * The faint spots at the edges (T1 near 20 s with T2 near 10 ms) hold up to 8 % in the short runs.  They sit where the
   data say least; do not read them as water.
 
-### Next: the static gradient (not measured yet)
+### The static gradient (`2026-12-24_gradient/`)
 
-`static_gradient.py` is written and tested on made-up data and the simulated AD3; it has not run on water.
+`grad1`: first echoes at 0.13 to 8.2 ms, each read by the same 900-echo train; 4 passes, 7 minutes.  Room temperature not
+measured; D = 2.02e-9 m^2/s for 20 C (1 C more lowers G by 1.2 %).
 
-* The first echo at TE1 falls as exp(-(gamma G)^2 D TE1^3 / 12), and the 900-echo train that reads it is the same at every TE1.
-  Ten TE1 from 0.13 to 8.2 ms cover 0.3 to 3 T/m; four passes take about 8 minutes.
+* **The gradient is about 2.2 T/m, and it is not uniform**: median 2.16 +- 0.07 T/m with an rms of ln G of 0.66 +- 0.04, so
+  about two thirds of the signal lies between 1.1 and 4.2 T/m.  One gradient does not fit (chi2/dof 26, against 0.4), nor does |G| growing
+  evenly from a flat centre in two or three dimensions (chi2/dof 4 and 10).  The log-normal form is a description, not a field model.
+* That is 5 times the probe's largest pulsed gradient (0.40 T/m), and spreads a 5 mm sample over about 470 kHz.  The pulses reach
+  about 100 kHz of it: a slice about 1 mm thick.
+* **It explains the T2 smear** (`gradient_vs_train.png`).  The same kind of spread fits the scan and the four long trains
+  together: median 2.24 T/m, chi2 4 for 9 points and 560 for 524.  What is left for the water is one long T2, 3.8 +- 1.0 s.
+  That is a lower limit more than a value: with other assumptions about k (below) it moves from about 2 s upward, and
+  it cannot really exceed T1.
+* **Not settled:** the joint fit needs the trains to lose k = 1.7 +- 0.2 times what ideal pulses would.  A random-walk simulation of our
+  pulses gives 0.9 to 1.4.  The scan had no TE1 between 0.13 and 1.17 ms, where the strongest gradients show, so it may
+  miss some of them.  `static_gradient.py` now adds 0.39, 0.65 and 0.91 ms.
+* The point at TE1 = tE is not fitted: there the other echo pathways add to the direct one.  A simulation without diffusion puts
+  the longer TE1 at 0.73-0.93 of it (200 to 50 kHz lines); the fit gives 0.78.
 * Changing the train's echo spacing instead is not practical here.  W1's memory holds one period, at most
   131 us, and the 10 % transmit limit stops it at 100 us, so tE^2 would change by only 1.7 times.
-* A limit from the T1-T2 map: if diffusion alone made the main part's 760 ms, G would be 2.1 T/m.  Pulse errors shorten the
-  effective T2 as well, so it should be less.
+
+To see a T2 in this magnet the sample's own T2 must be short against the diffusion loss (about 0.5 s for water at 130 us):
+water doped to a T2 of 50 ms or so, or an oil, which diffuses far more slowly.
 
 ### Did the magnet move? (`2026-12-24_freq_sweep/temp_shift`)
 
@@ -301,6 +309,6 @@ but the probe's tuning shapes both curves and the older one is uneven, so this i
 
 Water CPMG works at **17.46 MHz, t90 5.0 us, t180 10 us, W1 3.8 V**: about 39 mV per first echo after
 an 8-step cycle against about 2 mV of noise per echo, **T2 = 308 +- 16 ms** (532 ms train, no-sample
-run subtracted), and **T1 = 2.4 to 2.5 s** with two effective T2s, about 100 and 760 ms (2026-12-24).  Open: the leak at the echo
+run subtracted), and **T1 = 2.4 to 2.5 s** (2026-12-24).  The magnet's own gradient is about 2.2 T/m and uneven, and sets the decay of a train on water.  Open: the leak at the echo
 times (100-560 mV per scan, cancelled by the cycle), the 13 ohm off-resonance loss in the probe's RX
 path, the pulse check's reference clipping at full drive, and the magnet's line centre.
