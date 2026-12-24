@@ -540,43 +540,18 @@ def weighted(a: Any) -> tuple[np.ndarray, np.ndarray, Any, np.ndarray]:
 
 
 def tm_run(a: Any, strong: Any = None) -> Any:
-    """The passes as ``t1t2_map.load`` reads them, from arrays in memory.
-
-    A run made since W1's gate closes fully has next to no leak to read along: it is put on the water's own phase, pass by
-    pass, taken from ``strong``, the points with the most signal (the three longest delays).  ``load`` takes that phase from the
-    longest delay alone, which in a gradient run is the weakest point."""
+    """The passes as ``t1t2_map.load`` reads them, from arrays in memory; ``strong``: the points with the most signal."""
     import io
 
     import t1t2_map as tm
-    tau, w, tr = np.asarray(a["taus_s"], float), a["scans"] * 1e3, a["scan_trains"] * 1e3
-    pick = np.argsort(tau)[-3:] if strong is None else strong
-    water = w[:, pick].mean(axis=(1, 2))
-    if np.abs(w[:, :, 0] - w[:, :, 1]).mean() / 2 < np.abs(water).mean() / 2:
-        n = tr.shape[-1]
-        m = len(a["echo_t"]) // n
-        z = (tr.mean(axis=2) * np.conj(water / np.abs(water))[:, None, None]).real
-        return tm.Run(str(a["kind"]), tau, np.asarray(a["echo_t"])[:n * m].reshape(n, m), z, float(a["recovery_s"]), np.ones(len(w)))
     buf = io.BytesIO()
     np.savez(buf, **{k: a[k] for k in ("taus_s", "scans", "scan_trains", "echo_t", "kind", "recovery_s")})
     buf.seek(0)
     return tm.join([tm.load(buf, strong)])
 
 
-START = 3                               # blocks of 30 echoes
-
-
 def leak_free(run: Any) -> bool:
     return bool(np.all(run.leak == 1))
-
-
-def first_echoes(run: Any, strong: Any) -> np.ndarray:
-    """(passes, points), mV: a diffusion run's signal at each first echo, up to one factor common to all points.
-
-    The start of each train only.  The gradient differs over the sample, and the water where it is strong dies first along a
-    train; the sum of a whole train is then short of that water and reads the gradient 7 % low (simulated: 2.05 for 2.20 T/m;
-    the first 90 echoes, 2.18).  With the old leak the start alone is not good enough, so those runs are read as the bring-up did."""
-    import t1t2_map as tm
-    return run.passes[:, :, :START].mean(axis=2) if leak_free(run) else tm.amplitudes(run, strong)[0]
 
 
 # ------------------------------------------------------------------ the static gradient
@@ -612,9 +587,8 @@ class Gradient(Experiment):
     def report(cls, a: Any, temp_c: float) -> Outcome:
         import static_gradient as sg
         te1 = np.asarray(a["taus_s"], float)
-        strong = np.argsort(te1)[:3]
-        y = first_echoes(tm_run(a, strong), strong)
         d = sg.water_d(temp_c)
+        y = sg.first_signal(tm_run(a, np.argsort(te1)[:3]), te1, d)[0]
         m, err, fits = sg.fit(te1, y, d)
         (one, e1, c1), (two, e2, c2) = fits
         numbers = [v.number("Gradient (median)", two[1], e2[1], "T/m", main=True), v.number("Its spread (rms of ln G)", two[2], e2[2]),

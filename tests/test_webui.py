@@ -241,14 +241,31 @@ def gradient_runs(tmp_path_factory):
 
 def test_the_gradient_is_right_with_and_without_the_leak(gradient_runs):
     (new, _), (old, _) = gradient_runs
-    assert abs(main_number(new) - 2.2) < 0.06 and abs(main_number(old) - 2.2) < 0.12
+    assert abs(main_number(new) - 2.32) < 0.05 and abs(main_number(old) - 2.32) < 0.12
+
+
+def test_the_gradient_is_the_bringup_scripts(tmp_path):
+    lib = runs.Library(tmp_path)
+    for name in ("grad1", "grad2"):
+        r = lib.get(bringup_run(lib, name))
+        with np.load(r.file(".npz")) as d:
+            got = analysis.gradient([{k: d[k] for k in d.files}], dict(temp_c=20.0)).record["spread"]["median_g_t_per_m"]
+        assert abs(got - json.loads(r.file(".json").read_text(encoding="utf-8"))["spread"]["median_g_t_per_m"]) < 0.005
+
+
+def test_a_sample_that_diffuses_slowly_reads_right(tmp_path):
+    s = Session(Instrument(speed=0, sim=SimDWF(Sample(d_m2_s=0.5e-9), seed=3)), runs.Library(tmp_path))
+    r = finish(s, "gradient", {})
+    s.analyst.start("diffusion", [r["id"]], dict(g=2.32, spread=0.71))
+    s.analyst.join()
+    assert abs(main_number(s.library.view(s.analyst.state["id"])) - 0.5) < 0.02
 
 
 def test_runs_from_before_and_after_are_not_put_together(gradient_runs):
     (_, new), (_, old) = gradient_runs
     for f in (analysis.gradient, analysis.diffusion):
         with pytest.raises(ValueError, match="leak"):
-            f([new, old], dict(temp_c=20.0, g=2.2, spread=0.68))
+            f([new, old], dict(temp_c=20.0, g=2.32, spread=0.71))
     assert analysis.gradient([new, new], dict(temp_c=20.0)).numbers
 
 

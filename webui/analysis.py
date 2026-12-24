@@ -17,7 +17,7 @@ from scipy.optimize import curve_fit
 
 from . import runs
 from . import views as v
-from .experiments import Gradient, Outcome, first_echoes, leak_free, tm_run
+from .experiments import Gradient, Outcome, leak_free, tm_run
 
 NEEDS_MRSD = {"t1t2", "dt2", "stored"}
 TITLES = {"t1t2": "T1-T2 map", "dt2": "D-T2 map", "diffusion": "Diffusion coefficient", "gradient": "Gradient from water", "stored": "2D map"}
@@ -112,8 +112,8 @@ def diffusion(arrays: list[dict], x: dict) -> Outcome:
     """D of the sample, the gradient and its spread being known (from a run on water)."""
     import static_gradient as sg
     te1 = np.asarray(arrays[0]["taus_s"], float)
-    strong = np.argsort(te1)[:3]
-    y = first_echoes(together(arrays, strong), strong)
+    # the D given here only scales the gradient of the trains' own fit, not the signals it returns
+    y = sg.first_signal(together(arrays, np.argsort(te1)[:3]), te1, sg.water_d(x["temp_c"]))[0]
     m, err = y.mean(axis=0), np.full(len(te1), np.sqrt(y.var(axis=0, ddof=1).mean() / len(y)))
     use = te1 > 1.5 * sg.TE
     g, spread, g_err = x["g"], x["spread"], x.get("g_err", 0.0)
@@ -204,8 +204,8 @@ class Analyst:
             raise ValueError("choose a run")
         if any(kind not in suits(r.file(".npz")) for r in found):
             raise ValueError("this run cannot be used for that analysis")
-        x = dict(temp_c=number(raw, "temp_c", 0, 60, 20, "Temperature"), g=number(raw, "g", 0.05, 50, 2.2, "Gradient"),
-                 spread=number(raw, "spread", 0, 2.5, 0.68, "Spread"), g_err=number(raw, "g_err", 0, 50, 0, "Error of the gradient"))
+        x = dict(temp_c=number(raw, "temp_c", 0, 60, 20, "Temperature"), g=number(raw, "g", 0.05, 50, 2.32, "Gradient"),
+                 spread=number(raw, "spread", 0, 2.5, 0.71, "Spread"), g_err=number(raw, "g_err", 0, 50, 0, "Error of the gradient"))
         with self._lock:
             if self.state["state"] == "working":
                 raise ValueError("another analysis is still running")

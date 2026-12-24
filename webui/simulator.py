@@ -7,7 +7,7 @@ unchanged, with no synthetic-echo options, and a wrong pulse length or frequency
 
 The numbers are v1's, as measured (measurements/v1_bringup/README.md): 40 mV of water at 17.46 MHz with a 5 us 90 at
 3.8 V, T1 2.4 s, 2 mV of transmitter leak at the echo times that does not follow the 90's sign (130 mV before
-2026-12-24, when W1's gate did not close fully: ``Sample(leak_v=0.130)``), a static gradient of 2.2 T/m with a spread of 0.68 in ln G.  It is a teaching model, not a spin simulation:
+2026-12-24, when W1's gate did not close fully: ``Sample(leak_v=0.130)``), a static gradient of 2.32 T/m with a spread of 0.71 in ln G.  It is a teaching model, not a spin simulation:
 echoes have a fixed shape, and imperfect pulses only scale them."""
 
 from __future__ import annotations
@@ -33,8 +33,8 @@ class Sample:
     t1_s: float = 2.4
     t2_s: float = 2.0                   # the water's own; the gradient makes the train decay much faster
     d_m2_s: float = 2.02e-9             # self-diffusion, 20 C
-    gradient_t_m: float = 2.2           # median of the magnet's own gradient
-    gradient_spread: float = 0.68       # rms of ln G
+    gradient_t_m: float = 2.32          # median of the magnet's own gradient
+    gradient_spread: float = 0.71       # rms of ln G
     probe_hz: float = 17.455e6          # centre of the probe's match
     probe_half_hz: float = 0.09e6
     t90_s: float = 5.0e-6               # at full drive

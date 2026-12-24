@@ -254,7 +254,7 @@ const KINDS = {
   diffusion: { title: "Diffusion coefficient", text: "Second step: the same kind of run on your sample, with the gradient known from water, gives the sample's diffusion coefficient D.", fields: ["g", "g_err", "spread", "temp_c"] },
   stored: { title: "2D map of a saved dataset", text: "T1-T2, D-T2 or T2-T2 datasets saved by nmr_ad3.twod. D-T2 with pulsed gradients needs the gradient coils, which are not connected yet.", fields: [] },
 };
-const ANA = { g: ["Gradient (median)", 2.2, "T/m"], g_err: ["Its error", 0.04, "T/m"], spread: ["Its spread (rms of ln G)", 0.68, ""], temp_c: ["Temperature", 20, "\u00b0C"], runs: ["Runs", "", ""] };
+const ANA = { g: ["Gradient (median)", 2.32, "T/m"], g_err: ["Its error", 0.04, "T/m"], spread: ["Its spread (rms of ln G)", 0.71, ""], temp_c: ["Temperature", 20, "\u00b0C"], runs: ["Runs", "", ""] };
 async function analysisPage() {
   if (!S.ana) S.ana = await get("/api/analysis");
   const a = S.ana, k = KINDS[S.kind], runs = a.runs[S.kind], kept = store.get("analysis") || {}, blocked = a.needs.includes(S.kind) && !a.maps;
