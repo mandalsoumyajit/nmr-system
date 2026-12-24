@@ -6,8 +6,8 @@ carrier pattern and the AM gate, turns them into flip angles, and answers with e
 unchanged, with no synthetic-echo options, and a wrong pulse length or frequency really does cost signal.
 
 The numbers are v1's, as measured (measurements/v1_bringup/README.md): 40 mV of water at 17.46 MHz with a 5 us 90 at
-3.8 V, T1 2.4 s, 130 mV of transmitter leak at the echo times that does not follow the 90's sign and wobbles from
-scan to scan, a static gradient of 2.2 T/m with a spread of 0.68 in ln G.  It is a teaching model, not a spin simulation:
+3.8 V, T1 2.4 s, 2 mV of transmitter leak at the echo times that does not follow the 90's sign (130 mV before
+2026-12-24, when W1's gate did not close fully: ``Sample(leak_v=0.130)``), a static gradient of 2.2 T/m with a spread of 0.68 in ln G.  It is a teaching model, not a spin simulation:
 echoes have a fixed shape, and imperfect pulses only scale them."""
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from nmr_ad3 import calib
+from nmr_ad3 import calib, cpmg
 from nmr_ad3 import dwf_api as api
 from nmr_ad3.hardware import DIO_BY_NAME, GAMMA_1H
 from nmr_ad3.mock import MockDeviceSpec, MockDWF, _index
@@ -41,7 +41,7 @@ class Sample:
     full_drive_v: float = 3.8
     diode_drop_v: float = 0.4           # the crossed diodes in the transmit path
     inversion: float = 0.72             # what a 180 inverts of what the train detects (the line is wider than the pulse)
-    leak_v: float = 0.130
+    leak_v: float = 0.002
     leak_deg: float = 17.0              # between the leak and the water
     leak_wobble: float = 0.004          # scan to scan, rms
     leak_wobble_deg: float = 1.0
@@ -127,6 +127,7 @@ class SimDWF(MockDWF):
         if a.get(f"node{CARRIER}_func") != api.FUNC_CUSTOM_PATTERN or data is None or gate is None:
             return None
         data, gate = np.asarray(data, float), np.asarray(gate, float)
+        gate = np.where(np.isclose(gate, cpmg.GATE_CLOSED, atol=1e-9), 0.0, gate)       # closed
         m, fs, amp = len(data), float(a[f"node{CARRIER}_frequency"]), float(a[f"node{CARRIER}_amplitude"])
         slots, cycles = {}, 0
         for k, half in enumerate((slice(0, m // 2), slice(m // 2, m))):

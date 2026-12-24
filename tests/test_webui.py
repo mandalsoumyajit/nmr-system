@@ -16,7 +16,7 @@ from webui.experiments import EXPERIMENTS
 from webui.instrument import Instrument
 from webui.session import EXPERIMENTS as ALL
 from webui.session import Refused, Session
-from webui.simulator import SimDWF
+from webui.simulator import Sample, SimDWF
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BRINGUP = ROOT / "measurements" / "v1_bringup"
@@ -209,6 +209,52 @@ def test_a_run_can_be_started_again_as_it_was(session):
     a = finish(session, "cpmg", dict(n_echoes=100, cycle="pap", n_scans=2), name="x", note="y")
     b = finish(session, a["key"], a["values"], name=a["name"], note=a["note"])
     assert b["state"] == "done" and (b["values"], b["name"], b["note"]) == (a["values"], "x", "y") and b["id"] != a["id"]
+
+
+# ---- the transmitter's leak: removed on 2026-12-24, still in the runs made before
+def value(r, label):
+    return float(next(n["text"] for n in r["numbers"] if n["label"] == label).split()[0])
+
+
+def test_one_scan_shows_the_water(session):
+    r = finish(session, "cpmg", dict(cycle="none", n_scans=1, n_echoes=400))
+    assert r["state"] == "done" and abs(value(r, "First echo") - 42) < 9 and any("Without PAP" in n for n in r["notes"])
+
+
+def test_the_leak_left_is_shown(session):
+    r = finish(session, "cpmg")
+    assert value(r, "Leak left") < 4 and not any("gate_zero" in n for n in r["notes"])
+    session.instrument.sim.sample.leak_v = 0.130                 # as with a gate that does not close
+    r = finish(session, "cpmg")
+    assert 90 < value(r, "Leak left") < 170 and any("gate_zero" in n for n in r["notes"])
+
+
+@pytest.fixture(scope="module")
+def gradient_runs(tmp_path_factory):
+    """The same diffusion run without and with the old leak."""
+    out = []
+    for leak in (0.002, 0.130):
+        s = Session(Instrument(speed=0, sim=SimDWF(Sample(leak_v=leak), seed=2)), runs.Library(tmp_path_factory.mktemp("runs")))
+        out.append((finish(s, "gradient", {}), dict(np.load(next(s.library.get(s.run["id"]).folder.glob("*.npz"))))))
+    return out
+
+
+def test_the_gradient_is_right_with_and_without_the_leak(gradient_runs):
+    (new, _), (old, _) = gradient_runs
+    assert abs(main_number(new) - 2.2) < 0.06 and abs(main_number(old) - 2.2) < 0.12
+
+
+def test_runs_from_before_and_after_are_not_put_together(gradient_runs):
+    (_, new), (_, old) = gradient_runs
+    for f in (analysis.gradient, analysis.diffusion):
+        with pytest.raises(ValueError, match="leak"):
+            f([new, old], dict(temp_c=20.0, g=2.2, spread=0.68))
+    assert analysis.gradient([new, new], dict(temp_c=20.0)).numbers
+
+
+def test_the_bringup_run_without_leak_reads_right(tmp_path):
+    lib = runs.Library(tmp_path)
+    assert abs(main_number(lib.view(bringup_run(lib, "ir_trim"))) - 2.47) < 0.03
 
 
 # ---- noise and the hardware check

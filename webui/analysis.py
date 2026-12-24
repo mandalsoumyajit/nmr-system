@@ -17,7 +17,7 @@ from scipy.optimize import curve_fit
 
 from . import runs
 from . import views as v
-from .experiments import Gradient, Outcome, tm_run
+from .experiments import Gradient, Outcome, first_echoes, leak_free, tm_run
 
 NEEDS_MRSD = {"t1t2", "dt2", "stored"}
 TITLES = {"t1t2": "T1-T2 map", "dt2": "D-T2 map", "diffusion": "Diffusion coefficient", "gradient": "Gradient from water", "stored": "2D map"}
@@ -52,7 +52,10 @@ def suits(f: pathlib.Path | None) -> list[str]:
 def together(arrays: list[dict], strong: Any = None) -> Any:
     """Runs of the same measurement put together, as the bring-up script joins them with +."""
     import t1t2_map as tm
-    return tm.join([tm_run(a, strong) for a in arrays])
+    got = [tm_run(a, strong) for a in arrays]
+    if len({leak_free(r) for r in got}) > 1:
+        raise ValueError("these runs were made before and after the transmitter's leak was removed, so they cannot be put together")
+    return tm.join(got)
 
 
 def share(m: Any) -> dict:
@@ -108,10 +111,9 @@ def dt2(arrays: list[dict], x: dict) -> Outcome:
 def diffusion(arrays: list[dict], x: dict) -> Outcome:
     """D of the sample, the gradient and its spread being known (from a run on water)."""
     import static_gradient as sg
-    import t1t2_map as tm
     te1 = np.asarray(arrays[0]["taus_s"], float)
     strong = np.argsort(te1)[:3]
-    y = tm.amplitudes(together(arrays, strong), strong)[0]
+    y = first_echoes(together(arrays, strong), strong)
     m, err = y.mean(axis=0), np.full(len(te1), np.sqrt(y.var(axis=0, ddof=1).mean() / len(y)))
     use = te1 > 1.5 * sg.TE
     g, spread, g_err = x["g"], x["spread"], x.get("g_err", 0.0)
@@ -138,6 +140,7 @@ def gradient(arrays: list[dict], x: dict) -> Outcome:
     """The gradient, D being water's at the temperature given."""
     a = dict(arrays[0])
     if len(arrays) > 1:
+        together(arrays, np.argsort(a["taus_s"])[:3])       # refuses runs that do not belong together
         for k in ("scans", "scan_trains"):
             a[k] = np.concatenate([q[k] for q in arrays])
     return Gradient.report(a, x["temp_c"])

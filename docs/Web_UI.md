@@ -11,7 +11,8 @@ py -3 -m webui
 ```
 
 The page opens at `http://127.0.0.1:8397/`. This is the **simulated** instrument: no hardware is touched, and a yellow bar says so.
-Its signals are made up from what was measured on tap water, with the transmitter's leak, noise and lost scans included.
+Its signals are made up from what was measured on tap water, with the noise, the lost scans and the little that is left of the transmitter's
+leak included.
 
 For the real instrument:
 
@@ -50,7 +51,11 @@ same run again with the same settings, name and note; if nothing is running it r
 | Diffusion (static gradient) | with water, the magnet's gradient; with that, a sample's diffusion | 8 min |
 | Receiver noise | the noise with the probe connected and with the input clamped; transmits nothing | 10 s |
 
-T1 and diffusion offer only the cycles with PAP pairs, because their correction for the transmitter's leak needs the pairs.
+PAP is still the default. The transmitter's leak used to be several times the water signal; since 2026-12-24 W1's gate closes fully and 1 to 3 mV is
+left. CPMG shows it as *Leak left*, and says so if it is large: on another AD3, run `measurements/v1_bringup/scripts/gate_zero.py` once. T1 and
+diffusion offer only the cycles with PAP pairs, because their analysis tells the leak from the water by the pairs.
+
+Runs made before that date open and analyse as before. They cannot be put together with later ones.
 
 Limits the page keeps, whatever is typed: at least 5 s between scans, at most 3.8 V on W1, and the package's 10 % transmit limit.
 So a nutation by length stops near 6.5 &micro;s at 130 &micro;s echo spacing, and long low-voltage pulses are refused. Some bring-up scripts raise

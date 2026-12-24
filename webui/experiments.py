@@ -68,9 +68,9 @@ T180 = Field("t180_us", "180\u00b0 pulse", 10.0, v.US, 0.5, 40.0, more=True)
 TE = Field("te_us", "Echo spacing", 130.0, v.US, 60.0, 131.0, help="At most 131 \u00b5s: one spacing must fit in the AD3's pattern memory.", more=True)
 CYCLE = Field("cycle", "Phase cycle", "pap_cyclops", options=(
     ("pap_cyclops", "PAP+CYCLOPS (8 scans)"), ("pap", "PAP (2 scans)"), ("cyclops", "CYCLOPS (4 scans)"), ("none", "none")),
-    help="PAP pairs cancel the transmitter's leak, which is several times the water signal. CYCLOPS cancels receiver errors.")
+    help="PAP pairs cancel what is left of the transmitter's leak, 1 to 3 mV. CYCLOPS cancels receiver errors.")
 PAIRS = Field("cycle", "Phase cycle", "pap", options=(("pap", "PAP (2 scans)"), ("pap_cyclops", "PAP+CYCLOPS (8 scans)")),
-              help="Eight scans take four times as long. The leak correction here needs PAP pairs, so the cycles without them are left out.")
+              help="Eight scans take four times as long. The analysis tells the leak from the water by the PAP pairs, so the cycles without them are left out.")
 CYCLE_SCANS = {"none": 1, "pap": 2, "cyclops": 4, "pap_cyclops": 8}
 RECOVERY = Field("recovery_s", "Wait between scans", 5.0, "s", MIN_RECOVERY_S, 60.0,
                  help="The water needs about 5 s to recover. Shorter is not allowed.")
@@ -254,7 +254,7 @@ class CPMG(Experiment):
         if plain is not None and flat is not None and "t2" in rec and "t2_offset" in rec \
                 and abs(plain.t_s - flat.t_s) > 3 * math.hypot(plain.t_err_s, flat.t_err_s):
             notes.append("The two fits disagree: the decay is not a single exponential to zero. In this magnet that is expected; its "
-                         "own gradient and what is left of the leak both shape the train.")
+                         "own gradient, which is not the same everywhere, shapes the train.")
         numbers += [v.number("First echo", y[0] * 1e3, res.noise_v * 1e3, "mV"),
                     v.number("Noise per echo", res.noise_v * 1e3, unit="mV")]
         plots = v.result_plots(res, [("fit", plain)] if "t2" in rec else [])
@@ -273,17 +273,24 @@ class CPMG(Experiment):
             if whole:
                 c.points[:] = [(0.0, res)]
             note = "" if whole == len(done) else f"mean of {whole} scans; the next shows after a whole phase cycle" if whole else \
-                "phase cycle not complete: most of this is still the transmitter's leak"
+                "phase cycle not complete yet"
             plots, numbers, _, _ = self.analyse(res)
             plots[0]["note"] = note
-            if not whole:                           # a fit would be of the leak
+            if not whole:                           # the numbers wait for the whole cycle
                 plots[0]["series"] = [q for q in plots[0]["series"] if q["color"] != "fit"]
             c.update(plots, numbers if whole else [])
 
         res = cpmg.run_cpmg(c.ad3, p, progress)
         plots, numbers, rec, notes = self.analyse(res)
         if "pap" not in p.phase_cycle:
-            notes.append("Without PAP pairs the transmitter's leak is still in the echoes, so this decay is not the water's.")
+            notes.append("Without PAP pairs, what is left of the transmitter's leak (1 to 3 mV) stays in the echoes.")
+        else:
+            s = res.echoes_per_scan                 # the leak does not follow the 90's sign, so it changes sign from scan to scan here
+            left = float(abs((s[0::2] - s[1::2]).mean()) / 2 * 1e3)
+            numbers.append(v.number("Leak left", f"{left:.1f}", unit="mV", help="What the transmitter still sends at the echoes, from the PAP pairs. 1 to 3 mV is normal."))
+            rec["leak_mv"] = left
+            if left > 10:
+                notes.append("The transmitter's leak is large: W1's gate may not close fully on this AD3. The bring-up's gate_zero.py finds the right value.")
         c.points[:] = [(0.0, res)]
         return Outcome(plots, numbers + quality([res]), dict(rec, first_echo_mv=res.echoes.real[0] * 1e3, noise_mv=res.noise_v * 1e3,
                                                              attempts=res.attempts), train_arrays(res, p), notes)
@@ -460,7 +467,7 @@ class T1(Experiment):
             if res is not ref:
                 shown[0] = v.train(res.echo_times_s, common(res, ref.phase_deg), title=f"Echo train after {taus[k]:g} s")
             res.trace = res.trace_t = None                          # 80 traces would be kept for nothing
-            c.update([self.curve(t, y, np.full(len(t), res.noise_v / math.sqrt(200)), f, note="so far; the leak is corrected for at the end"), *shown],
+            c.update([self.curve(t, y, np.full(len(t), res.noise_v / math.sqrt(200)), f, note="so far; the final analysis comes at the end"), *shown],
                      [v.number("T1 so far", f.t_s, f.t_err_s, "s", main=True)] if f is not None and f.t_s < 30 else [])
 
         p = self.base(x)
@@ -533,14 +540,43 @@ def weighted(a: Any) -> tuple[np.ndarray, np.ndarray, Any, np.ndarray]:
 
 
 def tm_run(a: Any, strong: Any = None) -> Any:
-    """``t1t2_map.load`` reads a file; this gives it the same arrays, already in memory."""
+    """The passes as ``t1t2_map.load`` reads them, from arrays in memory.
+
+    A run made since W1's gate closes fully has next to no leak to read along: it is put on the water's own phase, pass by
+    pass, taken from ``strong``, the points with the most signal (the three longest delays).  ``load`` takes that phase from the
+    longest delay alone, which in a gradient run is the weakest point."""
     import io
 
     import t1t2_map as tm
+    tau, w, tr = np.asarray(a["taus_s"], float), a["scans"] * 1e3, a["scan_trains"] * 1e3
+    pick = np.argsort(tau)[-3:] if strong is None else strong
+    water = w[:, pick].mean(axis=(1, 2))
+    if np.abs(w[:, :, 0] - w[:, :, 1]).mean() / 2 < np.abs(water).mean() / 2:
+        n = tr.shape[-1]
+        m = len(a["echo_t"]) // n
+        z = (tr.mean(axis=2) * np.conj(water / np.abs(water))[:, None, None]).real
+        return tm.Run(str(a["kind"]), tau, np.asarray(a["echo_t"])[:n * m].reshape(n, m), z, float(a["recovery_s"]), np.ones(len(w)))
     buf = io.BytesIO()
     np.savez(buf, **{k: a[k] for k in ("taus_s", "scans", "scan_trains", "echo_t", "kind", "recovery_s")})
     buf.seek(0)
     return tm.join([tm.load(buf, strong)])
+
+
+START = 3                               # blocks of 30 echoes
+
+
+def leak_free(run: Any) -> bool:
+    return bool(np.all(run.leak == 1))
+
+
+def first_echoes(run: Any, strong: Any) -> np.ndarray:
+    """(passes, points), mV: a diffusion run's signal at each first echo, up to one factor common to all points.
+
+    The start of each train only.  The gradient differs over the sample, and the water where it is strong dies first along a
+    train; the sum of a whole train is then short of that water and reads the gradient 7 % low (simulated: 2.05 for 2.20 T/m;
+    the first 90 echoes, 2.18).  With the old leak the start alone is not good enough, so those runs are read as the bring-up did."""
+    import t1t2_map as tm
+    return run.passes[:, :, :START].mean(axis=2) if leak_free(run) else tm.amplitudes(run, strong)[0]
 
 
 # ------------------------------------------------------------------ the static gradient
@@ -575,10 +611,9 @@ class Gradient(Experiment):
     @classmethod
     def report(cls, a: Any, temp_c: float) -> Outcome:
         import static_gradient as sg
-        import t1t2_map as tm
         te1 = np.asarray(a["taus_s"], float)
         strong = np.argsort(te1)[:3]
-        y = tm.amplitudes(tm_run(a, strong), strong)[0]
+        y = first_echoes(tm_run(a, strong), strong)
         d = sg.water_d(temp_c)
         m, err, fits = sg.fit(te1, y, d)
         (one, e1, c1), (two, e2, c2) = fits
@@ -608,7 +643,7 @@ class Gradient(Experiment):
             r.trace = r.trace_t = None
             last[:] = shown[:1]
             c.update([self.curve(t, [np.mean(by[a]) for a in t], [r.noise_v * 1e3 / math.sqrt(len(r.echoes))] * len(t),
-                                 note="so far; the leak is corrected for at the end"), *shown], [])
+                                 note="so far; the final analysis comes at the end"), *shown], [])
 
         p = self.base(x)
         z, te1 = sg.measure(c.ad3, p, ms, n_pass, x["recovery_s"], progress)
