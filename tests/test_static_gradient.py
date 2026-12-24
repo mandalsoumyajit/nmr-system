@@ -72,6 +72,15 @@ def test_the_sequence_on_the_simulated_ad3():
     assert s / s[0] == pytest.approx([w(m) / w(0) for m in ms], rel=0.03)
 
 
+def test_two_scans_of_one_shape_are_told_from_two_shapes():
+    import gradient_compare as gc
+    t, rng = np.array([0.4, 0.9, 1.4, 2.0, 2.7, 3.8, 5.6]) * 1e-3, np.random.default_rng(3)
+    a, e = sg.model(t, 22.0, 2.2, 0.68), np.full(7, 0.1)
+    same = [gc.same_shape(a + rng.normal(0, e), 0.6 * a + rng.normal(0, e), e, e) for _ in range(20)]
+    assert np.mean([s[0] for s in same]) == pytest.approx(0.6, abs=0.01) and np.mean([s[1] for s in same]) == pytest.approx(6, abs=2.5)
+    assert gc.same_shape(a, sg.model(t, 13.0, 2.2, 0.2), e, e)[1] > 50
+
+
 def test_the_low_power_scan_is_allowed_and_only_that():
     """t90 10 us at under 3 V passes the checks at every delay; at full drive, or with a longer train, it is refused."""
     from dataclasses import replace
