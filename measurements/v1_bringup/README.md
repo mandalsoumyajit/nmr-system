@@ -217,10 +217,68 @@ would say how long a session the packs can carry.
   532 ms T2 train minus its no-sample run (`2026-12-20_t2/c5_water_minus_empty`).
   `scripts/summary_figure.py` redraws it from those files.
 
-### Where this leaves the system
+## 2026-12-24: T1, and T1-T2 maps
+
+The same tap water sample, at the working point of 2026-12-20 (17.46 MHz, t90 5.0 us, W1 3.8 V, tE 130 us).  The
+room was a couple of degrees colder than on 2026-12-20; no temperature was logged.
+
+| Script | What it does |
+| :--- | :--- |
+| `scripts/t1_ir.py <tag> [passes] [inversion\|saturation] [recovery s] [f MHz] [n_echoes] [t90 us] [config] [divider]` | T1 with a CPMG train at each delay: a 180 (or six 90s), a delay of 12 ms to 12 s, then the train, 2 scans PAP.  5 s of recovery before every scan.  Passes run long to short, then short to long, so a steady drift cancels.  About 3 minutes a pass |
+| `scripts/t1_compare.py <out.png> <run.npz>...` | The T1 fits of several saved runs side by side, with residuals, each pass alone, and each half of the train alone.  `a.npz+b.npz` joins runs of one measurement |
+| `scripts/t1t2_map.py <out.png> <run.npz>...` | A T1-T2 map from the same files, by the regularised inverse Laplace transform of [MR Spin Dynamics](https://github.com/supertjhok/MRSpinDynamics) (set `SPIN_DYNAMICS_SRC` to its `PythonSpinDynamics/src`) |
+
+**Room temperature.**  `cpmg_first.py`, `freq_sweep.py`, `nutation_len.py`, `t2_scan.py` and `t1_ir.py` save the
+temperature at every scan in `<tag>_temp.csv` (`nutation_len.py`: `room_temp.csv`) if they hear a Govee H5103
+Bluetooth thermometer (`nmr_ad3/thermometer.py`, package `bleak`).  Without one they run as before and say so.  Keep it
+50 mm or more from the magnet.  `py -3 -m nmr_ad3.thermometer` shows what it reads.  *Tested on a recorded H5103
+message, not yet on the thermometer itself.*
+
+### T1 (`2026-12-24_t1/t1_compare.png`)
+
+| Run | Preparation | Echoes | Passes | T1 |
+| :--- | :--- | ---: | ---: | :--- |
+| `ir_4pass` | inversion | 1,023 | 4 | **2.41 +- 0.02 s** |
+| `sr_4pass` | saturation | 1,023 | 4 | **2.51 +- 0.04 s** |
+| `irL_a`, `irL_b` | inversion | 4,095 | 2 + 2 | 2.40 +- 0.12 s |
+| `srL_a`, `srL_b` | saturation | 4,095 | 2 + 2 | 2.56 +- 0.12 s |
+
+* **T1 = 2.4 to 2.5 s.**  The errors are from the scatter of the passes.  The two short runs differ by 0.09 s, about
+  2 standard deviations; what separates the methods, if anything does, is not known.
+* The inversion reaches -45 % of the full signal, not -100 %: only 87 % of the magnetisation is back after 5 s, and the
+  line is much wider than the pulses.  The fit has a free amplitude and offset, and the wait before every
+  preparation is the same, so neither affects T1.
+* **The leak sets the error, and the leak also removes most of it.**  It is 120-200 mV a scan against 30-35 mV of
+  water.  PAP cancels it, but each scan's phase is uncertain by 2-3 degrees, which leaves a few mV at right angles to
+  the leak.  So the water is read along the leak's direction (`nmr_ad3.prep.along_leak`).  The leak also shows the gain:
+  it and the water grew together by 4 % in the first run and differ by up to 30 % between the long runs, so each pass is
+  scaled to the same leak.
+* The 4,095-echo runs (configuration 5, divider 30) were whole on the first attempt at 77 of 80 points, but their scatter is three to
+  six times larger.  The reason is not known.
+* `ir_try` is the first single pass, kept for the record.
+
+### T1-T2 maps (`2026-12-24_t1/t1t2_map.png`, `.json`)
+
+One peak holds 90-96 % of the signal in all four.  The short runs fix T1 (2.46 and 2.55 s) but not T2, because the train
+(133 ms) ends long before the signal does.  The long runs fix T2: **450-480 ms** (single-exponential fits 510 ms).
+
+* Like the T2 of 2026-12-20, that is the train's effective decay constant and not the water's own T2.
+* The long runs' peaks read T1 = 2.9 and 3.2 s.  That is the smoothing: one exact component with the fitted T1 and the
+  same noise reads 3.0 and 3.2 s.  Take T1 from the fits.
+* The faint spots at the edges (T1 near 20 s with T2 near 10 ms, or T1 near 0.02 s) hold 0.7-8 %.  They sit where
+  the data say least; do not read them as water.
+
+### Did the magnet move? (`2026-12-24_freq_sweep/temp_shift`)
+
+The magnet should go up by about 20 kHz per degree of cooling.  Against the sweep of 2026-12-20, the signal is weaker below
+17.42 MHz and the same at 17.46 MHz, so the change is in the expected direction.  The best match is a shift of about 14 kHz,
+but the probe's tuning shapes both curves and the older one is uneven, so this is not a measurement of the shift.
+17.46 MHz is still the best setting.
+
+## Where this leaves the system
 
 Water CPMG works at **17.46 MHz, t90 5.0 us, t180 10 us, W1 3.8 V**: about 39 mV per first echo after
 an 8-step cycle against about 2 mV of noise per echo, **T2 = 308 +- 16 ms** (532 ms train, no-sample
-run subtracted).  Open: the leak at the echo
+run subtracted), and **T1 = 2.4 to 2.5 s** (2026-12-24).  Open: the leak at the echo
 times (100-560 mV per scan, cancelled by the cycle), the 13 ohm off-resonance loss in the probe's RX
 path, the pulse check's reference clipping at full drive, and the magnet's line centre.

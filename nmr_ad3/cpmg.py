@@ -1047,6 +1047,18 @@ class SegmentError(rec.RecordError):
     """A split sequence's acquisition was not armed before its gap ended (the scan is repeated)."""
 
 
+def wait_ready(ad3: Any, repetition_s: float) -> None:
+    """Wait until the last scan's ``repetition_s`` is over, then count this scan's from now.  The time is
+    kept on the open device, so it holds across a sweep's points and for a scan that is repeated: any
+    scan, whole or not, has excited the spins."""
+    ready = getattr(ad3, "_scan_ready_at", None)
+    if ready is not None:
+        wait = ready - time.monotonic()
+        if wait > 0:
+            getattr(ad3, "_sleep", time.sleep)(wait)
+    ad3._scan_ready_at = time.monotonic() + repetition_s
+
+
 def acquire_scan(ad3: Any, seq: CPMGSequence, step: CycleStep, recorder: rec.Recorder | None = None,
                  prep: Any = None, prep_step: int = 0) -> ScanData:
     """One scan: arm W1, the T/R frames and the record on the PC trigger, trigger, wait, read; the
@@ -1064,7 +1076,9 @@ def acquire_scan(ad3: Any, seq: CPMGSequence, step: CycleStep, recorder: rec.Rec
     last: Exception | None = None
     trig = api.TRIGSRC_PC if prep is None else prep.trigger
     reload_s = None
+    gap_s = 0.0 if prep is None else prep.wait_s
     for attempt in range(1, p.max_retries + 2):
+        wait_ready(ad3, p.repetition_s)          # the first scan of a run and a repeated one too: the spins recover
         try:
             st = r.configure(seconds=seq.record_s, divider=p.divider, channels=p.record_channels, range_v=p.range_v,
                              trigger_source=trig)
@@ -1092,7 +1106,7 @@ def acquire_scan(ad3: Any, seq: CPMGSequence, step: CycleStep, recorder: rec.Rec
                     r.stop()
                     raise SegmentError(f"W1 was re-armed {armed * 1e3:.1f} ms after the trigger, within "
                                        f"{prep.margin_s * 1e3:.1f} ms of the {prep.wait_s * 1e3:.1f} ms gap's end")
-            report = r.wait()
+            report = r.wait(seq.record_s + gap_s + 10.0)     # the record is armed through the gap
             iq = r.iq()
             t = dm.times(len(iq))
             ref_iq = ref_t = None
@@ -1104,6 +1118,9 @@ def acquire_scan(ad3: Any, seq: CPMGSequence, step: CycleStep, recorder: rec.Rec
             else:
                 ref = reference_phase(seq, step, iq, t)
             _wait_state(ad3, lambda: _ao_state(ad3), api.DWF_STATE_DONE, "W1's run", timeout_s=max(1.0, seq.run_s))
+            on_scan = getattr(ad3, "on_scan", None)          # e.g. the room temperature (nmr_ad3.thermometer.ScanLog)
+            if on_scan is not None:
+                on_scan(seq.f_tx_hz)
             return ScanData(step, iq, t, ref, ref_iq, ref_t, report, attempt, reload_s,
                             prep.receiver_deg(prep_step) if prep is not None else 0.0,
                             prep.record_lead_s if prep is not None else 0.0)
@@ -1393,7 +1410,7 @@ def run_pgse(ad3: Any, params: CPMGParams, currents_a: list[float], n_sum: int =
 
 def run_cpmg(ad3: Any, params: CPMGParams, progress: Callable[[int, ScanData], Any] | None = None,
              prep: Any = None, template: tuple[np.ndarray, np.ndarray] | None = None) -> CPMGResult:
-    """Compile against the open device, play ``n_scans`` scans ``repetition_s`` apart, process.
+    """Compile against the open device, play ``n_scans`` scans ``repetition_s`` apart (``wait_ready``), process.
     ``prep``: a split-segment preparation (``nmr_ad3.prep.Preparation``) played before each scan's
     acquisition; it compiles against the acquisition (``prep.compile(seq)``)."""
     seq = compile_cpmg(params, read_limits(ad3))
@@ -1402,16 +1419,9 @@ def run_cpmg(ad3: Any, params: CPMGParams, progress: Callable[[int, ScanData], A
     if params.n_scans % (len(seq.steps) * n_prep):
         raise SequenceError([f"n_scans = {params.n_scans} is not a whole number of the {len(seq.steps)}-step acquisition "
                              f"cycle times the preparation's {n_prep} steps"])
-    sleep = getattr(ad3, "_sleep", time.sleep)
     r = rec.Recorder(ad3)
     scans: list[ScanData] = []
-    last_start = None
     for i in range(params.n_scans):
-        if last_start is not None:
-            wait = params.repetition_s - (time.monotonic() - last_start)
-            if wait > 0:
-                sleep(wait)
-        last_start = time.monotonic()
         s = acquire_scan(ad3, seq, seq.steps[i % len(seq.steps)], r, segment, (i // len(seq.steps)) % n_prep)
         scans.append(s)
         if progress is not None:

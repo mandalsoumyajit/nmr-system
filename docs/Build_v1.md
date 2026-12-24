@@ -376,6 +376,9 @@ the water signal.  Wait at least 5 seconds between scans so that the water recov
 
 ![Our results: tuning, echo, pulse length and decay](../measurements/v1_bringup/2026-12-20_summary/nmr_first_signals.png)
 
+**Next, T1.**  `python t1_ir.py water` measures T1 by inversion recovery in about 12 minutes.  We got 2.4 to 2.5 s.
+Write down the room temperature with it, because both T1 and the magnet's frequency change with temperature.
+
 What each script does, and every run we made, is in [the bench notes](../measurements/v1_bringup/README.md).
 
 ## 10. Shut down

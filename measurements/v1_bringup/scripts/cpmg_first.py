@@ -11,6 +11,7 @@ import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[3]))
 from nmr_ad3 import AD3, cpmg  # noqa: E402
+from nmr_ad3.thermometer import ScanLog  # noqa: E402
 
 DAY = datetime.date.today().isoformat()
 
@@ -25,7 +26,7 @@ p = cpmg.CPMGParams(f0_hz=f0, t90_s=t90, tx_amplitude_v=amp, ramp_s=0.0, echo_sp
                     phase_cycle=sys.argv[7] if len(sys.argv) > 7 else "pap",
                     reference=sys.argv[5] if len(sys.argv) > 5 else "pulse180", repetition_s=5.0, max_retries=4)
 
-with AD3(config=0) as ad3:
+with AD3(config=0) as ad3, ScanLog(ad3, OUT / f"{tag}_temp.csv") as temp:
     st = ad3.safe_state()
     print(f"supplies V+ {st.vplus_v:.2f} V, V- {st.vminus_v:.2f} V, USB {st.usb_a * 1e3:.0f} mA")
     lim = cpmg.read_limits(ad3)

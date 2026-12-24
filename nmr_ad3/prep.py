@@ -360,7 +360,10 @@ class T1Result:
     fit: ExpFit | None
     fit_error: str
     phase_deg: float
-    points: list[cpmg.CPMGResult]
+    points: list[cpmg.CPMGResult]                   # the first pass's
+    passes_v: np.ndarray | None = None              # (passes, taus): each pass's signal
+    weights: np.ndarray | None = None               # (echoes,): the train's weights, sum(w e) = the signal
+    sweeps: list[list[cpmg.CPMGResult]] = field(default_factory=list)    # every pass's points
 
     @property
     def efficiency(self) -> float:
@@ -376,38 +379,100 @@ class T1Result:
                 f"A = {self.a_v * 1e3:.2f} mV (-A / S_inf = {self.efficiency:.3f})")
 
 
+def along_leak(pairs: np.ndarray, ref: int, cos: float | None = None) -> tuple[np.ndarray, float]:
+    """The signal of PAP scan pairs, immune to an error in each scan's phase.
+
+    ``pairs`` (passes, taus, 2): each scan's train sum with the receiver phase applied, so the signal S
+    adds and what does not follow the 90 (the transmitter's leak L) alternates.  Half the difference is
+    L.  Where L is several times S, a phase error d of one scan leaves about d L / 2 in the pair's mean, at
+    right angles to L (v1, 2026-12-24: 2-3 deg on 120-200 mV, against 30 mV of water).  So the signal is
+    read along L, where that error does not show, and divided by the cosine of the angle between S and L.  That
+    angle belongs to the set-up, not to a scan: ONE is fitted to all the points (S across L against S along it), so
+    an error in it changes the scale of every point alike, and no time constant.
+
+    Returns S (passes, taus), positive at the delay ``ref`` (the longest), and that cosine, with its sign, to be
+    given as ``cos`` for another part of the same trains.  It is 0 when S is read along its own direction instead:
+    too little leak to project on, or a leak more than 60 deg from S."""
+    mean, leak = pairs.mean(axis=2), (pairs[:, :, 0] - pairs[:, :, 1]) / 2
+    if cos is None:
+        v = mean[:, ref].mean()
+        v = v / abs(v)
+        plain = (mean * np.conj(v)).real
+        if np.abs(leak).mean() < abs(mean[:, ref].mean()):
+            return plain, 0.0
+    q = mean * np.conj(leak / np.abs(leak))
+    if cos is None:
+        x, y = q.real - q.real.mean(), q.imag - q.imag.mean()
+        cos = float(np.cos(np.arctan2(abs((x * y).sum()), (x * x).sum())) * np.sign(q.real[:, ref].mean()))
+        if abs(cos) < 0.5:                      # never an error: the measurement is already made
+            return plain, 0.0
+    return q.real / cos, cos
+
+
 def run_t1(ad3: Any, params: cpmg.CPMGParams, kind: str, taus_s: list[float], n_sum: int = 10,
            synthetic_t1_s: float | None = None, comb_periods: tuple[int, ...] = COMB_PERIODS,
-           progress: Callable[[int, cpmg.CPMGResult], Any] | None = None, timer: str = "w2") -> T1Result:
+           progress: Callable[[int, cpmg.CPMGResult], Any] | None = None, timer: str = "w2",
+           recovery_s: float | None = None, passes: int = 1, train_weighted: bool = False,
+           project_leak: bool = False) -> T1Result:
     """Inversion or saturation recovery: one CPMG acquisition per tau, after its own preparation.
+    ``recovery_s``: the wait from each train's end to the next preparation, the same for every tau
+    (``repetition_s`` is then set per tau).  The train leaves the spins saturated, so a wait short of
+    5 T1 only lowers the inversion's -A / S_inf: the curve is still one exponential in T1.
+    ``passes``: the sweep repeated, longest tau first, then shortest first, and so on, so a steady drift
+    cancels in the mean.  ``train_weighted``: every echo, weighted by the decay of the longest tau's train
+    (the matched filter over the train), in place of the mean of the first ``n_sum``.
+    ``project_leak`` (PAP pairs only): the signal read along the transmitter's leak (``along_leak``).
     ``synthetic_t1_s`` (W1 -> CH1 bench only) scales each point's synthetic echoes by the recovery
     factor, so the chain down to the T1 fit can be checked with no spins.  ``timer``: the gap's
     (``TIMERS``; v2 passes ``V2_TIMER``)."""
     # the longest delay first (the strongest, positive signal): its matched-filter template for the rest
+    if project_leak and (params.phase_cycle != "pap" or params.n_scans % 2):
+        raise PrepError(["project_leak works on the scan pairs of phase_cycle 'pap'"])
+    if passes < 1:
+        raise PrepError([f"passes = {passes}: at least one"])
     order = sorted(range(len(taus_s)), key=lambda k: -taus_s[k])
-    results: dict[int, cpmg.CPMGResult] = {}
+    sweeps: list[list[cpmg.CPMGResult]] = []
     template = None
-    for k in order:
-        tau = taus_s[k]
-        p = params
-        if synthetic_t1_s is not None:
-            p = replace(params, synthetic_scale=recovery_factor(kind, tau, synthetic_t1_s))
-        results[k] = cpmg.run_cpmg(ad3, p, prep=Preparation(kind, tau, comb_periods, timer=timer), template=template)
-        if template is None:
-            template = results[k].template
-        if progress is not None:
-            progress(k, results[k])
-    pts = [results[k] for k in range(len(taus_s))]
+    for n in range(passes):
+        results: dict[int, cpmg.CPMGResult] = {}
+        for k in (order if n % 2 == 0 else order[::-1]):
+            tau = taus_s[k]
+            p = params
+            if synthetic_t1_s is not None:
+                p = replace(p, synthetic_scale=recovery_factor(kind, tau, synthetic_t1_s))
+            if recovery_s is not None:
+                n_prep = comb_periods[-1] + 1 if kind == "saturation" else 1
+                p = replace(p, repetition_s=recovery_s + tau + (p.n_echoes + 1 + n_prep) * p.echo_spacing_s)
+            results[k] = cpmg.run_cpmg(ad3, p, prep=Preparation(kind, tau, comb_periods, timer=timer), template=template)
+            if template is None:
+                template = results[k].template
+            if progress is not None:
+                progress(k, results[k])
+        sweeps.append([results[k] for k in range(len(taus_s))])
+    pts = sweeps[0]
     # one phase for every point: the longest delay's (fully recovered, positive), so the sign stays
     ref = int(np.argmax(taus_s))
     phi_ref = math.radians(pts[ref].phase_deg)
-    ss, es = [], []
-    for res in pts:
-        z = res.echoes * np.exp(1j * (math.radians(res.phase_deg) - phi_ref))
-        k_sum = min(n_sum, len(z))
-        ss.append(float(z.real[:k_sum].mean()))
-        es.append(res.noise_v / math.sqrt(k_sum))
-    taus, s, e = np.asarray(taus_s, float), np.array(ss), np.array(es)
+    n_e = len(pts[ref].echoes)
+    w = np.where(np.arange(n_e) < n_sum, 1.0, 0.0)
+    if train_weighted:
+        f = pts[ref].fit
+        if f is None:
+            raise PrepError([f"train_weighted needs the longest delay's T2 fit, which failed: {pts[ref].fit_error}"])
+        w = np.exp(-pts[ref].echo_times_s / f.t_s)
+    w = w / (w ** 2).sum()                          # the amplitude the weights' own shape would have
+    per_pass = np.array([[float((res.echoes * np.exp(1j * (math.radians(res.phase_deg) - phi_ref))).real @ w)
+                          for res in sweep] for sweep in sweeps])
+    err = np.array([[res.noise_v for res in sweep] for sweep in sweeps]) * math.sqrt((w ** 2).sum())
+    if project_leak:
+        z = np.array([[(res.echoes_per_scan @ w) * np.exp(1j * math.radians(res.phase_deg)) for res in sweep] for sweep in sweeps])
+        n_p, n_t, n_s = z.shape
+        # each pair of every point is one more "pass" for the projection, then averaged
+        pairs = np.moveaxis(z.reshape(n_p, n_t, n_s // 2, 2), 2, 1).reshape(n_p * (n_s // 2), n_t, 2)
+        s_pairs, cos = along_leak(pairs, ref)
+        per_pass = s_pairs.reshape(n_p, n_s // 2, n_t).mean(axis=1)
+        err = err / abs(cos or 1.0)
+    taus, s, e = np.asarray(taus_s, float), per_pass.mean(axis=0), np.sqrt((err ** 2).sum(axis=0)) / passes
     fit, err = None, ""
     t1 = t1e = s_inf = a = float("nan")
     try:
@@ -418,7 +483,7 @@ def run_t1(ad3: Any, params: cpmg.CPMGParams, kind: str, taus_s: list[float], n_
         t1, t1e, s_inf, a = fit.t_s, fit.t_err_s, fit.offset, fit.amplitude
     except (FitError, np.linalg.LinAlgError, ValueError) as exc:
         err = str(exc)
-    return T1Result(kind, taus, s, e, t1, t1e, s_inf, a, fit, err, pts[ref].phase_deg, pts)
+    return T1Result(kind, taus, s, e, t1, t1e, s_inf, a, fit, err, pts[ref].phase_deg, pts, per_pass, w, sweeps)
 
 
 # ------------------------------------------------------------------ T2-T2

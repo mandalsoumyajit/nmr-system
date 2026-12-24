@@ -112,6 +112,65 @@ def test_t1_by_recovery_end_to_end(kind, efficiency):
     ad3.close()
 
 
+def test_a_sweep_gives_the_spins_their_recovery_before_every_scan(monkeypatch):
+    """Spins need the wait a loopback does not: before a delay's first scan, and before a scan that is
+    repeated because its stream was not whole (it excited the spins all the same)."""
+    ad3, dwf = mock()
+    starts = []
+    real = dwf.FDwfDeviceTriggerPC
+    monkeypatch.setattr(dwf, "FDwfDeviceTriggerPC", lambda h: (starts.append(dwf.clock_s), real(h))[1], raising=False)
+    taus, rec_s = [0.02, 0.5], 1.5
+    prep.run_t1(ad3, P, "inversion", taus + [0.1, 0.2], recovery_s=rec_s)
+    order = [0.5, 0.5, 0.2, 0.2, 0.1, 0.1, 0.02, 0.02]
+    assert len(starts) == len(order)
+    train = P.n_echoes * P.echo_spacing_s
+    for a, b, tau in zip(starts, starts[1:], order):
+        assert b - a >= (rec_s + tau + train) - 0.05                 # less the host's own time in real seconds
+    # a lost page: the repeat waits as well
+    starts.clear()
+    dwf.ai_lost = {2000: 5}
+    monkeypatch.setattr(dwf, "FDwfDeviceTriggerPC", lambda h: (starts.append(dwf.clock_s), len(starts) > 1 and dwf.ai_lost.clear(), real(h))[2], raising=False)
+    res = cpmg.run_cpmg(ad3, replace(P, repetition_s=3.0, max_retries=2))
+    assert sum(res.attempts) == 3 and len(starts) == 3
+    assert min(np.diff(starts)) >= 2.9
+    ad3.close()
+
+
+def test_t1_from_the_whole_train_over_several_passes_and_a_gap_past_ten_seconds():
+    ad3, dwf = mock(ai_noise_v=2e-3)
+    taus = [0.012, 0.3, 1.0, 2.0, 4.0, 12.0]
+    kw = dict(synthetic_t1_s=2.5, recovery_s=0.5, passes=2)
+    few = prep.run_t1(ad3, P, "inversion", taus, n_sum=1, **kw)
+    res = prep.run_t1(ad3, P, "inversion", taus, train_weighted=True, **kw)
+    assert res.t1_s == pytest.approx(2.5, abs=max(4 * res.t1_err_s, 0.03)), res.describe()
+    assert res.passes_v.shape == (2, 6) and np.allclose(res.passes_v.mean(axis=0), res.signal_v)
+    assert res.s_inf_v == pytest.approx(few.s_inf_v * math.exp(P.echo_spacing_s / 50e-3), rel=0.03)     # the amplitude at t = 0
+    assert res.t1_err_s < few.t1_err_s / 3                                # 60 echoes against one
+    ad3.close()
+
+
+def test_the_signal_read_along_the_leak_does_not_see_the_scans_phase_errors():
+    """A leak four times the signal, 15 deg from it, each scan's phase wrong by 3 deg rms: as measured on v1."""
+    rng = np.random.default_rng(3)
+    s = 30.0 * np.array([-0.45, -0.2, 0.3, 0.8, 1.0])
+    leak, v = 120.0 * np.exp(0.7j), np.exp(1j * (0.7 + math.radians(15)))
+    err = np.exp(1j * np.radians(rng.normal(0, 3, (40, 5, 2))))
+    pairs = (s[None, :, None] * v + np.array([1, -1]) * leak) * err
+    got, cos = prep.along_leak(pairs, ref=4)
+    plain = (pairs.mean(axis=2) * np.conj(v)).real
+    assert abs(cos) == pytest.approx(math.cos(math.radians(15)), abs=0.06)
+    assert np.allclose(got.mean(axis=0), s, atol=0.35)                       # signed, and on scale
+    assert got.std(axis=0).mean() < 0.35 * plain.std(axis=0).mean()
+    # 45 deg between them: the angle is the set-up's, so it must not carry each pair's phase error into the scale
+    v45 = np.exp(1j * (0.7 + math.radians(45)))
+    wide, _ = prep.along_leak((s[None, :, None] * v45 + np.array([1, -1]) * leak) * err, ref=4)
+    assert (wide / wide.mean(axis=0)[4]).std(axis=0)[4] < 0.04
+    alone, cos0 = prep.along_leak(np.repeat((s * v)[None, :, None], 2, axis=2), ref=4)      # no leak: read along itself
+    assert cos0 == 0.0 and np.allclose(alone, s)
+    across, cos1 = prep.along_leak(s[None, :, None] * v + np.array([1, -1]) * 120j * v, ref=4)      # leak at 90 deg: the same
+    assert cos1 == 0.0 and np.allclose(across, s)
+
+
 def test_a_fixed_template_measures_weak_echoes_without_bias():
     """A matched filter normalised to the peak of a template estimated from weak, noisy echoes reads
     their amplitude high (the noisy peak is high); a sweep therefore integrates every point with

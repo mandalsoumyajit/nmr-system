@@ -128,6 +128,12 @@ An experiment is a sweep: preparation values (τ or b) × scans × echoes → a 
 
   On the mock, six noise seeds each give 249.9 ± 0.5 ms (saturation) and 250.0 ± 0.3 ms (inversion), with the reported errors matching the scatter.  The saturation sweep's 0.6 % is in the synthetic echoes' smallest gate values, where W1's AM is not linear (Software scope F4).
 
+* **On water (2026-12-24)**: T1 = 2.41 ± 0.02 s by inversion and 2.51 ± 0.04 s by saturation ([bring-up record](../measurements/v1_bringup/README.md)).  Real spins needed four things that the bench, which has none, could not show:
+  * *Recovery before every scan.*  A sweep waited between the scans of a delay but not before its first, nor before a scan that was repeated.  `cpmg.wait_ready` now holds the time on the open device.  With the same wait before every preparation (`recovery_s`), S(τ) stays one exponential however short that wait is.
+  * *A gap longer than 10 s*: the record's time-out now includes the gap.
+  * *The whole train* (`train_weighted`), summed with the weights e^(−t/T2), and several `passes` in alternating order, so that a steady drift cancels.
+  * *The transmitter's leak* (`project_leak`): the signal is read along the leak's direction, where the scans' phase errors do not show (`along_leak`).
+
 ### The reload: what limits the shortest gap
 
 The host's part of a split scan, from the PC trigger to W1 re-armed with the acquisition, measured on the bench AD3 with a whole-run inversion preparation and a 100-echo acquisition (16,256 carrier points + 202 gate points; median of 10):
@@ -203,5 +209,6 @@ A preparation swept over its timing, with a whole CPMG train at each point, is a
 
   Every pulse check passed, and 3 of 160 scans were repeated for a stream that was not whole. In PGSTE the T1 weighting of the storage moves the shares as it should: the fast pool loses e^(−50/60) and the slow one e^(−50/300). Two small edge peaks, 1.9 % and 1.4 %, come with its lower SNR (half the magnetization is stored).
 * **What the bench adds over the mock:** the mock, whose AM is linear, run through the same three sweeps and inversion, recovers the T2s within 1.5 % (14.8–15.0 and 59.1–59.5 ms), the Ds within 1 % and the shares within 2.5 points. On the AD3 the T2s read 2–5 % short and PGSE's fast D 7 % high. Both errors point the way W1's AM compresses small gate values (Software scope F4), and the late echoes and high-b points are the small ones. That is a hypothesis: a sweep at a larger `amplitude` would test it.
+* **On water (2026-12-24)**: [t1t2_map.py](../measurements/v1_bringup/scripts/t1t2_map.py) makes T1–T2 maps from measured inversion or saturation runs through `ilt2d`: one peak, T1 2.5 s and an effective T2 of 450–480 ms ([bring-up record](../measurements/v1_bringup/README.md)). A measured run also needs the preparation's efficiency in the kernel, fitted with the map; noise that is common to a train whitened out; and an upper limit on the smoothing, which otherwise moves the peak.
 * **The selected strength.** In T1–T2 and PGSE the discrepancy rule kept the weakest strength tried (10⁻⁹), so those peaks are a cell or two wide. They are not smoothed out at this SNR, but their widths mean nothing. A fixed larger strength, or a criterion that is less permissive at high SNR, would give smoother maps.
 

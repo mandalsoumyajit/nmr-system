@@ -17,6 +17,7 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[3]))
 from nmr_ad3 import AD3, cpmg  # noqa: E402
 from nmr_ad3.fit import fit_exponential  # noqa: E402
+from nmr_ad3.thermometer import ScanLog  # noqa: E402
 
 DAY = datetime.date.today().isoformat()
 tag = sys.argv[1]
@@ -33,7 +34,7 @@ p = cpmg.CPMGParams(f0_hz=f0, t90_s=t90, tx_amplitude_v=3.8, echo_spacing_s=130e
                     phase_cycle=cycle, repetition_s=5.0, max_retries=8, reference="pulse180", bandwidth_hz=0.2e6,
                     fit_offset=True, divider=divider)
 
-with AD3(config=config) as ad3:
+with AD3(config=config) as ad3, ScanLog(ad3, OUT / f"{tag}_temp.csv") as temp:
     st = ad3.safe_state()
     lim = cpmg.read_limits(ad3)
     probs, warns, _ = cpmg.check(p, lim)

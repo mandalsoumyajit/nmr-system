@@ -14,6 +14,7 @@ import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[3]))
 from nmr_ad3 import AD3, calib, cpmg  # noqa: E402
+from nmr_ad3.thermometer import ScanLog  # noqa: E402
 
 DAY = datetime.date.today().isoformat()
 
@@ -39,7 +40,7 @@ def progress(k, res):
     time.sleep(params.repetition_s)  # T1 recovery before the next point's first scan
 
 
-with AD3(config=0) as ad3:
+with AD3(config=0) as ad3, ScanLog(ad3, OUT / "room_temp.csv") as temp:
     st = ad3.safe_state()
     print(f"supplies V+ {st.vplus_v:.2f} V, V- {st.vminus_v:.2f} V; {len(xs)} points at {f0 / 1e6:.4f} MHz, W1 {amp} V",
           flush=True)

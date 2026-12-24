@@ -50,6 +50,7 @@ FILED_R12 = "designdb/file_designs.py, 2026-12-23, thermal reliefs on the v2 pro
 FILED_R13 = "designdb/file_designs.py, 2026-12-23, the v2 base"
 FILED_R14 = "designdb/file_designs.py, 2026-12-23, the v1 build guide"
 FILED_R15 = "designdb/file_designs.py, 2026-12-23, the probe's pin 8 label"
+FILED_R16 = "designdb/file_designs.py, 2026-12-24, T1 on water and the room thermometer"
 FILED_R9 = "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide"
 
 
@@ -104,10 +105,10 @@ def v2_board(lib, cell, d, note, extra_drawings=(), filed=FILED_R2, extra=None, 
     }, bom=[f"{lib}/board_generator", f"{lib}/kicad_libraries"], note=note)
 
 
-def firmware(lib, note, r="", filed=FILED, extra_tests=(), pkg_r=None, pkg_filed=None, tools_r="") -> None:
+def firmware(lib, note, r="", filed=FILED, extra_tests=(), pkg_r=None, pkg_filed=None, tools_r="", tools_filed=None, doc_r="") -> None:
     """The host software.  ``r``: the re-spin suffix of the views whose bytes changed (firmware and
-    checks); results and doc are unchanged and keep their names.  ``pkg_r``, ``tools_r``: the package's and
-    the tools' own suffixes, when they alone have changed again."""
+    checks); results are unchanged and keep their name.  ``pkg_r``, ``tools_r``, ``doc_r``: the package's,
+    the tools' and the write-ups' own suffixes, when they alone have changed again."""
     pkg_r, pkg_filed = pkg_r or r, pkg_filed or filed
     file_cell(lib, "firmware", {
         "firmware" + pkg_r: view("firmware", tracked("nmr_ad3", "pyproject.toml"),
@@ -116,7 +117,7 @@ def firmware(lib, note, r="", filed=FILED, extra_tests=(), pkg_r=None, pkg_filed
                          "(nmr_ad3/native/nmr_record.c); f0 is a parameter, defaulting to v1's 18.292 MHz",
                          filed=pkg_filed),
         "tools" + tools_r: view("tools", tracked("labs"), "bench utilities: probe tuning, receiver check",
-                                 filed=pkg_filed if tools_r else FILED),
+                                 filed=(tools_filed or pkg_filed) if tools_r else FILED),
         "checks" + r: view("checks", tracked(*(f"tests/test_{t}.py" for t in
                                                ("calib", "cpmg", "device", "pathways", "prep", "record", "twod")
                                                + tuple(extra_tests))),
@@ -126,9 +127,9 @@ def firmware(lib, note, r="", filed=FILED, extra_tests=(), pkg_r=None, pkg_filed
             "calib_bench.json", "calib2_bench.json", "hahn_cpmg_bench.json", "pgse_bench.json", "pgste_bench.json",
             "t1_bench.json", "t2t2_bench.json", "twod_bench.json", "wp4_record_bench.json", "s3_record_stream_c.json"))),
             "bench runs on the AD3: CPMG, calibration, Hahn, PGSE/PGSTE, T1, T2-T2, 2-D, the record stream"),
-        "doc": view("doc", ["docs/Software_Interface_Scope.md", "docs/Preparation_Acquisition_Sequences.md",
+        "doc" + doc_r: view("doc", ["docs/Software_Interface_Scope.md", "docs/Preparation_Acquisition_Sequences.md",
                             "docs/CPMG_Software_Architecture.html", "docs/CPMG_Software_Architecture.template.html"],
-                    "the software's scope, the sequences, and the CPMG architecture report"),
+                    "the software's scope, the sequences, and the CPMG architecture report", filed=filed if doc_r else FILED),
     }, note=note)
 
 
@@ -250,13 +251,13 @@ def nmr_v1() -> None:
     # refuse the new bytes, and the record keeps the old ones.  v1's filed checks pass against the new
     # package (2026-11-02: 94 passed, 2 skipped), because v1's default timer is unchanged.
     file_cell(L, "nmr_system", {
-        # (the first "doc" and "doc_r2" to "doc_r6" stay filed, unbound: the RF front end's write-up has since
+        # (the first "doc" and "doc_r2" to "doc_r7" stay filed, unbound: the RF front end's write-up has since
         # gained rev 4 to 4.3 and the base's new joint; "procurement" named a value no v1 board has used since rev 4, and
         # "procurement_r2" lacks the power LED)
-        "doc_r7": view("doc", ["docs/Build_v1.md", "docs/AD3_NMR_Feasibility_Analysis.md", "docs/Minimal_RF_Frontend_Analysis.md"],
+        "doc_r8": view("doc", ["docs/Build_v1.md", "docs/AD3_NMR_Feasibility_Analysis.md", "docs/Minimal_RF_Frontend_Analysis.md"],
                        "how to build it, and why the system is built this way; the AFE's rev 4 in section 12.8, the "
                        "thermal reliefs in 12.9, the power LEDs in 12.10, the transformer pads "
-                       "in 12.11, the probe's pin 8 label in 12.12, the base's drop-in joint in 13", filed=FILED_R15),
+                       "in 12.11, the probe's pin 8 label in 12.12, the base's drop-in joint in 13", filed=FILED_R16),
         "procurement_r3": view("procurement", tracked("kicad/sourcing.json", "kicad/parts_catalog.json", "kicad/lcsc_choices.json",
                                                     "kicad/lcsc_choices.md", "kicad/hand_parts.csv", "kicad/carts"),
                             "parts JLCPCB placed, the parts it would not (with sources), and the carts", filed=FILED_R10),
@@ -431,9 +432,10 @@ def nmr_v2() -> None:
     firmware(L, "v1's host software, run at f0 = 16.50 MHz (a parameter), but for prep.py: v2's split sequences "
                 "time their gap with DigitalOut and DigitalIn's detector (Preparation(timer=\"digital\")), "
                 "because v2's W2 is the gradient drivers' PWM carrier (docs/AFE_v2_Controller.md section 9).",
-             r="_r2", filed=FILED_R2, extra_tests=("prep_v2",),
-             # the helper's build finds any Visual Studio; the tools default to v1's measured frequency
-             pkg_r="_r3", pkg_filed=FILED_R14, tools_r="_r2")
+             r="_r3", filed=FILED_R16, extra_tests=("prep_v2", "thermometer"),
+             # the T1 sweep on real spins, the room thermometer; before that (_r3, FILED_R14) the helper's build finds
+             # any Visual Studio, and the tools default to v1's measured frequency
+             pkg_r="_r4", pkg_filed=FILED_R16, tools_r="_r2", tools_filed=FILED_R14, doc_r="_r2")
     file_cell(L, "system_base", {
         "source": view("source", tracked("base_v2/geometry.py", "base_v2/build_base.py", "base_v2/check_fit.py", "base_v2/render_base.py",
                                          "base/geometry.py", "base/build_base.py", "tools/engraving.py"),
