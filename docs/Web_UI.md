@@ -20,8 +20,8 @@ For the real instrument:
 py -3 -m webui --hardware
 ```
 
-> **Tried on the real instrument so far** (24 December 2026): the hardware check, receiver noise, and one CPMG on water. The other experiments and
-> the probe tuning have only run in simulation. Have someone who knows the instrument there the first time.
+> **Tried on the real instrument so far** (24 December 2026): the hardware check, receiver noise, and one CPMG and one T1 inversion
+> recovery on water. The other experiments and the probe tuning have only run in simulation. Have someone who knows the instrument there the first time.
 
 Before that, close WaveForms and stop any script that uses the AD3, because only one program can have it. The streaming helper
 must be built (`nmr_ad3/native/build.bat`). Every start asks for a confirmation, because it transmits.
