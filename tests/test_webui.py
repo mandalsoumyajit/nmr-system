@@ -272,10 +272,82 @@ def test_the_gradient_is_the_bringup_scripts(tmp_path):
 
 def test_a_sample_that_diffuses_slowly_reads_right(tmp_path):
     s = Session(Instrument(speed=0, sim=SimDWF(Sample(d_m2_s=0.5e-9), seed=3)), runs.Library(tmp_path))
-    r = finish(s, "gradient", {})
-    s.analyst.start("diffusion", [r["id"]], dict(g=2.32, spread=0.71))
+    gradient_known(s)
+    r = finish(s, "gradient", dict(find="d"))
+    assert r["state"] == "done" and abs(main_number(r) - 0.5) < 0.03, r
+    s.analyst.start("diffusion", [r["id"]], {})
     s.analyst.join()
-    assert abs(main_number(s.library.view(s.analyst.state["id"])) - 0.5) < 0.02
+    assert abs(main_number(s.library.view(s.analyst.state["id"])) - 0.5) < 0.03
+
+
+def gradient_known(s, g=2.32, name="cal", **more):
+    """A gradient measured before, as a run of the page leaves it."""
+    d = s.library.roots["simulated"] / "2026-12-20_gradient"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"{name}.json").write_text(json.dumps({**dict(format="nmr_ui 1", experiment="gradient", status="done", date="2026-12-20 10:00", known="water at 20.0 \u00b0C", plots=[], numbers=[],
+                                                       settings=dict(find="gradient"), pulses=[5.0, 3.8, 17.46], spread=dict(median_g_t_per_m=g, err=0.04, rms_ln_g=0.71)), **more}), encoding="utf-8")
+
+
+def test_d_needs_a_gradient_from_a_known_sample_first(session, tmp_path):
+    ask = dict(SMALL["gradient"], find="d")
+    assert any("Measure the gradient first" in p for p in session.check("gradient", ask)["problems"])         # the bring-up's is real, this is simulated
+    with pytest.raises(Refused, match="gradient first"):
+        session.start("gradient", ask)
+    r = finish(session, "gradient", SMALL["gradient"])
+    c = session.check("gradient", ask)
+    assert not c["problems"] and r["id"].split("/")[-1] in c["using"] and "other pulses" not in c["using"]
+    assert "other pulses" in session.check("gradient", dict(ask, t90_us=4))["using"]
+    got = finish(session, "gradient", ask)
+    assert got["state"] == "done" and abs(main_number(got) - 2.02) < 0.3 and got["numbers"][0]["label"] == "D"
+    v = session.library.view(got["id"])
+    assert "gradient" not in v["can"] and {"diffusion", "dt2"} <= set(v["can"])                                 # never the other way round
+    assert "gradient" in session.library.view(r["id"])["can"]
+    assert [g["id"] for g in analysis.gradients(session.library, True)] == [r["id"]]
+
+
+def test_the_gradient_from_another_known_sample(tmp_path):
+    s = Session(Instrument(speed=0, sim=SimDWF(Sample(d_m2_s=0.5e-9, t2_s=0.12), seed=6)), runs.Library(tmp_path))
+    r = finish(s, "gradient", dict(known="other", known_d=0.5))
+    assert abs(main_number(r) - 2.32) < 0.08, r["numbers"]
+    assert "0.5" in analysis.gradients(s.library, True)[0]["known"]
+
+
+def test_which_gradient_is_used(tmp_path):
+    s = Session(Instrument(speed=0, sim=SimDWF(Sample(), seed=2)), runs.Library(tmp_path))
+    gradient_known(s, 2.3, "short")
+    gradient_known(s, 2.1, "long", pulses=[10.0, 2.11, 17.46], date="2026-12-21 10:00")
+    gradient_known(s, 0.21, "oil_taken_for_water", known=None)
+    gradient_known(s, 9.0, "stopped", status="stopped")
+    have = analysis.gradients(s.library, True)
+    assert [g["name"] for g in have] == ["long", "short"]
+    assert analysis.choose(have, [5, 3.8, 17.46])["name"] == "short" and analysis.choose(have, [7, 3, 17.46])["name"] == "long"
+    real = analysis.gradients(s.library, False)
+    assert {g["where"] for g in real} == {"bringup"} and analysis.choose(real, [5, 3.8, 17.46])["name"] in ("grad1", "grad2")
+
+
+def test_an_older_run_on_an_oil_gives_no_gradient(tmp_path, gradient_runs):
+    (_, a), _ = gradient_runs
+    d = tmp_path / "2026-12-24_gradient"
+    d.mkdir()
+    for name, sample in (("oil", "Cocoa butter oil"), ("water", "Tap water"), ("unsaid", "")):
+        about = dict(format="nmr_ui 1", experiment="gradient", sample=sample, settings=dict(passes=4), plots=[], numbers=[], notes=[])
+        np.savez(d / f"{name}.npz", **{**a, "metadata": np.array(json.dumps(about))})
+        (d / f"{name}.json").write_text(json.dumps(about), encoding="utf-8")
+    lib = runs.Library(tmp_path)
+    can = {n: lib.view(f"measured/2026-12-24_gradient/{n}") for n in ("oil", "water", "unsaid")}
+    assert ["gradient" in can[n]["can"] for n in can] == [False, True, True]
+    assert "means nothing" in can["oil"]["notes"][0] and not can["water"]["notes"]
+    with pytest.raises(ValueError, match="cannot be used"):
+        analysis.Analyst(lib).start("gradient", ["measured/2026-12-24_gradient/oil"], {})
+
+
+def test_an_oils_t2_does_not_pass_for_diffusion(tmp_path):
+    s = Session(Instrument(speed=0, sim=SimDWF(Sample(d_m2_s=0.015e-9, t1_s=0.17, t2_s=0.118), seed=4)), runs.Library(tmp_path))
+    gradient_known(s)
+    r = finish(s, "gradient", dict(find="d", te_max_ms=15, recovery_s=1))
+    assert abs(main_number(r) - 0.015) < 0.002 and not any("Repeat" in n for n in r["notes"])
+    r = finish(s, "gradient", dict(find="d", te_max_ms=5, recovery_s=1))
+    assert any("Repeat with a longest first echo" in n for n in r["notes"])
 
 
 def test_runs_from_before_and_after_are_not_put_together(gradient_runs):
@@ -463,7 +535,7 @@ def test_the_sample_details_are_in_every_file(session):
 
 def test_an_analysis_keeps_the_sample_and_a_novel_is_refused(session):
     r = finish(session, "gradient", sample="doped water")
-    session.analyst.start("diffusion", [r["id"]], dict(g=2.2))
+    session.analyst.start("diffusion", [r["id"]], {})
     session.analyst.join()
     assert session.library.view(session.analyst.state["id"])["sample"] == "doped water"
     with pytest.raises(Refused, match="too long"):
@@ -504,17 +576,23 @@ def test_the_gradient_from_water_and_back_to_the_diffusion_coefficient(tmp_path)
     got = a.state["record"]["spread"]
     d_run = j["d_m2_s"]
     assert abs(got["median_g_t_per_m"] ** 2 * 2.02e-9 / (j["spread"]["median_g_t_per_m"] ** 2 * d_run) - 1) < 0.02
-    _, v = analyse(tmp_path, "diffusion", "grad2", dict(g=got["median_g_t_per_m"], g_err=got["err"], spread=got["rms_ln_g"]))
-    assert abs(main_number(v) - 2.02) < 0.05
-    _, v = analyse(tmp_path, "diffusion", "grad2", dict(g=got["median_g_t_per_m"] * 2, spread=got["rms_ln_g"]))
-    assert abs(main_number(v) - 2.02 / 4) < 0.02                 # D goes with 1 / G^2
+    b, v = analyse(tmp_path, "diffusion", "grad2", dict(gradient=a.state["id"]))
+    assert abs(main_number(v) - 2.02) < 0.05 and b.state["id"] and v["settings"]["gradient_from"] == a.state["id"]
+    x = dict(g_err=0.0, spread=got["rms_ln_g"], temp_c=20.0)
+    with np.load(a.library.get(bringup_run(a.library, "grad2")).file(".npz")) as d:
+        half, full = (analysis.diffusion([{k: d[k] for k in d.files}], dict(x, g=got["median_g_t_per_m"] * q)).record["d_m2_s"] for q in (2, 1))
+    assert abs(half / full - 1 / 4) < 0.01                       # D goes with 1 / G^2
 
 
 @pytest.mark.skipif(not analysis.maps_available(), reason="MR Spin Dynamics is not installed")
 def test_maps(tmp_path):
     from nmr_ad3 import twod
-    _, v = analyse(tmp_path, "dt2", "grad2", dict(g=2.21))
-    assert v["plots"][0]["kind"] == "heat" and 0.5 < main_number(v) < 4
+    _, v = analyse(tmp_path, "dt2", "grad2")
+    p = v["plots"][0]
+    assert p["kind"] == "heat" and 1.7 < main_number(v) < 2.6
+    assert value(v, "Its share of the signal") > 90              # water is one peak: the gradient's spread does not pass for one of D
+    assert len(p["z"]) == len(p["y"]) and len(p["z"][0]) == len(p["x"])       # what the page needs to put a map on other axes
+    assert all(np.all(np.diff(p[k]) > 0) and p[k][0] > 0 for k in "xy")
     tau, t = np.geomspace(0.01, 3, 12), np.arange(1, 301) * 1e-3
     s = np.outer(1 - 2 * np.exp(-tau / 0.3), np.exp(-t / 0.05)) + np.random.default_rng(1).normal(0, 0.003, (12, 300))
     (tmp_path / "2026-12-24_t1t2").mkdir()
@@ -524,10 +602,25 @@ def test_maps(tmp_path):
     assert abs(float(n[0]["text"]) - 300) < 60 and abs(float(n[1]["text"]) - 50) < 10
 
 
+@pytest.mark.skipif(not analysis.maps_available(), reason="MR Spin Dynamics is not installed")
+def test_a_map_of_two_liquids(tmp_path):
+    """A D-T2 map tells two diffusion coefficients apart, each with its own T2."""
+    got = []
+    for d, t2 in ((0.5e-9, 0.5), (0.015e-9, 0.06)):
+        s = Session(Instrument(speed=0, sim=SimDWF(Sample(d_m2_s=d, t1_s=0.17, t2_s=t2), seed=4)), runs.Library(tmp_path / f"{d:g}"))
+        finish(s, "gradient", dict(te_max_ms=15, recovery_s=1))
+        got.append(dict(np.load(s.library.get(s.run["id"]).file(".npz"))))
+    both = dict(got[0], scans=got[0]["scans"] + got[1]["scans"], scan_trains=got[0]["scan_trains"] + got[1]["scan_trains"])
+    o = analysis.dt2([both], dict(g=2.32, g_err=0.04, spread=0.71, temp_c=20.0))
+    fast, slow = sorted(o.record["peaks"][:2], key=lambda p: -p["x1"])
+    assert 0.3 < fast["x1"] * 1e9 < 0.8 and 0.008 < slow["x1"] * 1e9 < 0.03, o.record["peaks"]
+    assert 0.3 < fast["x2"] < 0.9 and 0.04 < slow["x2"] < 0.09, o.record["peaks"]
+
+
 def test_an_analysis_that_does_not_fit_the_run_is_refused(tmp_path, monkeypatch):
     a = analysis.Analyst(runs.Library(tmp_path))
     run = bringup_run(a.library, "grad2")
-    for kind, ids, x in (("t1t2", [run], {}), ("diffusion", [], {}), ("diffusion", ["no/such"], {}), ("diffusion", [run], dict(g="much")), ("diffusion", [run], dict(g=0)),
+    for kind, ids, x in (("t1t2", [run], {}), ("diffusion", [], {}), ("diffusion", ["no/such"], {}), ("diffusion", [run], dict(gradient="no/such")), ("diffusion", [run], dict(temp_c="hot")), ("gradient", [run], dict(known="other", known_d=0)),
                          ("other", [run], {})):
         with pytest.raises(ValueError):
             a.start(kind, ids, x)
@@ -591,7 +684,7 @@ def test_the_page_can_export_and_analyse(web, session):
     assert web("GET", "/api/export?id=nothing&format=mat")[0] == 404
     choices = web("GET", "/api/analysis")[1]
     run = next(b["id"] for b in choices["runs"]["diffusion"] if b["name"] == "grad2")
-    assert web("POST", "/api/analyse", dict(kind="diffusion", runs=[run], values=dict(g=2.2)), **UI)[0] == 200
+    assert web("POST", "/api/analyse", dict(kind="diffusion", runs=[run], values={}), **UI)[0] == 200
     session.analyst.join()
     assert web("GET", "/api/state?seen=-1")[1]["analysis"]["state"] == "done"
     assert web("POST", "/api/analyse", dict(kind="t1t2", runs=[run]), **UI)[0] == 409

@@ -133,6 +133,7 @@ def picture(path: Any, plots: list[dict], title: str) -> bool:
             for m in p["marks"]:
                 ax.plot(m["x"], m["y"], "+", color=colour["2"], ms=12, mew=2, label=m["label"])
             ax.set(title=p["title"], xlabel=p["xlabel"], ylabel=p["ylabel"], xscale="log", yscale="log")
+            ax.set_aspect("equal")                  # a decade is as long on one axis as on the other, as on the page
             if p["marks"]:
                 ax.legend(fontsize=8)
             continue

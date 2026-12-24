@@ -32,7 +32,7 @@ function form() {
       : el("input", { id, type: "number", step: "any", min: f.lo, max: f.hi, value: S.values[f.key], oninput: set, title: `${f.lo} to ${f.hi} ${f.unit}` });
     if (f.options.length && !f.options.some(o => o[0] === S.values[f.key])) S.values[f.key] = f.default;
     if (f.help) input.setAttribute("aria-describedby", id + "-help");
-    const row = el("div", { class: "field" + (f.options.length ? " pick" : "") }, el("label", { for: id }, f.label), input,
+    const row = el("div", { class: "field" + (f.options.length ? " pick" : "") + (f.options.some(o => o[1].length > 26) ? " long" : "") }, el("label", { for: id }, f.label), input,
       f.options.length ? null : el("span", { class: "unit" }, f.unit), f.help ? el("span", { class: "help", id: id + "-help" }, f.help) : null);
     row.dataset.key = f.key;
     boxes[f.more].append(row);
@@ -40,8 +40,10 @@ function form() {
   $("more").hidden = !boxes.true.children.length;
   visible(); check();
 }
+/* Whether a setting applies: the one it hangs on has the value it needs, and applies itself. */
+const applies = (fields, values, f) => !f.when || values[f.when[0]] === f.when[1] && applies(fields, values, fields.find(g => g.key === f.when[0]));
 function visible() {
-  for (const f of S.exp.fields) if (f.when) document.querySelector(`[data-key="${f.key}"]`).hidden = S.values[f.when[0]] !== f.when[1];
+  for (const f of S.exp.fields) if (f.when) document.querySelector(`[data-key="${f.key}"]`).hidden = !applies(S.exp.fields, S.values, f);
 }
 let checking;
 function check() { S.ok = false; buttons(); clearTimeout(checking); checking = setTimeout(checkNow, 250); }
@@ -54,6 +56,7 @@ async function checkNow() {
   S.plan = c;
   const out = [];
   if (S.ok) out.push(el("div", { class: "time" }, "Takes about ", el("b", {}, clock(c.seconds)), `: ${c.scans} ${S.exp.unit}` + (c.points > 1 ? ` over ${c.points} points` : "")));
+  if (c.using) out.push(el("div", { class: "msg" }, c.using));
   for (const p of c.problems) out.push(el("div", { class: "msg bad" }, "\u2716 " + p));
   if (c.warnings.length) out.push(el("details", {}, el("summary", {}, `${c.warnings.length} remark${c.warnings.length > 1 ? "s" : ""}`), ...c.warnings.map(w => el("div", { class: "msg warn" }, "\u26a0 " + w))));
   $("plan").replaceChildren(...out);
@@ -230,7 +233,7 @@ async function showRun(host, id, still) {
   if (r.can.length) card.append(el("div", { class: "inline", style: "margin-top:12px" }, el("span", { class: "soft" }, "Analyse this run:"), ...r.can.map(k => el("button", { type: "button", onclick: () => { S.kind = k; S.picked = [id]; tab("analysis"); } }, KINDS[k].title))));
   const save = savePanel(id, r.formats, r.folder); if (save) card.append(save);
   if (r.settings) {
-    const e = S.exps.find(e => e.key === r.experiment || e.title === String(r.title || "").replace("SIMULATED ", "")), known = e ? e.fields.filter(f => f.key in r.settings && (!f.when || r.settings[f.when[0]] === f.when[1])) : [];
+    const e = S.exps.find(e => e.key === r.experiment || e.title === String(r.title || "").replace("SIMULATED ", "")), known = e ? e.fields.filter(f => f.key in r.settings && applies(e.fields, r.settings, f)) : [];
     const rowsOf = e ? known.map(f => { const o = f.options.find(o => o[0] === r.settings[f.key]); return [f.label, o ? o[1] : `${r.settings[f.key]} ${f.unit}`]; })
       : Object.entries(r.settings).map(([k, v]) => [ANA[k] ? ANA[k][0] : k, `${v}${ANA[k] ? " " + ANA[k][2] : ""}`]);
     if (r.room_temperature) rowsOf.push(["Room", `${r.room_temperature.mean_c.toFixed(1)} \u00b0C`]);
@@ -249,18 +252,41 @@ async function showRun(host, id, still) {
 /* ---------------------------------------------------------------- analysis */
 const KINDS = {
   t1t2: { title: "T1-T2 map", text: "Every combination of T1 and T2 in the sample. Needs a T1 run with two passes or more. Takes about 20 s.", fields: [] },
-  dt2: { title: "D-T2 map", text: "Diffusion against T2, from a diffusion run in the magnet's own gradient.", fields: ["g", "temp_c"] },
-  gradient: { title: "Gradient from water", text: "First step of a diffusion measurement: a run on water, whose diffusion is known, gives the magnet's gradient and its spread.", fields: ["temp_c"] },
-  diffusion: { title: "Diffusion coefficient", text: "Second step: the same kind of run on your sample, with the gradient known from water, gives the sample's diffusion coefficient D.", fields: ["g", "g_err", "spread", "temp_c"] },
+  gradient: { title: "Diffusion 1: gradient, from a known sample", text: "A diffusion run on water, or another sample whose D is known, gives the magnet's gradient and its spread. Never use a sample whose D you want to find.", fields: ["known", "temp_c", "known_d"] },
+  diffusion: { title: "Diffusion 2: one coefficient D", text: "A diffusion run on any sample, read with a gradient measured before, gives one D for the whole sample.", fields: ["gradient", "temp_c"] },
+  dt2: { title: "Diffusion 3: D-T2 map", text: "For samples with a range of D, such as oils: how much of the signal has which D and which T2. Takes about 20 s.", fields: ["gradient", "temp_c"] },
   stored: { title: "2D map of a saved dataset", text: "T1-T2, D-T2 or T2-T2 datasets saved by nmr_ad3.twod. D-T2 with pulsed gradients needs the gradient coils, which are not connected yet.", fields: [] },
 };
-const ANA = { g: ["Gradient (median)", 2.32, "T/m"], g_err: ["Its error", 0.04, "T/m"], spread: ["Its spread (rms of ln G)", 0.71, ""], temp_c: ["Temperature", 20, "\u00b0C"], runs: ["Runs", "", ""] };
+const D_UNIT = "\u00d7 10\u207b\u2079 m\u00b2/s", KNOWN = [["water", "tap or pure water"], ["other", "another sample with a known D"]];
+const ANA = { g: ["Gradient (median)", 2.32, "T/m"], g_err: ["Its error", 0.04, "T/m"], spread: ["Its spread (rms of ln G)", 0.71, ""], temp_c: ["Temperature", 20, "\u00b0C"], runs: ["Runs", "", ""],
+  known: ["Known sample", "water", ""], known_d: ["Its D", 2, D_UNIT], gradient: ["Gradient", "", ""], gradient_from: ["Gradient from", "", ""] };
 async function analysisPage() {
   if (!S.ana) S.ana = await get("/api/analysis");
   const a = S.ana, k = KINDS[S.kind], runs = a.runs[S.kind], kept = store.get("analysis") || {}, blocked = a.needs.includes(S.kind) && !a.maps;
   S.picked = S.picked.filter(id => runs.some(r => r.id === id));
-  const values = Object.fromEntries(k.fields.map(f => [f, kept[f] ?? ANA[f][1]]));
-  const ready = () => { go.disabled = blocked || !S.picked.length || S.working; };
+  const values = Object.fromEntries(k.fields.map(f => [f, kept[f] ?? ANA[f][1]])), needs = k.fields.includes("gradient"), row = {};
+  /* a real run is read with a real gradient, a simulated one with a simulated one */
+  const known = () => a.gradients.filter(g => g.simulated === (runs.find(r => r.id === S.picked[0]) || {}).where?.startsWith("simulated"));
+  if (needs) values.gradient = S.gradient || "";
+  const ready = () => {
+    const have = needs && S.picked.length ? known() : null, none = have && !have.length;
+    go.disabled = blocked || !S.picked.length || S.working || none;
+    if (row.known) { row.temp_c.hidden = values.known !== "water"; row.known_d.hidden = values.known !== "other"; }
+    if (!needs) return;
+    if (have && !have.some(g => g.id === values.gradient)) values.gradient = "";
+    row.gradient.hidden = !have || none;
+    row.gradient.querySelector("select").replaceChildren(el("option", { value: "" }, "the newest with the same pulses"), ...(have || []).map(g =>
+      el("option", { value: g.id, selected: g.id === values.gradient }, `${g.g.toFixed(2)} \u00b1 ${g.g_err.toFixed(2)} T/m, ${g.name}, ${g.date.slice(0, 10)} (${g.known}` + (g.pulses ? `, 90\u00b0 ${show3(g.pulses[0])} \u00b5s)` : ")"))));
+    missing.hidden = !none;
+  };
+  const show3 = q => String(+(+q).toPrecision(3)), missing = el("div", { class: "msg bad", hidden: true }, "\u2716 Measure the gradient first: on the Measure page, run Diffusion with 1, the gradient, on water or another sample whose D is known.");
+  const field = f => {
+    const id = "a-" + f, keep = ev => { values[f] = ev.target.value; if (f === "gradient") S.gradient = values[f]; else store.set("analysis", { ...(store.get("analysis") || {}), [f]: values[f] }); if (f === "known") ready(); };
+    const pick = f === "known" || f === "gradient";
+    return row[f] = el("div", { class: "field" + (pick ? " pick long" : "") }, el("label", { for: id }, ANA[f][0]), pick
+      ? el("select", { id, onchange: keep }, ...(f === "known" ? KNOWN : []).map(([v, t]) => el("option", { value: v, selected: v === values[f] }, t)))
+      : el("input", { id, type: "number", step: "any", value: values[f], oninput: keep }), pick ? null : el("span", { class: "unit" }, ANA[f][2]));
+  };
   const go = el("button", { type: "submit", class: "primary" }, "Analyse");
   const list = el("div", { class: "choose", role: "group", "aria-label": "Runs" }, ...runs.map(r => el("label", {}, el("input", { type: S.kind === "stored" ? "radio" : "checkbox", name: "run", checked: S.picked.includes(r.id), onchange: ev => {
     S.picked = S.kind === "stored" ? [r.id] : ev.target.checked ? [...S.picked, r.id] : S.picked.filter(q => q !== r.id); ready();
@@ -271,7 +297,7 @@ async function analysisPage() {
     ...(blocked ? [el("div", { class: "msg warn" }, "\u26a0 2D maps need the MR Spin Dynamics package, which was not found. Set SPIN_DYNAMICS_SRC to its PythonSpinDynamics/src folder and start this program again (docs/Web_UI.md).")] : []),
     el("h3", {}, "Runs"), runs.length ? list : el("p", { class: "soft" }, "No saved run fits this analysis yet."),
     ...(S.kind === "stored" || !runs.length ? [] : [el("p", { class: "help" }, "Tick several only if they are the same measurement, continued: they are put together.")]),
-    ...k.fields.map(f => el("div", { class: "field" }, el("label", { for: "a-" + f }, ANA[f][0]), el("input", { id: "a-" + f, type: "number", step: "any", value: values[f], oninput: ev => { values[f] = ev.target.value; store.set("analysis", { ...(store.get("analysis") || {}), [f]: ev.target.value }); } }), el("span", { class: "unit" }, ANA[f][2]))),
+    missing, ...k.fields.map(field),
     el("div", { class: "buttons" }, go), el("div", { id: "ana-say", "aria-live": "polite" }));
   $("ana").onsubmit = async ev => {
     ev.preventDefault(); S.working = true; ready(); S.anaShown = null; $("ana-say").replaceChildren(el("div", { class: "msg" }, "Working\u2026"));
@@ -291,7 +317,7 @@ function analysisState(a) {
   const got = a.kind === "gradient" && a.record.spread;
   showRun($("result"), a.id, () => S.anaShown === key).then(() => {
     if (got) $("result").firstChild.append(el("div", { style: "margin-top:12px" }, el("button", { type: "button", onclick: () => {
-      store.set("analysis", { ...(store.get("analysis") || {}), g: +got.median_g_t_per_m.toFixed(3), g_err: +got.err.toFixed(3), spread: +got.rms_ln_g.toFixed(3) }); S.kind = "diffusion"; S.picked = []; analysisPage();
+      S.gradient = a.id; S.kind = "diffusion"; S.picked = []; analysisPage();
     } }, "Use this gradient for a sample")));
   });
   list();

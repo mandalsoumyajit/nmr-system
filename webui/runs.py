@@ -174,6 +174,8 @@ def read(r: Run) -> dict:
     js, nz = r.file(".json"), r.file(".npz")
     j = json.loads(js.read_text(encoding="utf-8")) if js else None
     if isinstance(j, dict) and str(j.get("format", "")).startswith("nmr_ui"):
+        if j.get("experiment") == "gradient" and "find" not in j.get("settings", {}) and j.get("sample") and "water" not in j["sample"].lower():
+            j["notes"] = ["This run took its sample for water, so the gradient shown here means nothing. The data are good: analyse them with Diffusion 2 (one coefficient D) or 3 (D-T2 map)."]
         return {k: j[k] for k in ("plots", "numbers", "notes", "status", "simulated", "settings", "date", "sample", "note", "title", "room_temperature", "checks", "experiment") if k in j}
     if isinstance(j, list) and j and "f_tx" in j[0]:
         return _sweep(j)

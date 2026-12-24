@@ -51,7 +51,7 @@ same run again with the same settings, name, sample details and note; if nothing
 | Frequency sweep | where the water signal is largest | 6 min |
 | Nutation | the 90&deg; pulse, by length or by voltage | 4 min |
 | T1 recovery | T1, by inversion or saturation | 6 min |
-| Diffusion (static gradient) | with water, the magnet's gradient; with that, a sample's diffusion | 8 min |
+| Diffusion (static gradient) | 1: with a known sample, the magnet's gradient; 2: with that, a sample's diffusion | 8 min |
 | Receiver noise | the noise with the probe connected and with the input clamped; transmits nothing | 10 s |
 
 PAP is still the default. The transmitter's leak used to be several times the water signal; since 2026-12-24 W1's gate closes fully and 1 to 3 mV is
@@ -96,16 +96,32 @@ It cannot check the transmitter, since that would need a pulse, nor the &plusmn;
 | Analysis | Needs |
 |---|---|
 | T1-T2 map | a T1 run with two passes or more |
-| D-T2 map | a diffusion run, and the gradient |
-| Gradient from water | a diffusion run on water, and its temperature |
-| Diffusion coefficient | a diffusion run on the sample, and the gradient and its spread from water |
+| Diffusion 1: gradient | a diffusion run on water or another sample with a known D |
+| Diffusion 2: one coefficient D | a diffusion run on the sample, and a gradient measured before |
+| Diffusion 3: D-T2 map | the same |
 | 2D map of a saved dataset | a file saved by `nmr_ad3.twod` (T1-T2, D-T2, T2-T2), in a folder with the other runs |
 
-To measure a diffusion coefficient: run *Diffusion* on water, analyse it with *Gradient from water*, press *Use this gradient for a sample*, then
-analyse the sample's run. Use the same pulses for both, because they choose which part of the magnet's field is seen.
+Above each map you can set its shape, its size and both axes (limits, and logarithmic or linear). *Equal decades* draws a decade equally long on both
+axes; *full width* fills the page. *Whole map* goes back to the full range. The page remembers these choices, and shows every map of the same kind with the
+same axes, so that samples can be compared. They change only the view, not the saved result. The map is calculated for a fixed range, given by the run: T1 starts at 4 times the
+shortest delay, because a faster part cannot be told from an imperfect pulse.
 
-The gradient is not the same over the whole sample, so a D-T2 map in it is wide along D even for plain water. D-T2 with pulsed gradients needs the
-gradient coils, which are not connected yet.
+### Diffusion
+
+Molecules that diffuse in the magnet's own gradient weaken later echoes. How much depends on the gradient and on D together, so one of them has to be
+known. *Diffusion* on the Measure page therefore has two choices:
+
+1. **The gradient, with a known sample:** tap water at its temperature, or another sample whose D you type in. Never the sample you want to find D of.
+2. **The diffusion coefficient of a sample.** This needs 1 to have been done at least once, and uses the newest gradient measured with the same pulses.
+   Other pulses see another part of the magnet's field. The bring-up's water runs count, a simulated gradient only for simulated runs.
+
+The Analysis page does the same with saved runs, and there you can choose the gradient.
+
+**Oils and other slow liquids:** set *Longest first echo* to 15 to 20 ms, or diffusion takes too little of the signal to be measured well; the page says so
+afterwards. T2 decay during the first echo is measured too and taken off. An oil also has a range of D: *D-T2 map* shows how much of the signal has which D
+and T2. It allows for the measured spread of the magnet's gradient, but the smoothing still widens every peak, so compare with a liquid that has a single D.
+
+D-T2 with pulsed gradients needs the gradient coils, which are not connected yet.
 
 The maps need [MRSpinDynamics](https://github.com/supertjhok/MRSpinDynamics): set `SPIN_DYNAMICS_SRC` to its `PythonSpinDynamics/src` folder
 before starting. The rest works without it.
