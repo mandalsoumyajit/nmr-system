@@ -45,7 +45,8 @@ class Run:
     angle_deg: float = 0.0      # between the water and the leak
 
 
-def load(path) -> Run:
+def load(path, strong=None) -> Run:
+    """``strong``: the points with the most signal, which give the water's direction (the three longest delays)."""
     d = np.load(path)
     w, tr = d["scans"] * 1e3, d["scan_trains"] * 1e3            # passes, delays, scans(, blocks)
     tau, nb = d["taus_s"], tr.shape[-1]
@@ -54,7 +55,7 @@ def load(path) -> Run:
     # on the leak's phase, pair by pair: what is left of the leak is then flat, and across
     z = tr.mean(axis=2) * np.conj(leak / np.abs(leak))[..., None]
     # the water's direction from what decays, which the leak does not
-    q = (z - z.mean(axis=-1, keepdims=True))[:, np.argsort(tau)[-3:]].mean(axis=(0, 1))
+    q = (z - z.mean(axis=-1, keepdims=True))[:, np.argsort(tau)[-3:] if strong is None else strong].mean(axis=(0, 1))
     v = np.exp(0.5j * np.angle((q ** 2).sum()))
     v = v if (q * np.conj(v)).real @ np.linspace(1, -1, nb) > 0 else -v
     if abs(v.real) < 0.5:
@@ -90,12 +91,12 @@ def whitener(own, common, nb):
     return (np.eye(nb) - np.outer(u, u)) / own + np.outer(u, u) / np.sqrt(own ** 2 + common ** 2 * nb)
 
 
-def amplitudes(run):
+def amplitudes(run, strong=None):
     """(passes, delays): each train's size at t = 0, by least squares on the decay's shape (from the three longest
-    delays) with that noise; and the block noise and flat noise."""
+    delays, or the points ``strong``) with that noise; and the block noise and flat noise."""
     own, common = noise(run.passes)
     x = np.linspace(-1, 1, run.passes.shape[2])
-    top = run.passes[:, np.argsort(run.tau)[-3:]].mean(axis=(0, 1))
+    top = run.passes[:, np.argsort(run.tau)[-3:] if strong is None else strong].mean(axis=(0, 1))
     shape = np.polyval(np.polyfit(x, top, 4), x)
     shape = shape / np.polyval(np.polyfit(x, shape, 4), -1)
     w = whitener(own, common, len(x))

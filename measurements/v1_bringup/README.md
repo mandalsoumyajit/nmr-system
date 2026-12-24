@@ -227,6 +227,7 @@ room was a couple of degrees colder than on 2026-12-20; no temperature was logge
 | `scripts/t1_ir.py <tag> [passes] [inversion\|saturation] [recovery s] [f MHz] [n_echoes] [t90 us] [config] [divider]` | T1 with a CPMG train at each delay: a 180 (or six 90s), a delay of 12 ms to 12 s, then the train, 2 scans PAP.  5 s of recovery before every scan.  Passes run long to short, then short to long, so a steady drift cancels.  About 3 minutes a pass |
 | `scripts/t1_compare.py <out.png> <run.npz>...` | The T1 fits of several saved runs side by side, with residuals, each pass alone, and the decaying part of the train alone.  `a.npz+b.npz` joins runs of one measurement |
 | `scripts/t1t2_map.py <out.png> <run.npz>...` | A T1-T2 map from the same files, by the regularised inverse Laplace transform of [MR Spin Dynamics](https://github.com/supertjhok/MRSpinDynamics) (set `SPIN_DYNAMICS_SRC` to its `PythonSpinDynamics/src`) |
+| `scripts/static_gradient.py <tag> [passes]` | The magnet's own gradient over the sample, from water's diffusion: a first echo at 0.13-8.2 ms, then a CPMG train that only reads it.  `--fit <out.png> <run.npz>` fits a saved run without hardware |
 
 **Room temperature.**  `cpmg_first.py`, `freq_sweep.py`, `nutation_len.py`, `t2_scan.py` and `t1_ir.py` save the
 temperature at every scan in `<tag>_temp.csv` (`nutation_len.py`: `room_temp.csv`) if they hear a Govee H5103
@@ -277,6 +278,17 @@ message, not yet on the thermometer itself.*
 * T1 is best taken from the fits.  One exact component with the same noise reads within 0.06 s of its true T1 in these maps.
 * The faint spots at the edges (T1 near 20 s with T2 near 10 ms) hold up to 8 % in the short runs.  They sit where the
   data say least; do not read them as water.
+
+### Next: the static gradient (not measured yet)
+
+`static_gradient.py` is written and tested on made-up data and the simulated AD3; it has not run on water.
+
+* The first echo at TE1 falls as exp(-(gamma G)^2 D TE1^3 / 12), and the 900-echo train that reads it is the same at every TE1.
+  Ten TE1 from 0.13 to 8.2 ms cover 0.3 to 3 T/m; four passes take about 8 minutes.
+* Changing the train's echo spacing instead is not practical here.  W1's memory holds one period, at most
+  131 us, and the 10 % transmit limit stops it at 100 us, so tE^2 would change by only 1.7 times.
+* A limit from the T1-T2 map: if diffusion alone made the main part's 760 ms, G would be 2.1 T/m.  Pulse errors shorten the
+  effective T2 as well, so it should be less.
 
 ### Did the magnet move? (`2026-12-24_freq_sweep/temp_shift`)
 

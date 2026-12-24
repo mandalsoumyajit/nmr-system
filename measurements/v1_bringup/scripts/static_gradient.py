@@ -1,0 +1,175 @@
+"""v1 bring-up: the magnet's own (static) gradient over the sample, from water's diffusion.
+Usage: static_gradient.py <tag> [passes=4] [TE1 max ms=8.2] [recovery_s=5] [f_MHz=17.46] [n_echoes=900] [t90_us=5]
+       static_gradient.py --fit <out.png> <run.npz>[+<run.npz>...] [temperature C]          no hardware
+
+A 90, a first echo at TE1 = (2 m + 1) tE (``hahn_periods`` = m), then a CPMG train at tE 130 us.  In a steady
+gradient G the first echo is weakened by diffusion,
+    S(TE1) = S0 exp(-(gamma G)^2 D TE1^3 / 12),
+and the train, the same after every TE1, only reads it: all its echoes add up.  Two scans PAP a point; passes run
+short to long, then long to short.  G follows from water's D, 2.02e-9 m^2/s at 20 C, + 2.6 % a degree, so 1 C is 1.2 % of G.
+
+The trains are read as t1t2_map.py reads them (along the leak; its flat part discounted).  Two fits are printed: one
+gradient, and a spread of gradients (Gaussian, by the second cumulant of G^2), since a curved log S against TE1^3 means the
+field is not one linear slope.  A transverse relaxation during TE1 (T2 of 2 s: 0.4 % at 8 ms) is left out.
+Writes <date>_gradient/<tag>.npz/.json/.png next to scripts/, and <tag>_temp.csv if a thermometer is heard."""
+import datetime
+import json
+import math
+import pathlib
+import sys
+import time
+from dataclasses import replace
+
+import numpy as np
+from scipy.optimize import curve_fit
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parents[2]), str(HERE)]
+import t1t2_map as tm  # noqa: E402
+
+GAMMA = 2.6752218744e8          # rad/s/T, 1H
+TE = 130e-6
+
+
+def water_d(temp_c):
+    """Self-diffusion of water, m^2/s (Holz, Heil and Sacco 2000: D0 [T/Ts - 1]^gamma)."""
+    return 1.635e-8 * ((temp_c + 273.15) / 215.05 - 1) ** 2.063
+
+
+def model(te1, s0, g, spread=0.0, d=water_d(20.0)):
+    """``spread``: rms of G^2 over its mean.  The log is cut at its turning point, so it never rises again."""
+    x = (GAMMA * g) ** 2 * d * te1 ** 3 / 12
+    if spread > 0:
+        x = np.minimum(x, 1 / spread ** 2)
+    return s0 * np.exp(-x + (spread * x) ** 2 / 2)
+
+
+def fit(te1, y, d):
+    """The mean over the passes, its error (the passes' scatter, pooled), and the two fits as (values, errors, chi2/dof)."""
+    m = y.mean(axis=0)
+    err = np.full(len(te1), np.sqrt(y.var(axis=0, ddof=1).mean() / len(y)))
+    half = te1[np.argmin(np.abs(m / m.max() - math.exp(-1)))]
+    g0 = math.sqrt(12 / d / half ** 3) / GAMMA
+    out = []
+    for f, p0, hi in ((lambda t, s, g: model(t, s, g, 0.0, d), [m.max(), g0], [np.inf, np.inf]),
+                      (lambda t, s, g, w: model(t, s, g, w, d), [m.max(), g0, 0.3], [np.inf, np.inf, 2.0])):
+        p, c = curve_fit(f, te1, m, p0, sigma=err, absolute_sigma=True, bounds=(0, hi))
+        out.append((p, np.sqrt(np.diag(c)), float((((m - f(te1, *p)) / err) ** 2).sum() / (len(m) - len(p)))))
+    return m, err, out
+
+
+def analyse(paths, out, temp_c=20.0):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    te1 = np.load(paths[0])["taus_s"]
+    strong = np.argsort(te1)[:3]
+    run = tm.join([tm.load(p, strong) for p in paths])
+    y, own, common = tm.amplitudes(run, strong)
+    d = water_d(temp_c)
+    m, err, (one, two) = fit(te1, y, d)
+    print(f"{len(y)} passes, scatter of a pass {err[0] * math.sqrt(len(y)):.2f} mV, leak {run.angle_deg:.0f} deg from the water; "
+          f"D = {d * 1e9:.2f}e-9 m^2/s at {temp_c:g} C")
+    for t, a in zip(te1, m):
+        print(f"   TE1 {t * 1e3:6.3f} ms  {a:7.2f} +- {err[0]:.2f} mV")
+    (s1, g1), (_, e1), c1 = one
+    (s2, g2, w2), (_, e2, ew), c2 = two
+    print(f"one gradient:          G = {g1:.3f} +- {e1:.3f} T/m, S0 {s1:.1f} mV, chi2/dof {c1:.2f}")
+    print(f"a spread of gradients: rms G = {g2:.3f} +- {e2:.3f} T/m, spread of G^2 {w2:.2f} +- {ew:.2f}, S0 {s2:.1f} mV, chi2/dof {c2:.2f}")
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 5))
+    tt = np.linspace(0, te1.max() * 1.02, 300)
+    for a, x, xx, lab in ((a1, te1 * 1e3, tt * 1e3, "first echo time TE1 (ms)"), (a2, (te1 * 1e3) ** 3, (tt * 1e3) ** 3, "TE1^3 (ms^3)")):
+        a.plot(xx, model(tt, s1, g1, 0, d), color="C3", lw=1.8, label=f"one gradient: {g1:.2f} T/m (chi2/dof {c1:.1f})")
+        a.plot(xx, model(tt, s2, g2, w2, d), "--", color="0.3", lw=1.5, label=f"spread: rms {g2:.2f} T/m (chi2/dof {c2:.1f})")
+        a.errorbar(x, m, err, fmt="o", color="C0", capsize=3, label=f"water, mean of {len(y)} passes")
+        a.set_xlabel(lab)
+        a.set_ylabel("signal (mV at CH1)")
+        a.grid(alpha=0.3)
+    a1.axhline(0, color="0.6", lw=0.8)
+    a1.legend()
+    a2.set_yscale("log")
+    a2.set_ylim(max(0.3, err[0] / 2), m.max() * 1.3)
+    a2.set_title("a straight line means one gradient")
+    a1.set_title(f"diffusion in the magnet's own gradient, D for {temp_c:g} C")
+    fig.tight_layout()
+    fig.savefig(out, dpi=110)
+    pathlib.Path(out).with_suffix(".json").write_text(json.dumps(dict(
+        runs=[pathlib.Path(p).name for p in paths], te1_s=te1.tolist(), signal_mv=m.tolist(), err_mv=float(err[0]), d_m2_s=d,
+        temperature_assumed_c=temp_c, one=dict(g_t_per_m=g1, err=e1, chi2=c1),
+        spread=dict(rms_g_t_per_m=g2, err=e2, spread_of_g2=w2, spread_err=ew, chi2=c2)), indent=1) + "\n", encoding="utf-8")
+    print("plot", out)
+    return one, two
+
+
+def periods(te1_max):
+    """m of each point: 0, then nine in equal ratios up to TE1 max, since G is not known to a factor of 5:
+    8.2 ms covers 0.3 to 3 T/m."""
+    top = int((te1_max / TE - 1) / 2)
+    return sorted({0} | {int(round(m)) for m in np.geomspace(0.13 * top, top, 9)})
+
+
+def measure(ad3, p, ms, passes, recovery_s, progress=None, sample=None):
+    """(passes, points, scans, echoes): each scan's echoes, on the reference pulses' phase, volts; and TE1.
+    ``sample`` (m -> echo profile) plays synthetic echoes, for the simulated AD3."""
+    from nmr_ad3 import cpmg
+    order = list(range(len(ms)))
+    z, te1, template = np.zeros((passes, len(ms), p.n_scans, p.n_echoes), complex), np.zeros(len(ms)), None
+    for k in range(passes):
+        for i in order if k % 2 == 0 else order[::-1]:
+            q = replace(p, hahn_periods=ms[i], repetition_s=recovery_s + (2 * ms[i] + p.n_echoes) * p.echo_spacing_s)
+            if sample is not None:
+                q = replace(q, synthetic_profile=sample(ms[i]))
+            r = cpmg.run_cpmg(ad3, q, template=template)
+            template = template or r.template                    # the strongest point's: the first
+            z[k, i] = r.echoes_per_scan * np.exp(1j * math.radians(r.phase_deg))
+            te1[i] = r.echo_times_s[0]
+            if progress:
+                progress(k, i, r)
+    return z, te1
+
+
+def save(path, z, te1, recovery_s, block=30, **more):
+    n = z.shape[-1] // block * block
+    b = z[..., :n].reshape(*z.shape[:3], -1, block).mean(axis=-1)
+    np.savez(path, taus_s=te1, scans=b.mean(axis=-1), scan_trains=b, echo_t=np.arange(1, n + 1) * TE, kind="gradient",
+             recovery_s=recovery_s, **more)
+
+
+def main():
+    if sys.argv[1] == "--fit":
+        analyse(sys.argv[3].split("+"), sys.argv[2], float(sys.argv[4]) if len(sys.argv) > 4 else 20.0)
+        return
+    from nmr_ad3 import AD3, cpmg
+    from nmr_ad3.thermometer import ScanLog
+
+    def arg(k, default, cast=float):
+        return cast(sys.argv[k]) if len(sys.argv) > k else default
+
+    tag, passes, te_max, recovery = sys.argv[1], arg(2, 4, int), arg(3, 8.2) * 1e-3, arg(4, 5.0)
+    out = HERE.parent / f"{datetime.date.today().isoformat()}_gradient"
+    out.mkdir(exist_ok=True)
+    p = cpmg.CPMGParams(f0_hz=arg(5, 17.46) * 1e6, t90_s=arg(7, 5.0) * 1e-6, tx_amplitude_v=3.8, echo_spacing_s=TE, n_echoes=arg(6, 900, int),
+                        n_scans=2, phase_cycle="pap", max_retries=8, reference="pulse180", bandwidth_hz=0.2e6, keep_trace=False)
+    ms, t0 = periods(te_max), time.time()
+
+    def progress(k, i, r):
+        print(f"{time.time() - t0:5.0f} s  pass {k + 1}  TE1 {r.echo_times_s[0] * 1e3:6.3f} ms  |first 50| {abs(r.echoes[:50].mean()) * 1e3:6.2f} mV"
+              f"  noise/echo {r.noise_v * 1e3:.2f} mV  attempts {r.attempts}", flush=True)
+
+    with AD3(config=0) as ad3, ScanLog(ad3, out / f"{tag}_temp.csv") as temp:
+        st = ad3.safe_state()
+        print(f"supplies V+ {st.vplus_v:.2f} V, V- {st.vminus_v:.2f} V; {len(ms)} first echoes x {passes} passes x 2 scans, about "
+              f"{2 * passes * len(ms) * (recovery + 0.8) / 60:.0f} min", flush=True)
+        for m in ms:
+            probs, _, _ = cpmg.check(replace(p, hahn_periods=m), cpmg.read_limits(ad3))
+            if probs:
+                sys.exit(f"refused at hahn_periods {m}: {probs}")
+        time.sleep(recovery)
+        z, te1 = measure(ad3, p, ms, passes, recovery, progress)
+    save(out / f"{tag}.npz", z, te1, recovery, f_tx=p.f0_hz)
+    room = temp.summary()
+    analyse([out / f"{tag}.npz"], out / f"{tag}.png", room["mean_c"] if room else 20.0)
+
+
+if __name__ == "__main__":
+    main()
