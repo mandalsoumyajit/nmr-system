@@ -442,3 +442,25 @@ an 8-step cycle against about 2 mV of noise per echo, **T2 = 308 +- 16 ms** (532
 run subtracted), and **T1 = 2.4 to 2.5 s** (2026-12-24).  The magnet's own gradient is about 2.3 T/m and uneven, and sets the decay of a train on water.  The leak at the echo times is
 gone (2026-12-24, `cpmg.GATE_CLOSED`).  Open: the 13 ohm off-resonance loss in the probe's RX
 path, the pulse check's reference clipping at full drive, and the magnet's line centre.
+
+### Why the crossed diodes do not stop W1's noise (`2026-12-24_noise_source/tx_path`)
+
+`scripts/tx_path_noise.py` reads the idle noise at CH1 with the T/R switch in each state, nothing transmitted; `scripts/tx_path_model.py`
+fits a circuit to it.  At 17.46 MHz, uV/rtHz (W1 unplugged, that morning: 2.7):
+
+| Closed | Noise |
+| :--- | ---: |
+| receive (SW3 + SW4) | 7.8 |
+| receive + SW1 / + SW2 / + both | 88 / 60 / 132 |
+| SW1 + SW2 only | 10.3 |
+| none | 3.0 |
+
+* **The T/R switch opens.**  Closing the transmitter's switches as well raises the noise 17 times, so the noise comes along the
+  transmitter's path, through the diodes, and not round them.
+* **Each diode pair passes like about 11 pF (8 to 17 pF for a noise figure of 0 to 6 dB), or like 0.5 to 1.1 kohm beside its 3 pF.**
+  The design counted on 3 pF at most (BAS16J, 1.5 pF each).  The open switch passes like 3 pF, against 2.1 pF from its datasheet.
+  Together they turn a predicted loss under 2 dB into the 9 to 11 dB measured.  The fit misses the readings by 2 dB rms.
+* **Not known: why.**  Partly conducting diodes would do it, for instance if the THS3092 oscillates into the open cable (its datasheet asks
+  for more than the 4.99 ohm fitted; never checked with a scope); so would diodes with more capacitance than theirs.  The two legs differ (88 against
+  60), which equal, fully off diodes would not.  The pulses do show an ordinary silicon drop.
+* Blocking W1 at its source does not depend on this: with W1 unplugged the noise is 2.7 with the diodes as they are.
