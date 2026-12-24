@@ -1,12 +1,14 @@
 """v1 bring-up: T1 by inversion recovery with a CPMG readout (nmr_ad3.prep.run_t1), at the working point
 (17.46 MHz, t90 5.0 us, W1 3.8 V, tE 130 us).
-Usage: t1_ir.py <tag> [passes] [kind] [recovery_s] [f_MHz] [n_echoes] [t90_us] [config] [divider] [tau_max_s]
+Usage: t1_ir.py <tag> [passes] [kind] [recovery_s] [f_MHz] [n_echoes] [t90_us] [config] [divider] [tau_max_s] [t180_us] [W1_90_V]
 Each point: a 180 (kind "inversion") or a comb of six 90s ("saturation"), the delay tau, then a CPMG train of
 1,023 echoes, 2 scans PAP (the 90's sign alternates, which cancels the transmitter's leak).  The train's
 echoes are summed with the weights exp(-t/T2) of the longest delay's train, and read along the leak's
 direction, where the scans' phase errors do not show (nmr_ad3.prep.along_leak).  ``recovery_s`` (5) is waited
 between a train and the next preparation, the same for every delay.  The delays are swept long to short,
 then short to long, and so on, so a steady drift cancels.  About 3 minutes a pass.
+t180_us (2 t90 if not given) is the length of every 180, the inversion's too, at 3.8 V; W1_90_V is the 90's own voltage
+(3.8).  With t90 = t180 the train detects only spins the inversion can reach (nutation_volt.py finds the voltage).
 Writes <date>_t1/<tag>.npz/.json/.png next to scripts/, and <tag>_temp.csv with the room temperature at every
 scan if a thermometer is heard (nmr_ad3.thermometer)."""
 import datetime
@@ -42,10 +44,12 @@ t90 = arg(7, 5.0) * 1e-6
 config = arg(8, 0, int)
 divider = arg(9, 15, int)
 tau_max = arg(10, 12.0)
+t180 = arg(11, 2e6 * t90) * 1e-6
+w1_90 = arg(12, 3.8)
 TAUS = [t for t in (0.012, 0.05, 0.15, 0.4, 0.8, 1.5, 2.5, 4.0, 7.0, 12.0) if t <= tau_max]
 OUT = pathlib.Path(__file__).resolve().parent.parent / f"{DAY}_t1"
 OUT.mkdir(exist_ok=True)
-p = cpmg.CPMGParams(f0_hz=f0, t90_s=t90, tx_amplitude_v=3.8, echo_spacing_s=130e-6, n_echoes=n_echoes, n_scans=2,
+p = cpmg.CPMGParams(f0_hz=f0, t90_s=t90, t180_s=t180, tx_amplitude_v=3.8, a90=w1_90 / 3.8, echo_spacing_s=130e-6, n_echoes=n_echoes, n_scans=2,
                     phase_cycle="pap", repetition_s=recovery, max_retries=8, reference="pulse180", bandwidth_hz=0.2e6,
                     divider=divider, keep_trace=False)
 T0 = time.time()
@@ -117,9 +121,9 @@ np.savez(OUT / f"{tag}.npz", taus_s=res.taus_s, signal_v=s, err_v=err, noise_err
          scans=np.array([[(q.echoes_per_scan @ res.weights) * np.exp(1j * np.radians(q.phase_deg)) for q in sw] for sw in res.sweeps]),
          scan_trains=np.array([[q.echoes_per_scan[:, : n_echoes // 31 * 31].reshape(p.n_scans, -1, 31).mean(axis=2)
                                 * np.exp(1j * np.radians(q.phase_deg)) for q in sw] for sw in res.sweeps]),
-         f_tx=ref.sequence["f_tx_hz"], recovery_s=recovery, kind=kind, t90=t90)
+         f_tx=ref.sequence["f_tx_hz"], recovery_s=recovery, kind=kind, t90=t90, t180=t180, w1_90_v=w1_90)
 (OUT / f"{tag}.json").write_text(json.dumps(dict(
-    kind=kind, date=time.strftime("%Y-%m-%d %H:%M"), f_tx_hz=ref.sequence["f_tx_hz"], t90_s=t90, w1_v=3.8, n_echoes=n_echoes,
+    kind=kind, date=time.strftime("%Y-%m-%d %H:%M"), f_tx_hz=ref.sequence["f_tx_hz"], t90_s=t90, t180_s=t180, w1_v=3.8, w1_90_v=w1_90, n_echoes=n_echoes,
     passes=passes, recovery_s=recovery, taus_s=TAUS, signal_mv=(s * 1e3).tolist(), err_mv=(err * 1e3).tolist(),
     t1_s=fit.t_s, t1_err_s=fit.t_err_s * stretch, s_inf_mv=fit.offset * 1e3, a_mv=fit.amplitude * 1e3, efficiency=eff,
     chi2_reduced=fit.chi2_reduced, t1_per_pass_s=per, room_temperature=temp.summary(), scans=log), indent=1) + "\n", encoding="utf-8")

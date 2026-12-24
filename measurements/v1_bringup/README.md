@@ -226,9 +226,10 @@ room was a couple of degrees colder than on 2026-12-20; no temperature was logge
 | :--- | :--- |
 | `scripts/t1_ir.py <tag> [passes] [inversion\|saturation] [recovery s] [f MHz] [n_echoes] [t90 us] [config] [divider]` | T1 with a CPMG train at each delay: a 180 (or six 90s), a delay of 12 ms to 12 s, then the train, 2 scans PAP.  5 s of recovery before every scan.  Passes run long to short, then short to long, so a steady drift cancels.  About 3 minutes a pass |
 | `scripts/t1_compare.py <out.png> <run.npz>...` | The T1 fits of several saved runs side by side, with residuals, each pass alone, and the decaying part of the train alone.  `a.npz+b.npz` joins runs of one measurement |
+| `scripts/inversion_compare.py <out.png> <run.npz>...` | The inversion efficiency of inversion runs with different pulses |
 | `scripts/t1t2_map.py <out.png> <run.npz>...` | A T1-T2 map from the same files, by the regularised inverse Laplace transform of [MR Spin Dynamics](https://github.com/supertjhok/MRSpinDynamics) (set `SPIN_DYNAMICS_SRC` to its `PythonSpinDynamics/src`) |
 | `scripts/static_gradient.py <tag> [passes]` | The magnet's own gradient over the sample, from water's diffusion: a first echo at 0.13-8.2 ms, then a CPMG train that only reads it.  Pulse length and W1 voltage can be given.  `--fit <out.png> <run.npz>` fits a saved run without hardware |
-| `scripts/nutation_volt.py <t90_us> <from_V> <to_V> <step_V>` | The W1 voltage that makes a 90 of a given length |
+| `scripts/nutation_volt.py <t90_us> <from_V> <to_V> <step_V> [f_MHz] [t180_us]` | The W1 voltage that makes a 90 of a given length; with `t180_us`, the 90's alone |
 | `scripts/gradient_compare.py <out.png> <run.npz> <run.npz>...` | Gradient scans at different pulse lengths, side by side |
 | `scripts/gradient_vs_train.py <out.png> <gradient run.npz>[+...] <T1 run.npz>...` | Whether that gradient explains the CPMG decay of the T1 runs |
 
@@ -262,6 +263,23 @@ message, not yet on the thermometer itself.*
 * The gain also changes, by up to 30 % between runs, for the leak and the water alike, so each pass is scaled to the same leak.
 * The `.json` and `.png` that `t1_ir.py` writes beside each run hold its own quick fit, without the flat-part step.
 * `ir_try` is the first single pass, kept for the record.
+
+### A better inversion (`ir_eq10`, `inversion_compare.png`)
+
+The flip angle set by voltage instead of length: 90 and 180 both 10 us, the 90 at W1 2.16 V (`10us_t180_10us`, swept with the
+180s at full drive) and every 180 at 3.8 V.  Delays, echoes and passes as in `ir_4pass`.
+
+| Run | 90 | 180 | Inversion efficiency | T1 |
+| :--- | :--- | :--- | :--- | :--- |
+| `ir_4pass` | 5 us, 3.8 V | 10 us, 3.8 V | 0.513 +- 0.003 | 2.40 +- 0.02 s |
+| `ir_eq10` | 10 us, 2.16 V | 10 us, 3.8 V | **0.683 +- 0.003** | 2.43 +- 0.01 s |
+
+* **The efficiency rises by a third.**  The inversion pulse is the same in both runs; the slower 90 detects only spins nearer
+  the middle of its band.  The curve now starts at -60 % of the full signal; a perfect 180 would give -87 % after the 5 s wait.
+* T1 agrees, and no signal is lost: 31.2 mV in both.  The leak, which measures the gain, is 123 mV in both as well.
+* Hard-pulse simulations agree on the direction, not the size: +0.02 to +0.4, depending on the line and on how the echo filter weights it.
+
+For inversion recovery on this magnet, use `t1_ir.py <tag> 4 inversion 5 17.46 1023 10 0 15 12 10 2.16`.
 
 ### T1-T2 maps (`2026-12-24_t1/t1t2_map.png`, `.json`)
 
@@ -318,15 +336,15 @@ What could make the field more linear instead: a shorter or narrower water sampl
 
 ### To try later
 
-The second has been run; the others have not.
+The second and third have been run; the others have not.
 
 1. **A shorter 180.**  In a gradient the largest echo is expected at t180/t90 below 2, usually near 1.6 (to be checked).  Sweep
    t180 with t90 at 5 us.  A shorter 180 also lowers the transmit duty.
 2. **Less RF power, longer pulses.**  Done: see above.  The spread of gradients stayed.
-3. **A better inversion: set the flip angle by RF voltage, not by length.**  With the 90 and the 180 equally long, their bandwidths match, and
-   the train detects only spins the 180 can invert.  W1 is already at the full drive in use (180 in 10 us), so for now that means a
-   10 us 90 at half voltage, not a faster 180.  The train takes separate amplitudes (`a90`, `a180`); W1's amplitude
-   scale must be calibrated first.
+3. **A better inversion: set the flip angle by RF voltage, not by length.**  Done: see above.
+4. **A slower train with a fast inversion.**  90s of 10 us and 180s of 20 us at 2.1 V, after a 10 us inversion at 3.8 V: the train then
+   detects a band half as wide as the inversion's.  The simulation expects more efficiency again.  `nmr_ad3/prep.py` must first give the
+   preparation its own voltage and length.
 
 ### Did the magnet move? (`2026-12-24_freq_sweep/temp_shift`)
 

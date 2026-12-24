@@ -105,6 +105,9 @@ def test_the_pulse_voltage_is_found():
     assert nv.best(v, np.sin(np.pi * v / 4.0))[0] == pytest.approx(2.0, abs=0.05) and nv.best(v, v)[1] is False
     ad3, _ = mock()
     assert cpmg.check(nv.params(10.0, 2.9), cpmg.read_limits(ad3))[0] == []
+    q = nv.params(10.0, 1.9, t180_us=10.0)                      # the 90's voltage alone, the 180s at full drive
+    assert q.t180 == pytest.approx(10e-6) and q.tx_amplitude_v == 3.8 and q.a90 == pytest.approx(0.5) and q.a180 == 1.0
+    assert cpmg.check(q, cpmg.read_limits(ad3))[0] == []
     p = replace(nv.params(10.0, 2.0), signal_channel=4, reference="loopback", synthetic_echo=0.5, synthetic_t2_s=50e-3, repetition_s=0.1)
     nut = calib.nutation(ad3, p, list(v), mode="amplitude", n_sum=10, synthetic_x90=2.0)
     ad3.close()

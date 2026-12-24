@@ -88,3 +88,12 @@ def test_joined_runs_must_be_alike():
     assert j.passes.shape[0] == 4 and np.allclose(j.passes[:2], j.passes[2:]) and np.allclose(j.passes[0], 1.1 * a.passes[0])
     with pytest.raises(SystemExit):
         tm.join([a, made_up("saturation", [(30.0, 2.5, 0.32)], 1.0, passes=2)])
+
+
+def test_the_inversion_efficiency_is_found(monkeypatch):
+    monkeypatch.syspath_prepend(str(pathlib.Path(tm.__file__).parent))
+    import inversion_compare as ic
+    for c in (0.51, 0.68):
+        run = made_up("inversion", [(31.0, 2.4, 0.45)], c, own=0.5, common=0.3)
+        _, _, p, e, x = ic.fit(run)
+        assert p[2] == pytest.approx(c, abs=0.03) and p[1] == pytest.approx(2.4, rel=0.05) and x < 4
