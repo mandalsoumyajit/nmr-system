@@ -7,6 +7,7 @@ from __future__ import annotations
 import math
 import pathlib
 import sys
+import time
 from dataclasses import replace
 
 import numpy as np
@@ -118,18 +119,22 @@ def test_a_sweep_gives_the_spins_their_recovery_before_every_scan(monkeypatch):
     ad3, dwf = mock()
     starts = []
     real = dwf.FDwfDeviceTriggerPC
-    monkeypatch.setattr(dwf, "FDwfDeviceTriggerPC", lambda h: (starts.append(dwf.clock_s), real(h))[1], raising=False)
+
+    def now():                                                  # the mock's waits, and the host's own time beside them
+        return dwf.clock_s + time.monotonic()
+
+    monkeypatch.setattr(dwf, "FDwfDeviceTriggerPC", lambda h: (starts.append(now()), real(h))[1], raising=False)
     taus, rec_s = [0.02, 0.5], 1.5
     prep.run_t1(ad3, P, "inversion", taus + [0.1, 0.2], recovery_s=rec_s)
     order = [0.5, 0.5, 0.2, 0.2, 0.1, 0.1, 0.02, 0.02]
     assert len(starts) == len(order)
     train = P.n_echoes * P.echo_spacing_s
     for a, b, tau in zip(starts, starts[1:], order):
-        assert b - a >= (rec_s + tau + train) - 0.05                 # less the host's own time in real seconds
+        assert b - a >= (rec_s + tau + train) - 0.05                 # less the difference between two scans' arming
     # a lost page: the repeat waits as well
     starts.clear()
     dwf.ai_lost = {2000: 5}
-    monkeypatch.setattr(dwf, "FDwfDeviceTriggerPC", lambda h: (starts.append(dwf.clock_s), len(starts) > 1 and dwf.ai_lost.clear(), real(h))[2], raising=False)
+    monkeypatch.setattr(dwf, "FDwfDeviceTriggerPC", lambda h: (starts.append(now()), len(starts) > 1 and dwf.ai_lost.clear(), real(h))[2], raising=False)
     res = cpmg.run_cpmg(ad3, replace(P, repetition_s=3.0, max_retries=2))
     assert sum(res.attempts) == 3 and len(starts) == 3
     assert min(np.diff(starts)) >= 2.9

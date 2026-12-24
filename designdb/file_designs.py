@@ -434,7 +434,7 @@ def nmr_v2() -> None:
     firmware(L, "v1's host software, run at f0 = 16.50 MHz (a parameter), but for prep.py: v2's split sequences "
                 "time their gap with DigitalOut and DigitalIn's detector (Preparation(timer=\"digital\")), "
                 "because v2's W2 is the gradient drivers' PWM carrier (docs/AFE_v2_Controller.md section 9).",
-             r="_r3", filed=FILED_R16, extra_tests=("prep_v2", "thermometer"),
+             r="_r4", filed=FILED_R18, extra_tests=("prep_v2", "thermometer"),
              # the T1 sweep on real spins, the room thermometer; before that (_r3, FILED_R14) the helper's build finds
              # any Visual Studio, and the tools default to v1's measured frequency
              pkg_r="_r4", pkg_filed=FILED_R16, tools_r="_r2", tools_filed=FILED_R14, doc_r="_r4", doc_filed=FILED_R18)

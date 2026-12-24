@@ -280,7 +280,7 @@ measured; D = 2.02e-9 m^2/s for 20 C (1 C more lowers G by 1.2 %).
 
 * **The gradient is about 2.2 T/m, and it is not uniform**: median 2.16 +- 0.07 T/m with an rms of ln G of 0.66 +- 0.04, so
   about two thirds of the signal lies between 1.1 and 4.2 T/m.  One gradient does not fit (chi2/dof 26, against 0.4), nor does |G| growing
-  evenly from a flat centre in two or three dimensions (chi2/dof 4 and 10).  The log-normal form is a description, not a field model.
+  evenly from a flat centre in two or three dimensions (chi2/dof 4 and 12).  The log-normal form is a description, not a field model.
 * That is 5 times the probe's largest pulsed gradient (0.40 T/m), and spreads a 5 mm sample over about 470 kHz.  The pulses reach
   about 100 kHz of it: a slice about 1 mm thick.
 * **It explains the T2 smear** (`gradient_vs_train.png`).  The same kind of spread fits the scan and the four long trains
