@@ -1,5 +1,5 @@
 """v1 bring-up: the magnet's own (static) gradient over the sample, from water's diffusion.
-Usage: static_gradient.py <tag> [passes=4] [TE1 max ms=8.2] [recovery_s=5] [f_MHz=17.46] [n_echoes=900] [t90_us=5]
+Usage: static_gradient.py <tag> [passes=4] [TE1 max ms=8.2] [recovery_s=5] [f_MHz=17.46] [n_echoes=900] [t90_us=5] [W1_V=3.8]
        static_gradient.py --fit <out.png> <run.npz>[+<run.npz>...] [temperature C]          no hardware
 
 A 90, a first echo at TE1 = (2 m + 1) tE (``hahn_periods`` = m), then a CPMG train at tE 130 us.  In a steady
@@ -12,6 +12,7 @@ short to long, then long to short.  G follows from water's D, 2.02e-9 m^2/s at 2
 
 The trains are read as t1t2_map.py reads them (along the leak; its flat part discounted).  Two fits are printed: one
 gradient, and a log-normal spread of gradients, since a curved log S against TE1^3 means the field is not one linear slope.  A transverse relaxation during TE1 (T2 of 2 s: 0.4 % at 8 ms) is left out.
+Longer pulses at less voltage (t180 = 2 t90) excite a thinner slice; find the voltage with nutation_volt.py first.
 Writes <date>_gradient/<tag>.npz/.json/.png next to scripts/, and <tag>_temp.csv if a thermometer is heard."""
 import datetime
 import json
@@ -99,12 +100,23 @@ def analyse(paths, out, temp_c=20.0):
     a1.set_title(f"diffusion in the magnet's own gradient, D for {temp_c:g} C")
     fig.tight_layout()
     fig.savefig(out, dpi=110)
+    plt.close(fig)
     pathlib.Path(out).with_suffix(".json").write_text(json.dumps(dict(
         runs=[pathlib.Path(p).name for p in paths], te1_s=te1.tolist(), signal_mv=m.tolist(), err_mv=float(err[0]), d_m2_s=d,
         temperature_assumed_c=temp_c, one=dict(g_t_per_m=g1, err=e1, chi2=c1),
         spread=dict(median_g_t_per_m=g2, err=e2, rms_ln_g=w2, spread_err=ew, chi2=c2)), indent=1) + "\n", encoding="utf-8")
     print("plot", out)
     return one, two
+
+
+def pulses(t90_us=5.0, w1_v=3.8, f_mhz=17.46, n_echoes=900):
+    """The scan's CPMGParams.  The 10 % limit on transmit time is raised to 16 % (a 20 us 180 at tE 130 us) only for trains up to
+    900 echoes at 3 V or less.  The THS3092 bridge itself turns about 1 W to heat while it transmits, much the same at half and
+    at full drive (24 V x the mean current, less the output), so that is 19 mJ a scan, against 42 mJ in the 4,095-echo T1 runs."""
+    from nmr_ad3 import cpmg
+    return cpmg.CPMGParams(f0_hz=f_mhz * 1e6, t90_s=t90_us * 1e-6, tx_amplitude_v=w1_v, echo_spacing_s=TE, n_echoes=n_echoes,
+                           n_scans=2, phase_cycle="pap", max_retries=8, reference="pulse180", bandwidth_hz=0.2e6, keep_trace=False,
+                           max_tx_duty=0.16 if w1_v <= 3.0 and n_echoes <= 900 else 0.10)
 
 
 def periods(te1_max):
@@ -153,8 +165,7 @@ def main():
     tag, passes, te_max, recovery = sys.argv[1], arg(2, 4, int), arg(3, 8.2) * 1e-3, arg(4, 5.0)
     out = HERE.parent / f"{datetime.date.today().isoformat()}_gradient"
     out.mkdir(exist_ok=True)
-    p = cpmg.CPMGParams(f0_hz=arg(5, 17.46) * 1e6, t90_s=arg(7, 5.0) * 1e-6, tx_amplitude_v=3.8, echo_spacing_s=TE, n_echoes=arg(6, 900, int),
-                        n_scans=2, phase_cycle="pap", max_retries=8, reference="pulse180", bandwidth_hz=0.2e6, keep_trace=False)
+    p = pulses(arg(7, 5.0), arg(8, 3.8), arg(5, 17.46), arg(6, 900, int))
     ms, t0 = periods(te_max), time.time()
 
     def progress(k, i, r):
@@ -163,7 +174,7 @@ def main():
 
     with AD3(config=0) as ad3, ScanLog(ad3, out / f"{tag}_temp.csv") as temp:
         st = ad3.safe_state()
-        print(f"supplies V+ {st.vplus_v:.2f} V, V- {st.vminus_v:.2f} V; {len(ms)} first echoes x {passes} passes x 2 scans, about "
+        print(f"supplies V+ {st.vplus_v:.2f} V, V- {st.vminus_v:.2f} V; t90 {p.t90_s * 1e6:g} us, W1 {p.tx_amplitude_v:g} V; {len(ms)} first echoes x {passes} passes x 2 scans, about "
               f"{2 * passes * len(ms) * (recovery + 0.8) / 60:.0f} min", flush=True)
         for m in ms:
             probs, _, _ = cpmg.check(replace(p, hahn_periods=m), cpmg.read_limits(ad3))
@@ -171,7 +182,7 @@ def main():
                 sys.exit(f"refused at hahn_periods {m}: {probs}")
         time.sleep(recovery)
         z, te1 = measure(ad3, p, ms, passes, recovery, progress)
-    save(out / f"{tag}.npz", z, te1, recovery, f_tx=p.f0_hz)
+    save(out / f"{tag}.npz", z, te1, recovery, f_tx=p.f0_hz, t90_s=p.t90_s, w1_v=p.tx_amplitude_v)
     room = temp.summary()
     analyse([out / f"{tag}.npz"], out / f"{tag}.png", room["mean_c"] if room else 20.0)
 

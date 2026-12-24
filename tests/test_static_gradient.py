@@ -70,3 +70,33 @@ def test_the_sequence_on_the_simulated_ad3():
     assert te1 == pytest.approx([(2 * m + 1) * te for m in ms], abs=2e-6)
     s = np.abs(z.mean(axis=(0, 2))[:, :5].mean(axis=1))
     assert s / s[0] == pytest.approx([w(m) / w(0) for m in ms], rel=0.03)
+
+
+def test_the_low_power_scan_is_allowed_and_only_that():
+    """t90 10 us at under 3 V passes the checks at every delay; at full drive, or with a longer train, it is refused."""
+    from dataclasses import replace
+    ad3, _ = mock()
+    lim = cpmg.read_limits(ad3)
+    ad3.close()
+    p = sg.pulses(10.0, 2.0)
+    assert p.t180 == pytest.approx(20e-6)
+    for m in sg.periods(8.2e-3):
+        assert cpmg.check(replace(p, hahn_periods=m), lim)[0] == []
+    for bad in (sg.pulses(10.0, 3.8), sg.pulses(10.0, 2.0, n_echoes=1000)):
+        assert any("TX duty" in b for b in cpmg.check(bad, lim)[0])
+    assert sg.pulses().max_tx_duty == 0.10 and cpmg.check(sg.pulses(), lim)[0] == []
+
+
+def test_the_pulse_voltage_is_found():
+    """The calibration on the simulated AD3: synthetic echoes that peak at 2.0 V."""
+    import nutation_volt as nv
+    from dataclasses import replace
+    from nmr_ad3 import calib
+    v = np.arange(1.4, 2.91, 0.25)
+    assert nv.best(v, np.sin(np.pi * v / 4.0))[0] == pytest.approx(2.0, abs=0.05) and nv.best(v, v)[1] is False
+    ad3, _ = mock()
+    assert cpmg.check(nv.params(10.0, 2.9), cpmg.read_limits(ad3))[0] == []
+    p = replace(nv.params(10.0, 2.0), signal_channel=4, reference="loopback", synthetic_echo=0.5, synthetic_t2_s=50e-3, repetition_s=0.1)
+    nut = calib.nutation(ad3, p, list(v), mode="amplitude", n_sum=10, synthetic_x90=2.0)
+    ad3.close()
+    assert nv.best(v, nut.amplitude_v)[0] == pytest.approx(2.0, abs=0.1)
