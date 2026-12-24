@@ -1,22 +1,22 @@
                                    17.46   17.85   20 MHz
-safe state (as in use)             10.13   33.60   10.91
-idle: disabled                      9.98   33.72   10.90
-idle: disabled, node off            9.90   33.96   10.98
-idle: initial value                10.15   33.70   10.97
-running, DC +0 mV                   9.91   33.55   10.88
-running, DC +0.3 mV                10.22   33.81   10.92
-running, DC +1 mV                   9.96   34.07   10.92
-running, DC +3 mV                   9.94   33.98   10.99
-running, DC +10 mV                 10.21   33.92   10.91
-running, DC -0.3 mV                10.36   33.84   10.92
-running, DC -1 mV                   9.98   33.57   11.04
-running, DC -3 mV                  10.05   33.85   10.91
-running, DC -10 mV                 10.16   33.43   10.85
-buffer configuration 0             10.17   33.69   10.85
-buffer configuration 1              9.79   33.78   10.89
-buffer configuration 2           no reading: stream not whole: 16384 samples missing without a report (0.25 FIFO pages) (received 816949 of 833333)
-buffer configuration 3              9.93   33.69   11.02
-buffer configuration 4           no reading: stream not whole: 8191 samples reported lost in 1 gaps; 20479 samples reported corrupted; 8193 samples missing without a report (0.13 FIFO pages) (received 816949 of 833333)
-buffer configuration 5             10.14   33.96   10.94
-system clock 100 MHz               10.13   33.56   10.91
-safe state, reopened               10.04   33.33   10.90
+safe state (as in use)             10.00   33.56   10.89
+idle: initial value                 9.96   33.63   10.92
+idle: hold                         10.08   33.75   10.92
+outputs 'disabled' (parameter 7)    9.99   33.22   10.82
+running, DC +0 mV                   9.93   33.74   10.84
+running, DC +0.3 mV                 9.82   33.97   10.95
+running, DC +1 mV                   9.96   33.86   10.95
+running, DC +3 mV                  10.03   33.71   10.86
+running, DC +10 mV                 10.07   33.71   11.01
+running, DC -0.3 mV                10.00   34.03   11.04
+running, DC -1 mV                   9.88   33.85   11.01
+running, DC -3 mV                  10.04   33.62   10.90
+running, DC -10 mV                 10.14   33.82   11.01
+buffer configuration 0             10.00   34.02   10.87
+buffer configuration 1             10.45   33.68   10.92
+buffer configuration 2             10.22   33.57   10.86
+buffer configuration 3             10.12   33.76   10.94
+buffer configuration 4           no reading: stream not whole: 8191 samples reported lost in 1 gaps; 1504 samples reported corrupted; 8193 samples missing without a report (0.13 FIFO pages) (received 816949 of 833333)
+buffer configuration 5             10.04   33.76   10.98
+system clock 100 MHz               10.13   33.61   11.01
+safe state, reopened               10.11   34.09   10.94
