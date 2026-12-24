@@ -53,6 +53,7 @@ FILED_R15 = "designdb/file_designs.py, 2026-12-23, the probe's pin 8 label"
 FILED_R16 = "designdb/file_designs.py, 2026-12-24, T1 on water and the room thermometer"
 FILED_R17 = "designdb/file_designs.py, 2026-12-24, the T1-T2 maps sharpened"
 FILED_R18 = "designdb/file_designs.py, 2026-12-24, the static gradient measured"
+FILED_R19 = "designdb/file_designs.py, 2026-12-24, W1's gate closed at its true zero"
 FILED_R9 = "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide"
 
 
@@ -253,13 +254,13 @@ def nmr_v1() -> None:
     # refuse the new bytes, and the record keeps the old ones.  v1's filed checks pass against the new
     # package (2026-11-02: 94 passed, 2 skipped), because v1's default timer is unchanged.
     file_cell(L, "nmr_system", {
-        # (the first "doc" and "doc_r2" to "doc_r7" stay filed, unbound: the RF front end's write-up has since
+        # (the first "doc" and "doc_r2" to "doc_r8" stay filed, unbound: the RF front end's write-up has since
         # gained rev 4 to 4.3 and the base's new joint; "procurement" named a value no v1 board has used since rev 4, and
         # "procurement_r2" lacks the power LED)
-        "doc_r8": view("doc", ["docs/Build_v1.md", "docs/AD3_NMR_Feasibility_Analysis.md", "docs/Minimal_RF_Frontend_Analysis.md"],
+        "doc_r9": view("doc", ["docs/Build_v1.md", "docs/AD3_NMR_Feasibility_Analysis.md", "docs/Minimal_RF_Frontend_Analysis.md"],
                        "how to build it, and why the system is built this way; the AFE's rev 4 in section 12.8, the "
                        "thermal reliefs in 12.9, the power LEDs in 12.10, the transformer pads "
-                       "in 12.11, the probe's pin 8 label in 12.12, the base's drop-in joint in 13", filed=FILED_R16),
+                       "in 12.11, the probe's pin 8 label in 12.12, the base's drop-in joint in 13", filed=FILED_R19),
         "procurement_r3": view("procurement", tracked("kicad/sourcing.json", "kicad/parts_catalog.json", "kicad/lcsc_choices.json",
                                                     "kicad/lcsc_choices.md", "kicad/hand_parts.csv", "kicad/carts"),
                             "parts JLCPCB placed, the parts it would not (with sources), and the carts", filed=FILED_R10),
@@ -434,10 +435,10 @@ def nmr_v2() -> None:
     firmware(L, "v1's host software, run at f0 = 16.50 MHz (a parameter), but for prep.py: v2's split sequences "
                 "time their gap with DigitalOut and DigitalIn's detector (Preparation(timer=\"digital\")), "
                 "because v2's W2 is the gradient drivers' PWM carrier (docs/AFE_v2_Controller.md section 9).",
-             r="_r4", filed=FILED_R18, extra_tests=("prep_v2", "thermometer"),
-             # the T1 sweep on real spins, the room thermometer; before that (_r3, FILED_R14) the helper's build finds
+             r="_r5", filed=FILED_R19, extra_tests=("prep_v2", "thermometer"),
+             # W1's gate closed at its true zero; before that (_r4) the T1 sweep on real spins, the room thermometer; before that (_r3, FILED_R14) the helper's build finds
              # any Visual Studio, and the tools default to v1's measured frequency
-             pkg_r="_r4", pkg_filed=FILED_R16, tools_r="_r2", tools_filed=FILED_R14, doc_r="_r4", doc_filed=FILED_R18)
+             pkg_r="_r5", pkg_filed=FILED_R19, tools_r="_r2", tools_filed=FILED_R14, doc_r="_r5", doc_filed=FILED_R19)
     file_cell(L, "system_base", {
         "source": view("source", tracked("base_v2/geometry.py", "base_v2/build_base.py", "base_v2/check_fit.py", "base_v2/render_base.py",
                                          "base/geometry.py", "base/build_base.py", "tools/engraving.py"),

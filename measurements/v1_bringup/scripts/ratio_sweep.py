@@ -44,6 +44,12 @@ def shape_of(iq, t, centres_s):
     return z.reshape(-1, BLOCK, len(GRID)).mean(axis=1)
 
 
+def leaky(scans):
+    """Whether each ratio's scans hold the leak's burst, more of it than of water (runs before cpmg.GATE_CLOSED)."""
+    burst = np.abs((scans[:, :, 0] - scans[:, :, 1]).mean(axis=(0, 2))).max(axis=1) / 2
+    return burst > np.abs(scans.mean(axis=(0, 2, 3))).max(axis=1)
+
+
 def water(scans):
     """The water's echo at the train's start, the leak removed, from scans (passes, ratios, 2, blocks, GRID).
     Each scan is first turned to the phase of its burst, which the whole scan shares.  Half the pair's difference is then the burst.
@@ -55,10 +61,14 @@ def water(scans):
     band = (f >= BAND[0]) & (f <= BAND[1])
     ref = (scans * sign).mean(axis=(0, 2, 3))
     turn = np.einsum("pkibg,kg->pki", (scans * sign)[..., hot], ref[:, hot].conj())
-    scans = scans * np.exp(-1j * np.angle(turn))[..., None, None]
+    old = leaky(scans)
+    scans = scans * np.exp(-1j * np.angle(np.where(old[None, :, None], turn, 1.0)))[..., None, None]
     mean, burst = scans.mean(axis=2), ((scans[:, :, 0] - scans[:, :, 1]) / 2).mean(axis=(0, 2))
     clean = np.zeros_like(mean)
     for k in range(mean.shape[1]):
+        if not old[k]:
+            clean[:, k] = mean[:, k]
+            continue
         parts = np.array([burst[k], np.gradient(burst[k])])
         y = mean[:, k].reshape(-1, len(GRID))
         c = np.linalg.lstsq(np.fft.fft(parts)[:, band].T, np.fft.fft(y)[:, band].T, rcond=None)[0]
@@ -105,7 +115,8 @@ def analyse(ratios, scans):
     leak = np.abs((scans[:, :, 0] - scans[:, :, 1]).mean(axis=2)).max(axis=2).mean(axis=1) / 2
     shapes, burst, _ = water(scans)
     shapes = shapes * np.exp(-1j * np.angle(shapes[..., np.abs(GRID) < 6e-6].sum(axis=-1)))[..., None]
-    shapes = shapes * (leak.mean() / leak)[:, None, None]       # the receiver's gain, pass by pass
+    if leaky(scans).all():
+        shapes = shapes * (leak.mean() / leak)[:, None, None]   # the receiver's gain, pass by pass
     mean = shapes.mean(axis=0)
     ref = int(np.argmin(np.abs(np.asarray(ratios) - 2.0)))
     norm = np.sqrt((np.abs(mean) ** 2).sum(axis=1))

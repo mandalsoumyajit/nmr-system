@@ -231,6 +231,7 @@ room was a couple of degrees colder than on 2026-12-20; no temperature was logge
 | `scripts/static_gradient.py <tag> [passes]` | The magnet's own gradient over the sample, from water's diffusion: a first echo at 0.13-8.2 ms, then a CPMG train that only reads it.  Pulse length and W1 voltage can be given.  `--fit <out.png> <run.npz>` fits a saved run without hardware |
 | `scripts/nutation_volt.py <t90_us> <from_V> <to_V> <step_V> [f_MHz] [t180_us]` | The W1 voltage that makes a 90 of a given length; with `t180_us`, the 90's alone |
 | `scripts/ratio_sweep.py <tag> [passes] [t90_us] [ratios]` | The echo against the length of the 180, the 90 fixed; the leak's burst removed from the echo |
+| `scripts/gate_zero.py` | The gate value at which W1 is silent, and single scans on water with the gate closed at 0 and there |
 | `scripts/gradient_compare.py <out.png> <run.npz> <run.npz>...` | Gradient scans at different pulse lengths, side by side |
 | `scripts/gradient_vs_train.py <out.png> <gradient run.npz>[+...] <T1 run.npz>...` | Whether that gradient explains the CPMG decay of the T1 runs |
 
@@ -255,7 +256,7 @@ message, not yet on the thermometer itself.*
   90's bandwidth, and the line is wider than both: rectangular pulses of 5 and 10 us invert 0.49 of what the train
   detects on a 100 kHz line and 0.28 on a 200 kHz one (simulated); we measure 0.52.  Only 87 % of the magnetisation is
   back after 5 s as well.  The fits have a free amplitude and offset, and the map fits the efficiency, so T1 is not affected.
-* **The leak, not the receiver's noise, sets the error.**  It is 100-200 mV a scan against 30-40 mV of water, and changes by up to
+* **The leak, not the receiver's noise, sets the error** (in these runs; it has since been removed, see "The leak, found and removed").  It is 100-200 mV a scan against 30-40 mV of water, and changes by up to
   1 % and 3 degrees from scan to scan.  Averaged over a train, the random noise is only 0.08 mV; read plainly, the
   passes scatter by several mV.  Two things take the leak out:
   * the signal is read along the leak's direction, where a phase error does not show;
@@ -351,9 +352,39 @@ t90 5 us, t180 5 to 11 us, both at 3.8 V; 4,092 echoes, 2 scans PAP, 6 passes, 7
 * The scatter is 1-3 %, but the way the leak is removed matters more at short 180s: a fit that tells it from the water by its decay
   gives a signal-to-noise of 0.98-1.01 at 1.6 and 1.00-1.02 at 1.8.  It leaves a remnant of the burst on the echo, so it is not used.
 
-**Where the leak comes from.**  It is a burst at the centre of every echo, 243 mV here, as long as the 90 (its spectrum has the nulls of a
-5 us pulse).  W1 repeats one period of carrier for the whole train, with the 90's slot in it, and that slot falls on the echoes.  The AM
-gate is closed there but lets about -69 dBc through.  Trimming the gate's closed value might null it; not tried yet.
+With the leak removed at its source (below), two passes give the same: signal-to-noise 0.92 at 1.6, 1.00 at 1.8 (`ratio_trim`).
+
+### The leak, found and removed (`2026-12-24_gate/`)
+
+Until now every scan carried 100-560 mV of leak on 20-40 mV of water.  It is gone: **1-3 mV is left, and a single scan shows the water.**
+
+**The cause.**  W1 has memory for one echo period of carrier, so it repeats the 90 in every period and an AM gate closes on it.  That slot
+falls on the centre of every echo.  The gate was closed with the value 0, which is not W1's zero:
+
+| Test, 90 left out | Burst on the echo |
+| :--- | :--- |
+| gate closed at 0 | 203 mV, 5 us long, the 90's length |
+| the 90 at 50 % / 1 % in the pattern | 101 / 63 mV |
+| gate closed at -7, **-8**, -9 of its 1/8192 steps | 65, **0.9**, 65 mV |
+| -8/8192 at W1 0.95 and 1.9 V, at a 10 us 90, at 17.30 and 17.60 MHz | 0.3-2.6 mV (75-423 at 0) |
+
+The zero is one step wide and the same in buffer configurations 0 and 5.  One step to either side the burst stays near 63 mV whatever
+the 90's size, as if W1 rounded a tiny carrier up to its last bit: so only the exact step helps.  All of it came through
+the gate; nothing measurable goes round it.
+
+**The remedy** is one constant, `cpmg.GATE_CLOSED` = -8/8192, written wherever a gate cell is closed.  One inversion-recovery pass (`ir_trim`)
+then gives T1 = 2.47 +- 0.02 s, which took four passes before, and the receiver phase stays within 14 deg instead of wandering.
+It has been measured on one AD3; run `gate_zero.py` once on another.
+
+**Other ways, not needed now:**
+
+| Option | What it does | Why not |
+| :--- | :--- | :--- |
+| Phase cycling (PAP) | cancels it between two scans | still used, but alone it leaves 1-3 % of the leak |
+| Removing the burst from the data | tells it by its sharpness | works (`ratio_sweep.py`), on saved runs |
+| A pattern of two or more periods at a lower W1 rate | leaves every second echo free of the slot | half the echoes, more W1 images |
+| The 90 off the echoes' centre | the burst misses the odd echoes | breaks the CPMG timing |
+| Better T/R isolation, or a driver that switches off (v2) | weakens whatever W1 sends in receive | hardware; it would also lower the 1-3 mV and the driver's noise |
 
 ### To try later
 
@@ -377,6 +408,6 @@ but the probe's tuning shapes both curves and the older one is uneven, so this i
 
 Water CPMG works at **17.46 MHz, t90 5.0 us, t180 10 us, W1 3.8 V**: about 39 mV per first echo after
 an 8-step cycle against about 2 mV of noise per echo, **T2 = 308 +- 16 ms** (532 ms train, no-sample
-run subtracted), and **T1 = 2.4 to 2.5 s** (2026-12-24).  The magnet's own gradient is about 2.2 T/m and uneven, and sets the decay of a train on water.  Open: the leak at the echo
-times (100-560 mV per scan, cancelled by the cycle), the 13 ohm off-resonance loss in the probe's RX
+run subtracted), and **T1 = 2.4 to 2.5 s** (2026-12-24).  The magnet's own gradient is about 2.2 T/m and uneven, and sets the decay of a train on water.  The leak at the echo times is
+gone (2026-12-24, `cpmg.GATE_CLOSED`).  Open: the 13 ohm off-resonance loss in the probe's RX
 path, the pulse check's reference clipping at full drive, and the magnet's line centre.

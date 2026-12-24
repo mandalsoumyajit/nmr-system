@@ -40,7 +40,8 @@ def test_a_run_on_the_simulated_ad3():
     ad3.close()
 
 
-def test_the_best_ratio_is_found_under_the_leak():
+@pytest.mark.parametrize("leak_v", [0.2, 1e-3])
+def test_the_best_ratio_is_found_under_the_leak(leak_v):
     """A leak seven times the water, on top of its echo, 8 deg off from scan to scan, and a receiver gain that drifts."""
     rng = np.random.default_rng(3)
     r, block_s = np.array(RATIOS), rs.BLOCK * 130e-6
@@ -48,14 +49,14 @@ def test_the_best_ratio_is_found_under_the_leak():
     echo = np.exp(-(rs.GRID / 7e-6) ** 2 + 0.4j)
     # the 90's 5 us burst, through the demodulator's band
     f = np.fft.fftfreq(len(rs.GRID), 0.5e-6)
-    burst = np.fft.ifft(np.fft.fft((np.abs(rs.GRID) <= 2.5e-6) * 1.0) * (np.abs(f) < 4e5)) * 0.2 * np.exp(-0.3j)
+    burst = np.fft.ifft(np.fft.fft((np.abs(rs.GRID) <= 2.5e-6) * 1.0) * (np.abs(f) < 4e5)) * leak_v * np.exp(-0.3j)
     d = np.exp(-(np.arange(33) + 0.5) * block_s / 0.35)
-    gain = np.array([1.0, 1.05, 0.93, 1.02])[:, None, None, None]
+    gain = np.array([1.0, 1.05, 0.93, 1.02] if leak_v > 0.1 else [1.0] * 4)[:, None, None, None]
     w = gain * amp[None, :, None, None] * d[None, None, :, None] * echo
     scans = np.stack([w + gain * burst, w - gain * burst], axis=2) * np.exp(1j * np.radians(rng.normal(0, 8, (4, len(r), 2, 1, 1))))
     scans = scans + 0.2e-3 * (rng.normal(size=scans.shape) + 1j * rng.normal(size=scans.shape))
     vals, _, b = rs.analyse(r, scans)
-    assert b == pytest.approx(np.abs(burst).max(), rel=0.05)
+    assert leak_v < 0.1 or b == pytest.approx(np.abs(burst).max(), rel=0.05)
     for name in ("peak", "area", "snr"):
         y, e = vals[name]
         assert y == pytest.approx(amp / amp[5], abs=0.03) and y[5] == 1.0

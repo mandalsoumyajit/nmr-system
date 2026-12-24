@@ -136,7 +136,7 @@ class MockDWF:
         self.ai_ao2_lead_s = 140e-9     # a record started by W2's start starts this early against W1 (bench AD3)
         self.detector_lag_s = 0.13e-6   # W1 starts this long after the DigitalOut edge its detector fires on (bench S9)
         self.ai_detector_lead_s = 140e-9    # a record started by the detector, against a W1 started by it
-        self.w1_am_floor = 0.0          # what AM at -100 % leaves of the carrier (bench AD3: 3.5e-4, -69 dBc)
+        self.w1_am_floor = 8 / 8192     # what AM at -100 % leaves of the carrier (bench AD3; cpmg.GATE_CLOSED nulls it)
         self.status_poll_s = 0.002      # what one FDwfAnalogOutStatus / FDwfDigitalOutStatus costs
         self._ao_started_at: dict[int, float] = {}
         self.do_runs: list[dict] = []   # every DigitalOut run started, with its start time
