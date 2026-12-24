@@ -245,10 +245,11 @@ def nmr_v1() -> None:
           "fabricated, rev 3.1's (_r2) and rev 3.2's (_r3) stay filed, unbound.",
           r="_r4", filed=FILED_R15)
     file_cell(L, "kicad_libraries", {
+        # (NMR_AD3_Adapter, the BNC adapter's symbols, belongs to neither system's filed boards)
         # (kicad/libraries now also holds v2's NMR_v2 symbols and footprints: nmr_v2/kicad_libraries)
         # (the first "library" stays filed, unbound: KiCad's stock LFCSP-24 has since moved its pin-1 mark;
         # "library_r2", which lacks the power LED's symbols, and "library_r3", with the transformers' short pads)
-        "library_r4": view("library", tracked("kicad/libraries", exclude=("NMR_v2",)), "NMR_Custom footprints and "
+        "library_r4": view("library", tracked("kicad/libraries", exclude=("NMR_v2", "NMR_AD3_Adapter")), "NMR_Custom footprints and "
                            "symbols, with the power LED's and the transformers' longer pads", filed=FILED_R11),
     })
     # firmware: filed 2026-11-01 from the bytes bench-tested on 2026-10-20 (WP1-WP6) and frozen.  nmr_ad3
@@ -390,7 +391,7 @@ def nmr_v2() -> None:
         # grown the gradient drivers' parts, and NMR_Custom's LFCSP-24 moved its pin-1 mark; nor
         # "library_r4": NMR_Custom and NMR_v2_AFE have the power LED's symbols since; nor "library_r5": the
         # transformers' pads are longer since)
-        "library_r6": view("library", tracked("kicad/libraries"), "NMR_Custom (v1's, the same bytes), NMR_v2 (the "
+        "library_r6": view("library", tracked("kicad/libraries", exclude=("NMR_AD3_Adapter",)), "NMR_Custom (v1's, the same bytes), NMR_v2 (the "
                            "winding elements as net-tie footprints, the M2 slot, the v2 symbols, the AFE v2's "
                            "parts with the gradient drivers') and NMR_v2_AFE (v1's symbols plus the controller's "
                            "rails)", filed=FILED_R11),
