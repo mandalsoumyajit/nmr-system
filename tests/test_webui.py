@@ -137,7 +137,9 @@ def test_an_error_in_a_run_ends_in_the_safe_state(session, monkeypatch):
 
 
 @pytest.mark.parametrize("key, raw, word", [
-    ("cpmg", dict(recovery_s=2), "Wait between scans"),
+    ("cpmg", dict(recovery_s=0.05), "Wait between scans"),
+    ("cpmg", dict(recovery_s=0.3), "heating"),                   # over 2 % of the whole time
+    ("t1", dict(recovery_s=0.3, n_echoes=4095), "heating"),
     ("cpmg", dict(w1_v=4.5), "voltage"),
     ("cpmg", dict(t90_us=10, t180_us=20), ""),                   # over the 10 % transmit limit
     ("cpmg", dict(n_scans=7), ""),
@@ -152,6 +154,21 @@ def test_what_is_not_allowed_never_starts(session, key, raw, word):
     with pytest.raises(Refused):
         session.start(key, raw)
     assert not session.instrument.busy and session.run["state"] == "none"
+
+
+def test_a_sample_with_a_short_t1_needs_no_long_wait(tmp_path):
+    s = Session(Instrument(speed=0, sim=SimDWF(Sample(t1_s=0.17, t2_s=0.12), seed=5)), runs.Library(tmp_path))
+    c, slow = s.check("t1", dict(recovery_s=1)), s.check("t1", {})
+    assert not c["problems"] and any("Tap water" in w for w in c["warnings"]) and c["seconds"] < slow["seconds"] - 150
+    assert not any("Tap water" in w for w in slow["warnings"])
+    assert abs(main_number(finish(s, "t1", dict(recovery_s=1))) - 0.17) < 0.01
+    short, long = (finish(s, "cpmg", dict(recovery_s=w, n_echoes=400)) for w in (1, 5))
+    assert abs(value(short, "First echo") / value(long, "First echo") - 1) < 0.15
+
+
+def test_every_default_is_allowed():
+    for e in EXPERIMENTS.values():
+        assert not e.plan({})[1].problems, e.key
 
 
 def test_the_transmit_limit_is_not_a_setting():
@@ -591,7 +608,7 @@ def test_paths_cannot_leave_the_folders(web):
 def test_bad_requests_are_refused(web):
     assert web("POST", "/api/start", dict(experiment="cpmg", values=[1]), **UI)[0] == 400
     assert web("POST", "/api/start", dict(experiment="nothing"), **UI)[0] == 409
-    assert web("POST", "/api/start", dict(experiment="cpmg", values=dict(recovery_s=1)), **UI)[0] == 409
+    assert web("POST", "/api/start", dict(experiment="cpmg", values=dict(recovery_s=0.01)), **UI)[0] == 409
     assert web("POST", "/api/start", dict(x="y" * 70000), **UI)[0] == 403
 
 

@@ -2,7 +2,8 @@
 itself through the package's own functions, and the analysis.
 
 Limits kept here on top of the package's ``cpmg.check``: ``max_tx_duty`` is never a setting and stays at the package's
-10 %, W1 is at most v1's full drive, and at least 5 s pass between scans (tap water)."""
+10 %, W1 is at most v1's full drive, and the pulses fill at most ``MAX_MEAN_DUTY`` of the time, waits included.  The wait between scans
+belongs to the sample: about 5 T1."""
 
 from __future__ import annotations
 
@@ -26,7 +27,10 @@ if str(SCRIPTS) not in sys.path:
     sys.path.append(str(SCRIPTS))           # the bring-up scripts' analysis functions are reused, not copied
 
 FULL_DRIVE_V = 3.8
-MIN_RECOVERY_S = 5.0
+MIN_RECOVERY_S = 0.1
+WATER_RECOVERY_S = 5.0          # tap water, T1 2.5 s: shorter only for samples that recover faster
+FIRST_WAIT_S = 5.0              # before a run's first scan (Instrument.RECOVERY_S)
+MAX_MEAN_DUTY = 0.02            # pulse time / all the time: no thermal measurement yet, so well below the 10 % within a train
 MAX_POINTS = 60
 OVERHEAD_S = 0.4                            # a scan's set-up, transfer and safe state, beside its repetition time
 
@@ -73,7 +77,7 @@ PAIRS = Field("cycle", "Phase cycle", "pap", options=(("pap", "PAP (2 scans)"), 
               help="Eight scans take four times as long. The analysis tells the leak from the water by the PAP pairs, so the cycles without them are left out.")
 CYCLE_SCANS = {"none": 1, "pap": 2, "cyclops": 4, "pap_cyclops": 8}
 RECOVERY = Field("recovery_s", "Wait between scans", 5.0, "s", MIN_RECOVERY_S, 60.0,
-                 help="The water needs about 5 s to recover. Shorter is not allowed.")
+                 help="About 5 times the sample's T1. Tap water (T1 2.5 s): 5 s or more. An oil with a T1 of 0.2 s: 1 s.")
 PASSES = "Passes"
 
 
@@ -101,7 +105,7 @@ class Plan:
 
     @property
     def seconds(self) -> float:
-        return self.time_s if self.time_s is not None else MIN_RECOVERY_S + sum(p.n_scans * (p.repetition_s + OVERHEAD_S) for _, p, _ in self.steps)
+        return self.time_s if self.time_s is not None else FIRST_WAIT_S + sum(p.n_scans * (p.repetition_s + OVERHEAD_S) for _, p, _ in self.steps)
 
 
 class Context:
@@ -188,10 +192,21 @@ class Experiment:
                     probs = exc.problems
             for text, bucket in [(t, "problems") for t in probs] + [(t, "warnings") for t in warns]:
                 where.setdefault((bucket, text), []).append(what)
+        share, on, total = max((self.pulse_s(p) / p.repetition_s, self.pulse_s(p), p.repetition_s) for _, p, _ in plan.steps)
+        if share > MAX_MEAN_DUTY:
+            plan.problems.append(f"The pulses would fill {share * 100:.1f} % of the time. The page allows {MAX_MEAN_DUTY * 100:.0f} %, because the probe's heating has not "
+                                 f"been measured. Wait {math.ceil(10 * (on / MAX_MEAN_DUTY - total)) / 10:.1f} s longer between scans, or take fewer echoes.")
+        if x.get("recovery_s", WATER_RECOVERY_S) < WATER_RECOVERY_S:
+            plan.warnings.append(f"A wait of {x['recovery_s']:g} s suits samples with a T1 up to about {x['recovery_s'] / 5:.2g} s. Tap water needs 5 s or more.")
         for (bucket, text), at in where.items():
             some = f"{at[0]}: " if len(at) == 1 and len(seen) > 1 else f"{at[0]} and {len(at) - 1} more: " if len(at) < len(seen) else ""
             getattr(plan, bucket).append(some + text)
         return x, plan
+
+    @staticmethod
+    def pulse_s(p: cpmg.CPMGParams) -> float:
+        """How long a scan transmits: the train, and one more 180 for a preparation."""
+        return p.t90_s + (p.n_echoes + 1) * (2 * p.t90_s if p.t180_s is None else p.t180_s)
 
     def run(self, c: Context) -> Outcome:
         raise NotImplementedError

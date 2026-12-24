@@ -60,7 +60,11 @@ diffusion offer only the cycles with PAP pairs, because their analysis tells the
 
 Runs made before that date open and analyse as before. They cannot be put together with later ones.
 
-Limits the page keeps, whatever is typed: at least 5 s between scans, at most 3.8 V on W1, and the package's 10 % transmit limit.
+**Wait between scans:** about 5 times the sample's T1. The default, 5 s, is the least for tap water (T1 2.5 s). An oil with a T1 of 0.2 s needs only
+1 s. If you do not know T1, measure it first with the default wait.
+
+Limits the page keeps, whatever is typed: at most 3.8 V on W1, the package's 10 % transmit limit within a train, and pulses for at most 2 % of
+the whole time, waits included. The last one is careful, because the probe's heating has not been measured: 1,023 echoes of 10 &micro;s need a wait of 0.4 s.
 So a nutation by length stops near 6.5 &micro;s at 130 &micro;s echo spacing, and long low-voltage pulses are refused. Some bring-up scripts raise
 that limit on purpose; use them for such runs.
 
