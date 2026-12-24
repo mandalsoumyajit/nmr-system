@@ -57,8 +57,11 @@ V2_FIRMWARE_CHANGES = {"nmr_ad3/prep.py",   # v2's split-sequence timer (Digital
                        # 2026-12-24: T1 on real spins, the room thermometer
                        "nmr_ad3/cpmg.py", "nmr_ad3/mock.py", "pyproject.toml", "tests/test_prep.py",
                        # 2026-12-24: W1's gate closed at its true zero (cpmg.GATE_CLOSED)
-                       "tests/test_cpmg.py"}
-V2_FIRMWARE_ADDS = {"tests/test_prep_v2.py", "nmr_ad3/thermometer.py", "tests/test_thermometer.py"}
+                       "tests/test_cpmg.py",
+                       # 2026-12-24: DIO12 holds W1 on through the 90 (hardware.W1_HOLD_DIO)
+                       "nmr_ad3/hardware.py", "nmr_ad3/calib.py"}
+V2_FIRMWARE_ADDS = {"tests/test_prep_v2.py", "nmr_ad3/thermometer.py", "tests/test_thermometer.py",
+                    "tests/test_w1_hold.py"}
 
 
 def test_carried_over_firmware_is_one_design():

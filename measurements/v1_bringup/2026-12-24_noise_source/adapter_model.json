@@ -1,0 +1,62 @@
+[
+ {
+  "mhz": 17.33,
+  "today": 5.683,
+  "w1_unplugged": 2.234,
+  "receiver_clamped": 2.058,
+  "expected": 2.234,
+  "expected_w1_part": 0.027,
+  "expected_w1_at_afe_db": -45.841,
+  "expected_gain_db": 8.109,
+  "pessimistic": 2.235,
+  "pessimistic_w1_part": 0.083,
+  "pessimistic_w1_at_afe_db": -35.972,
+  "pessimistic_gain_db": 8.104,
+  "transmitter_own": 0.558
+ },
+ {
+  "mhz": 17.46,
+  "today": 10.026,
+  "w1_unplugged": 2.672,
+  "receiver_clamped": 2.411,
+  "expected": 2.672,
+  "expected_w1_part": 0.05,
+  "expected_w1_at_afe_db": -45.777,
+  "expected_gain_db": 11.485,
+  "pessimistic": 2.676,
+  "pessimistic_w1_part": 0.155,
+  "pessimistic_w1_at_afe_db": -35.909,
+  "pessimistic_gain_db": 11.472,
+  "transmitter_own": 1.028
+ },
+ {
+  "mhz": 17.85,
+  "today": 33.875,
+  "w1_unplugged": 5.076,
+  "receiver_clamped": 3.308,
+  "expected": 5.079,
+  "expected_w1_part": 0.176,
+  "expected_w1_at_afe_db": -45.589,
+  "expected_gain_db": 16.482,
+  "pessimistic": 5.105,
+  "pessimistic_w1_part": 0.548,
+  "pessimistic_w1_at_afe_db": -35.721,
+  "pessimistic_gain_db": 16.439,
+  "transmitter_own": 3.563
+ },
+ {
+  "mhz": 20.0,
+  "today": 10.908,
+  "w1_unplugged": 1.847,
+  "receiver_clamped": 1.234,
+  "expected": 1.848,
+  "expected_w1_part": 0.063,
+  "expected_w1_at_afe_db": -44.621,
+  "expected_gain_db": 15.42,
+  "pessimistic": 1.858,
+  "pessimistic_w1_part": 0.197,
+  "pessimistic_w1_at_afe_db": -34.757,
+  "pessimistic_gain_db": 15.376,
+  "transmitter_own": 1.143
+ }
+]

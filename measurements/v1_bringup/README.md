@@ -464,3 +464,21 @@ fits a circuit to it.  At 17.46 MHz, uV/rtHz (W1 unplugged, that morning: 2.7):
   for more than the 4.99 ohm fitted; never checked with a scope); so would diodes with more capacitance than theirs.  The two legs differ (88 against
   60), which equal, fully off diodes would not.  The pulses do show an ordinary silicon drop.
 * Blocking W1 at its source does not depend on this: with W1 unplugged the noise is 2.7 with the diodes as they are.
+
+### What to expect with W1 switched off (`2026-12-24_noise_source/adapter_model.png`)
+
+`scripts/adapter_noise_model.py`: a model, the adapter (`ad3_adapter_board.py`) is not built.  At 17.46 MHz, uV/rtHz:
+
+| | Noise |
+| :--- | ---: |
+| W1 connected (measured) | 10.0 |
+| with the adapter, W1's part 46 dB down (model) | 2.67, of which W1 0.05 |
+| the same, 36 dB down (pessimistic) | 2.68, of which W1 0.16 |
+| W1 unplugged (measured) | 2.67 |
+| receiver alone, input clamped (measured) | 2.41 |
+
+* 11.5 dB less noise, 3.8 times the signal-to-noise ratio.  27 dB of blocking would already come within 0.1 dB of that.
+* What is left is mostly the receiver's own noise.  The transmit amplifiers' own noise, through the same diodes, is about 1.0 of the 2.67
+  (from their datasheet figures): the adapter does not touch it.
+* The later readings of that day were lower (7.8 with W1 connected) and W1 was not unplugged again, so 10 to 11.5 dB is the honest range.
+* Not in the model: noise on the switch's own supplies, and coupling round the switch beyond the pessimistic case's.

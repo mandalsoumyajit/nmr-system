@@ -199,11 +199,12 @@ def frequency_sweep(ad3: Any, params: cpmg.CPMGParams, freqs_hz: list[float], n_
 
 
 # ------------------------------------------------------------------ 2. noise spectrum
-def hold_rx(ad3: Any, run_s: float, clamped: bool = False, divider: int = 8, half_clock: int = 1) -> None:
+def hold_rx(ad3: Any, run_s: float, clamped: bool = False, divider: int = 8, half_clock: int = 1, w1_on: bool = False) -> None:
     """The T/R lines to DigitalOut, one SPI frame putting the switch in RX (``clamped``: in TX with
     the RX input clamped, the receiver's own floor) and the lines held there for ``run_s``: each
     channel plays its pattern once and then holds its first bit (bench S9), CS high, SCLK and SDI
-    low, TR_GATE low (RX) or high (clamped).  Back to the safe idle levels when the run ends."""
+    low, TR_GATE low (RX) or high (clamped).  Back to the safe idle levels when the run ends.
+    ``w1_on``: DIO12 high too, so the adapter that switches W1 off in RX passes it (``hw.W1_HOLD_DIO``)."""
     dwf, h = ad3.dwf, ad3.hdwf
     chk = lambda rc, what: api.check(dwf, rc, what)
     pf = trs.frame_waveform(trs.frame(trs.TX if clamped else trs.RX), half_clock)
@@ -212,6 +213,8 @@ def hold_rx(ad3: Any, run_s: float, clamped: bool = False, divider: int = 8, hal
     lines = {"AD3_SPI_CS": np.concatenate([one, pf["cs"], one]), "AD3_SPI_SCLK": np.concatenate([zero, pf["sclk"], zero]),
              "AD3_SPI_SDI": np.concatenate([zero, pf["sdi"], zero]),
              "AD3_TR_GATE": np.ones(n, np.uint8) if clamped else np.zeros(n, np.uint8)}
+    if w1_on:
+        lines[hw.W1_HOLD_DIO] = np.ones(n, np.uint8)
     own = {name: (divider, 1) for name in lines}
     cpmg._digital_out(ad3, lines, divider, run_s, api.TRIGSRC_NONE, start=False, own=own)
     release = cpmg.TR_MASK
@@ -711,7 +714,7 @@ def tuning_sweep(ad3: Any, freqs_hz: list[float], cal: OSLCal | None = None, f0_
     against W1's loopback, corrected by ``cal`` (from ``OSLCal.from_loads`` at the same
     frequencies).  Without ``cal`` the raw ratio comes back, labelled uncalibrated."""
     if hold:
-        hold_rx(ad3, 2.0 + 0.02 * len(freqs_hz))         # released by the sweep's closing safe state
+        hold_rx(ad3, 2.0 + 0.02 * len(freqs_hz), w1_on=True)         # released by the sweep's closing safe state
         getattr(ad3, "_sleep", time.sleep)(2e-3)
     return s11_sweep(ad3, freqs_hz, cal, f0_hz, z0_ohm, amplitude_v=amplitude_v, **lockin)
 

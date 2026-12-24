@@ -48,6 +48,11 @@ DIO_BY_NAME = {line.name: line for line in DIO_LINES}
 DIO_MASK = sum(1 << line.dio for line in DIO_LINES)
 DIO_SAFE_VALUE = sum(line.safe_level << line.dio for line in DIO_LINES)
 
+# The BNC adapter that switches W1 off (ad3_adapter_board.py) passes W1 while TR_GATE or this line is
+# high.  It is a DIO line neither AFE connects, so it does nothing with any other adapter; idle low,
+# which its pull-down also gives.  DigitalIO never drives it: DigitalOut does, during a run.
+W1_HOLD_DIO = 12
+
 # AnalogOut channels
 W1 = 0                  # RF drive -> T_TX_ISO -> THS3092 bridge
 W2 = 1                  # gradient current set-point, 0.90 A per volt (capped at 4.49 A)

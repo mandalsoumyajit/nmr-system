@@ -51,6 +51,11 @@ DigitalIO's output VALUE for it is 0 as well (value 1 holds it off); and a Digit
 drives only a channel DigitalOut enables.  So DigitalOut first enables the four channels, stopped,
 at their safe idle levels, and DigitalIO then clears both enable and value for them at once.
 
+**W1's switch.**  The adapter of ad3_adapter_board.py passes W1 only while TR_GATE or DIO12
+(``hw.W1_HOLD_DIO``) is high, which keeps W1's idle noise out of the receiver.  TR_GATE covers every
+180 and, idle high, a preparation; the 90 falls where it is low, so DIO12 goes high once per run,
+round that 90 (``w1_hold``).  With another adapter nothing is on the line.
+
 **Acquisition and phase.**  AnalogOut, DigitalOut and AnalogIn are armed on the PC trigger and
 started together by ``FDwfDeviceTriggerPC``.  AnalogIn records CH1 for the whole run in one stream
 (``record``), demodulated at f_TX.  The record's start phase is random from scan to scan (whole
@@ -126,6 +131,7 @@ DO_LATENCY_S = 112e-9
 # against W1 than one started by the PC trigger: the pulses land 129-235 ns late in it, against
 # -13-99 ns (bench AD3, 2026-10-20, 8 scans each); the scatter is the record's start jitter.
 SPLIT_RECORD_LEAD_S = 140e-9
+W1_HOLD_MARGIN_S = 1e-6         # DIO12 high this long before and after the 90: the adapter's switch needs 0.22 us to turn on
 PHASE_CYCLES: dict[str, tuple[tuple[float, bool], ...]] = {
     "none": ((0.0, False),),
     "pap": ((0.0, False), (0.0, True)),
@@ -961,15 +967,26 @@ def _wait_state(ad3: Any, status: Callable[[], int], want: int, what: str, timeo
         waited += 1e-3
 
 
+def w1_hold(seq: CPMGSequence) -> np.ndarray:
+    """DIO12 over the run's first period, in the T/R lines' bits: high round the 90, to be played once
+    (DigitalOut then holds the first bit, low: the 90 is always more than the margin into the period)."""
+    s90, n90 = seq.p90
+    mg, div = W1_HOLD_MARGIN_S * seq.fs, seq.tr.divider
+    bits = np.zeros(seq.tr.bits_per_period, np.uint8)
+    bits[math.floor((s90 - mg) / div):math.ceil((s90 + n90 + mg) / div)] = 1
+    return bits
+
+
 def program_tr(ad3: Any, seq: CPMGSequence, trigger: int = api.TRIGSRC_PC) -> None:
     """Hand the four T/R lines to DigitalOut, put the switch in TX with a one-shot frame, then arm the
-    periodic frames on the PC trigger."""
+    periodic frames, and W1's hold line for the 90, on the PC trigger."""
     tx_preframe(ad3, seq, seq.grad is not None)
     tr = seq.tr
-    lines, own = dict(tr.lines), {}
+    lines: dict[Any, np.ndarray] = {**tr.lines, hw.W1_HOLD_DIO: w1_hold(seq)}
+    own: dict[Any, tuple[int, int]] = {hw.W1_HOLD_DIO: (tr.divider, 1)}
     if seq.grad is not None:                        # one tau1 pattern each, twice, on their own divider
         lines.update(seq.grad.lines)
-        own = {name: (seq.grad.divider, seq.grad.repetition) for name in GRAD_LINES}
+        own.update({name: (seq.grad.divider, seq.grad.repetition) for name in GRAD_LINES})
     _digital_out(ad3, lines, tr.divider, seq.run_s, trigger, own=own)
 
 

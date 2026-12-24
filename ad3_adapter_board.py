@@ -21,8 +21,8 @@ What it changes:
   - TR_GATE (DIO10) covers every 180, and whatever a preparation plays before the T/R frames start.
     It is low for the 90 that opens a CPMG run, which plays in a receive slot (nmr_ad3/cpmg.py).
   - DIO12, which neither AFE uses, is the software's own.  It MUST be high across that 90, or the
-    switch blocks it and there is no signal: nmr_ad3 does not drive it yet (2026-12-24).  It also
-    holds W1 on for work that needs it with the AFE in receive (S11, loopbacks).
+    switch blocks it and there is no signal: nmr_ad3 drives it (cpmg.w1_hold, 2026-12-24).  It also
+    holds W1 on for the probe's S11, taken with the AFE in receive (calib.tuning_sweep).
   - Timing, worst case: on 0.22 us after either line rises (62 ns of it the diode and its loads, 155
     the switch), off 0.30 us after both fall (206 ns the 4.7k pull-down, 90 the switch).  The software
     leads each 180 by 0.9 us and holds TR_GATE 2 us past it; the echo window opens 48 us later.
