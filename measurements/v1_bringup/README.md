@@ -409,6 +409,9 @@ transmitter.**  Noise at CH1 in uV/rtHz, nothing transmitted (`scripts/noise_sou
   (correlation 0.95); noise from the coil would have the opposite one (-0.6).
 * **It is worth about 3.5 in signal-to-noise** at 17.46 MHz (9.5 to 2.7), or 12 times fewer scans, if W1 can be blocked in receive.
 * **Not explained:** on 2026-12-13 this noise was about 2.7 times lower in 39 of 40 runs, with the same shape.  On 2026-12-24 it was high in all.
+* **No setting of the idle W1 is quieter** (`scripts/w1_idle_states.py`, `w1_idle_states.txt`): off, idle or running, 0 to +-10 mV of offset,
+  buffer configurations 0-3 and 5 (4 lost samples), a 100 MHz clock.  All read 9.8 to 10.4 at 17.46 MHz.  So it needs hardware: an RF switch in W1's cable, open in
+  receive (20 dB is enough for a gain of 3.4), or in v2 a driver that turns off.
 * Even clamped, the receiver reads 2.4 uV/rtHz at 17.46 MHz, where the design expects about 0.6 in its band.  Not looked into yet.
 * The web page's hardware check wants the probe to add 0.8 dB.  Without W1 it adds 0.9, so that limit must come down once W1 is blocked.
 
