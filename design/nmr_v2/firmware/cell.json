@@ -1,7 +1,7 @@
 {
  "bom": [],
  "bound": {
-  "checks": "checks_r3",
+  "checks": "checks_r4",
   "doc": "doc_r4",
   "firmware": "firmware_r4",
   "results": "results",
@@ -203,6 +203,78 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-12-24, T1 on water and the room thermometer",
+    "note": "the package's tests (python -m pytest tests)"
+   },
+   "type": "checks"
+  },
+  "checks_r4": {
+   "files": [
+    {
+     "bytes": 10700,
+     "commit": "a698769 2026-10-20",
+     "md5": "1c92107b7f7dacf31ca86a5e2de1ce2c",
+     "origin": "tests/test_calib.py",
+     "path": "nmr_v2/firmware/checks_r4/tests/test_calib.py"
+    },
+    {
+     "bytes": 23374,
+     "commit": "75e93cc 2026-10-20",
+     "md5": "3a67c0fa5df81074508540a15c075e34",
+     "origin": "tests/test_cpmg.py",
+     "path": "nmr_v2/firmware/checks_r4/tests/test_cpmg.py"
+    },
+    {
+     "bytes": 10382,
+     "commit": "8ea861b 2026-10-20",
+     "md5": "235c9530370ed84cab4bf7b2c7d7897d",
+     "origin": "tests/test_device.py",
+     "path": "nmr_v2/firmware/checks_r4/tests/test_device.py"
+    },
+    {
+     "bytes": 2855,
+     "commit": "2af53ec 2026-10-20",
+     "md5": "0eaca6c9888de54744ddf0f45a0bd9f7",
+     "origin": "tests/test_pathways.py",
+     "path": "nmr_v2/firmware/checks_r4/tests/test_pathways.py"
+    },
+    {
+     "bytes": 19172,
+     "commit": "6019647 2026-12-24",
+     "md5": "a925014644e226f75174f3d11833d320",
+     "origin": "tests/test_prep.py",
+     "path": "nmr_v2/firmware/checks_r4/tests/test_prep.py"
+    },
+    {
+     "bytes": 6329,
+     "commit": "9ef4e5c 2026-11-02",
+     "md5": "fcd5840837002dad9ec9da4b760dc918",
+     "origin": "tests/test_prep_v2.py",
+     "path": "nmr_v2/firmware/checks_r4/tests/test_prep_v2.py"
+    },
+    {
+     "bytes": 7163,
+     "commit": "1e07148 2026-10-20",
+     "md5": "83e466fdab5c702abf48cc7d19888488",
+     "origin": "tests/test_record.py",
+     "path": "nmr_v2/firmware/checks_r4/tests/test_record.py"
+    },
+    {
+     "bytes": 4160,
+     "commit": "257ea3f 2026-12-24",
+     "md5": "3c8d0bd7ab79bfcfced152f3d2b5428f",
+     "origin": "tests/test_thermometer.py",
+     "path": "nmr_v2/firmware/checks_r4/tests/test_thermometer.py"
+    },
+    {
+     "bytes": 4529,
+     "commit": "78ae433 2026-10-20",
+     "md5": "ef039fe16053f0676c0de8251922244b",
+     "origin": "tests/test_twod.py",
+     "path": "nmr_v2/firmware/checks_r4/tests/test_twod.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-24, the static gradient measured",
     "note": "the package's tests (python -m pytest tests)"
    },
    "type": "checks"
