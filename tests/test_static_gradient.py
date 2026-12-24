@@ -21,33 +21,38 @@ def test_water_diffusion():
     assert sg.water_d(25.0) == pytest.approx(2.299e-9, rel=0.01) and sg.water_d(20.0) == pytest.approx(2.025e-9, rel=0.01)
 
 
-def bench(g_of, tmp_path, seed=0, passes=4):
-    """What the bench gives: water weakened at each TE1, 130 mV of leak 17 deg from it, 3 deg and 1 % of wobble, noise."""
+def bench(g_of, tmp_path, seed=0, passes=4, leak_mv=130.0, k=1.5):
+    """What the bench gives: water weakened at each TE1 and along the train, more where the gradient is stronger; ``leak_mv`` of
+    leak 17 deg from it, 3 deg and 0.3 % of wobble, a receiver phase of its own, noise."""
     rng = np.random.default_rng(seed)
     ms = sg.periods(8.2e-3)
-    te1 = (2 * np.array(ms) + 1) * sg.TE
-    n = 900
-    s = 31 * np.array([np.mean([math.exp(-(sg.GAMMA * g) ** 2 * sg.water_d(20) * t ** 3 / 12) for g in g_of]) for t in te1])
+    te1, n = (2 * np.array(ms) + 1) * sg.TE, 900
+    x = (sg.GAMMA * np.asarray(g_of, float)) ** 2 * sg.water_d(20) / 12
+    t = np.arange(1, n + 1) * sg.TE
+    s = 31 * np.exp(-np.multiply.outer(te1 ** 3, x)) @ np.exp(-np.outer(t, k * sg.TE ** 2 * x) - 0.3 * t[:, None]).T / len(x)
     s[1:] *= 0.75                                               # the pathways lost at TE1 > tE
-    decay = 0.25 * np.exp(-np.arange(n) * sg.TE / 0.1) + 0.75 * np.exp(-np.arange(n) * sg.TE / 0.76)
-    leak = 130 * (1 + rng.normal(0, 0.01, (passes, len(ms), 2, 1))) * np.array([1, -1])[:, None]
-    z = s[:, None, None] * decay * -np.exp(-1j * np.radians(17)) + leak
-    z = z * np.exp(1j * np.radians(rng.normal(0, 3, (passes, len(ms), 2, 1)))) + rng.normal(0, 2.5, (*leak.shape[:3], n, 2)) @ [1, 1j]
+    leak = leak_mv * (1 + rng.normal(0, 0.003, (passes, len(ms), 2, 1))) * np.array([1, -1])[:, None]
+    z = s[:, None] * -np.exp(-1j * np.radians(17)) + leak
+    z = z * np.exp(1j * np.radians(140 + rng.normal(0, 3, (passes, len(ms), 2, 1)))) + rng.normal(0, 2.5, (*leak.shape[:3], n, 2)) @ [1, 1j]
     sg.save(tmp_path / "r.npz", z / 1e3, te1, 5.0)
     return sg.analyse([tmp_path / "r.npz"], tmp_path / "r.png")
 
 
+@pytest.mark.parametrize("leak_mv", [130.0, 2.0])
 @pytest.mark.parametrize("g", [0.7, 1.5, 5.0])
-def test_one_gradient_is_found(g, tmp_path):
-    one, _ = bench([g], tmp_path)
+def test_one_gradient_is_found(g, leak_mv, tmp_path):
+    one, _ = bench([g], tmp_path, leak_mv=leak_mv)
     assert one[0][1] == pytest.approx(g, rel=0.03) and one[2] < 3
 
 
-def test_a_spread_of_gradients_shows(tmp_path):
-    gs = 1.5 * np.exp(0.5 * np.random.default_rng(2).normal(size=4000))
-    one, two = bench(gs, tmp_path)
+@pytest.mark.parametrize("leak_mv, seed", [(130.0, 0), (130.0, 1), (2.0, 0), (2.0, 1)])
+def test_a_spread_of_gradients_shows(leak_mv, seed, tmp_path):
+    """As measured: 2.2 T/m, rms ln G 0.68.  One shape for every train read 2.0 without the leak."""
+    gs = 2.2 * np.exp(0.68 * np.linspace(-3, 3, 61))
+    gs = np.repeat(gs, np.round(200 * np.exp(-np.linspace(-3, 3, 61) ** 2 / 2)).astype(int))
+    one, two = bench(gs, tmp_path, seed, leak_mv=leak_mv)
     assert one[2] > 2 * two[2]
-    assert two[0][1] == pytest.approx(1.5, rel=0.1) and two[0][2] == pytest.approx(0.5, abs=0.12)
+    assert two[0][1] == pytest.approx(2.2, rel=0.08 if leak_mv > 10 else 0.03) and two[0][2] == pytest.approx(0.68, abs=0.08)
 
 
 def test_the_train_and_the_first_echo_share_one_law():

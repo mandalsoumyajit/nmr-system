@@ -58,7 +58,7 @@ def scan_points(path):
     """(TE1, signal, error, whether it is fitted) of one gradient run."""
     te1 = np.load(path)["taus_s"]
     strong = np.argsort(te1)[:3]
-    y, _, _ = tm.amplitudes(tm.load(path, strong), strong)
+    y, _ = sg.first_signal(tm.load(path, strong), te1, sg.water_d(20.0))
     return te1, y.mean(axis=0), np.full(len(te1), math.sqrt(y.var(axis=0, ddof=1).mean() / len(y))), te1 > 1.5 * sg.TE
 
 

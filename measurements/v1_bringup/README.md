@@ -300,17 +300,20 @@ inversion's blur and not the water** (next section).
 Two scans of 4 passes, 7 minutes each: first echoes from 0.13 to 8.2 ms, each read by the same 900-echo train.  `grad2` adds
 0.39, 0.65 and 0.91 ms.  Room temperature not measured; D = 2.02e-9 m^2/s for 20 C (1 C more lowers G by 1.2 %).
 
-* **The gradient is about 2.2 T/m, and it is not uniform.**  The scans agree: median 2.15 +- 0.07 and 2.21 +- 0.04 T/m, rms of ln G
-  0.66 +- 0.04 and 0.69 +- 0.03; together **2.20 +- 0.03 T/m and 0.68 +- 0.02** (chi2 3.5 for 18 points).  About two thirds of
-  the signal lies between 1.1 and 4.3 T/m.  One gradient does not fit (chi2 534), nor, in `grad1`, does |G| growing evenly
-  from a flat centre in two or three dimensions (chi2/dof 4 and 12).  The log-normal form is a description, not a field model.
-* That is 5 times the probe's largest pulsed gradient (0.40 T/m), and spreads a 5 mm sample over about 470 kHz.  The pulses reach
+* **The gradient is about 2.3 T/m, and it is not uniform.**  The scans agree: median 2.26 +- 0.08 and 2.33 +- 0.04 T/m, rms of ln G
+  0.68 +- 0.04 and 0.72 +- 0.03; together **2.32 +- 0.04 T/m and 0.71 +- 0.02** (chi2 3.0 for 18 points).  About two thirds of
+  the signal lies between 1.1 and 4.7 T/m.  One gradient does not fit (chi2 625), nor, in `grad1`, does |G| growing evenly
+  from a flat centre in two or three dimensions (chi2/dof 4 and 12, first reading).  The log-normal form is a description, not a field model.
+* **Corrected the same day.**  The first reading gave 2.20 +- 0.03 T/m (and 2.00 for `low1`).  It took one decay for every train, but water
+  in strong gradients dies first along a train too, so trains after short and long delays differ.  Delay and train are now fitted
+  together.  On simulated runs this returns 2.2 T/m within 0.07 with a leak much less steady than ours, and within 3 % without one.
+* That is 6 times the probe's largest pulsed gradient (0.40 T/m), and spreads a 5 mm sample over about 490 kHz.  The pulses reach
   about 100 kHz of it: a slice about 1 mm thick.
 * **It explains most of the T2 smear** (`gradient_vs_train.png`).  The same kind of spread fits the scans and the four long trains
-  together: median 2.22 T/m, chi2 4 for 18 points and 561 for 524.  What is left for the water is one long T2, 4.3 +- 0.9 s.
+  together: median 2.33 T/m, chi2 3 for 18 points and 560 for 524.  What is left for the water is one long T2, 3.6 +- 0.6 s.
   That is a lower limit more than a value: with other assumptions about k (below) it moves from about 2 s upward, and
   it cannot really exceed T1.
-* **Not explained:** the joint fit needs the trains to lose k = 1.81 +- 0.11 times what ideal pulses would.  A random-walk simulation of our
+* **Not explained:** the joint fit needs the trains to lose k = 1.59 +- 0.09 times what ideal pulses would.  A random-walk simulation of our
   pulses gives 0.9 to 1.4.  Strong gradients missed by `grad1` were a possible reason; `grad2`'s short delays rule that out.
 * The point at TE1 = tE is not fitted: there the other echo pathways add to the direct one.  A simulation without diffusion puts
   the longer TE1 at 0.73-0.93 of it (200 to 50 kHz lines); the scans give 0.78 and 0.79.
@@ -325,11 +328,11 @@ water doped to a T2 of 50 ms or so, or an oil, which diffuses far more slowly.
 Does a thinner slice see one linear gradient?  t90 10 us and t180 20 us at W1 2.11 V, against 5 and 10 us at 3.8 V; the same ten
 first echoes, 6 passes, 11 minutes.
 
-* **No: the spread of gradients stayed.**  The rms of ln G is 0.65 +- 0.02 with the long pulses and 0.68 +- 0.02 with the
-  short ones (change -0.03 +- 0.03).  One gradient still does not fit.  So the gradient varies **across** the slice, over the
+* **No: the spread of gradients stayed.**  The rms of ln G is 0.69 +- 0.02 with the long pulses and 0.71 +- 0.02 with the
+  short ones (change -0.02 +- 0.03).  One gradient still does not fit.  So the gradient varies **across** the slice, over the
   sample's width or height, and not through its thickness.  Lower power will not make it linear.
-* The median fell a little, 2.00 +- 0.02 T/m against 2.20 +- 0.03, so the two pulse lengths do not pick quite the same spins.
-  Without any model, one factor does not take one scan to the other either (chi2 26 for 8).
+* The median fell a little, 2.17 +- 0.02 T/m against 2.32 +- 0.04, so the two pulse lengths may not pick quite the same spins.
+  Without a model the difference is weak: one factor takes one scan to the other (chi2 12.8 for 8).
 * The signal is 0.64 of the short pulses' (S0 14.3 against 22.2 mV), where the simulation gave 0.42 (470 kHz line) to 0.52 (200 kHz).
 * `2026-12-24_nutation_volt/10us.png`: the largest echo for a 10 us 90 is at W1 = 2.11 V, more than half of 3.8 V, as expected from the
   diodes' fixed drop.
@@ -408,6 +411,6 @@ but the probe's tuning shapes both curves and the older one is uneven, so this i
 
 Water CPMG works at **17.46 MHz, t90 5.0 us, t180 10 us, W1 3.8 V**: about 39 mV per first echo after
 an 8-step cycle against about 2 mV of noise per echo, **T2 = 308 +- 16 ms** (532 ms train, no-sample
-run subtracted), and **T1 = 2.4 to 2.5 s** (2026-12-24).  The magnet's own gradient is about 2.2 T/m and uneven, and sets the decay of a train on water.  The leak at the echo times is
+run subtracted), and **T1 = 2.4 to 2.5 s** (2026-12-24).  The magnet's own gradient is about 2.3 T/m and uneven, and sets the decay of a train on water.  The leak at the echo times is
 gone (2026-12-24, `cpmg.GATE_CLOSED`).  Open: the 13 ohm off-resonance loss in the probe's RX
 path, the pulse check's reference clipping at full drive, and the magnet's line centre.
