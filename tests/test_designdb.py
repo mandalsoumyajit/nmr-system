@@ -55,7 +55,7 @@ V2_FIRMWARE_CHANGES = {"nmr_ad3/prep.py",   # v2's split-sequence timer (Digital
                        # 2026-12-23: the helper's build finds any Visual Studio; the tools default to v1's measured f0
                        "nmr_ad3/native/build.bat", "labs/probe_tuning.py", "labs/receiver_check.py",
                        # 2026-12-24: T1 on real spins, the room thermometer
-                       "nmr_ad3/cpmg.py", "pyproject.toml", "tests/test_prep.py"}
+                       "nmr_ad3/cpmg.py", "nmr_ad3/mock.py", "pyproject.toml", "tests/test_prep.py"}
 V2_FIRMWARE_ADDS = {"tests/test_prep_v2.py", "nmr_ad3/thermometer.py", "tests/test_thermometer.py"}
 
 
