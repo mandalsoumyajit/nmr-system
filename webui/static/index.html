@@ -33,7 +33,9 @@
       <div id="fields"></div>
       <details id="more"><summary>More settings</summary><div id="more-fields"></div></details>
       <label class="field wide"><span>Name</span><input id="name" maxlength="40" placeholder="optional, e.g. tap_water"></label>
-      <label class="field wide"><span>Note</span><input id="note" maxlength="500" placeholder="sample, tube, anything unusual"></label>
+      <label class="field tall"><span>Sample details</span><textarea id="sample" rows="4" maxlength="2000" placeholder="What is in the probe: material, concentration, tube, amount, who prepared it"></textarea></label>
+      <p class="help">Saved with the settings in every run's files. It stays here until you change it.</p>
+      <label class="field wide"><span>Note</span><input id="note" maxlength="500" placeholder="anything unusual about this run"></label>
       <div id="go"><div id="plan" aria-live="polite"></div>
       <div class="buttons"><button type="submit" id="start" class="primary">Start</button><button type="button" id="reset">Defaults</button></div></div>
     </form>
@@ -64,7 +66,7 @@
     <div id="run" class="stack"></div>
   </section>
 </main>
-<dialog id="confirm"><h2>Start on the real instrument?</h2><p id="confirm-text"></p><div class="buttons"><button id="confirm-yes" class="primary">Transmit</button><button id="confirm-no">Cancel</button></div></dialog>
+<dialog id="confirm"><h2>Start on the real instrument?</h2><p id="confirm-text" class="lines"></p><div class="buttons"><button id="confirm-yes" class="primary">Transmit</button><button id="confirm-no">Cancel</button></div></dialog>
 <script src="/charts.js"></script>
 <script src="/drawings.js"></script>
 <script src="/app.js"></script>

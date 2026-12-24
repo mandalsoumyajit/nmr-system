@@ -49,7 +49,7 @@ class Session:
             return [] if self.tuning.cal is not None else ["Calibrate first: short, open and 50 \u03a9."]
         return [CABLES] if key != "check" and self.tuning.cables == "tune" else []
 
-    def start(self, key: str, raw: dict, name: str = "", note: str = "", confirmed: bool = False) -> None:
+    def start(self, key: str, raw: dict, name: str = "", note: str = "", confirmed: bool = False, sample: str = "") -> None:
         if key not in EXPERIMENTS:
             raise Refused("no such experiment")
         e = EXPERIMENTS[key]
@@ -57,11 +57,14 @@ class Session:
         problems = plan.problems + self.blocked(key)
         if key == "s11" and not problems and not self.tuning.cal.freqs_hz[0] <= values["f_mhz"] * 1e6 <= self.tuning.cal.freqs_hz[-1]:
             problems.append("The target is outside the calibrated range: calibrate again around it.")
+        sample = runs.sample_text(sample)
+        if len(sample) > runs.SAMPLE_MOST:
+            problems.append(f"The sample details are too long: {len(sample)} characters, at most {runs.SAMPLE_MOST}.")
         if problems:
             raise Refused("; ".join(problems))
         if self.instrument.hardware and e.transmits and not confirmed:
             raise Refused("a run on the real instrument transmits, and has to be confirmed first")
-        if not self.instrument.submit(e.title, lambda: self._work(e, values, plan, name, str(note)[:500])):
+        if not self.instrument.submit(e.title, lambda: self._work(e, values, plan, name, str(note)[:500], sample)):
             raise Refused("the instrument is busy")
 
     def measure_load(self, name: str, raw: dict, confirmed: bool) -> None:
@@ -82,13 +85,13 @@ class Session:
         self.tuning.set_cables("measure")
 
     # ---- in the instrument's thread
-    def _work(self, e: Any, values: dict, plan: Plan, name: str, note: str) -> None:
+    def _work(self, e: Any, values: dict, plan: Plan, name: str, note: str, sample: str) -> None:
         sim = not self.instrument.hardware
         t0 = time.time()
         date = time.strftime("%Y-%m-%d")
         title = f"{'SIMULATED ' if sim else ''}{e.title}"
         self._set(state="running", key=e.key, title=e.title, simulated=sim, started=t0, ended=None, scans=plan.n_scans, scans_done=0,
-                  seconds=plan.seconds, plots=[], numbers=[], notes=[], files=[], id=None, message="", warnings=plan.warnings, name=name, note=note, values=values,
+                  seconds=plan.seconds, plots=[], numbers=[], notes=[], files=[], id=None, message="", warnings=plan.warnings, name=name, note=note, sample=sample, values=values,
                   unit=e.unit, place=e.place, checks=[])
         stem, out, log, ctx = None, None, None, None
         held: dict = {}                             # what a run that is stopped or fails leaves behind
@@ -116,7 +119,7 @@ class Session:
         if self.instrument.status.get("state") == "error" and not (out is not None and "checks" in out.record):
             message = f"{message} The instrument: {self.instrument.status['message']}".strip()
         try:
-            self._finish(e, values, plan, out, ctx, log, stem, state, message, dict(title=title, simulated=sim, name=name, note=note, t0=t0))
+            self._finish(e, values, plan, out, ctx, log, stem, state, message, dict(title=title, simulated=sim, name=name, note=note, sample=sample, t0=t0))
         except Exception as exc:  # noqa: BLE001
             self._set(state="failed", message=f"{message} Not saved: {exc}".strip(), ended=time.time())
 
@@ -160,7 +163,7 @@ class Session:
         files, run_id = [], None
         if stem is not None and (arrays or "checks" in record):
             record = dict(record, format="nmr_ui 1", experiment=e.key, title=about["title"], simulated=about["simulated"], status=state, message=message,
-                          date=time.strftime("%Y-%m-%d %H:%M", time.localtime(about["t0"])), name=about["name"], note=about["note"], settings=values,
+                          date=time.strftime("%Y-%m-%d %H:%M", time.localtime(about["t0"])), name=about["name"], sample=about["sample"], note=about["note"], settings=values,
                           scans=self.run["scans_done"], duration_s=time.time() - about["t0"], warnings=plan.warnings, numbers=numbers, notes=notes,
                           room_temperature=log.summary() if log else None, instrument=self.instrument.status.get("name"))
             files = runs.save(stem, record, arrays, plots, f"{about['title']}  {stem.parent.name}/{stem.name}")

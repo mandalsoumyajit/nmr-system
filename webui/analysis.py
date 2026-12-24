@@ -229,7 +229,8 @@ class Analyst:
             stem = runs.new_stem(self.library.roots["simulated" if sim else "measured"], time.strftime("%Y-%m-%d"), "analysis",
                                  runs.safe_name(name) or runs.safe_name(f"{kind}_{found[0].stem}"))
             used = {"t1t2": (), "stored": (), "gradient": ("temp_c",), "dt2": ("temp_c", "g"), "diffusion": ("temp_c", "g", "g_err", "spread")}[kind]
-            record = dict(o.record, format="nmr_ui 1", experiment=f"analysis_{kind}", title=title, simulated=sim, status="done", date=time.strftime("%Y-%m-%d %H:%M"),
+            samples = list(dict.fromkeys(s for s in ((self.library.view(r.id) or {}).get("sample") for r in found) if s))     # each once
+            record = dict(o.record, sample="\n---\n".join(samples), format="nmr_ui 1", experiment=f"analysis_{kind}", title=title, simulated=sim, status="done", date=time.strftime("%Y-%m-%d %H:%M"),
                           settings=dict(runs=", ".join(r.id for r in found), **{k: x[k] for k in used}), numbers=o.numbers, notes=o.notes)
             runs.save(stem, record, o.arrays or dict(done=1), o.plots, f"{title}  {', '.join(r.stem for r in found)}")
             out = dict(state="done", id=f"{'simulated' if sim else 'measured'}/{stem.parent.name}/{stem.name}", record={k: o.record.get(k) for k in ("one", "spread")})

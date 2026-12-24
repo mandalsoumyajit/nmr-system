@@ -397,6 +397,46 @@ def test_exports_read_back(session):
         assert np.allclose(d[()], want) and d.attrs["units"] == "V"
 
 
+SAMPLE = "Glycerol in water, 10 % v/v\r\n5 mm tube, 40 \u00b5L\x07\n\u00e9chantillon <b>no. 3</b>, \"quoted\", a;b,c"
+
+
+def test_the_sample_details_are_in_every_file(session):
+    import csv
+    import io
+    import zipfile
+
+    from scipy.io import loadmat
+    want = SAMPLE.replace("\r", "").replace("\x07", "")
+    r = finish(session, "cpmg", sample=SAMPLE, note="a remark")
+    run = session.library.get(r["id"])
+    j = json.loads(run.file(".json").read_text(encoding="utf-8"))
+    with np.load(run.file(".npz")) as d:                         # no pickle needed
+        m = json.loads(str(d["metadata"]))
+    for q in (j, m):
+        assert q["sample"] == want and q["note"] == "a remark" and q["settings"]["n_echoes"] == r["values"]["n_echoes"] and q["date"]
+    assert r["sample"] == want and session.library.view(r["id"])["sample"] == want
+    out = {f["key"]: session.library.export(r["id"], f["key"])[0] for f in r["formats"]}
+    about = loadmat(io.BytesIO(out["mat"]), simplify_cells=True)["about"]
+    assert about["sample"] == want
+    z = zipfile.ZipFile(io.BytesIO(out["csv"]))
+    rows_ = dict(q for q in csv.reader(io.StringIO(z.read("about.csv").decode("utf-8-sig"), newline="")) if len(q) == 2)
+    assert rows_["sample"] == want
+    if "h5" in out:
+        import h5py
+        with h5py.File(io.BytesIO(out["h5"])) as h:
+            assert h.attrs["sample"] == want and h["settings"].attrs["n_echoes"] == r["values"]["n_echoes"]
+
+
+def test_an_analysis_keeps_the_sample_and_a_novel_is_refused(session):
+    r = finish(session, "gradient", sample="doped water")
+    session.analyst.start("diffusion", [r["id"]], dict(g=2.2))
+    session.analyst.join()
+    assert session.library.view(session.analyst.state["id"])["sample"] == "doped water"
+    with pytest.raises(Refused, match="too long"):
+        session.start("cpmg", SMALL["cpmg"], sample="x" * 2001)
+    assert not session.instrument.busy
+
+
 def test_every_kind_of_bringup_run_exports(tmp_path):
     lib = runs.Library(tmp_path)
     done = set()

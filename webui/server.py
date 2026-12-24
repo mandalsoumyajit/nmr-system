@@ -121,7 +121,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/check":
                 return self._json(s.check(body.get("experiment", ""), values))
             if self.path == "/api/start":
-                s.start(body.get("experiment", ""), values, str(body.get("name", "")), str(body.get("note", "")), body.get("confirmed") is True)
+                s.start(body.get("experiment", ""), values, str(body.get("name", "")), str(body.get("note", "")), body.get("confirmed") is True,
+                        sample=str(body.get("sample") or ""))
             elif self.path == "/api/stop":
                 s.instrument.stop()
             elif self.path == "/api/speed":

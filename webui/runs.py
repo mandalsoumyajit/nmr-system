@@ -21,6 +21,7 @@ from . import views as v
 REPO = pathlib.Path(__file__).resolve().parents[1]
 BRINGUP = REPO / "measurements" / "v1_bringup"
 DATA = REPO / "measurements" / "ui_runs"
+DESCRIBES = ("title", "experiment", "date", "simulated", "status", "name", "sample", "note", "settings", "scans", "room_temperature", "instrument")
 TYPES = (".npz", ".json", ".png", ".csv")
 HIDDEN = {"open", "short", "50", "probe_cal"}       # S11 calibration loads, and "cal_...": nothing to look at
 
@@ -28,6 +29,15 @@ HIDDEN = {"open", "short", "50", "probe_cal"}       # S11 calibration loads, and
 def safe_name(text: str) -> str:
     """A file name from what the user typed: letters, digits, - and _."""
     return re.sub(r"[^A-Za-z0-9_-]+", "_", text).strip("_")[:40]
+
+
+SAMPLE_MOST = 2000
+
+
+def sample_text(text: str) -> str:
+    """The sample details as they are saved: the user's own lines, without control characters."""
+    lines = str(text).replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    return "\n".join("".join(c for c in q.replace("\t", " ") if c.isprintable()).rstrip() for q in lines).strip()
 
 
 def new_stem(root: pathlib.Path, date: str, folder: str, name: str) -> pathlib.Path:
@@ -41,9 +51,12 @@ def new_stem(root: pathlib.Path, date: str, folder: str, name: str) -> pathlib.P
 
 
 def save(stem: pathlib.Path, record: dict, arrays: dict, plots: list[dict], title: str) -> list[str]:
-    """The data first, so a failing picture costs nothing."""
+    """The data first, so a failing picture costs nothing.  They carry the sample, the settings and the rest of the description
+    themselves, as JSON in ``metadata``, so an .npz that is moved away from its .json still says what it is."""
     out = []
     if arrays:
+        about = {k: record[k] for k in DESCRIBES if record.get(k) is not None}
+        arrays = dict(arrays, metadata=np.array(json.dumps(v.clean(about))))
         np.savez_compressed(stem.with_name(stem.name + ".npz"), **arrays)
         out.append(stem.name + ".npz")
     path = stem.with_name(stem.name + ".json")
@@ -161,7 +174,7 @@ def read(r: Run) -> dict:
     js, nz = r.file(".json"), r.file(".npz")
     j = json.loads(js.read_text(encoding="utf-8")) if js else None
     if isinstance(j, dict) and str(j.get("format", "")).startswith("nmr_ui"):
-        return {k: j[k] for k in ("plots", "numbers", "notes", "status", "simulated", "settings", "date", "note", "title", "room_temperature", "checks", "experiment") if k in j}
+        return {k: j[k] for k in ("plots", "numbers", "notes", "status", "simulated", "settings", "date", "sample", "note", "title", "room_temperature", "checks", "experiment") if k in j}
     if isinstance(j, list) and j and "f_tx" in j[0]:
         return _sweep(j)
     if isinstance(j, dict) and "amplitude_mv" in j and "t90_us" in j:

@@ -69,24 +69,26 @@ function buttons() {
 }
 const complain = (host, e) => host.append(el("div", { class: "msg bad", role: "alert" }, "\u2716 " + e.message));
 async function start(run, host) {                    /* asks first when something real is transmitted */
+  if (run.sample === undefined) run.sample = $("sample").value;
   const e = S.exps.find(q => q.key === run.experiment);
   if (S.inst.hardware && e.transmits && !run.confirmed) {
     const tune = run.experiment === "s11";
     if (!await sure(tune ? "It plays a 0.1 V test signal into the probe. No other program may be using the AD3."
-      : `${e.title}${run.plan ? `: ${run.plan.scans} scans, about ${clock(run.plan.seconds)}` : ""}. It transmits into the probe. No other program may be using the AD3.`)) return;
+      : `${e.title}${run.plan ? `: ${run.plan.scans} scans, about ${clock(run.plan.seconds)}` : ""}. It transmits into the probe. No other program may be using the AD3.` + sampleLine(run.sample))) return;
     run.confirmed = true;
   }
   try { await post("/api/start", run); poll(); } catch (x) { complain(host, x); }
 }
+const sampleLine = s => "\n\n" + (s.trim() ? "Sample: " + (s.trim().length > 200 ? s.trim().slice(0, 200) + "\u2026" : s.trim()) : "No sample details are filled in.");
 function sure(text) {
   $("confirm-text").textContent = text; $("confirm").showModal();
   return new Promise(done => { $("confirm").onclose = () => done($("confirm").returnValue === "yes"); $("confirm").returnValue = ""; });
 }
 const wait = ms => new Promise(done => setTimeout(done, ms));
 async function restart() {
-  const r = S.run, host = $(HOST[r.place]), run = { experiment: r.key, values: r.values, name: r.name, note: r.note, plan: { scans: r.scans, seconds: r.seconds } };
+  const r = S.run, host = $(HOST[r.place]), run = { experiment: r.key, values: r.values, name: r.name, note: r.note, sample: r.sample || "", plan: { scans: r.scans, seconds: r.seconds } };
   if (S.inst.hardware && S.exps.find(q => q.key === r.key).transmits) {
-    if (!await sure(`Stops ${r.state === "running" ? "this run" : "nothing"} and starts ${r.title} again with the same settings. It transmits into the probe.`.replace("Stops nothing and starts", "Starts"))) return;
+    if (!await sure(`Stops ${r.state === "running" ? "this run" : "nothing"} and starts ${r.title} again with the same settings. It transmits into the probe.`.replace("Stops nothing and starts", "Starts") + sampleLine(run.sample))) return;
     run.confirmed = true;
   }
   S.restarting = true; buttons();
@@ -222,6 +224,7 @@ async function showRun(host, id, still) {
   const card = el("div", { class: "card" }, el("div", { class: "top" }, el("h2", {}, `${r.test}: ${r.name}`), el("span", { class: "tag" }, r.date), WHERE[r.where] ? el("span", { class: "tag" + (r.where === "simulated" ? " sim" : "") }, WHERE[r.where]) : null,
     r.status && r.status !== "done" ? el("span", { class: "tag" }, r.status) : null));
   const n = numbers(r.numbers); if (n) card.append(n);
+  if (r.sample) card.append(el("div", { class: "msg" }, el("b", {}, "Sample"), el("div", { class: "lines" }, r.sample)));
   if (r.note) card.append(el("div", { class: "msg" }, r.note));
   for (const t of r.notes || []) card.append(el("div", { class: "msg" }, t));
   if (r.can.length) card.append(el("div", { class: "inline", style: "margin-top:12px" }, el("span", { class: "soft" }, "Analyse this run:"), ...r.can.map(k => el("button", { type: "button", onclick: () => { S.kind = k; S.picked = [id]; tab("analysis"); } }, KINDS[k].title))));
@@ -368,6 +371,7 @@ async function main() {
   $("check-go").onclick = () => start({ experiment: "check", values: {} }, $("check-live"));
   $("experiment").onchange = ev => pickExperiment(ev.target.value);
   $("reset").onclick = () => { store.set("values-" + S.exp.key, {}); pickExperiment(S.exp.key); };
+  $("sample").value = store.get("sample") || ""; $("sample").oninput = () => store.set("sample", $("sample").value);
   $("where").onchange = rows; $("search").oninput = rows;
   $("setup").onsubmit = ev => {
     ev.preventDefault();

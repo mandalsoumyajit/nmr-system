@@ -64,7 +64,7 @@ def gather(npz: list[Any], view: dict) -> dict:
                 name, unit, what = MEANING.get(k, (k, "", ""))
                 if d[k].dtype.kind not in "OU" and d[k].size:
                     data[(f"{f.stem}_" if len(npz) > 1 else "") + name] = (d[k], unit, what)
-    about = {k: view[k] for k in ("title", "test", "name", "date", "note", "status") if view.get(k)}
+    about = {k: view[k] for k in ("title", "test", "name", "date", "sample", "note", "status") if view.get(k)}
     about["simulated"] = "yes" if view.get("simulated") or view.get("where") == "simulated" else "no"
     room = view.get("room_temperature") or {}
     if room.get("mean_c") is not None:

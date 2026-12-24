@@ -32,7 +32,7 @@ during a run. Closing the browser's page does not stop a run.
 Python needs `numpy` and `scipy`. Optional: `matplotlib` (saved pictures), `h5py` (HDF5 files), `bleak` (a Govee room thermometer).
 
 **Stop** and **Restart** are at the top right of every tab. Stop ends whatever is running in the safe state. Restart stops it and starts the
-same run again with the same settings, name and note; if nothing is running it repeats the last run.
+same run again with the same settings, name, sample details and note; if nothing is running it repeats the last run.
 
 ## Measure
 
@@ -40,8 +40,10 @@ same run again with the same settings, name and note; if nothing is running it r
 2. Look at the drawing of the sequence. It follows the settings. It is not to scale; square brackets with &times; N repeat what is
    inside, and orange marks what changes from point to point.
 3. Choose the phase cycle. The table under the drawing lists the phases of each scan.
-4. Read the time it takes. Red lines are problems, and Start stays off until they are gone. Remarks do not stop a run.
-5. Press Start. The plots fill in as the scans come. Stop ends the run within a second or so, and the points already complete are saved.
+4. Fill in *Sample details*: what is in the probe, in as many lines as you like. The text stays there for the next runs, so change it when you
+   change the sample. On the real instrument the page shows it again before it transmits.
+5. Read the time it takes. Red lines are problems, and Start stays off until they are gone. Remarks do not stop a run.
+6. Press Start. The plots fill in as the scans come. Stop ends the run within a second or so, and the points already complete are saved.
 
 | Experiment | What it gives | Time at the defaults |
 |---|---|---|
@@ -114,6 +116,9 @@ Every run has buttons to save it as one file, with the units, the settings and t
 | MATLAB (`.mat`) | MATLAB, Octave |
 | CSV (in a `.zip`) | Excel and anything else |
 | Touchstone (`.s1p`) | tuning runs: network analyzer and RF programs |
+
+The sample details, the note and the settings are in every one of these files, and in the original `.json` and `.npz` too (in the `.npz` as
+JSON text under `metadata`: `json.loads(str(np.load(file)["metadata"]))`). An analysis takes over the sample details of the runs it used.
 
 ## Past runs
 
