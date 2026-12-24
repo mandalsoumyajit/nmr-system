@@ -1,6 +1,6 @@
 {
  "board": "NMR_AD3_Adapter",
- "board_sha256": "28755566a60e33c3b3148f036fb73b889cf3e692a8ea30cebc848fa66f9563cd",
+ "board_sha256": "7ab796453bb5fc97e5f05dbef20407e9739ffe5442d696ea9f32e1e2fc000a05",
  "board_sha256_note": "sha256 of the .kicad_pcb with line endings normalised, as in assembly-validation.json",
  "title": "NMR_AD3_Adapter",
  "kicad": "10.0.8",
@@ -181,21 +181,21 @@
  "problems": [],
  "ready_files": true,
  "files": {
-  "NMR_AD3_Adapter-F_Paste.gtp": "55960848c24dd26ad1c7aa909d25444bfb1154ad79dfe65fbc9af5cab95824ae",
-  "NMR_AD3_Adapter-F_Silkscreen.gto": "64669383ca56b80263d778d2873d3b1cda9541673a9b6f78d17217fca2cc17b3",
-  "NMR_AD3_Adapter-F_Mask.gts": "222ccdf70704cd79753a763d0001a0911a1628e3c72297108da127e826e57528",
-  "NMR_AD3_Adapter-F_Cu.gtl": "0ea1183852d4471a11732b9561e9dae6428e6ddaa14a517271448f01b5359ecb",
-  "NMR_AD3_Adapter-In1_Cu.g1": "a8632f98964a1b926bcc365b5b252a4e518ee5f911ffd1a14792be0ec07ad40c",
-  "NMR_AD3_Adapter-In2_Cu.g2": "e95579384c1b8abc1ed4aba9e77d8e0092b43dd5923b1cafea165f172b6e3f98",
-  "NMR_AD3_Adapter-B_Cu.gbl": "ad8f83cb4b611cb7d8a8c4c0336907cffc88d4fe20c42304a3c0dbaccc94ca31",
-  "NMR_AD3_Adapter-B_Mask.gbs": "acddab5d8777faee753308cfeef0be1133d61acc5a83886efdefd6ec8ed0a3b9",
-  "NMR_AD3_Adapter-B_Silkscreen.gbo": "3e41c9f700287845b8afc669ac0094344da8137e96540010e7d763e11c5d6a34",
+  "NMR_AD3_Adapter-F_Paste.gtp": "3644d34de96ed991a812c28a937fa7adcd52e2c51e8fb390b260954616b8ed6f",
+  "NMR_AD3_Adapter-F_Silkscreen.gto": "66c443cce4e7635f2ade526e8eb34c824d748e879d2d4f99f421ca37dc6ff1ed",
+  "NMR_AD3_Adapter-F_Mask.gts": "15963c2feb820bea48a6bc040aa35c01f2b7b09c35db8e9fcdd817048b2915c7",
+  "NMR_AD3_Adapter-F_Cu.gtl": "5fba0e1d8f7aef600e3386a90d68e7c0fd4e55d0609dc940faf5176fef1f0aa9",
+  "NMR_AD3_Adapter-In1_Cu.g1": "b624a5cda830d37bbc3a5380969350afef0904ae90ecd072a564d22ba16a8624",
+  "NMR_AD3_Adapter-In2_Cu.g2": "5af6177135eec6e1ba3d8adfd8902ba00acf2b6dcd4f82f3cc77edec6f1e62b9",
+  "NMR_AD3_Adapter-B_Cu.gbl": "39fdc8efd9fbdb66a08ca5059e671f39d9036aca312b20b32124585f25c6ae8c",
+  "NMR_AD3_Adapter-B_Mask.gbs": "e36049ccc425e4645deb1c4660dd1787ee44b3a25c88de0d241bfe2d5e7e0ab6",
+  "NMR_AD3_Adapter-B_Silkscreen.gbo": "40e9cb495f778572dde93c4be16b7a819790971a32c55ddbc0f7d3df4fe61849",
   "NMR_AD3_Adapter-B_Paste.gbp": "31f26289cf0bbfe82237791e4f4fc8f74688485da14d9310d1533398218e1528",
   "NMR_AD3_Adapter-Edge_Cuts.gm1": "2cf585dbe92032ebf9f18dc111018b2dac6436e83b513f335fc5be70a6152291",
   "NMR_AD3_Adapter-job.gbrjob": "134e8360af992db9f48e248ddd689dd867ab90734b0f18cb36640710de2979e0",
   "NMR_AD3_Adapter-NPTH.drl": "fbbb1c50f4f769980f5c11696912df617a24466db026baecc2e355e21757ff67",
   "NMR_AD3_Adapter-PTH.drl": "08a4abdf3a2aefe6901c920f78d481aab1d519413f5f2c931617944c24a5f203",
   "drill-report.txt": "784f62a4f3f25a9e08df56c7629f163c94c77fa423ba3298994c045a8f698300",
-  "FABRICATION-README.txt": "f673da04dd40672580f429745c8c5f4edd7325a221b3a70b018a597982f1bbce"
+  "FABRICATION-README.txt": "ac245fc4a1987af0d39067cb26322721d147f32cb5bc80b918b92b4c812848d9"
  }
 }

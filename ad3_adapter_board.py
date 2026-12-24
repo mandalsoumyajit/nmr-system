@@ -17,9 +17,15 @@ What it changes:
   155 ns and off in 90 ns at most; about 46 dB of isolation at 17.5 MHz, figure 12, where 25 is
   enough).  IN high connects W1 (S2); IN low connects 49.9 ohm to ground (S1) instead, so the W1
   cable stays terminated while W1 is off.
-* W1 is on if either of two lines is high, through a dual diode: TR_GATE (DIO10), so W1 is on while
-  the AFE transmits; or DIO12, which neither AFE uses, so software can hold W1 on for work that needs
-  it with the AFE in receive (S11, loopbacks).  With neither, W1 is off.
+* W1 is on if either of two lines is high, through a dual diode; with neither, it is off.
+  - TR_GATE (DIO10) covers every 180, and whatever a preparation plays before the T/R frames start.
+    It is low for the 90 that opens a CPMG run, which plays in a receive slot (nmr_ad3/cpmg.py).
+  - DIO12, which neither AFE uses, is the software's own.  It MUST be high across that 90, or the
+    switch blocks it and there is no signal: nmr_ad3 does not drive it yet (2026-12-24).  It also
+    holds W1 on for work that needs it with the AFE in receive (S11, loopbacks).
+  - Timing, worst case: on 0.22 us after either line rises (62 ns of it the diode and its loads, 155
+    the switch), off 0.30 us after both fall (206 ns the 4.7k pull-down, 90 the switch).  The software
+    leads each 180 by 0.9 us and holds TR_GATE 2 us past it; the echo window opens 48 us later.
 * JP_W1 overrides both by hand: a cap on ON or on OFF; no cap, or one parked on a single pin, is
   automatic.
 * W1's source resistor is 47 ohm: with the switch's 4 the output is 51 ohm, so the W1 voltage for a
@@ -152,8 +158,8 @@ def sheets(root: str) -> list:
         s1.place("NMR:MountingHole_M3", h, "M3_Standoff", G(100), G(y), {"1": GND})
 
     s2 = v2.sheet(NAME, root, "adapter_w1_switch.kicad_sch", "2_W1_Switch", "Sheet 3: W1 Through the Switch", 3,
-                  "W1 on = DIO10 (TR_GATE) high OR DIO12 high; otherwise off.  JP_W1 overrides by hand",
-                  "On: 47R + 4R (switch) = 51 ohm source.  Off: the cable sees 49.9R + 4R to ground")
+                  "W1 on = DIO10 (TR_GATE) high OR DIO12 high; JP_W1 overrides by hand",
+                  "DIO12 must be high for the 90 that opens a run: TR_GATE is low then")
     s2.add_box(12.0, 14.0, 283.0, 170.0, "ADG619 Between the AD3's W1 and the W1 Jack: Off in Receive")
     s2.place("NMR:R", "R_W1S", "47R_1%", G(24), G(14), {"1": "W1_RF", "2": "W1_RF_SRC"})
     s2.place("NMR:R", "R_OFF", "49.9R_1%", G(24), G(20), {"1": GND, "2": "W1_RF_OFF"})

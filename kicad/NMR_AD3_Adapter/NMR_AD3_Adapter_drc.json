@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-24T13:05:19",
+    "date": "2026-12-24T13:14:05",
     "ignored_checks": [],
     "included_severities": [
         "error",
@@ -22,7 +22,7 @@
                         "x": 154.22,
                         "y": 112.22
                     },
-                    "uuid": "a615a140-35cc-48ba-9d5d-e2ba7f772882"
+                    "uuid": "6c3c2034-5551-47e9-9a22-29f8548b4278"
                 }
             ],
             "severity": "warning",

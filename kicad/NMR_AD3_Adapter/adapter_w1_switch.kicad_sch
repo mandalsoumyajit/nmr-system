@@ -9,8 +9,8 @@
 		(date "2026-12-24")
 		(rev "1.0")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
-		(comment 1 "W1 on = DIO10 (TR_GATE) high OR DIO12 high; otherwise off.  JP_W1 overrides by hand")
-		(comment 2 "On: 47R + 4R (switch) = 51 ohm source.  Off: the cable sees 49.9R + 4R to ground")
+		(comment 1 "W1 on = DIO10 (TR_GATE) high OR DIO12 high; JP_W1 overrides by hand")
+		(comment 2 "DIO12 must be high for the 90 that opens a run: TR_GATE is low then")
 	)
 	(lib_symbols
 		(symbol "NMR:+5V_AD3"
