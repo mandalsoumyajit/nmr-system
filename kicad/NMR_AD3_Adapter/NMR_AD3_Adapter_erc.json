@@ -1,0 +1,35 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-24T13:05:12",
+    "ignored_checks": [],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/37ff7a23-926e-56c6-b3ea-9e64d07fa0e9",
+            "violations": []
+        },
+        {
+            "path": "/1_AD3_And_AFE_Headers/",
+            "uuid_path": "/37ff7a23-926e-56c6-b3ea-9e64d07fa0e9/30acd62c-3e65-5798-8ae6-5972f50f8539",
+            "violations": []
+        },
+        {
+            "path": "/2_W1_Switch/",
+            "uuid_path": "/37ff7a23-926e-56c6-b3ea-9e64d07fa0e9/ef748a7d-7287-5adb-a2a6-da5b8f4d707d",
+            "violations": []
+        },
+        {
+            "path": "/3_W2_CH1_CH2/",
+            "uuid_path": "/37ff7a23-926e-56c6-b3ea-9e64d07fa0e9/e83dfa54-e30c-5888-9cc5-2f9d60d3487f",
+            "violations": []
+        }
+    ],
+    "source": "NMR_AD3_Adapter.kicad_sch"
+}

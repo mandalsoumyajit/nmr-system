@@ -1,0 +1,155 @@
+{
+ "_about": "Written by ad3_adapter_board.py (PARTS)",
+ "parts": [
+  {
+   "comment": "ADG619BRMZ-REEL7",
+   "footprint": "MSOP-8_3x3mm_P0.65mm",
+   "values": [
+    "ADG619BRMZ"
+   ],
+   "manufacturer": "Analog Devices",
+   "mpn": "ADG619BRMZ-REEL7",
+   "lcsc": "C141957",
+   "note": "941 in stock"
+  },
+  {
+   "comment": "BAT54C,215",
+   "footprint": "SOT-23",
+   "values": [
+    "BAT54C"
+   ],
+   "manufacturer": "Nexperia",
+   "mpn": "BAT54C,215",
+   "lcsc": "C37704",
+   "note": ""
+  },
+  {
+   "comment": "0805W8F470JT5E",
+   "footprint": "R_0805_2012Metric",
+   "values": [
+    "47R_1%"
+   ],
+   "manufacturer": "UNI-ROYAL",
+   "mpn": "0805W8F470JT5E",
+   "lcsc": "C17714",
+   "note": ""
+  },
+  {
+   "comment": "0805W8F499JT5E",
+   "footprint": "R_0805_2012Metric",
+   "values": [
+    "49.9R_1%"
+   ],
+   "manufacturer": "UNI-ROYAL",
+   "mpn": "0805W8F499JT5E",
+   "lcsc": "C17720",
+   "note": ""
+  },
+  {
+   "comment": "0805W8F1001T5E",
+   "footprint": "R_0805_2012Metric",
+   "values": [
+    "1.0k"
+   ],
+   "manufacturer": "UNI-ROYAL",
+   "mpn": "0805W8F1001T5E",
+   "lcsc": "C17513",
+   "note": ""
+  },
+  {
+   "comment": "0805W8F4701T5E",
+   "footprint": "R_0805_2012Metric",
+   "values": [
+    "4.7k"
+   ],
+   "manufacturer": "UNI-ROYAL",
+   "mpn": "0805W8F4701T5E",
+   "lcsc": "C17673",
+   "note": ""
+  },
+  {
+   "comment": "CC0805KRX7R9BB104",
+   "footprint": "C_0805_2012Metric",
+   "values": [
+    "100nF_50V"
+   ],
+   "manufacturer": "YAGEO",
+   "mpn": "CC0805KRX7R9BB104",
+   "lcsc": "C49678",
+   "note": ""
+  },
+  {
+   "comment": "CL21B105KBFNNNE",
+   "footprint": "C_0805_2012Metric",
+   "values": [
+    "1.0uF_50V"
+   ],
+   "manufacturer": "Samsung",
+   "mpn": "CL21B105KBFNNNE",
+   "lcsc": "C28323",
+   "note": ""
+  },
+  {
+   "comment": "KH-BNC50-3511",
+   "footprint": "BNC_Amphenol_B6252HB-NPP3G-50_Horizontal",
+   "values": [
+    "BNC_W1",
+    "BNC_W2",
+    "BNC_CH1",
+    "BNC_CH2"
+   ],
+   "manufacturer": "Kinghelm",
+   "mpn": "KH-BNC50-3511",
+   "lcsc": "C2837587",
+   "note": "11,807 in stock; same holes as the Amphenol B6252HB-NPP3G-50 (none in stock)"
+  },
+  {
+   "comment": "HC-PM254-8.5H-2x15PW",
+   "footprint": "PinSocket_2x15_P2.54mm_Horizontal",
+   "values": [
+    "AD3_2x15_Socket"
+   ],
+   "manufacturer": "Hong Cheng",
+   "mpn": "HC-PM254-8.5H-2x15PW",
+   "lcsc": "C22373938",
+   "note": "2,606 in stock; or Sullins PPPC152LJBN-RC, as on the AFE"
+  },
+  {
+   "comment": "2.54-2*40P right angle",
+   "footprint": "PinHeader_2x15_P2.54mm_Horizontal",
+   "values": [
+    "AFE_2x15_Header"
+   ],
+   "manufacturer": "BOOMELE",
+   "mpn": "2.54-2*40P right angle",
+   "lcsc": "C3410",
+   "note": "cut to 2x15; no 2x15 in stock"
+  },
+  {
+   "comment": "PZ2.54-1x2P",
+   "footprint": "PinHeader_1x02_P2.54mm_Vertical",
+   "values": [
+    "Jumper_W2_0ohm",
+    "Jumper_CH1_50ohm",
+    "Jumper_CH2_50ohm",
+    "Jumper_CH1_DC",
+    "Jumper_CH2_DC"
+   ],
+   "manufacturer": "hanxia",
+   "mpn": "PZ2.54-1x2P",
+   "lcsc": "C32713268",
+   "note": "with a jumper cap each, C5305"
+  },
+  {
+   "comment": "PZ2.54-1x3P",
+   "footprint": "PinHeader_1x03_P2.54mm_Vertical",
+   "values": [
+    "Jumper_W1_On_Off"
+   ],
+   "manufacturer": "hanxia",
+   "mpn": "PZ2.54-1x3P",
+   "lcsc": "C32713269",
+   "note": "with a jumper cap, C5305"
+  }
+ ]
+}

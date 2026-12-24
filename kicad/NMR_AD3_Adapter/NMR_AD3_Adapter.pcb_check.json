@@ -1,0 +1,9 @@
+{
+ "drc_errors": 0,
+ "drc_warnings": 0,
+ "unconnected": 0,
+ "parity": 0,
+ "ignored_drc_checks": 0,
+ "accepted": 1,
+ "accepted_why": "lib_footprint_mismatch: J_AFE's outline runs past the board edge, as a right-angle header's must, and what cannot be printed is taken off its silkscreen"
+}

@@ -1,0 +1,550 @@
+[
+ {
+  "ref": "C_CH1_AC",
+  "value": "100nF_50V",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Top",
+  "x": 144.2,
+  "y": 140.6,
+  "angle": 90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "CC0805KRX7R9BB104"
+ },
+ {
+  "ref": "C_CH2_AC",
+  "value": "100nF_50V",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Top",
+  "x": 122.9,
+  "y": 140.6,
+  "angle": 90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "CC0805KRX7R9BB104"
+ },
+ {
+  "ref": "C_VN1",
+  "value": "100nF_50V",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Top",
+  "x": 138.8,
+  "y": 128.4,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "CC0805KRX7R9BB104"
+ },
+ {
+  "ref": "C_VN2",
+  "value": "1.0uF_50V",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Top",
+  "x": 138.8,
+  "y": 130.8,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "CL21B105KBFNNNE"
+ },
+ {
+  "ref": "C_VP1",
+  "value": "100nF_50V",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Top",
+  "x": 137.6,
+  "y": 121.4,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "CC0805KRX7R9BB104"
+ },
+ {
+  "ref": "C_VP2",
+  "value": "1.0uF_50V",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Top",
+  "x": 137.6,
+  "y": 119.0,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "CL21B105KBFNNNE"
+ },
+ {
+  "ref": "D_OR",
+  "value": "BAT54C",
+  "lib_id": "Package_TO_SOT_SMD:SOT-23",
+  "side": "Top",
+  "x": 128.6,
+  "y": 122.38,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "SOT-23",
+  "smd": true,
+  "listed": true,
+  "catalog": "BAT54C,215"
+ },
+ {
+  "ref": "H1",
+  "value": "M3_Standoff",
+  "lib_id": "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
+  "side": "Top",
+  "x": 103.9,
+  "y": 103.9,
+  "angle": 0.0,
+  "attrs": [
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.725,
+  "name": "MountingHole_3.2mm_M3_Pad_Via",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "H2",
+  "value": "M3_Standoff",
+  "lib_id": "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
+  "side": "Top",
+  "x": 156.1,
+  "y": 103.9,
+  "angle": 0.0,
+  "attrs": [
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.725,
+  "name": "MountingHole_3.2mm_M3_Pad_Via",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "H3",
+  "value": "M3_Standoff",
+  "lib_id": "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
+  "side": "Top",
+  "x": 103.9,
+  "y": 156.1,
+  "angle": 0.0,
+  "attrs": [
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.725,
+  "name": "MountingHole_3.2mm_M3_Pad_Via",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "H4",
+  "value": "M3_Standoff",
+  "lib_id": "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
+  "side": "Top",
+  "x": 156.1,
+  "y": 156.1,
+  "angle": 0.0,
+  "attrs": [
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.725,
+  "name": "MountingHole_3.2mm_M3_Pad_Via",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "JP_CH1_50R",
+  "value": "Jumper_CH1_50ohm",
+  "lib_id": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+  "side": "Top",
+  "x": 148.2,
+  "y": 139.325,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 1.2750000000000001,
+  "name": "PinHeader_1x02_P2.54mm_Vertical",
+  "smd": false,
+  "listed": true,
+  "catalog": "PZ2.54-1x2P"
+ },
+ {
+  "ref": "JP_CH1_DC",
+  "value": "Jumper_CH1_DC",
+  "lib_id": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+  "side": "Top",
+  "x": 139.6,
+  "y": 139.325,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 1.2750000000000001,
+  "name": "PinHeader_1x02_P2.54mm_Vertical",
+  "smd": false,
+  "listed": true,
+  "catalog": "PZ2.54-1x2P"
+ },
+ {
+  "ref": "JP_CH2_50R",
+  "value": "Jumper_CH2_50ohm",
+  "lib_id": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+  "side": "Top",
+  "x": 126.9,
+  "y": 139.325,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 1.2750000000000001,
+  "name": "PinHeader_1x02_P2.54mm_Vertical",
+  "smd": false,
+  "listed": true,
+  "catalog": "PZ2.54-1x2P"
+ },
+ {
+  "ref": "JP_CH2_DC",
+  "value": "Jumper_CH2_DC",
+  "lib_id": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+  "side": "Top",
+  "x": 118.3,
+  "y": 139.325,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 1.2750000000000001,
+  "name": "PinHeader_1x02_P2.54mm_Vertical",
+  "smd": false,
+  "listed": true,
+  "catalog": "PZ2.54-1x2P"
+ },
+ {
+  "ref": "JP_W1",
+  "value": "Jumper_W1_On_Off",
+  "lib_id": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+  "side": "Top",
+  "x": 124.0,
+  "y": 131.269999,
+  "angle": 180.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 2.54,
+  "name": "PinHeader_1x03_P2.54mm_Vertical",
+  "smd": false,
+  "listed": true,
+  "catalog": "PZ2.54-1x3P"
+ },
+ {
+  "ref": "JP_W2_0R",
+  "value": "Jumper_W2_0ohm",
+  "lib_id": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+  "side": "Top",
+  "x": 117.4,
+  "y": 121.105,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 1.2750000000000001,
+  "name": "PinHeader_1x02_P2.54mm_Vertical",
+  "smd": false,
+  "listed": true,
+  "catalog": "PZ2.54-1x2P"
+ },
+ {
+  "ref": "J_AD3",
+  "value": "AD3_2x15_Socket",
+  "lib_id": "Connector_PinSocket_2.54mm:PinSocket_2x15_P2.54mm_Horizontal",
+  "side": "Top",
+  "x": 112.9,
+  "y": 112.22,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 18.682762777490915,
+  "name": "PinSocket_2x15_P2.54mm_Horizontal",
+  "smd": false,
+  "listed": true,
+  "catalog": "HC-PM254-8.5H-2x15PW"
+ },
+ {
+  "ref": "J_AFE",
+  "value": "AFE_2x15_Header",
+  "lib_id": "Connector_PinHeader_2.54mm:PinHeader_2x15_P2.54mm_Horizontal",
+  "side": "Top",
+  "x": 154.22,
+  "y": 112.22,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 18.66391772913715,
+  "name": "PinHeader_2x15_P2.54mm_Horizontal",
+  "smd": false,
+  "listed": true,
+  "catalog": "2.54-2*40P right angle"
+ },
+ {
+  "ref": "J_CH1",
+  "value": "BNC_CH1",
+  "lib_id": "Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal",
+  "side": "Top",
+  "x": 144.2,
+  "y": 147.1,
+  "angle": 180.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 15.549999999999999,
+  "name": "BNC_Amphenol_B6252HB-NPP3G-50_Horizontal",
+  "smd": false,
+  "listed": true,
+  "catalog": "KH-BNC50-3511"
+ },
+ {
+  "ref": "J_CH2",
+  "value": "BNC_CH2",
+  "lib_id": "Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal",
+  "side": "Top",
+  "x": 122.9,
+  "y": 147.1,
+  "angle": 180.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 15.549999999999999,
+  "name": "BNC_Amphenol_B6252HB-NPP3G-50_Horizontal",
+  "smd": false,
+  "listed": true,
+  "catalog": "KH-BNC50-3511"
+ },
+ {
+  "ref": "J_W1",
+  "value": "BNC_W1",
+  "lib_id": "Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal",
+  "side": "Top",
+  "x": 144.2,
+  "y": 112.9,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 15.549999999999999,
+  "name": "BNC_Amphenol_B6252HB-NPP3G-50_Horizontal",
+  "smd": false,
+  "listed": true,
+  "catalog": "KH-BNC50-3511"
+ },
+ {
+  "ref": "J_W2",
+  "value": "BNC_W2",
+  "lib_id": "Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal",
+  "side": "Top",
+  "x": 122.9,
+  "y": 112.9,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 15.549999999999999,
+  "name": "BNC_Amphenol_B6252HB-NPP3G-50_Horizontal",
+  "smd": false,
+  "listed": true,
+  "catalog": "KH-BNC50-3511"
+ },
+ {
+  "ref": "R_CH1_T",
+  "value": "49.9R_1%",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Top",
+  "x": 151.4,
+  "y": 140.6,
+  "angle": 90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "0805W8F499JT5E"
+ },
+ {
+  "ref": "R_CH2_T",
+  "value": "49.9R_1%",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Top",
+  "x": 130.1,
+  "y": 140.6,
+  "angle": 90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "0805W8F499JT5E"
+ },
+ {
+  "ref": "R_IN",
+  "value": "1.0k",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Top",
+  "x": 137.6,
+  "y": 123.9,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "0805W8F1001T5E"
+ },
+ {
+  "ref": "R_JP",
+  "value": "1.0k",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Top",
+  "x": 128.199999,
+  "y": 131.27,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "0805W8F1001T5E"
+ },
+ {
+  "ref": "R_OFF",
+  "value": "49.9R_1%",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Top",
+  "x": 141.4,
+  "y": 118.2,
+  "angle": 90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "0805W8F499JT5E"
+ },
+ {
+  "ref": "R_PD",
+  "value": "4.7k",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Top",
+  "x": 130.4,
+  "y": 125.2,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "0805W8F4701T5E"
+ },
+ {
+  "ref": "R_W1S",
+  "value": "47R_1%",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Top",
+  "x": 144.2,
+  "y": 129.4,
+  "angle": 90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "0805W8F470JT5E"
+ },
+ {
+  "ref": "R_W2S",
+  "value": "49.9R_1%",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Top",
+  "x": 121.4,
+  "y": 121.6,
+  "angle": 90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "0805W8F499JT5E"
+ },
+ {
+  "ref": "U_SW",
+  "value": "ADG619BRMZ",
+  "lib_id": "Package_SO:MSOP-8_3x3mm_P0.65mm",
+  "side": "Top",
+  "x": 143.225,
+  "y": 123.6,
+  "angle": -90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "MSOP-8_3x3mm_P0.65mm",
+  "smd": true,
+  "listed": true,
+  "catalog": "ADG619BRMZ-REEL7"
+ }
+]

@@ -1,0 +1,196 @@
+{
+ "board": "NMR_AD3_Adapter",
+ "board_sha256": "28755566a60e33c3b3148f036fb73b889cf3e692a8ea30cebc848fa66f9563cd",
+ "vendor": "JLCPCB",
+ "smt_sides": "Top",
+ "counts": {
+  "smt_top": 16,
+  "smt_bottom": 0,
+  "smt_total": 16,
+  "bom_groups": 8,
+  "hand_solder": 12,
+  "not_listed": 4,
+  "catalog_parts": 13
+ },
+ "headers": {
+  "BOM": [
+   "Comment",
+   "Designator",
+   "Footprint",
+   "JLCPCB Part #（optional）"
+  ],
+  "CPL": [
+   "Designator",
+   "Mid X",
+   "Mid Y",
+   "Layer",
+   "Rotation"
+  ]
+ },
+ "jlc_sets": {
+  "top": {
+   "bom": "NMR_AD3_Adapter_BOM-JLCPCB-top.csv",
+   "cpl": "NMR_AD3_Adapter_CPL-JLCPCB-top.csv",
+   "zip": "NMR_AD3_Adapter_JLCPCB_Assembly-top.zip",
+   "bom_rows": 8,
+   "parts": 16,
+   "without_lcsc": []
+  }
+ },
+ "files": [
+  "NMR_AD3_Adapter-pos-native.csv",
+  "NMR_AD3_Adapter_BOM-JLCPCB-top.csv",
+  "NMR_AD3_Adapter_BOM-full.csv",
+  "NMR_AD3_Adapter_CPL-JLCPCB-top.csv"
+ ],
+ "coordinate_system": "KiCad absolute origin, mm, +X right, +Y up (Y negative); the Gerbers' frame when plotted without the drill/place file origin. Bottom placements are not mirrored.",
+ "rotation": "KiCad's position-file rotation normalised to [0, 360); no vendor-library offsets applied.",
+ "native_cross_check": {
+  "native": true,
+  "compared": 16,
+  "max_position_error_mm": 0.0
+ },
+ "build_checks": {
+  "erc_errors": null,
+  "erc_warnings": null,
+  "drc_errors": 0,
+  "drc_warnings": 0,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_drc_checks": 0,
+  "ignored_erc_checks": null,
+  "sch_layout": null
+ },
+ "problems": [],
+ "open_items": [],
+ "smt_without_lcsc_part": [],
+ "assumed_ratings": [],
+ "notes": [
+  {
+   "refs": "U_SW",
+   "note": "941 in stock"
+  },
+  {
+   "refs": "J_CH1,J_CH2,J_W1,J_W2",
+   "note": "11,807 in stock; same holes as the Amphenol B6252HB-NPP3G-50 (none in stock)"
+  },
+  {
+   "refs": "J_AD3",
+   "note": "2,606 in stock; or Sullins PPPC152LJBN-RC, as on the AFE"
+  },
+  {
+   "refs": "J_AFE",
+   "note": "cut to 2x15; no 2x15 in stock"
+  },
+  {
+   "refs": "JP_CH1_50R,JP_CH1_DC,JP_CH2_50R,JP_CH2_DC,JP_W2_0R",
+   "note": "with a jumper cap each, C5305"
+  },
+  {
+   "refs": "JP_W1",
+   "note": "with a jumper cap, C5305"
+  }
+ ],
+ "origin_offsets": [],
+ "hand_solder": [
+  {
+   "ref": "JP_CH1_50R",
+   "value": "Jumper_CH1_50ohm",
+   "footprint": "PinHeader_1x02_P2.54mm_Vertical"
+  },
+  {
+   "ref": "JP_CH1_DC",
+   "value": "Jumper_CH1_DC",
+   "footprint": "PinHeader_1x02_P2.54mm_Vertical"
+  },
+  {
+   "ref": "JP_CH2_50R",
+   "value": "Jumper_CH2_50ohm",
+   "footprint": "PinHeader_1x02_P2.54mm_Vertical"
+  },
+  {
+   "ref": "JP_CH2_DC",
+   "value": "Jumper_CH2_DC",
+   "footprint": "PinHeader_1x02_P2.54mm_Vertical"
+  },
+  {
+   "ref": "JP_W1",
+   "value": "Jumper_W1_On_Off",
+   "footprint": "PinHeader_1x03_P2.54mm_Vertical"
+  },
+  {
+   "ref": "JP_W2_0R",
+   "value": "Jumper_W2_0ohm",
+   "footprint": "PinHeader_1x02_P2.54mm_Vertical"
+  },
+  {
+   "ref": "J_AD3",
+   "value": "AD3_2x15_Socket",
+   "footprint": "PinSocket_2x15_P2.54mm_Horizontal"
+  },
+  {
+   "ref": "J_AFE",
+   "value": "AFE_2x15_Header",
+   "footprint": "PinHeader_2x15_P2.54mm_Horizontal"
+  },
+  {
+   "ref": "J_CH1",
+   "value": "BNC_CH1",
+   "footprint": "BNC_Amphenol_B6252HB-NPP3G-50_Horizontal"
+  },
+  {
+   "ref": "J_CH2",
+   "value": "BNC_CH2",
+   "footprint": "BNC_Amphenol_B6252HB-NPP3G-50_Horizontal"
+  },
+  {
+   "ref": "J_W1",
+   "value": "BNC_W1",
+   "footprint": "BNC_Amphenol_B6252HB-NPP3G-50_Horizontal"
+  },
+  {
+   "ref": "J_W2",
+   "value": "BNC_W2",
+   "footprint": "BNC_Amphenol_B6252HB-NPP3G-50_Horizontal"
+  }
+ ],
+ "not_listed": [
+  {
+   "ref": "H1",
+   "value": "M3_Standoff",
+   "footprint": "MountingHole_3.2mm_M3_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "H2",
+   "value": "M3_Standoff",
+   "footprint": "MountingHole_3.2mm_M3_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "H3",
+   "value": "M3_Standoff",
+   "footprint": "MountingHole_3.2mm_M3_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "H4",
+   "value": "M3_Standoff",
+   "footprint": "MountingHole_3.2mm_M3_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  }
+ ],
+ "ready_files": true
+}

@@ -1,0 +1,201 @@
+{
+ "board": "NMR_AD3_Adapter",
+ "board_sha256": "28755566a60e33c3b3148f036fb73b889cf3e692a8ea30cebc848fa66f9563cd",
+ "board_sha256_note": "sha256 of the .kicad_pcb with line endings normalised, as in assembly-validation.json",
+ "title": "NMR_AD3_Adapter",
+ "kicad": "10.0.8",
+ "board_size_mm": {
+  "width": 60.0,
+  "height": 60.0,
+  "thickness": 1.6
+ },
+ "format": {
+  "gerber": "Gerber X2, metric (mm), format 4.6, absolute, leading zeros omitted; silkscreen clipped against solder-mask openings",
+  "drill": "Excellon, metric (mm), decimal, absolute, unmirrored, PTH and NPTH in separate files"
+ },
+ "origin": "KiCad absolute origin, +Y up (Y negative), NOT the drill/place file origin: the frame of assembly/NMR_AD3_Adapter_CPL-JLCPCB-<side>.csv",
+ "creation_date": "KiCad's export-time stamps set to 2026-10-19T00:00:00+00:00 (pcbgen.project.DATE, the board revision date) so a rebuild of the same board writes the same bytes",
+ "layers": [
+  {
+   "file": "NMR_AD3_Adapter-F_Paste.gtp",
+   "function": "SolderPaste,Top",
+   "what": "top paste (SMT stencil only)"
+  },
+  {
+   "file": "NMR_AD3_Adapter-F_Silkscreen.gto",
+   "function": "Legend,Top",
+   "what": "top silkscreen"
+  },
+  {
+   "file": "NMR_AD3_Adapter-F_Mask.gts",
+   "function": "SolderMask,Top",
+   "what": "top solder mask"
+  },
+  {
+   "file": "NMR_AD3_Adapter-F_Cu.gtl",
+   "function": "Copper,L1,Top",
+   "what": "L1 top copper",
+   "layer": "F.Cu",
+   "zones": [
+    "GND_AD3"
+   ]
+  },
+  {
+   "file": "NMR_AD3_Adapter-In1_Cu.g1",
+   "function": "Copper,L2,Inr",
+   "what": "L2 inner copper",
+   "layer": "In1.Cu",
+   "zones": [
+    "GND_AD3"
+   ]
+  },
+  {
+   "file": "NMR_AD3_Adapter-In2_Cu.g2",
+   "function": "Copper,L3,Inr",
+   "what": "L3 inner copper",
+   "layer": "In2.Cu",
+   "zones": [
+    "GND_AD3"
+   ]
+  },
+  {
+   "file": "NMR_AD3_Adapter-B_Cu.gbl",
+   "function": "Copper,L4,Bot",
+   "what": "L4 bottom copper",
+   "layer": "B.Cu",
+   "zones": [
+    "GND_AD3"
+   ]
+  },
+  {
+   "file": "NMR_AD3_Adapter-B_Mask.gbs",
+   "function": "SolderMask,Bot",
+   "what": "bottom solder mask"
+  },
+  {
+   "file": "NMR_AD3_Adapter-B_Silkscreen.gbo",
+   "function": "Legend,Bot",
+   "what": "bottom silkscreen"
+  },
+  {
+   "file": "NMR_AD3_Adapter-B_Paste.gbp",
+   "function": "SolderPaste,Bot",
+   "what": "bottom paste (SMT stencil only)"
+  },
+  {
+   "file": "NMR_AD3_Adapter-Edge_Cuts.gm1",
+   "function": "Profile",
+   "what": "board outline"
+  }
+ ],
+ "drill_counts": {
+  "NMR_AD3_Adapter-PTH.drl": 228,
+  "NMR_AD3_Adapter-NPTH.drl": 0
+ },
+ "drills": {
+  "NMR_AD3_Adapter-PTH.drl": {
+   "plated": true,
+   "holes": 228,
+   "slots": 0,
+   "by_diameter": [
+    {
+     "diameter_mm": 0.3,
+     "function": "ViaDrill",
+     "count": 101
+    },
+    {
+     "diameter_mm": 0.4,
+     "function": "ViaDrill",
+     "count": 2
+    },
+    {
+     "diameter_mm": 0.5,
+     "function": "ComponentDrill",
+     "count": 32
+    },
+    {
+     "diameter_mm": 0.89,
+     "function": "ComponentDrill",
+     "count": 8
+    },
+    {
+     "diameter_mm": 1.0,
+     "function": "ComponentDrill",
+     "count": 73
+    },
+    {
+     "diameter_mm": 2.01,
+     "function": "ComponentDrill",
+     "count": 8
+    },
+    {
+     "diameter_mm": 3.2,
+     "function": "ComponentDrill",
+     "count": 4
+    }
+   ],
+   "positions_checked": 228
+  },
+  "NMR_AD3_Adapter-NPTH.drl": {
+   "plated": false,
+   "holes": 0,
+   "slots": 0,
+   "by_diameter": [],
+   "positions_checked": 0
+  }
+ },
+ "outline_check": {
+  "board_vertices": 16,
+  "found": 16,
+  "extent_mm": {
+   "x": [
+    100.0,
+    160.0
+   ],
+   "y": [
+    -160.0,
+    -100.0
+   ]
+  }
+ },
+ "checks": {
+  "erc_errors": null,
+  "erc_warnings": null,
+  "drc_errors": 0,
+  "drc_warnings": 0,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_drc_checks": 0,
+  "ignored_erc_checks": null,
+  "sch_layout": null
+ },
+ "checks_from": "the build that wrote this board",
+ "drc": {
+  "errors": 0,
+  "warnings": 1,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_checks": 0
+ },
+ "zip": "NMR_AD3_Adapter_Gerber_Drill.zip",
+ "problems": [],
+ "ready_files": true,
+ "files": {
+  "NMR_AD3_Adapter-F_Paste.gtp": "55960848c24dd26ad1c7aa909d25444bfb1154ad79dfe65fbc9af5cab95824ae",
+  "NMR_AD3_Adapter-F_Silkscreen.gto": "64669383ca56b80263d778d2873d3b1cda9541673a9b6f78d17217fca2cc17b3",
+  "NMR_AD3_Adapter-F_Mask.gts": "222ccdf70704cd79753a763d0001a0911a1628e3c72297108da127e826e57528",
+  "NMR_AD3_Adapter-F_Cu.gtl": "0ea1183852d4471a11732b9561e9dae6428e6ddaa14a517271448f01b5359ecb",
+  "NMR_AD3_Adapter-In1_Cu.g1": "a8632f98964a1b926bcc365b5b252a4e518ee5f911ffd1a14792be0ec07ad40c",
+  "NMR_AD3_Adapter-In2_Cu.g2": "e95579384c1b8abc1ed4aba9e77d8e0092b43dd5923b1cafea165f172b6e3f98",
+  "NMR_AD3_Adapter-B_Cu.gbl": "ad8f83cb4b611cb7d8a8c4c0336907cffc88d4fe20c42304a3c0dbaccc94ca31",
+  "NMR_AD3_Adapter-B_Mask.gbs": "acddab5d8777faee753308cfeef0be1133d61acc5a83886efdefd6ec8ed0a3b9",
+  "NMR_AD3_Adapter-B_Silkscreen.gbo": "3e41c9f700287845b8afc669ac0094344da8137e96540010e7d763e11c5d6a34",
+  "NMR_AD3_Adapter-B_Paste.gbp": "31f26289cf0bbfe82237791e4f4fc8f74688485da14d9310d1533398218e1528",
+  "NMR_AD3_Adapter-Edge_Cuts.gm1": "2cf585dbe92032ebf9f18dc111018b2dac6436e83b513f335fc5be70a6152291",
+  "NMR_AD3_Adapter-job.gbrjob": "134e8360af992db9f48e248ddd689dd867ab90734b0f18cb36640710de2979e0",
+  "NMR_AD3_Adapter-NPTH.drl": "fbbb1c50f4f769980f5c11696912df617a24466db026baecc2e355e21757ff67",
+  "NMR_AD3_Adapter-PTH.drl": "08a4abdf3a2aefe6901c920f78d481aab1d519413f5f2c931617944c24a5f203",
+  "drill-report.txt": "784f62a4f3f25a9e08df56c7629f163c94c77fa423ba3298994c045a8f698300",
+  "FABRICATION-README.txt": "f673da04dd40672580f429745c8c5f4edd7325a221b3a70b018a597982f1bbce"
+ }
+}
