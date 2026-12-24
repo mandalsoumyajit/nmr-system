@@ -10,7 +10,9 @@ fitted: there every pathway through the imperfect 180s refocuses together, and a
 which costs 7 % (50 kHz line) to 27 % (200 kHz) without any diffusion (hard-pulse simulation), the same at every m >= 1.  Two scans PAP a point; passes run
 short to long, then long to short.  G follows from water's D, 2.02e-9 m^2/s at 20 C, + 2.6 % a degree, so 1 C is 1.2 % of G.
 
-The trains are read as t1t2_map.py reads them (along the leak; its flat part discounted).  Two fits are printed: one
+The trains are read as t1t2_map.py reads them (along the leak if there is one; its flat part discounted), but each with its own decay
+(first_signal): along a train, too, the water in the strongest gradients dies first, so trains after a short and a long TE1 differ in
+shape, and one shape for all reads G wrong (simulated: 7-10 % low without a leak, up to 30 % high with an unsteady one).  Two fits are printed: one
 gradient, and a log-normal spread of gradients, since a curved log S against TE1^3 means the field is not one linear slope.  A transverse relaxation during TE1 (T2 of 2 s: 0.4 % at 8 ms) is left out.
 Longer pulses at less voltage (t180 = 2 t90) excite a thinner slice; find the voltage with nutation_volt.py first.
 Writes <date>_gradient/<tag>.npz/.json/.png next to scripts/, and <tag>_temp.csv if a thermometer is heard."""
@@ -23,7 +25,7 @@ import time
 from dataclasses import replace
 
 import numpy as np
-from scipy.optimize import curve_fit
+from scipy.optimize import curve_fit, least_squares
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[2]), str(HERE)]
@@ -46,6 +48,30 @@ def model(te1, s0, g, spread=0.0, d=water_d(20.0)):
     u = np.linspace(-3, 3, 61)
     w = np.exp(-u * u / 2) / np.exp(-u * u / 2).sum()
     return s0 * np.exp(-np.multiply.outer(x, np.exp(2 * spread * u))) @ w
+
+
+def first_signal(run, te1, d):
+    """((passes, points): each train's signal at its start, mV; the train's own fit (S0, G, rms ln G, k, R)).
+    Delay and train are fitted together to  S0 < exp(-(gamma G)^2 D (TE1^3 + k tE^2 t) / 12) > exp(-R t), over a log-normal spread
+    of G, with free k (1: diffusion between ideal 180s) and R.  Each point is then read with the decay this gives it."""
+    own, common = tm.noise(run.passes)
+    w = tm.whitener(own, common, run.passes.shape[2])
+    t, use, n = run.t.mean(axis=1), te1 > 1.5 * TE, math.sqrt(len(run.passes))
+    y = run.passes.mean(axis=0) @ w.T
+    u = np.linspace(-3, 3, 41)
+    q = np.exp(-u * u / 2) / np.exp(-u * u / 2).sum()
+
+    def trains(p, at):
+        g2 = (GAMMA * p[1] * np.exp(p[2] * u)) ** 2 * d / 12
+        return p[0] * (np.exp(-np.outer(at ** 3, g2)) * q) @ np.exp(-np.outer(t, p[3] * g2 * TE ** 2) - p[4] * t[:, None]).T
+
+    top = float(run.passes[:, np.argsort(te1)[1:3], :3].mean())
+    fits = [least_squares(lambda p: ((trains(p, te1[use]) @ w.T - y[use]) * n).ravel(), [top, g, 0.5, k, 0.4], x_scale=[top, g, 0.5, 1, 0.5],
+                          bounds=([0, 0.05, 0.01, 0, 0], [20 * top, 20, 2.5, 20, 20])) for g in (0.7, 2.0, 5.0) for k in (1.0, 3.0)]
+    p = min(fits, key=lambda b: b.cost).x
+    at0 = p[0] * np.exp(-np.outer(te1 ** 3, (GAMMA * p[1] * np.exp(p[2] * u)) ** 2 * d / 12)) @ q
+    s = trains(p, te1) / at0[:, None] @ w.T                 # each train's decay, 1 at t = 0
+    return np.einsum("pib,ib->pi", run.passes @ w.T, s) / (s ** 2).sum(axis=1), p
 
 
 def fit(te1, y, d):
@@ -72,8 +98,8 @@ def analyse(paths, out, temp_c=20.0):
     te1 = np.load(paths[0])["taus_s"]
     strong = np.argsort(te1)[:3]
     run = tm.join([tm.load(p, strong) for p in paths])
-    y, own, common = tm.amplitudes(run, strong)
     d = water_d(temp_c)
+    y, train = first_signal(run, te1, d)
     m, err, (one, two) = fit(te1, y, d)
     print(f"{len(y)} passes, scatter of a pass {err[0] * math.sqrt(len(y)):.2f} mV, leak {run.angle_deg:.0f} deg from the water; "
           f"D = {d * 1e9:.2f}e-9 m^2/s at {temp_c:g} C")
@@ -83,6 +109,7 @@ def analyse(paths, out, temp_c=20.0):
     (s2, g2, w2), (_, e2, ew), c2 = two
     print(f"one gradient:          G = {g1:.3f} +- {e1:.3f} T/m, S0 {s1:.1f} mV, chi2/dof {c1:.2f}")
     print(f"a spread of gradients: median G = {g2:.3f} +- {e2:.3f} T/m, rms of ln G {w2:.2f} +- {ew:.2f}, S0 {s2:.1f} mV, chi2/dof {c2:.2f}")
+    print(f"the trains: k = {train[3]:.2f}, R = {train[4]:.2f} /s")
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 5))
     tt = np.linspace(0, te1.max() * 1.02, 300)
     for a, x, xx, lab in ((a1, te1 * 1e3, tt * 1e3, "first echo time TE1 (ms)"), (a2, (te1 * 1e3) ** 3, (tt * 1e3) ** 3, "TE1^3 (ms^3)")):

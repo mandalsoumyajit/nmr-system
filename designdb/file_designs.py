@@ -54,6 +54,7 @@ FILED_R16 = "designdb/file_designs.py, 2026-12-24, T1 on water and the room ther
 FILED_R17 = "designdb/file_designs.py, 2026-12-24, the T1-T2 maps sharpened"
 FILED_R18 = "designdb/file_designs.py, 2026-12-24, the static gradient measured"
 FILED_R19 = "designdb/file_designs.py, 2026-12-24, W1's gate closed at its true zero"
+FILED_R20 = "designdb/file_designs.py, 2026-12-24, the static gradient corrected"
 FILED_R9 = "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide"
 
 
@@ -438,7 +439,7 @@ def nmr_v2() -> None:
              r="_r5", filed=FILED_R19, extra_tests=("prep_v2", "thermometer"),
              # W1's gate closed at its true zero; before that (_r4) the T1 sweep on real spins, the room thermometer; before that (_r3, FILED_R14) the helper's build finds
              # any Visual Studio, and the tools default to v1's measured frequency
-             pkg_r="_r5", pkg_filed=FILED_R19, tools_r="_r2", tools_filed=FILED_R14, doc_r="_r5", doc_filed=FILED_R19)
+             pkg_r="_r5", pkg_filed=FILED_R19, tools_r="_r2", tools_filed=FILED_R14, doc_r="_r6", doc_filed=FILED_R20)
     file_cell(L, "system_base", {
         "source": view("source", tracked("base_v2/geometry.py", "base_v2/build_base.py", "base_v2/check_fit.py", "base_v2/render_base.py",
                                          "base/geometry.py", "base/build_base.py", "tools/engraving.py"),

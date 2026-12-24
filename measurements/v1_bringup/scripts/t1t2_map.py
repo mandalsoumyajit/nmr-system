@@ -53,14 +53,15 @@ def load(path, strong=None) -> Run:
     tau, nb = d["taus_s"], tr.shape[-1]
     m = len(d["echo_t"]) // nb
     leak = (w[:, :, 0] - w[:, :, 1]) / 2
-    if np.abs(leak).mean() < np.abs(w[:, np.argmax(tau)].mean(axis=1)).mean() / 2:       # W1's gate trimmed (cpmg.GATE_CLOSED): water alone
-        k = np.argmax(tau)
-        z = tr.mean(axis=2) * np.exp(-1j * np.angle(w[:, k].mean(axis=1)))[:, None, None]
+    pick = np.argsort(tau)[-3:] if strong is None else strong
+    ref = w[:, pick].mean(axis=(1, 2))                          # each pass's water, where it is strongest
+    if np.abs(leak).mean() < np.abs(ref).mean() / 2:            # W1's gate trimmed (cpmg.GATE_CLOSED): water alone
+        z = tr.mean(axis=2) * np.exp(-1j * np.angle(ref))[:, None, None]
         return Run(str(d["kind"]), tau, d["echo_t"][: nb * m].reshape(nb, m), z.real, float(d["recovery_s"]), np.ones(len(w)))
     # on the leak's phase, pair by pair: what is left of the leak is then flat, and across
     z = tr.mean(axis=2) * np.conj(leak / np.abs(leak))[..., None]
     # the water's direction from what decays, which the leak does not
-    q = (z - z.mean(axis=-1, keepdims=True))[:, np.argsort(tau)[-3:] if strong is None else strong].mean(axis=(0, 1))
+    q = (z - z.mean(axis=-1, keepdims=True))[:, pick].mean(axis=(0, 1))
     v = np.exp(0.5j * np.angle((q ** 2).sum()))
     v = v if (q * np.conj(v)).real @ np.linspace(1, -1, nb) > 0 else -v
     if abs(v.real) < 0.5:
