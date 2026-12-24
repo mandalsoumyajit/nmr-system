@@ -51,6 +51,7 @@ FILED_R13 = "designdb/file_designs.py, 2026-12-23, the v2 base"
 FILED_R14 = "designdb/file_designs.py, 2026-12-23, the v1 build guide"
 FILED_R15 = "designdb/file_designs.py, 2026-12-23, the probe's pin 8 label"
 FILED_R16 = "designdb/file_designs.py, 2026-12-24, T1 on water and the room thermometer"
+FILED_R17 = "designdb/file_designs.py, 2026-12-24, the T1-T2 maps sharpened"
 FILED_R9 = "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide"
 
 
@@ -105,7 +106,7 @@ def v2_board(lib, cell, d, note, extra_drawings=(), filed=FILED_R2, extra=None, 
     }, bom=[f"{lib}/board_generator", f"{lib}/kicad_libraries"], note=note)
 
 
-def firmware(lib, note, r="", filed=FILED, extra_tests=(), pkg_r=None, pkg_filed=None, tools_r="", tools_filed=None, doc_r="") -> None:
+def firmware(lib, note, r="", filed=FILED, extra_tests=(), pkg_r=None, pkg_filed=None, tools_r="", tools_filed=None, doc_r="", doc_filed=None) -> None:
     """The host software.  ``r``: the re-spin suffix of the views whose bytes changed (firmware and
     checks); results are unchanged and keep their name.  ``pkg_r``, ``tools_r``, ``doc_r``: the package's,
     the tools' and the write-ups' own suffixes, when they alone have changed again."""
@@ -129,7 +130,7 @@ def firmware(lib, note, r="", filed=FILED, extra_tests=(), pkg_r=None, pkg_filed
             "bench runs on the AD3: CPMG, calibration, Hahn, PGSE/PGSTE, T1, T2-T2, 2-D, the record stream"),
         "doc" + doc_r: view("doc", ["docs/Software_Interface_Scope.md", "docs/Preparation_Acquisition_Sequences.md",
                             "docs/CPMG_Software_Architecture.html", "docs/CPMG_Software_Architecture.template.html"],
-                    "the software's scope, the sequences, and the CPMG architecture report", filed=filed if doc_r else FILED),
+                    "the software's scope, the sequences, and the CPMG architecture report", filed=(doc_filed or filed) if doc_r else FILED),
     }, note=note)
 
 
@@ -435,7 +436,7 @@ def nmr_v2() -> None:
              r="_r3", filed=FILED_R16, extra_tests=("prep_v2", "thermometer"),
              # the T1 sweep on real spins, the room thermometer; before that (_r3, FILED_R14) the helper's build finds
              # any Visual Studio, and the tools default to v1's measured frequency
-             pkg_r="_r4", pkg_filed=FILED_R16, tools_r="_r2", tools_filed=FILED_R14, doc_r="_r2")
+             pkg_r="_r4", pkg_filed=FILED_R16, tools_r="_r2", tools_filed=FILED_R14, doc_r="_r3", doc_filed=FILED_R17)
     file_cell(L, "system_base", {
         "source": view("source", tracked("base_v2/geometry.py", "base_v2/build_base.py", "base_v2/check_fit.py", "base_v2/render_base.py",
                                          "base/geometry.py", "base/build_base.py", "tools/engraving.py"),
