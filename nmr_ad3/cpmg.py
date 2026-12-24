@@ -27,7 +27,8 @@ The gate has 2 (N + 1) points, so configuration 5's 8,192 AM points allow N = 4,
 carrier's 16,384 points allow tE up to 131 us.  CYCLOPS rotates every pulse in the carrier pattern;
 PAP inverts the 90 by the SIGN of its gate cell, not in the pattern.  That matters: the AM node at
 -100 % does not quite null the carrier (-69 dBc, Software scope F5), so the 90's window, gated off,
-still leaks into every later period exactly where the echoes are, with the 90's phase.  With the
+leaked into every later period exactly where the echoes are, with the 90's phase, 200 mV against 20 of
+water.  Since 2026-12-24 a closed cell is written as ``GATE_CLOSED``, which leaves 1-3 mV.  With the
 inversion in the gate that leak keeps its phase while the echoes flip, and PAP cancels it; with the
 inversion in the pattern it would flip with them and sit under every echo as a constant (on the
 bench it lengthened a 20 ms T2 to 23 ms).  A cycle without PAP is accepted with a warning.  In
@@ -113,6 +114,8 @@ TR_LINES = ("AD3_SPI_CS", "AD3_SPI_SCLK", "AD3_SPI_SDI", "AD3_TR_GATE")
 TR_MASK = sum(1 << hw.DIO_BY_NAME[n].dio for n in TR_LINES)
 GRAD_LINES = ("AD3_GRAD_EN", "AD3_IDLE_CLAMP")
 GRAD_MASK = sum(1 << hw.DIO_BY_NAME[n].dio for n in GRAD_LINES)
+GATE_CLOSED = -8 / 8192          # the gate value at which W1 is silent: AM at -100 % is 8 of its steps short of zero
+                                # (bench AD3, 2026-12-24: one step to either side leaves 60 mV at CH1, 0 leaves 200)
 CELL_MARGIN_S = 2e-6            # every pulse this far from a gate-cell edge
 T_ON_MARGIN_S = 100e-9
 # DigitalOut's frames reach the pins this long after the PC trigger point DigitalIn records, every
@@ -851,7 +854,10 @@ def program_w1(ad3: Any, seq: CPMGSequence, step: CycleStep, trigger: int = api.
 
 def w1_arrays(data: Any, gate: Any) -> tuple[Any, Any]:
     """The carrier pattern and the gate as the ctypes arrays the SDK takes (built from numpy in one
-    copy: element by element, 16 Ki points cost about a millisecond, which matters inside a gap)."""
+    copy: element by element, 16 Ki points cost about a millisecond, which matters inside a gap).
+    A closed cell (0) is written as ``GATE_CLOSED``."""
+    if not isinstance(gate, ctypes.Array):
+        gate = np.where(np.asarray(gate, dtype=float) == 0.0, GATE_CLOSED, gate)
     conv = lambda a: a if isinstance(a, ctypes.Array) else (c_double * len(a)).from_buffer_copy(
         np.ascontiguousarray(a, dtype=np.float64).tobytes())
     return conv(data), conv(gate)

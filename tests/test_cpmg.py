@@ -283,7 +283,7 @@ def test_pap_inverts_the_90_by_its_gate_so_the_am_leak_of_the_muted_90_cancels()
     fits = {}
     for cycle in ("pap", "cyclops"):
         n = 4 if cycle == "cyclops" else 2
-        ad3, dwf = open_mock(ai_loop_gain=0.5, w1_am_floor=2e-3)        # -54 dBc, to show it plainly
+        ad3, dwf = open_mock(ai_loop_gain=0.5, w1_am_floor=2e-3 - cpmg.GATE_CLOSED)        # -54 dBc left, to show it plainly
         res = cpmg.run_cpmg(ad3, cpmg.CPMGParams(tx_amplitude_v=0.4, n_echoes=500, n_scans=n, phase_cycle=cycle,
                                                  synthetic_echo=0.05, synthetic_t2_s=20e-3, ramp_s=0.8e-6))
         fits[cycle] = res.fit.t_s
@@ -425,3 +425,9 @@ def test_pgse_sweep_recovers_the_synthetic_diffusion_coefficient():
     assert res.d_m2_s == pytest.approx(2.3e-9, rel=0.03), res.describe()
     assert all(c.ok for pt in res.points for c in pt.pulse_checks)
     ad3.close()
+
+
+def test_a_closed_gate_is_written_as_the_value_that_silences_w1():
+    data, gate = cpmg.w1_arrays(np.zeros(4), np.array([1.0, 0.0, -1.0, 0.0]))
+    assert list(gate) == [1.0, cpmg.GATE_CLOSED, -1.0, cpmg.GATE_CLOSED] and list(data) == [0.0] * 4
+    assert list(cpmg.w1_arrays(data, gate)[1]) == list(gate)            # already converted: untouched

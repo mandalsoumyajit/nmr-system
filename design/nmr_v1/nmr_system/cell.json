@@ -9,7 +9,7 @@
   "nmr_v1/firmware"
  ],
  "bound": {
-  "doc": "doc_r8",
+  "doc": "doc_r9",
   "procurement": "procurement_r3"
  },
  "cell": "nmr_system",
@@ -218,6 +218,36 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-12-24, T1 on water and the room thermometer",
+    "note": "how to build it, and why the system is built this way; the AFE's rev 4 in section 12.8, the thermal reliefs in 12.9, the power LEDs in 12.10, the transformer pads in 12.11, the probe's pin 8 label in 12.12, the base's drop-in joint in 13"
+   },
+   "type": "doc"
+  },
+  "doc_r9": {
+   "files": [
+    {
+     "bytes": 22022,
+     "commit": "12b1990 2026-12-24",
+     "md5": "ade6c9cce2672b2ebc3ae4880da0c176",
+     "origin": "docs/Build_v1.md",
+     "path": "nmr_v1/nmr_system/doc_r9/docs/Build_v1.md"
+    },
+    {
+     "bytes": 11803,
+     "commit": "41f68f4 2026-10-19",
+     "md5": "e30f16697e3c1b1edd2d04c3b5f0b265",
+     "origin": "docs/AD3_NMR_Feasibility_Analysis.md",
+     "path": "nmr_v1/nmr_system/doc_r9/docs/AD3_NMR_Feasibility_Analysis.md"
+    },
+    {
+     "bytes": 246697,
+     "commit": "0c586b2 2026-12-23",
+     "md5": "b382c1f1c4567d83c3279c4fd4118108",
+     "origin": "docs/Minimal_RF_Frontend_Analysis.md",
+     "path": "nmr_v1/nmr_system/doc_r9/docs/Minimal_RF_Frontend_Analysis.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-24, W1's gate closed at its true zero",
     "note": "how to build it, and why the system is built this way; the AFE's rev 4 in section 12.8, the thermal reliefs in 12.9, the power LEDs in 12.10, the transformer pads in 12.11, the probe's pin 8 label in 12.12, the base's drop-in joint in 13"
    },
    "type": "doc"

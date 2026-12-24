@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>nmr_ad3 CPMG Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: one reading column of ~70ch, figures break out to a wider measure; instrument-trace colours name the signal, not decoration. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #16202a; --muted: #56626e; --rule: #d3d9de; --soft: #e9edf0;
+  --w1: #0b7a72; --ch1: #a85008; --dig: #4136c4; --gate: #5f6e7d; --echo: #b4165a; --ok: #157a3c; --bad: #b42318;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --step--1: 0.8125rem; --step-0: 1rem; --step-1: 1.25rem; --step-2: 1.6rem; --step-3: 2.3rem;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1317; --surface: #151b21; --ink: #e2e8ee; --muted: #9aa7b3; --rule: #2a343d; --soft: #1c242b;
+  --w1: #34d1bf; --ch1: #f2a03c; --dig: #a9b4ff; --gate: #93a3b3; --echo: #f272ad; --ok: #4ade80; --bad: #f87171; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1317; --surface: #151b21; --ink: #e2e8ee; --muted: #9aa7b3; --rule: #2a343d; --soft: #1c242b;
+  --w1: #34d1bf; --ch1: #f2a03c; --dig: #a9b4ff; --gate: #93a3b3; --echo: #f272ad; --ok: #4ade80; --bad: #f87171; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 400 var(--step-0)/1.6 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; }
+.page { max-width: 1080px; margin: 0 auto; }
+.prose { max-width: 70ch; }
+header.top { padding-block: 40px 24px; border-bottom: 1px solid var(--rule); display: grid; gap: 14px; }
+.eyebrow { font: 500 var(--step--1)/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font: 600 var(--step-3)/1.1 var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font: 600 var(--step-2)/1.2 var(--font-display); margin: 0; text-wrap: balance; }
+h3 { font: 600 var(--step-1)/1.3 var(--font-display); margin: 0; text-wrap: balance; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+code { background: var(--soft); padding: 0.05em 0.3em; border-radius: 3px; }
+a { color: var(--dig); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--dig); outline-offset: 2px; }
+.lede { font-size: var(--step-1); line-height: 1.5; color: var(--ink); max-width: 62ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding: 0; list-style: none; font: 400 var(--step--1)/1.4 var(--font-mono); color: var(--muted); }
+.facts b { color: var(--ink); font-weight: 500; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-block: 14px; border-bottom: 1px solid var(--rule); font-size: var(--step--1); }
+nav.toc a { color: var(--muted); text-decoration: none; }
+nav.toc a:hover { color: var(--ink); text-decoration: underline; }
+section { padding-block: 40px 8px; display: grid; gap: 16px; border-bottom: 1px solid var(--rule); }
+section:last-of-type { border-bottom: 0; }
+.secno { font: 500 var(--step--1)/1 var(--font-mono); color: var(--muted); letter-spacing: 0.06em; }
+figure { margin: 8px 0 12px; display: grid; gap: 8px; min-width: 0; }
+figure .scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 8px 6px; }
+figure svg { display: block; width: 100%; height: auto; }
+figure .scroll.wide svg { min-width: 680px; }
+figcaption { font-size: var(--step--1); color: var(--muted); max-width: 90ch; line-height: 1.5; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.two > * { min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
+.tablewrap { overflow-x: auto; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 var(--step--1)/1.3 var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.72rem; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+td code { white-space: nowrap; }
+.pill { display: inline-block; font: 500 0.72rem/1.5 var(--font-mono); padding: 0 7px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.ok { color: var(--ok); } .pill.bad { color: var(--bad); } .pill.open { color: var(--gate); }
+ul.tight { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.note { border-left: 3px solid var(--echo); padding: 4px 0 4px 14px; max-width: 70ch; }
+footer { padding-block: 28px; font-size: var(--step--1); color: var(--muted); display: grid; gap: 6px; max-width: 90ch; }
+
+/* SVG vocabulary, all from the tokens */
+.box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.2; }
+.box.hl { stroke: var(--ink); stroke-width: 1.4; }
+.box.w1 { stroke: var(--w1); } .box.ch1 { stroke: var(--ch1); } .box.dig { stroke: var(--dig); } .box.echo { stroke: var(--echo); }
+.band { fill: var(--soft); stroke: none; }
+.t { fill: var(--ink); font: 500 13px var(--font-body); }
+.ts { fill: var(--muted); font: 400 11px var(--font-mono); }
+.tl { fill: var(--muted); font: 600 10.5px var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; }
+.tm { fill: var(--ink); font: 500 11.5px var(--font-mono); }
+.wire { stroke: var(--gate); stroke-width: 1.3; fill: none; }
+.wire.w1 { stroke: var(--w1); } .wire.ch1 { stroke: var(--ch1); } .wire.dig { stroke: var(--dig); } .wire.dash { stroke-dasharray: 4 3; }
+.arrowhead { fill: var(--gate); }
+.axis { stroke: var(--muted); stroke-width: 1; }
+.gridl { stroke: var(--rule); stroke-width: 1; }
+.tick { fill: var(--muted); font: 400 10.5px var(--font-mono); }
+.alabel { fill: var(--muted); font: 500 11px var(--font-body); }
+.s-w1 { stroke: var(--w1); fill: none; stroke-width: 1.3; }
+.s-ch1 { stroke: var(--ch1); fill: none; stroke-width: 1.1; }
+.s-dig { stroke: var(--dig); fill: none; stroke-width: 1.4; }
+.s-echo { stroke: var(--echo); fill: none; stroke-width: 1.6; }
+.s-gate { stroke: var(--gate); fill: none; stroke-width: 1.2; }
+.s-ink { stroke: var(--ink); fill: none; stroke-width: 1.3; }
+.d-ch1 { fill: var(--ch1); } .d-echo { fill: var(--echo); } .d-w1 { fill: var(--w1); } .d-gate { fill: var(--gate); }
+.f-w1 { fill: var(--w1); fill-opacity: 0.16; stroke: var(--w1); stroke-width: 1.2; }
+.f-echo { fill: var(--echo); fill-opacity: 0.14; stroke: var(--echo); stroke-width: 1.2; }
+.f-dig { fill: var(--dig); fill-opacity: 0.16; stroke: var(--dig); stroke-width: 1; }
+.f-gate { fill: var(--gate); fill-opacity: 0.12; stroke: var(--gate); stroke-width: 1; }
+.f-soft { fill: var(--soft); stroke: var(--rule); stroke-width: 1; }
+.marker { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
+.marker.strong { stroke: var(--ink); stroke-dasharray: none; stroke-width: 1.2; }
+.trig { stroke: var(--echo); stroke-width: 2; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media (max-width: 520px) { h1 { font-size: 1.85rem; } .lede { font-size: 1.08rem; } }
+</style>
+
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Educational NMR system · rev-3 hardware · software report, __DATE__</p>
+  <h1>nmr_ad3: the CPMG experiment, from Python to the pins</h1>
+  <p class="lede">How the <code>nmr_ad3</code> package turns one parameter set into a CPMG echo train on an Analog Discovery 3: the software layers, what each AD3 instrument plays and when, how a scan is armed and read, and how the echoes become a T2. Every waveform below was captured on the bench AD3 with W1 cabled to CH1.</p>
+  <ul class="facts">
+    <li>T2 measured <b id="f-t2"></b> for 20.00 ms programmed</li>
+    <li>SNR per echo <b id="f-snr"></b></li>
+    <li>tE <b id="f-te"></b>, f<sub>TX</sub> <b id="f-ftx"></b></li>
+    <li>up to <b>1,023</b> echoes in buffer configuration 0</li>
+    <li><b>47</b> tests on the simulated runtime</li>
+  </ul>
+</header>
+<nav class="toc" aria-label="Sections">
+  <a href="#layers">1 Layers</a><a href="#path">2 Signal path</a><a href="#sequence">3 The sequence</a><a href="#tr">4 T/R switching</a>
+  <a href="#scan">5 One scan</a><a href="#processing">6 Processing</a><a href="#waveforms">7 Measured waveforms</a><a href="#validator">8 Validator</a><a href="#findings">9 Bench findings</a><a href="#open">10 Open items</a>
+</nav>
+
+<section id="layers">
+  <span class="secno">1</span>
+  <h2>Software layers</h2>
+  <p class="prose">Each layer talks only to the one below it. The experiment layer never touches the SDK; it asks the services for frames, records and fits, and the device layer for the safe state. One table, <code>dwf_api.PROTOTYPES</code>, is the only place an SDK function's argument types are written down. It is checked against the SDK's <code>dwf.h</code> by a test, installed on the real library, and enforced by the simulated runtime on every call, so the same code runs on the bench and in CI.</p>
+  <figure>
+    <div class="scroll wide"><svg id="fig-layers" viewBox="0 0 1040 560" role="img" aria-label="Block diagram of the nmr_ad3 software layers"></svg></div>
+    <figcaption><b>Figure 1.</b> The package in layers. Arrows point from caller to callee. The native helper runs its own two threads on the device handle Python opened. The mock replaces both DLLs in the tests, behind the same prototypes.</figcaption>
+  </figure>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Module</th><th>Role</th><th class="num">Lines</th></tr></thead>
+    <tbody>
+      <tr><td><code>cpmg.py</code></td><td>Parameters, compiler, validator, instrument programming, the scan, processing, the pulse check, <code>run_cpmg</code></td><td class="num">~980</td></tr>
+      <tr><td><code>record.py</code> + <code>native/nmr_record.c</code></td><td>One streamed AnalogIn record per scan: reader and demodulator threads, IQ ring, the stream's self-check</td><td class="num">~620 + 420</td></tr>
+      <tr><td><code>tr_switch.py</code></td><td>ADGS5412 address-mode words and their DigitalOut waveforms; a decoder for captured lines</td><td class="num">~85</td></tr>
+      <tr><td><code>fit.py</code></td><td>Levenberg–Marquardt fit of A·exp(−t/T) (+C) with standard errors</td><td class="num">~120</td></tr>
+      <tr><td><code>device.py</code>, <code>hardware.py</code></td><td>Open into a safe state, hold it, return to it; the AFE's DIO map and safe levels</td><td class="num">~400</td></tr>
+      <tr><td><code>dwf_api.py</code></td><td>SDK constants and the prototype table, checked against <code>dwf.h</code></td><td class="num">~220</td></tr>
+      <tr><td><code>mock.py</code></td><td>A simulated AD3: W1's pattern and gate, PC trigger, record mode with faults, DigitalOut runs, the measured DIO pin rules</td><td class="num">~1,000</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="path">
+  <span class="secno">2</span>
+  <h2>Signal path</h2>
+  <p class="prose">The software drives five AD3 instruments. W1 is the RF source; four DIO lines carry the T/R switch's SPI frames and the receiver clamp through an ISO7740; CH1 records the receiver, or on the bench the cable from W1. AnalogIn channel 4 is W1's on-device loopback, an exact phase reference that costs a second channel.</p>
+  <figure>
+    <div class="scroll wide"><svg id="fig-path" viewBox="0 0 1040 330" role="img" aria-label="Signal path from the AD3 through the AFE and probe"></svg></div>
+    <figcaption><b>Figure 2.</b> What the software touches. Teal is the transmit path, amber the receive path, indigo the digital control. The dashed lines are the bench paths used for every measurement in this report.</figcaption>
+  </figure>
+</section>
+
+<section id="sequence">
+  <span class="secno">3</span>
+  <h2>The sequence: one echo period, repeated</h2>
+  <p class="prose">A CPMG train is built from one echo period P = tE. Inside it the 90° pulse is centred at P/4 and the 180° at 3P/4, so τ = P/2 and echo <i>k</i> falls at P/4 of period <i>k</i>. W1 makes the whole train from two of its nodes:</p>
+  <ul class="tight prose">
+    <li><b>The carrier node plays one period</b> as a custom pattern at 125 MS/s, one sample per system-clock tick, with both pulses, their phases and amplitudes baked in. f<sub>TX</sub> is rounded so that a period holds a whole number of cycles (here <span class="mono" id="s-cyc"></span>), and the pattern repeats phase-coherently for the whole train.</li>
+    <li><b>The AM node plays a gate over the whole run</b>, two cells per period, as a multiplier (amplitude 100 %, offset −100 %). The 90°'s cell is open only in period 0. The 180°'s cell is open in periods 0 to N−1. So the train's length is set by the AM buffer, 2(N+1) points, not by the carrier's.</li>
+  </ul>
+  <figure>
+    <div class="scroll wide"><svg id="fig-period" viewBox="0 0 1040 470" role="img" aria-label="To-scale timing diagram of the first two echo periods"></svg></div>
+    <figcaption><b>Figure 3.</b> The first two periods, to scale, from the compiled sequence (tE = <span id="c-te"></span>). The T/R edges include DigitalOut's measured 112 ns latency. Period 1 shows every later period: the 90°'s cell is closed and the echo sits in it.</figcaption>
+  </figure>
+  <div class="two">
+    <div class="tablewrap"><table>
+      <thead><tr><th>Gate cell</th><th>Period 0</th><th>Periods 1 … N−1</th><th>Period N</th></tr></thead>
+      <tbody>
+        <tr><td>first half (90°)</td><td class="num">±1</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>second half (180°)</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr>
+        <tr><td>first half, synthetic mode</td><td class="num">±1</td><td class="num">±A e<sup>−k tE/T2</sup></td><td class="num">±A e<sup>−N tE/T2</sup></td></tr>
+      </tbody>
+    </table></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Cycle step</th><th class="num">90° pattern</th><th class="num">gate sign</th><th class="num">180°</th><th class="num">receiver</th></tr></thead>
+      <tbody id="cycle-table"></tbody>
+    </table></div>
+  </div>
+  <p class="note prose"><b>PAP lives in the gate sign, not in the pattern.</b> AM at −100 % does not quite null the carrier (−69 dBc), so the closed 90° cell still leaks into every later period, exactly where the echoes are, with the 90°'s phase. With the inversion in the gate, that leak keeps its phase while the echoes flip, and PAP cancels it. The first version put the inversion in the pattern; the leak then flipped with the echoes and a 20 ms T2 read 23 ms. CYCLOPS rotates the whole pattern by 0, 90, 180 and 270°.</p>
+  <figure>
+    <div class="scroll"><svg id="fig-carrier" viewBox="0 0 760 220" role="img" aria-label="The programmed carrier pattern at the start of the 90 degree pulse"></svg></div>
+    <figcaption><b>Figure 4.</b> The carrier pattern as W1 plays it, sample by sample at 125 MS/s, over the first 2.4 µs of the 90° pulse with its 0.8 µs raised-cosine edge (0.4 V full scale).</figcaption>
+  </figure>
+</section>
+
+<section id="tr">
+  <span class="secno">4</span>
+  <h2>T/R switching on DigitalOut</h2>
+  <p class="prose">The probe's ADGS5412 takes 16-bit address-mode words: R/W, a 7-bit register, an 8-bit switch pattern. TX closes SW1 and SW2 (word <span class="mono">0x0103</span>) and RX closes SW3 and SW4 (<span class="mono">0x010C</span>); the switches change on CS's rising edge, 580 ns at most. DigitalOut plays one period of all four lines, looping for the run, at 125 MHz / <span id="t-div"></span> = <span id="t-fdo"></span>:</p>
+  <ul class="tight prose">
+    <li>a TX frame whose CS rises <span id="t-lead"></span> before each 180° starts;</li>
+    <li>an RX frame whose CS rises <span id="t-rx"></span> after it ends;</li>
+    <li>TR_GATE (the receiver clamp) high from the TX edge until 1.5 µs after the RX edge.</li>
+  </ul>
+  <p class="prose">A one-shot TX frame before the run puts the switch in TX for the 90°. Between scans, DigitalIO holds every AFE line at its safe level; the hand-over is in §5 and the rules behind it in §9.</p>
+  <figure>
+    <div class="scroll wide"><svg id="fig-trzoom" viewBox="0 0 1040 380" role="img" aria-label="DigitalIn capture of the T/R lines around the first 180 degree pulse"></svg></div>
+    <figcaption><b>Figure 5.</b> <b>Measured.</b> DigitalIn captured CS, SCLK, SDI and TR_GATE at the DigitalOut bit rate from the PC trigger, around the first 180°. The frames decode to 0x0103 and 0x010C, and every edge lands 112 ns after its programmed time, which the validator now counts against the TX lead.</figcaption>
+  </figure>
+  <figure>
+    <div class="scroll wide"><svg id="fig-trfull" viewBox="0 0 1040 250" role="img" aria-label="DigitalIn capture of the T/R lines over two periods"></svg></div>
+    <figcaption><b>Figure 6.</b> <b>Measured.</b> The same capture over two periods. TR_GATE starts high, held over from the pre-frame's idle level, and opens at the first bit of the periodic pattern; the gradient enable stayed low throughout.</figcaption>
+  </figure>
+</section>
+
+<section id="scan">
+  <span class="secno">5</span>
+  <h2>One scan: arming, trigger, readback</h2>
+  <p class="prose">Every instrument is armed on the PC trigger and started by a single <code>FDwfDeviceTriggerPC</code>. The order of the arming steps matters. DigitalOut must hold the four T/R lines before DigitalIO lets go of them, and DigitalIO must clear its output value as well as its enable. Whatever happens, <code>AD3.safe_state()</code> runs at the end of the scan, and a scan whose stream is not whole is repeated.</p>
+  <figure>
+    <div class="scroll wide"><svg id="fig-scan" viewBox="0 0 1345 400" role="img" aria-label="Swimlane timing diagram of one scan"></svg></div>
+    <figcaption><b>Figure 7.</b> One scan, not to scale. The arming steps take a few milliseconds of USB calls; the run is <span id="sc-run"></span> for this report's 150 echoes (133 ms for 1,023). The native reader drains AnalogIn throughout, and the demodulator turns its samples into IQ as they arrive.</figcaption>
+  </figure>
+</section>
+
+<section id="processing">
+  <span class="secno">6</span>
+  <h2>Processing: samples to T2</h2>
+  <p class="prose">CH1 is band-pass sampled at 125/15 = 8.33 MS/s. The 18.29 MHz echo band aliases to <span id="p-alias"></span>, where the demodulator mixes it to baseband using each sample's absolute index, so a tone keeps its phase across the record. The record's start phase is random from scan to scan, in whole 8 ns ticks (52.7° each at f<sub>0</sub>). Each scan is therefore rotated by its own reference: the summed phase of its first four 180° pulses, less the phase they were programmed with. Then it is rotated by the cycle step's receiver phase.</p>
+  <figure>
+    <div class="scroll wide"><svg id="fig-pipe" viewBox="0 0 1180 250" role="img" aria-label="Processing pipeline block diagram"></svg></div>
+    <figcaption><b>Figure 8.</b> The processing chain. The two threads on the left are native; everything after the stream check is numpy on the finished scan.</figcaption>
+  </figure>
+  <p class="prose">Echoes are integrated in a window centred on each one, either as a box mean or by projecting on the echo's own averaged shape. The tE is not a whole number of IQ samples, so each echo falls at a different fraction of a sample. The matched filter's template is therefore pooled from all echoes at their exact sub-sample offsets, and each echo is matched against the template read off at its own offsets. Without that, the echo-to-echo ripple is 1.4 %; with it, 0.2 %.</p>
+</section>
+
+<section id="waveforms">
+  <span class="secno">7</span>
+  <h2>Measured waveforms</h2>
+  <p class="prose">One experiment of 150 echoes, PAP (2 scans), synthetic echoes at 0.5 of the 90° with T2 = 20 ms. In synthetic mode W1 replays the 90°'s window in the echo cells, so the whole chain down to the fit is exercised with no spins. Captured <span id="w-date"></span>; both streams whole.</p>
+  <figure>
+    <div class="scroll"><svg id="fig-raw" viewBox="0 0 760 250" role="img" aria-label="Raw CH1 samples over the first three periods"></svg></div>
+    <figcaption><b>Figure 9.</b> Raw CH1, scan 0, the first three periods at 8.33 MS/s. The pulses (0.21 V) and echoes appear as their 1.63 MHz alias. The 90° is in period 0, a 180° in each period, and the echoes at P/4 of periods 1 and 2.</figcaption>
+  </figure>
+  <div class="two">
+    <figure>
+      <div class="scroll"><svg id="fig-rawzoom" viewBox="0 0 760 260" role="img" aria-label="Raw CH1 samples across the 90 degree pulse"></svg></div>
+      <figcaption><b>Figure 10.</b> Raw CH1 across the 90°, sample by sample: 30 samples per pulse.</figcaption>
+    </figure>
+    <figure>
+      <div class="scroll"><svg id="fig-template" viewBox="0 0 760 260" role="img" aria-label="Matched filter template"></svg></div>
+      <figcaption><b>Figure 11.</b> The matched filter's echo shape, pooled from every echo at quarter-sample resolution: the 3.7 µs window as the 0.6 MHz demodulator passes it.</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <div class="scroll"><svg id="fig-iq" viewBox="0 0 760 260" role="img" aria-label="Scan-averaged IQ trace"></svg></div>
+    <figcaption><b>Figure 12.</b> The demodulated IQ, both scans referenced, rotated and averaged (real part in magenta, imaginary in grey). PAP keeps what the cycle flips. The 90° and the echoes add; the 180°s, which the cycle does not flip, cancel to a residue.</figcaption>
+  </figure>
+  <div class="two">
+    <figure>
+      <div class="scroll"><svg id="fig-phasor" viewBox="0 0 420 420" role="img" aria-label="Echo phasors before and after referencing"></svg></div>
+      <figcaption><b>Figure 13.</b> The first 12 echoes of each scan as phasors. Open circles are as recorded, where each scan starts at its own random phase and PAP has turned scan 1 by a further 180°. Filled circles are after the reference and receiver rotations: both on +real.</figcaption>
+    </figure>
+    <figure>
+      <div class="scroll"><svg id="fig-echoes" viewBox="0 0 520 420" role="img" aria-label="Echo train with exponential fit"></svg></div>
+      <figcaption><b>Figure 14.</b> The phased echo train (dots), the fit (line) and its residuals (below, ×20). <span id="e-fit"></span></figcaption>
+    </figure>
+  </div>
+  <div class="tablewrap"><table>
+    <caption class="eyebrow" style="text-align:left;padding-bottom:6px">The pulse check, scan 0</caption>
+    <thead><tr><th>Pulse</th><th class="num">Period</th><th class="num">Centre (µs)</th><th class="num">Centre error (ns)</th><th class="num">Amplitude (V)</th><th class="num">vs first</th><th class="num">Phase error (°)</th><th>Result</th></tr></thead>
+    <tbody id="pc-table"></tbody>
+  </table></div>
+</section>
+
+<section id="validator">
+  <span class="secno">8</span>
+  <h2>What the validator refuses</h2>
+  <p class="prose"><code>compile_cpmg</code> checks the parameters against the open device's limits and raises one <code>SequenceError</code> listing every reason at once. <code>check</code> returns the same list, plus warnings, without raising.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Rule</th><th>Limit</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Carrier samples per period</td><td class="mono">≤ 16,384 (tE ≤ 131 µs)</td><td>W1's carrier buffer in configurations 0 and 5</td></tr>
+      <tr><td>Gate points</td><td class="mono">2(N+1) ≤ 2,048 (N ≤ 1,023)</td><td>AM buffer, configuration 0; 8,192 in 5</td></tr>
+      <tr><td>DigitalOut bits per period</td><td class="mono">≤ 2,048</td><td>Picks the divider; tE rounds to whole bit pairs</td></tr>
+      <tr><td>Pulse inside its gate cell</td><td class="mono">≥ 2 µs from each edge</td><td>Start-latency margin between nodes</td></tr>
+      <tr><td>TX edge before each 180°</td><td class="mono">≥ 580 + 100 ns, after 112 ns latency</td><td>ADGS5412 t<sub>ON</sub> max</td></tr>
+      <tr><td>Clamp release after RX edge</td><td class="mono">≥ 270 ns</td><td>ADGS5412 t<sub>OFF</sub> max</td></tr>
+      <tr><td>Frames</td><td class="mono">no overlap; none during the echo window</td><td>No SPI clocking while receiving</td></tr>
+      <tr><td>Echo window</td><td class="mono">after the clamp opens</td><td>Warns if within the FIR's half-length</td></tr>
+      <tr><td>SCLK</td><td class="mono">≤ 10 MHz</td><td>ISO7740 pulse-width distortion</td></tr>
+      <tr><td>f<sub>TX</sub></td><td class="mono">&lt; f<sub>sys</sub>/4</td><td>W1 outputs nothing above 31.25 MHz</td></tr>
+      <tr><td>TX duty</td><td class="mono">≤ 10 % (provisional)</td><td>No thermal measurement of the bridge yet</td></tr>
+      <tr><td>Demodulator band</td><td class="mono">inside one Nyquist zone</td><td>Band-pass sampling must not fold the echo band</td></tr>
+      <tr><td>Two channels</td><td class="mono">divider ≥ 22</td><td>The record link fails above 2 × 5.68 MS/s</td></tr>
+      <tr><td>Scans</td><td class="mono">whole phase cycles</td><td>Warns when the cycle has no PAP</td></tr>
+      <tr><td>AnalogIn buffer</td><td class="mono">warn if &lt; 4.5 ms held</td><td>Host poll gaps reach 3 ms (§9)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="findings">
+  <span class="secno">9</span>
+  <h2>Bench findings that shaped the code</h2>
+  <h3>How the AD3 shares a DIO pin</h3>
+  <p class="prose">The SDK manual does not say. Measured on the bench AD3, with nothing on the header:</p>
+  <div class="tablewrap"><table style="max-width:640px">
+    <thead><tr><th>DigitalIO enable</th><th>DigitalIO value</th><th>The pin carries</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td class="num">0 or 1</td><td>DigitalIO's value, whatever DigitalOut plays</td></tr>
+      <tr><td class="num">0</td><td class="num">0</td><td>DigitalOut</td></tr>
+      <tr><td class="num">0</td><td class="num">1</td><td>Nothing: DigitalOut is held off</td></tr>
+    </tbody>
+  </table></div>
+  <p class="prose">A DigitalOut idle level also drives only a channel DigitalOut enables, and the AD3 offers Init, Low and High idle levels but no Z. The first hand-over cleared only the enables. CS and TR_GATE, whose safe level is high, were held off and no frame reached the pins. The simulated runtime now follows this table, and its test fails without the fix.</p>
+  <h3>Buffer configuration 0, not 5, for streaming</h3>
+  <div class="tablewrap"><table style="max-width:820px">
+    <thead><tr><th>Config.</th><th class="num">AnalogIn buffer</th><th class="num">Held at 8.33 MS/s</th><th>Measured</th></tr></thead>
+    <tbody>
+      <tr><td>5</td><td class="num">8 Ki</td><td class="num">0.98 ms</td><td>2–5 of 10 66 ms scans slipped; no 4,095-echo scan whole in 9 attempts <span class="pill bad">unusable</span></td></tr>
+      <tr><td>0</td><td class="num">16 Ki</td><td class="num">1.97 ms</td><td>2 of 20 133 ms scans slipped; repeated automatically <span class="pill ok">used</span></td></tr>
+      <tr><td>1</td><td class="num">32 Ki</td><td class="num">3.9 ms</td><td>WP4's 180 s streams clean, but tE ≤ 32.8 µs</td></tr>
+    </tbody>
+  </table></div>
+  <p class="prose">Record mode holds only the AnalogIn buffer between the native reader's polls, and on this laptop those gaps reach 2.4–3.2 ms. A slip shows as a shortfall of two buffers or as corrupted samples, and the stream's self-check catches every one.</p>
+  <h3>W1's AM is not linear near zero</h3>
+  <p class="prose">Synthetic echoes at 0.05 of the 90° fitted 21.9 ms for 20 ms; an offset term recovered it but needed 1.1–1.4 × 10⁻³ of full scale. At 0.5 they fit 19.9 ms without one. So synthetic echoes run at ≥ 0.3 of the 90°. Real echoes are unaffected, since their gate cells are 0.</p>
+</section>
+
+<section id="open">
+  <span class="secno">10</span>
+  <h2>Open items</h2>
+  <ul class="tight prose">
+    <li><span class="pill open">open</span> Whether the DigitalOut reset between the pre-frame and the run can glitch a line: DigitalIn starts at the trigger, after it.</li>
+    <li><span class="pill open">open</span> The receiver's leakage as the switch changes state, which needs the built probe.</li>
+    <li><span class="pill open">open</span> A real TX duty limit for the THS3092 bridge; 10 % is a placeholder.</li>
+    <li><span class="pill open">open</span> The clamp is open during the 90° (TR_GATE is low at P/4, where the echoes are), so SW3/SW4's off isolation alone protects the receiver then.</li>
+    <li><span class="pill open">open</span> Trains beyond 1,023 echoes need configuration 5's AM buffer and a host whose poll gaps stay under 1 ms; not yet found.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>Data: <span class="mono">results/cpmg_report_data.json</span>, captured from the bench AD3 (buffer configuration 0, W1 → CH1 by a cable, nothing on the header) by <span class="mono">spikes/cpmg_report.py --capture</span> with <span class="mono">nmr_ad3</span> at commit c78a039 of mandalsoumyajit/nmr-system; <span class="mono">spikes/cpmg_report.py</span> rebuilds this page from it and <span class="mono">docs/CPMG_Software_Architecture.template.html</span>. The bench numbers quoted in §9 come from <span class="mono">results/cpmg_bench.json</span> (<span class="mono">spikes/cpmg_bench.py</span>).</span>
+  <span>Code: <span class="mono">nmr_ad3/cpmg.py</span>, <span class="mono">tr_switch.py</span>, <span class="mono">record.py</span>, <span class="mono">fit.py</span>; tests in <span class="mono">tests/test_cpmg.py</span>; the plan in <span class="mono">docs/Software_Interface_Scope.md</span>.</span>
+</footer>
+</div>
+
+<script type="application/json" id="data">{"date": "2026-10-20 11:51", "summary": {"f0_hz": 18292000.0, "f_tx_hz": 18293245.57086614, "f_tx_offset_hz": 1245.5708661414683, "echo_spacing_s": 0.000130048, "samples_per_period": 16256, "cycles_per_period": 2379, "n_echoes": 150, "run_s": 0.019637248000000003, "t90_s": 3.696e-06, "t180_s": 7.4e-06, "gate_points": 302, "do_divider": 8, "do_bits_per_period": 2032, "tx_edge_before_180_s": 9.279999999999901e-07, "rx_edge_after_180_s": 6.320000000000034e-07, "phase_cycle": "pap", "steps": 2, "warnings": ["tE rounded to 130.0480 us (a whole number of 16-tick DigitalOut bit pairs)", "the AnalogIn buffer holds 2.0 ms at 125/15 MS/s, against host poll gaps of up to 3 ms: expect scans repeated for a stream that was not whole (buffer configuration 0 holds 2.0 ms, 5 holds 1.0 ms)"]}, "limits": {"system_clock_hz": 125000000.0, "carrier_samples": 16384, "am_samples": 2048, "do_bits": 2048, "do_clock_hz": 125000000.0, "w1_max_v": 5.0, "ai_buffer": 16384}, "carrier_zoom": {"t0_s": 3.0344e-05, "dt_s": 8e-09, "v": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0002, 0.0001, -0.0009, -0.002, -0.0013, 0.0018, 0.0054, 0.0053, -0.0006, -0.009, -0.0122, -0.0047, 0.0101, 0.0204, 0.0149, -0.0058, -0.0268, -0.0289, -0.0058, 0.0276, 0.0437, 0.0247, -0.0192, -0.0543, -0.0486, -0.0004, 0.0555, 0.0724, 0.0303, -0.043, -0.0895, -0.0666, 0.0148, 0.0932, 0.1025, 0.0274, -0.078, -0.1292, -0.0784, 0.0419, 0.1383, 0.1291, 0.0131, -0.1231, -0.1688, -0.0798, 0.0809, 0.1869, 0.1476, -0.0145, -0.1752, -0.2034, -0.068, 0.1303, 0.2342, 0.154, -0.055, -0.2301, -0.228, -0.0417, 0.1868, 0.2749, 0.1454, -0.1064, -0.2827, -0.2387, -0.0014, 0.2455, 0.3041, 0.121, -0.1648, -0.3275, -0.2331, 0.0503, 0.3012, 0.3181, 0.0817, -0.2254, -0.3597, -0.2105, 0.1093, 0.3482, 0.3145, 0.0304, -0.2824, -0.3756, -0.1721, 0.1704, 0.3818, 0.2931, -0.0285, -0.3303, -0.3731, -0.1213, 0.2277, 0.3984, 0.2553, -0.0896, -0.3644, -0.3521, -0.0625, 0.2763, 0.3975, 0.2056, -0.1482, -0.3853, -0.319, -0.0014, 0.3173, 0.3861, 0.1508, -0.2032, -0.3972, -0.2783, 0.0598, 0.3508, 0.3655, 0.0924, -0.2535, -0.3998, -0.2311, 0.1195, 0.376, 0.3364, 0.0318, -0.2978, -0.3929, -0.1785, 0.1765, 0.3925, 0.2994, -0.0295, -0.3351, -0.3768, -0.1217, 0.2292, 0.3997, 0.2553, -0.0901, -0.3646, -0.3519, -0.0621, 0.2767, 0.3975, 0.2052, -0.1486, -0.3854, -0.3187, -0.0009, 0.3176, 0.3859, 0.1504, -0.2036, -0.3973, -0.278, 0.0602, 0.351, 0.3653, 0.0919, -0.2539, -0.3997, -0.2308, 0.12, 0.3762, 0.3362, 0.0314, -0.2981, -0.3928, -0.1781, 0.1769, 0.3926, 0.2991, -0.03, -0.3354, -0.3767, -0.1213, 0.2296, 0.3997, 0.255, -0.0906, -0.3648, -0.3517, -0.0616, 0.277, 0.3974, 0.2048, -0.1491, -0.3856, -0.3184, -0.0005, 0.3178, 0.3858, 0.1499, -0.204, -0.3973, -0.2777, 0.0607, 0.3512, 0.3651, 0.0915, -0.2542, -0.3997, -0.2304, 0.1204, 0.3764, 0.3359, 0.0309, -0.2984, -0.3927, -0.1777, 0.1773, 0.3926, 0.2988, -0.0304, -0.3356, -0.3765, -0.1208, 0.23, 0.3997, 0.2546, -0.091, -0.365, -0.3514, -0.0611, 0.2773, 0.3974, 0.2044, -0.1495, -0.3857, -0.3181, -0.0, 0.3181, 0.3857, 0.1495, -0.2044, -0.3974, -0.2773, 0.0611, 0.3514, 0.365, 0.091, -0.2546, -0.3997, -0.23, 0.1208, 0.3765, 0.3356, 0.0304, -0.2988, -0.3926, -0.1773, 0.1777, 0.3927, 0.2984, -0.0309, -0.3359, -0.3764, -0.1204, 0.2304]}, "pulses": [{"step": 0, "kind": "90", "period": 0, "start_s": 3.0664e-05, "end_s": 3.436e-05, "phase_deg": 0.0, "amplitude": 1.0}, {"step": 0, "kind": "180", "period": 0, "start_s": 9.384e-05, "end_s": 0.00010124, "phase_deg": 90.0, "amplitude": 1.0}, {"step": 0, "kind": "180", "period": 1, "start_s": 0.000223888, "end_s": 0.00023128799999999999, "phase_deg": 90.0, "amplitude": 1.0}, {"step": 0, "kind": "180", "period": 2, "start_s": 0.000353936, "end_s": 0.000361336, "phase_deg": 90.0, "amplitude": 1.0}, {"step": 0, "kind": "180", "period": 3, "start_s": 0.000483984, "end_s": 0.000491384, "phase_deg": 90.0, "amplitude": 1.0}, {"step": 0, "kind": "180", "period": 4, "start_s": 0.000614032, "end_s": 0.000621432, "phase_deg": 90.0, "amplitude": 1.0}, {"step": 0, "kind": "180", "period": 5, "start_s": 0.00074408, "end_s": 0.00075148, "phase_deg": 90.0, "amplitude": 1.0}, {"step": 1, "kind": "90", "period": 0, "start_s": 3.0664e-05, "end_s": 3.436e-05, "phase_deg": 180.0, "amplitude": 1.0}, {"step": 1, "kind": "180", "period": 0, "start_s": 9.384e-05, "end_s": 0.00010124, "phase_deg": 90.0, "amplitude": 1.0}, {"step": 1, "kind": "180", "period": 1, "start_s": 0.000223888, "end_s": 0.00023128799999999999, "phase_deg": 90.0, "amplitude": 1.0}, {"step": 1, "kind": "180", "period": 2, "start_s": 0.000353936, "end_s": 0.000361336, "phase_deg": 90.0, "amplitude": 1.0}, {"step": 1, "kind": "180", "period": 3, "start_s": 0.000483984, "end_s": 0.000491384, "phase_deg": 90.0, "amplitude": 1.0}, {"step": 1, "kind": "180", "period": 4, "start_s": 0.000614032, "end_s": 0.000621432, "phase_deg": 90.0, "amplitude": 1.0}, {"step": 1, "kind": "180", "period": 5, "start_s": 0.00074408, "end_s": 0.00075148, "phase_deg": 90.0, "amplitude": 1.0}], "gate": {"0": [1.0, 1.0, 0.4968, 1.0, 0.4935, 1.0, 0.4903, 1.0, 0.4872, 1.0, 0.484, 1.0], "1": [-1.0, 1.0, -0.4968, 1.0, -0.4935, 1.0, -0.4903, 1.0, -0.4872, 1.0, -0.484, 1.0]}, "tr": {"divider": 8, "bits_per_period": 2032, "tx_edge_s": 9.28e-05, "rx_edge_s": 0.00010176, "clamp_off_s": 0.000103296, "tx_frame_start_s": 9.0624e-05, "rx_frame_start_s": 9.9584e-05, "p90": [3833, 462], "p180": [11730, 925], "window_s": 1.54e-05, "c90_s": 3.2512e-05, "c180_s": 9.754e-05, "do_latency_s": 1.12e-07}, "raw_fs_hz": 8333333.333333333, "raw": [[-0.0025, -0.0025, -0.0035, -0.0025, -0.0046, -0.0029, -0.0025, -0.0039, -0.0046, -0.0029, -0.0046, -0.0046, -0.0042, -0.0032, -0.0035, -0.0032, -0.0032, -0.0025, -0.0039, -0.0025, -0.0032, -0.0049, -0.0039, -0.0009, -0.0015, -0.0052, -0.0049, -0.0062, -0.0032, -0.0066, -0.0039, -0.0049, -0.0029, -0.0032, -0.0035, -0.0032, -0.0032, -0.0039, -0.0032, -0.0049, -0.0039, -0.0049, -0.0039, -0.0046, -0.0025, -0.0015, -0.0029, -0.0025, -0.0025, -0.0042, -0.0049, -0.0039, -0.0046, -0.0046, -0.0012, -0.0035, -0.0039, -0.0066, -0.0025, -0.0046, -0.0025, -0.0022, -0.0052, -0.0039, -0.0025, -0.0059, -0.0022, -0.0046, -0.0012, -0.0019, -0.0032, -0.0046, -0.0032, -0.0049, -0.0032, -0.0032, -0.0025, -0.0039, -0.0025, -0.0042, -0.0015, -0.0066, -0.0035, -0.0025, -0.0049, -0.0046, -0.0039, -0.0052, -0.0035, -0.0029, -0.0049, -0.0032, -0.0052, -0.0029, -0.0029, -0.0009, -0.0012, -0.0025, -0.0049, -0.0049, -0.0049, -0.0025, -0.0032, -0.0029, -0.0025, -0.0009, -0.0035, -0.0029, -0.0039, -0.0012, -0.0032, -0.0046, -0.0049, -0.0029, -0.0035, -0.0029, -0.0035, -0.0049, -0.0032, -0.0039, -0.0042, -0.0025, -0.0012, -0.0032, -0.0029, -0.0029, -0.0052, -0.0029, -0.0029, -0.0025, -0.0029, -0.0032, -0.0039, -0.0032, -0.0029, -0.0046, -0.0046, -0.0029, -0.0029, -0.0049, -0.0035, -0.0046, -0.0032, -0.0046, -0.0029, -0.0039, -0.0012, -0.0022, -0.0025, -0.0025, -0.0029, -0.0046, -0.0032, -0.0025, -0.0039, -0.0035, -0.0032, -0.0039, -0.0046, -0.0049, -0.0029, -0.0015, -0.0025, -0.0039, -0.0052, -0.0029, -0.0025, -0.0046, -0.0056, -0.0039, -0.0046, -0.0025, -0.0009, -0.0046, -0.0015, -0.0032, -0.0029, -0.0049, -0.0029, -0.0069, -0.0049, -0.0029, -0.0025, -0.0032, -0.0046, -0.0012, -0.0049, -0.0035, -0.0025, -0.0032, -0.0046, -0.0049, -0.0022, -0.0049, -0.0062, -0.0029, -0.0025, -0.0029, -0.0035, -0.0012, -0.0025, -0.0046, -0.0046, -0.0012, -0.0035, -0.0029, -0.0002, -0.0029, -0.0025, -0.0049, -0.0059, -0.0012, -0.0059, -0.0032, -0.0046, -0.0049, -0.0032, -0.0039, -0.0029, -0.0025, -0.0062, -0.0049, -0.0035, -0.0039, -0.0046, -0.0042, -0.0035, -0.0022, -0.0049, -0.0035, -0.0039, -0.0039, -0.0039, -0.0049, -0.0046, -0.0035, -0.0025, -0.0025, -0.0029, -0.0046, -0.0032, -0.0022, -0.0049, -0.0012, -0.0052, -0.0032, -0.0022, -0.0022, -0.0035, -0.0022, -0.0025, -0.0029, -0.0049, -0.0019, -0.0019, -0.0022, -0.0022, -0.0099, -0.0321, 0.0112, 0.117, 0.0855, -0.1221, -0.2044, -0.015, 0.1889, 0.1379, -0.104, -0.2131, -0.0465, 0.1775, 0.162, -0.0734, -0.2118, -0.0758, 0.158, 0.1795, -0.0405, -0.2094, -0.1043, 0.1342, 0.1909, -0.0049, -0.1379, -0.0643, 0.0156, 0.0085, -0.0032, -0.0022, -0.0022, -0.0046, -0.0012, -0.0072, -0.0035, -0.0062, -0.0015, -0.0049, -0.0029, -0.0059, -0.0029, -0.0046, -0.0039, -0.0039, -0.0042, -0.0035, -0.0029, -0.0035, -0.0012, -0.0049, -0.0049, -0.0039, -0.0025, -0.0049, -0.0039, -0.0035, -0.0029, -0.0049, -0.0059, -0.0062, -0.0046, -0.0032, -0.0022, -0.0039, -0.0032, -0.0032, -0.0039, -0.0025, -0.0032, -0.0035, -0.0029, -0.0025, -0.0009, -0.0029, -0.0032, -0.0022, -0.0039, -0.0032, -0.0025, -0.0049, -0.0025, -0.0052, -0.0046, -0.0032, -0.0035, -0.0046, -0.0046, -0.0056, -0.0039, -0.0025, -0.0049, -0.0012, -0.0049, -0.0035, -0.0035, -0.0029, -0.0025, -0.0046, -0.0022, -0.0039, -0.0015, -0.0032, -0.0035, -0.0025, -0.0032, -0.0032, -0.0032, -0.0062, -0.0049, -0.0046, -0.0039, -0.0049, -0.0035, -0.0032, -0.0032, -0.0035, -0.0025, -0.0046, -0.0035, -0.0062, -0.0046, -0.0032, -0.0039, -0.0035, -0.0029, -0.0035, -0.0039, -0.0035, -0.0032, -0.0046, -0.0029, -0.0049, -0.0022, -0.0035, -0.0032, -0.0049, -0.0039, -0.0029, -0.0046, -0.0035, -0.0025, -0.0029, -0.0035, -0.0032, -0.0039, -0.0046, -0.0032, -0.0032, -0.0046, -0.0039, -0.0039, -0.0022, -0.0049, -0.0059, -0.0012, -0.0032, -0.0025, -0.0035, 0.0001, -0.0029, -0.0029, -0.0039, -0.0029, -0.0052, -0.0046, -0.0035, -0.0049, -0.0046, -0.0046, -0.0046, -0.0049, -0.0025, -0.0029, -0.0022, -0.0042, -0.0035, -0.0022, -0.0049, -0.0035, -0.0062, -0.0009, -0.0022, -0.0052, -0.0049, -0.0029, -0.0029, -0.0039, -0.0015, -0.0046, -0.0059, -0.0046, -0.0042, -0.0049, -0.0012, -0.0049, -0.0025, -0.0032, -0.0035, -0.0022, -0.0046, -0.0046, -0.0062, -0.0049, -0.0039, -0.0052, -0.0022, -0.0035, -0.0062, -0.0046, -0.0032, -0.0062, -0.0025, -0.0022, -0.0029, -0.0046, -0.0039, -0.0012, -0.0029, -0.0062, -0.0039, -0.0039, -0.0059, -0.0015, -0.0022, -0.0012, -0.0032, -0.0039, -0.0046, -0.0022, -0.0042, -0.0029, -0.0049, -0.0035, -0.0049, -0.0025, -0.0022, -0.0025, -0.0039, -0.0029, -0.0029, -0.0035, -0.0029, -0.0042, -0.0039, -0.0032, -0.0035, -0.0035, -0.0022, -0.0029, -0.0025, -0.0046, -0.0029, -0.0052, -0.0032, -0.0035, -0.0035, -0.0046, -0.0012, -0.0059, -0.0029, -0.0052, -0.0025, -0.0025, -0.0032, -0.0029, -0.0049, -0.0052, -0.0046, -0.0032, -0.0042, -0.0029, -0.0029, -0.0039, -0.0046, -0.0029, -0.0042, -0.0032, -0.0039, -0.0049, -0.0029, -0.0032, -0.0029, -0.0039, -0.0049, -0.0035, -0.0039, -0.0046, -0.0046, -0.0025, -0.0059, -0.0032, -0.0002, -0.0025, -0.0049, -0.0025, -0.0035, -0.0015, -0.0025, -0.0029, -0.0035, -0.0049, -0.0025, -0.0025, -0.0032, -0.0039, -0.0032, -0.0042, -0.0032, -0.0025, -0.0049, -0.0035, -0.0035, -0.0052, -0.0039, -0.0035, -0.0072, -0.0025, -0.0039, -0.0029, -0.0012, -0.0042, -0.0042, -0.0039, -0.0012, -0.0035, -0.0059, -0.0022, -0.0059, -0.0022, -0.0009, -0.0022, -0.0039, -0.0049, -0.0049, -0.0022, -0.0049, -0.0025, -0.0039, -0.0025, -0.0049, -0.0012, -0.0025, -0.0029, -0.0035, -0.0049, -0.0039, -0.0049, -0.0025, -0.0029, -0.0012, -0.0029, -0.0049, -0.0059, -0.0039, -0.0029, -0.0046, -0.0035, -0.0035, -0.0039, -0.0029, -0.0029, -0.0059, -0.0029, -0.0049, -0.0025, -0.0056, -0.0025, -0.0029, -0.0035, -0.0022, -0.0029, -0.0025, -0.0025, -0.0012, -0.0049, -0.0012, -0.0039, -0.0029, -0.0039, -0.0035, -0.0046, -0.0039, -0.0032, -0.0022, -0.0056, -0.0049, -0.0046, -0.0035, -0.0039, -0.0062, -0.0042, -0.0049, -0.0046, -0.0052, -0.0039, -0.0032, -0.0039, -0.0042, -0.0046, -0.0042, -0.0025, -0.0029, -0.0009, -0.0046, -0.0062, -0.0025, -0.0032, -0.0049, -0.0049, -0.0046, -0.0039, -0.0046, -0.0035, -0.0035, -0.0046, -0.0025, -0.0049, -0.0049, -0.0046, -0.0049, -0.0025, -0.0035, -0.0049, -0.0029, -0.0049, -0.0012, -0.0049, -0.0046, -0.0025, -0.0049, -0.0056, -0.0029, -0.0035, -0.0046, -0.0059, -0.0049, -0.0049, -0.0042, -0.0035, -0.0025, -0.0049, -0.0039, -0.0039, -0.0046, -0.0039, -0.0059, -0.0059, -0.0072, -0.0025, -0.0049, -0.0039, -0.0039, -0.0025, -0.0032, -0.0029, -0.0022, -0.0029, -0.0032, -0.0025, -0.0012, -0.0046, -0.0035, -0.0025, -0.0046, -0.0046, -0.0032, -0.0062, -0.0032, -0.0069, -0.0052, -0.0059, -0.0032, -0.0025, -0.0035, -0.0029, -0.0035, -0.0032, -0.0039, -0.0046, -0.0032, -0.0049, -0.0022, -0.0025, -0.0019, -0.0039, -0.0035, -0.0009, -0.0052, -0.0062, -0.0039, -0.0032, -0.0052, -0.0035, -0.0049, -0.0035, -0.0029, -0.0052, -0.0046, -0.0029, -0.0022, -0.0042, -0.0035, -0.0046, -0.0029, -0.0025, -0.0049, -0.0052, -0.0035, -0.0025, -0.0039, -0.0046, -0.0032, -0.0025, -0.0049, -0.0012, -0.0025, -0.0025, -0.0046, -0.0046, -0.0025, -0.0029, -0.0042, -0.0059, -0.0062, -0.0042, -0.0224, -0.0183, 0.0761, 0.1254, -0.0334, -0.2061, -0.1144, 0.1281, 0.1946, -0.0002, -0.2004, -0.1416, 0.1023, 0.205, 0.0314, -0.1859, -0.1624, 0.074, 0.204, 0.063, -0.1688, -0.1832, 0.0431, 0.2033, 0.0902, -0.1466, -0.1963, 0.0085, 0.1963, 0.117, -0.1208, -0.2061, -0.0224, 0.1872, 0.1432, -0.0952, -0.2094, -0.0539, 0.1721, 0.162, -0.0653, -0.2138, -0.0835, 0.1536, 0.1795, -0.0368, -0.2084, -0.1117, 0.1308, 0.1936, -0.0002, -0.1994, -0.1376, 0.1049, 0.2007, 0.027, -0.1379, -0.0882, 0.0126, 0.0179, -0.0012, -0.0049, -0.0029, -0.0015, -0.0025, -0.0035, -0.0039, -0.0039, -0.0029, -0.0035, -0.0035, -0.0029, -0.0046, -0.0046, -0.0046, -0.0039, -0.0029, -0.0046, -0.0019, -0.0039, -0.0049, -0.0049, -0.0056, -0.0029, -0.0032, -0.0049, -0.0046, -0.0032, -0.0035, -0.0035, -0.0049, -0.0032, -0.0056, -0.0029, -0.0039, -0.0046, -0.0059, -0.0022, -0.0049, -0.0029, -0.0012, -0.0039, -0.0015, -0.0035, -0.0052, -0.0039, -0.0029, -0.0025, -0.0059, -0.0042, -0.0046, -0.0049, -0.0052, -0.0039, -0.0029, -0.0039, -0.0029, -0.0025, -0.0049, -0.0039, -0.0056, -0.0042, -0.0039, -0.0029, -0.0035, -0.0039, -0.0046, -0.0009, -0.0025, -0.0049, -0.0049, -0.0039, -0.0015, -0.0039, -0.0046, -0.0049, -0.0049, -0.0032, -0.0046, -0.0046, -0.0049, -0.0035, -0.0029, -0.0046, -0.0029, -0.0049, -0.0009, -0.0046, -0.0049, -0.0019, -0.0012, -0.0032, -0.0032, -0.0049, -0.0035, -0.0052, -0.0035, -0.0046, -0.0035, -0.0046, -0.0052, -0.0029, -0.0032, -0.0035, -0.0039, -0.0035, -0.0049, -0.0039, -0.0022, -0.0029, -0.0049, -0.0025, -0.0029, -0.0046, -0.0049, -0.0042, -0.0049, -0.0029, -0.0049, -0.0059, -0.0029, -0.0019, -0.0062, -0.0032, -0.0049, -0.0029, -0.0046, -0.0032, -0.0046, -0.0049, -0.0039, -0.0035, -0.0032, -0.0029, -0.0025, -0.0019, -0.0025, -0.0015, -0.0035, -0.0032, -0.0025, -0.0029, -0.0035, -0.0025, -0.0009, -0.0019, -0.0025, -0.0046, -0.0029, -0.0035, -0.0049, -0.0049, -0.0046, -0.0025, -0.0022, -0.0032, -0.0052, -0.0032, -0.0025, -0.0035, -0.0039, -0.0046, -0.0022, -0.0029, -0.0046, -0.0025, -0.0039, -0.0029, -0.0015, -0.0032, -0.0049, -0.0062, -0.0049, -0.0032, -0.0025, -0.0035, -0.0049, -0.0042, -0.0049, -0.0049, -0.0039, -0.0049, -0.0042, -0.0025, -0.0035, -0.0025, -0.0052, -0.0025, -0.0039, -0.0049, -0.0059, -0.0039, -0.0066, -0.0025, -0.0035, -0.0046, -0.0046, -0.0029, -0.0049, -0.0035, -0.0015, -0.0022, -0.0035, -0.0049, -0.0025, -0.0046, -0.0039, -0.0035, -0.0025, -0.0049, -0.0029, -0.0039, -0.0015, -0.0029, -0.0035, -0.0029, -0.0029, -0.0022, -0.0025, -0.0039, -0.0059, -0.0039, -0.0012, -0.0039, -0.0039, -0.0025, -0.0022, -0.0046, -0.0046, -0.0062, -0.0049, -0.0035, -0.0049, -0.0039, -0.0029, -0.0025, -0.0049, -0.0049, -0.0046, -0.0046, -0.0029, -0.0032, -0.0029, -0.0039, -0.0059, -0.0046, -0.0035, -0.0032, -0.0012, -0.0025, -0.0029, -0.0046, -0.0012, -0.0035, -0.0039, -0.0049, -0.0049, -0.0032, -0.0002, -0.0052, -0.0049, -0.0046, -0.0025, -0.0015, -0.0035, -0.0046, -0.0049, -0.0059, -0.0049, -0.0042, -0.0022, -0.0022, -0.0039, -0.0029, -0.0032, -0.0032, -0.0039, -0.0015, -0.0029, -0.0069, -0.0039, -0.0025, -0.0022, -0.0029, -0.0029, -0.0059, -0.0042, -0.0059, -0.0032, -0.0032, -0.0035, -0.0025, -0.0046, -0.0046, -0.0046, -0.0009, -0.0032, -0.0046, -0.0039, -0.0015, -0.0059, -0.0039, -0.0032, -0.0032, -0.0046, -0.0032, -0.0035, -0.0046, -0.0025, -0.0035, -0.0025, -0.0025, -0.0012, -0.0015, -0.0029, -0.0042, -0.0025, -0.0022, -0.0012, -0.0049, -0.0022, -0.0022, -0.0062, -0.0012, -0.0012, -0.0022, -0.0022, -0.0039, -0.0059, -0.0025, -0.0046, -0.0025, -0.0042, -0.0049, -0.0032, -0.0012, -0.0015, -0.0032, -0.0032, -0.0025, -0.0029, -0.0022, -0.0009, -0.0039, -0.0042, -0.0035, -0.0046, -0.0042, -0.0025, -0.0046, -0.0022, -0.0015, -0.0049, -0.0049, -0.0039, -0.0032, -0.0012, -0.0049, -0.0015, -0.0046, -0.0042, -0.0052, -0.0042, -0.0029, -0.0049, -0.0039, -0.0062, -0.0059, -0.0015, -0.0049, -0.0035, -0.0046, -0.0059, -0.0059, -0.0049, -0.0039, -0.0039, -0.0032, -0.0039, -0.0049, -0.0046, -0.0039, -0.0025, -0.0049, -0.0069, -0.0032, -0.0035, -0.0025, -0.0022, -0.0049, -0.0025, -0.0062, -0.0042, -0.0029, -0.0046, -0.0039, -0.0035, -0.0046, -0.0052, -0.0049, -0.0012, -0.0035, -0.0039, -0.0029, -0.0049, -0.0032, -0.0029, -0.0029, -0.0042, -0.0032, -0.0032, -0.0035, -0.0049, -0.0042, -0.0029, -0.0029, -0.0022, -0.0049, -0.0029, -0.0012, -0.0039, -0.0039, -0.0046, -0.0039, -0.0062, -0.0012, -0.0012, -0.0029, -0.0032, -0.0032, -0.0015, -0.0035, -0.0046, -0.0022, -0.0046, -0.0035, -0.0046, -0.0039, -0.0032, -0.0046, -0.0052, -0.0059, -0.0052, -0.0046, -0.0046, -0.0012, -0.0035, -0.0046, -0.0025, -0.0032, -0.0029, -0.0035, -0.0022, -0.0039, -0.0035, -0.0039, -0.0012, -0.0042, -0.0032, -0.0039, -0.0012, -0.0046, -0.0059, -0.0046, -0.0039, -0.0042, -0.0032, -0.0039, -0.0039, -0.0022, -0.0059, -0.0039, -0.0029, -0.0035, -0.0032, -0.0035, -0.0049, -0.0039, -0.0019, -0.0015, -0.0052, -0.0025, -0.0022, -0.0032, -0.0046, -0.0046, -0.0035, -0.0046, -0.0005, -0.0035, -0.0049, -0.0025, -0.0022, -0.0022, -0.0049, -0.0046, -0.0029, 0.0005, 0.0079, -0.0304, -0.07, -0.0072, 0.0912, 0.0666, -0.0522, -0.106, -0.025, 0.0834, 0.0784, -0.0381, -0.106, -0.0418, 0.0781, 0.0851, -0.0234, -0.1046, -0.0556, 0.067, 0.0918, -0.0052, -0.102, -0.066, 0.0405, 0.0583, 0.0022, -0.0177, -0.0086, -0.0015, -0.0049, -0.0049, -0.0015, -0.0046, -0.0029, -0.0029, -0.0025, -0.0022, -0.0025, -0.0015, -0.0022, -0.0029, -0.0046, -0.0046, -0.0046, -0.0032, -0.0049, -0.0035, -0.0062, -0.0025, -0.0049, -0.0046, -0.0022, -0.0035, -0.0062, -0.0039, -0.0022, -0.0025, -0.0039, -0.0052, -0.0029, -0.0012, -0.0049, -0.0002, -0.0032, -0.0035, -0.0025, -0.0032, -0.0012, -0.0035, -0.0059, -0.0042, -0.0015, -0.0062, -0.0022, -0.0032, -0.0046, -0.0029, -0.0029, -0.0046, -0.0035, -0.0039, -0.0049, -0.0046, -0.0052, -0.0029, -0.0035, -0.0029, -0.0025, -0.0032, -0.0039, -0.0049, -0.0029, -0.0046, -0.0025, -0.0039, -0.0025, -0.0025, -0.0029, -0.0049, -0.0029, -0.0022, -0.0046, -0.0049, -0.0029, -0.0049, -0.0035, -0.0035, -0.0015, -0.0059, -0.0005, -0.0025, -0.0032, -0.0025, -0.0039, -0.0029, -0.0046, -0.0029, -0.0015, -0.0049, -0.0049, -0.0025, -0.0035, -0.0049, -0.0039, -0.0022, -0.0022, -0.0025, -0.0035, -0.0042, -0.0012, -0.0025, -0.0025, -0.0032, -0.0046, -0.0022, -0.0032, -0.0042, -0.0025, -0.0059, -0.0005, -0.0039, -0.0029, -0.0035, -0.0032, -0.0005, -0.0049, -0.0029, -0.0046, -0.0052, -0.0022, -0.0022, -0.0015, -0.0049, -0.0056, -0.0025, -0.0029, -0.0025, -0.0049, -0.0032, -0.0012, -0.0042, -0.0069, -0.0046, -0.0035, -0.0049, -0.0032, -0.0039, -0.0012, -0.0035, -0.0025, -0.0039, -0.0049, -0.0046, -0.0035, -0.0035, -0.0015, -0.0046, -0.0025, -0.0012, -0.0049, -0.0029, -0.0035, -0.0029, -0.0066, -0.0025, -0.0039, -0.0015, -0.0012, -0.0046, -0.0015, -0.0049, -0.0046, -0.0042, -0.0049, -0.0025, -0.0019, -0.0052, -0.0032, -0.0025, -0.0029, -0.0062, -0.0049, -0.0052, -0.0032, -0.0042, -0.0046, -0.0062, -0.0032, -0.0025, -0.0049, -0.0029, -0.0046, -0.0049, -0.0032, -0.0025, -0.0039, -0.0032, -0.0012, -0.0025, -0.0035, -0.0025, -0.0049, -0.0025, -0.0042, -0.0029, -0.0046, -0.0012, -0.0039, -0.0046, -0.0012, -0.0025, 0.0001, -0.0039, -0.0029, -0.0022, -0.0025, -0.0029, -0.0029, -0.0029, -0.0025, -0.0012, -0.0049, -0.0012, -0.0049, -0.0035, -0.0032, -0.0059, -0.0025, -0.0039, -0.0052, -0.0029, -0.0049, -0.0069, -0.0049, -0.0032, -0.0029, -0.0052, -0.0035, -0.0035, -0.0032, -0.0025, -0.0039, -0.0022, -0.0042, -0.0042, -0.0009, -0.0056, -0.0032, -0.0025, -0.0012, -0.0025, -0.0032, -0.0039, -0.0035, -0.0039, -0.0046, -0.0015, -0.0062, -0.0049, -0.0059, -0.0012, -0.0029, -0.0049, -0.0032, -0.0046, -0.0032, -0.0049, -0.0046, -0.0049, -0.0039, -0.0049, -0.0052, -0.0046, -0.0035, -0.0042, -0.0049, -0.0049, -0.0025, -0.0009, -0.0046, -0.0049, -0.0035, -0.0035, -0.0059, -0.0032, -0.0032, -0.0025, -0.0049, -0.0012, -0.0039, -0.0046, -0.0039, -0.0056, -0.0049, -0.0052, -0.0029, -0.0046, -0.0012, -0.0035, -0.0022, -0.0012, -0.0005, -0.0039, -0.0035, -0.0046, -0.0035, -0.0032, -0.0035, -0.0022, -0.0025, -0.0012, -0.0049, -0.0046, -0.0025, -0.0035, -0.0032, -0.0039, -0.0046, -0.0025, -0.0032, -0.0049, -0.0032, -0.0046, -0.0029, -0.0039, -0.0029, -0.0032, -0.0025, -0.0035, -0.0039, -0.0039, -0.0039, -0.0059, -0.0039, -0.0032, -0.0042, -0.0025, -0.0025, -0.0035, -0.0046, -0.0035, -0.0022, -0.0042, -0.0042, -0.0049, -0.0035, -0.0046, -0.0029, -0.0062, -0.0029, -0.0032, -0.0015, -0.0049, -0.0046, -0.0046, -0.0025, -0.0015, -0.0035, -0.0029, -0.0012, -0.0049, -0.0056, -0.0042, -0.0029, -0.0032, -0.0056, -0.0046, -0.0039, -0.0049, -0.0039, -0.0032, -0.0032, -0.0049, -0.0025, -0.0046, -0.0022, -0.0039, -0.0029, -0.0029, -0.0049, -0.0035, -0.0029, -0.0025, -0.0029, -0.0029, -0.0035, -0.0022, -0.0015, -0.0015, -0.0012, -0.0052, -0.0039, -0.0029, -0.0046, -0.0032, -0.0049, -0.0052, -0.0042, -0.0015, -0.0039, -0.0029, -0.0032, -0.0025, -0.0025, -0.0046, -0.0022, -0.0029, -0.0062, -0.0032, -0.0046, -0.0032, -0.0029, -0.0025, -0.0039, -0.0025, -0.0042, -0.0039, -0.0035, -0.0035, -0.0032, -0.0015, -0.0062, -0.0046, -0.0035, -0.0035, -0.0015, -0.0039, -0.0009, -0.0032, -0.0029, -0.0019, -0.0012, -0.0046, -0.0046, -0.0025, -0.0035, -0.0032, -0.0035, -0.0022, -0.0046, -0.0029, -0.0069, -0.0029, -0.0049, -0.0025, -0.0049, -0.0039, -0.0035, -0.0019, -0.0022, -0.0032, -0.0049, -0.0032, -0.0025, -0.0035, -0.0049, -0.0039, -0.0009, -0.0025, -0.0035, -0.0032, -0.0012, -0.0052, -0.0052, -0.0052, -0.0046, -0.0029, -0.0046, -0.0019, -0.0015, -0.0032, -0.0035, -0.0029, -0.0025, -0.0012, -0.0049, -0.0025, -0.0032, -0.0052, -0.0029, -0.0062, -0.0032, -0.0049, -0.0039, -0.0056, 0.0001, -0.0039, -0.0046, -0.0029, -0.0035, -0.0035, -0.0025, -0.0062, -0.0032, -0.0049, -0.0015, -0.0059, -0.0049, -0.0042, -0.0035, -0.0022, -0.0046, -0.0046, -0.0032, -0.0025, 0.0176, -0.0183, -0.113, -0.0825, 0.1197, 0.1966, 0.0012, -0.1994, -0.1389, 0.1002, 0.2017, 0.0331, -0.1863, -0.1638, 0.0717, 0.2077, 0.0633, -0.1688, -0.1829, 0.0415, 0.2037, 0.0898, -0.1466, -0.199, 0.0109, 0.195, 0.118, -0.1228, -0.2067, -0.021, 0.1876, 0.1429, -0.0936, -0.2131, -0.0492, 0.1698, 0.1634, -0.066, -0.2138, -0.0828, 0.1543, 0.1822, -0.0344, -0.2081, -0.1097, 0.1291, 0.1933, -0.0035, -0.2007, -0.1396, 0.1039, 0.2013, 0.0274, -0.191, -0.1591, 0.0619, 0.1419, 0.0294, -0.0415, -0.019, -0.0052, -0.0035, -0.0059, -0.0039, -0.0039, -0.0035, -0.0049, -0.0035, -0.0022, -0.0039, -0.0029, -0.0015, -0.0046, -0.0029, -0.0025, -0.0049, -0.0029, -0.0039, -0.0059, -0.0039, -0.0032, -0.0052, -0.0029, -0.0046, -0.0025, -0.0046, -0.0039, -0.0069, -0.0062, -0.0025, -0.0029, -0.0046, -0.0025, -0.0039, -0.0009, -0.0025, -0.0012, -0.0056, -0.0032, -0.0039, -0.0062, -0.0049, -0.0032, -0.0046, -0.0039, -0.0032, -0.0032, -0.0032, -0.0029, -0.0029, -0.0032, -0.0022, -0.0012, -0.0029, -0.0049, -0.0066, -0.0039, -0.0032, -0.0059, -0.0025, -0.0039, -0.0046, -0.0012, -0.0035, -0.0049, -0.0025, -0.0035, -0.0049, -0.0042, -0.0025, -0.0049, -0.0025, -0.0049, -0.0049, -0.0046, -0.0039, -0.0039, -0.0046, -0.0029, -0.0035, -0.0012, -0.0022, -0.0046, -0.0025, -0.0049, -0.0019, -0.0059, -0.0046, -0.0052, -0.0039, -0.0046, -0.0049, -0.0049, -0.0022, -0.0035, -0.0025, -0.0039, -0.0062, -0.0039, -0.0035, -0.0035, -0.0042, -0.0035, -0.0046, -0.0049, -0.0049, -0.0039, -0.0032, -0.0012, -0.0049, -0.0022, -0.0039, -0.0035, -0.0049, -0.0039, -0.0035, -0.0025, -0.0062, -0.0032, -0.0049, -0.0009, -0.0056, -0.0046, -0.0046, -0.0022, -0.0039, -0.0032, -0.0052, -0.0025, -0.0022, -0.0025, -0.0062, -0.0052, -0.0046, -0.0025, -0.0029, -0.0076, -0.0066, -0.0025, -0.0046, -0.0025, -0.0039, -0.0035, -0.0029, -0.0035, -0.0046, -0.0062, -0.0049, -0.0046, -0.0039, -0.0032, -0.0049, -0.0039, -0.0069, -0.0032, -0.0035, -0.0059, -0.0056, -0.0049, -0.0052, -0.0025, -0.0039, -0.0046, -0.0042, -0.0012, -0.0042, -0.0046, -0.0062, -0.0025, -0.0046, -0.0029, -0.0039, -0.0042, -0.0062, -0.0035, -0.0049, -0.0015, -0.0039, -0.0042, -0.0025, -0.0042, -0.0032, -0.0046, -0.0032, -0.0049, -0.0039, -0.0046, -0.0029, -0.0015, -0.0039, -0.0022, -0.0035, -0.0052, -0.0029, -0.0039, -0.0046, -0.0049, -0.0046, -0.0059, -0.0049, -0.0039, -0.0062, -0.0049, -0.0019, -0.0022, -0.0029, -0.0025, -0.0032, -0.0015, -0.0029, -0.0035, -0.0035, -0.0029, -0.0049, -0.0025, -0.0039, -0.0039, -0.0012, -0.0022, -0.0059, -0.0046, -0.0032, -0.0035, -0.0046, -0.0032, -0.0046, -0.0046, -0.0049, -0.0035, -0.0025, -0.0025, -0.0035, -0.0049, -0.0046, -0.0012, -0.0049, -0.0049, -0.0062, -0.0052, -0.0039, -0.0029, -0.0025, -0.0035, -0.0025, -0.0039, -0.0032, -0.0012, -0.0029, -0.0049, -0.0032, -0.0042, -0.0022, -0.0029, -0.0032, -0.0025, -0.0029, -0.0052, -0.0039, -0.0029, -0.0022, -0.0046, -0.0032, -0.0025, -0.0039, -0.0052, -0.0035, -0.0052, -0.0035, -0.0022, -0.0052, -0.0052, -0.0035, -0.0042, -0.0032, -0.0032, -0.0025, -0.0046, -0.0052, -0.0049, -0.0046, -0.0015, -0.0035, -0.0039, -0.0046, -0.0032, -0.0029, -0.0052, -0.0062, -0.0022, -0.0002, -0.0032, -0.0025, -0.0046, -0.0022, -0.0046, -0.0032, -0.0025, -0.0022, -0.0039, -0.0015, -0.0025, -0.0022, -0.0049, -0.0025, -0.0049, -0.0032, -0.0035, -0.0042, -0.0066, -0.0039, -0.0035, -0.0025, -0.0032, -0.0046, -0.0019, -0.0029, -0.0059, -0.0039, -0.0042, -0.0029, -0.0035, -0.0032, -0.0029, -0.0042, -0.0039, -0.0049, -0.0029, -0.0015, -0.0032, -0.0025, -0.0032, -0.0012, -0.0046, -0.0029, -0.0029, -0.0039, -0.0059, -0.0019, -0.0049, -0.0049, -0.0035, -0.0049, -0.0035, -0.0059, -0.0035, -0.0052, -0.0049, -0.0042, -0.0035, -0.0022, -0.0025, -0.0032, -0.0015, -0.0035, -0.0005, -0.0039, -0.0032, -0.0046, -0.0029, -0.0056, -0.0012, -0.0025, -0.0042, -0.0049, -0.0032, -0.0046, -0.0012, -0.0025, -0.0042, -0.0035, -0.0039, -0.0015, -0.0032, -0.0049, -0.0009, -0.0062, -0.0029, -0.0032, -0.0025, -0.0035, -0.0039, -0.0059, -0.0035, -0.0012, -0.0039, -0.0035, -0.0046, -0.0025, -0.0022, -0.0046, -0.0035, -0.0012, -0.0029, -0.0039, -0.0025, -0.0046, -0.0029, -0.0039, -0.0062, -0.0029, -0.0039, -0.0035, -0.0032, -0.0049, -0.0052, -0.0046, -0.0032, -0.0035, -0.0049, -0.0039, -0.0009, -0.0039, -0.0056, -0.0012, -0.0052, -0.0032, -0.0035, -0.0029, -0.0012, -0.0032, -0.0025, -0.0032, -0.0032, -0.0049, -0.0029, -0.0039, -0.0049, -0.0049, -0.0046, -0.0049, -0.0022, -0.0025, -0.0039, -0.0049, -0.0062, -0.0022, -0.0022, -0.0029, -0.0039, -0.0012, -0.0049, -0.0039, -0.0046, -0.0032, -0.0025, -0.0025, -0.0015, -0.0039, -0.0032, -0.0049, -0.0049, -0.0029, -0.0039, -0.0049, -0.0029, -0.0035, -0.0035, -0.0029, -0.0049, -0.0069, -0.0035, -0.0039, -0.0049, -0.0059, -0.0039, -0.0032, -0.0032, -0.0062, -0.0052, -0.0035, -0.0046, -0.0012, -0.0025, -0.0035, -0.0032, -0.0052, -0.0042, -0.0046, -0.0035, -0.0035, -0.0039, -0.0025, -0.0046, -0.0049, 0.0008, -0.0046, -0.0052, -0.0009, -0.0042, -0.0022, -0.0005, -0.0029, -0.0035, -0.0039, -0.0029, -0.0029, -0.0039, -0.0123, -0.0015, 0.0428, 0.0431, -0.0492, -0.1046, -0.0244, 0.0855, 0.0784, -0.0358, -0.1067, -0.0395, 0.0764, 0.0858, -0.023, -0.1067, -0.0543, 0.0643, 0.0912, -0.0072, -0.1023, -0.0667, 0.0529, 0.0975, 0.0096, -0.0748, -0.0482, 0.0085, 0.0072, -0.0012, -0.0035, -0.0035, -0.0022, -0.0035, -0.0025, -0.0032, -0.0032, -0.0032, -0.0046, -0.0032, -0.0025, -0.0059, -0.0062, -0.0019, -0.0039, -0.0029, -0.0062, -0.0022, -0.0039, -0.0012, -0.0046, -0.0025, -0.0022, -0.0039, -0.0029, -0.0019, -0.0009, -0.0012, -0.0039, -0.0025, -0.0022, -0.0046, -0.0015, -0.0039, -0.0035, -0.0059, -0.0032, -0.0049, -0.0039, -0.0025, -0.0032, -0.0032, -0.0029, -0.0009, -0.0022, -0.0029, -0.0042, -0.0022, -0.0042, -0.0035, -0.0029, -0.0059, -0.0032, -0.0032, -0.0029, -0.0035, -0.0029, -0.0046, -0.0035, -0.0049, -0.0049, -0.0035, -0.0029, -0.0039, -0.0032, -0.0039, -0.0046, -0.0032, -0.0049, -0.0029, -0.0049, -0.0035, -0.0019, -0.0046, -0.0032, -0.0022, -0.0042, -0.0049, -0.0025, -0.0025, -0.0049, -0.0049, -0.0049, -0.0015, -0.0049, -0.0012, -0.0029, -0.0012, -0.0032, -0.0009, -0.0032, -0.0049, -0.0046, -0.0012, -0.0039, -0.0049, -0.0029, -0.0015, -0.0025, -0.0039, -0.0022, -0.0049, -0.0029, -0.0049, -0.0049, -0.0049, -0.0022, -0.0049, -0.0049, -0.0049, -0.0039, -0.0022, -0.0049, -0.0032, -0.0032, -0.0039, -0.0039, -0.0049, -0.0025, -0.0012, -0.0025, -0.0032, -0.0035, -0.0025, -0.0049, -0.0049, -0.0032, -0.0039, -0.0029, -0.0009, -0.0019, -0.0046, -0.0032, -0.0029, -0.0039, -0.0025, -0.0012, -0.0046, -0.0022, -0.0029, -0.0015, -0.0032, -0.0049, -0.0049, -0.0052, -0.0039, -0.0025, -0.0035, -0.0025, -0.0029, -0.0025, -0.0025, -0.0025, -0.0049, -0.0049, -0.0042, -0.0029, -0.0025, -0.0025, -0.0035, -0.0039, -0.0029, -0.0022, -0.0025, -0.0049, -0.0032, -0.0056, -0.0049, -0.0039, -0.0052, -0.0035, -0.0012, -0.0049, -0.0046, -0.0022, -0.0039, -0.0029, -0.0039, -0.0035, -0.0049, -0.0049, -0.0025, -0.0025, -0.0059, -0.0025, -0.0022, -0.0049, -0.0029, -0.0032, -0.0059, -0.0049, -0.0049, -0.0035, -0.0029, -0.0039, -0.0042, -0.0025, -0.0046, -0.0046, -0.0025, -0.0025, -0.0039, 0.0001, -0.0022, -0.0039, -0.0029, -0.0039, -0.0032, -0.0049, -0.0056, -0.0029, -0.0032, -0.0015, -0.0049, -0.0029, -0.0022, -0.0029, -0.0066, -0.0059, -0.0049, -0.0059, -0.0035, -0.0025, -0.0022, -0.0049, -0.0039, -0.0005, -0.0039, -0.0039, -0.0082, -0.0046, -0.0012, -0.0029, -0.0039, -0.0039, -0.0035, -0.0049, -0.0046, -0.0076, 0.0012, -0.0049, -0.0059, -0.0035, -0.0029, -0.0032, -0.0012, -0.0042, -0.0029, -0.0032, -0.0069, -0.0035, -0.0029, -0.0039, -0.0049, -0.0046, -0.0039, -0.0035, -0.0049, -0.0035, -0.0049, -0.0035, -0.0052, -0.0029, -0.0046, -0.0035, -0.0039, -0.0049, -0.0039, -0.0049, -0.0046, -0.0029, -0.0032, -0.0032, -0.0005, -0.0025, -0.0046, -0.0029, -0.0029, -0.0025, -0.0012, -0.0012, -0.0042, -0.0059, -0.0049, -0.0049, -0.0049, -0.0046, -0.0029, -0.0039, -0.0002, -0.0046, -0.0046, -0.0046, -0.0035, -0.0032, -0.0032, -0.0039, -0.0032, -0.0046, -0.0046, -0.0025, -0.0049, -0.0049, -0.0012, -0.0049, -0.0039, -0.0049, -0.0052, -0.0049, -0.0059, -0.0049, -0.0029, -0.0035, -0.0025, -0.0046, -0.0062, -0.0042, -0.0025, -0.0039, -0.0049, -0.0029, -0.0042, -0.0015, -0.0029, -0.0049, -0.0046, -0.0046, -0.0029, -0.0039, -0.0039, -0.0029, -0.0015, -0.0022, -0.0039, -0.0039, -0.0029, -0.0046, -0.0029, -0.0025, -0.0032, -0.0039, -0.0035, -0.0012, -0.0035, -0.0022, -0.0015, -0.0039, -0.0066, -0.0046, -0.0049, -0.0046, -0.0035, -0.0035, -0.0049, -0.0042, -0.0025, -0.0012, -0.0039, -0.0032, -0.0046, -0.0039, -0.0032, -0.0035, -0.0029, -0.0059, -0.0032, -0.0015, -0.0049, -0.0046, -0.0046, -0.0025, -0.0049, -0.0032, -0.0039, -0.0049, -0.0035, -0.0012, -0.0035, -0.0052, -0.0025, -0.0032, -0.0012, -0.0059, -0.0046, -0.0059, -0.0052, -0.0029, -0.0022, -0.0035, -0.0049, -0.0029, -0.0046, -0.0049, -0.0032, -0.0046, -0.0042, -0.0002, -0.0039, -0.0029, -0.0029, -0.0022, -0.0049, -0.0029, -0.0032, -0.0066, -0.0012, -0.0049, -0.0035, -0.0015, -0.0032, -0.0049, -0.0029, -0.0046, -0.0022, -0.0046, -0.0035, -0.0025, -0.0042, -0.0012, -0.0025, -0.0039, -0.0032, -0.0049, -0.0039, -0.0039, -0.0025, -0.0035, -0.0049, -0.0029, -0.0039, -0.0049, -0.0025, -0.0046, -0.0042, -0.0035, -0.0029, -0.0042, -0.0025, -0.0049, -0.0029, -0.0046, -0.0025, -0.0012, -0.0032, -0.0012, -0.0049, -0.0012, -0.0049, -0.0015, -0.0025, -0.0032, -0.0029, -0.0049, -0.0032, -0.0046, -0.0039, -0.0039, -0.0035, -0.0049, -0.0022, -0.0022, -0.0012, -0.0032, -0.0025, -0.0022, -0.0022, -0.0056, -0.0025, -0.0032, -0.0032, -0.0039, -0.0069, -0.0039, -0.0052, -0.0046, -0.0052, -0.0052, -0.0025, -0.0022, -0.0035, -0.0049, -0.0022, -0.0025, -0.0039, -0.0049, -0.0059, -0.0022, -0.0035, -0.0025, -0.0025, -0.0046, -0.0049, -0.0035, -0.0042, -0.0025, -0.0032, -0.0113, -0.018, 0.0509, 0.118, -0.0086, -0.1879, -0.1389, 0.1012, 0.203, 0.0327, -0.1856, -0.1638, 0.0747, 0.2054, 0.063, -0.1688, -0.1819, 0.0421, 0.2054, 0.0915, -0.1486, -0.197, 0.0122, 0.197, 0.1187, -0.1191, -0.2057, -0.0217, 0.1876, 0.1429, -0.0926, -0.2104, -0.0529, 0.1745, 0.1617, -0.064, -0.2128, -0.0811, 0.1563, 0.1798, -0.0328, -0.2094, -0.1083, 0.1298, 0.1929, -0.0025, -0.1994, -0.1376, 0.1043, 0.2023, 0.0307, -0.1859, -0.1604, 0.0754, 0.206, 0.0606, -0.1389, -0.1198, 0.0089, 0.0331, 0.0059, -0.0025, -0.0012, -0.0022, -0.0032, -0.0039, -0.0046, -0.0009, -0.0042, -0.0066, -0.0032, -0.0025, -0.0032, -0.0005, -0.0012, -0.0046, -0.0012, -0.0022, -0.0032, -0.0029, -0.0012, -0.0039, -0.0046, -0.0049, -0.0059, -0.0042, -0.0042, -0.0029, -0.0042, -0.0015, -0.0035, -0.0029, -0.0035, -0.0046, -0.0049, -0.0022, -0.0046, -0.0029, -0.0012, -0.0012, -0.0025, -0.0022, -0.0025, -0.0029, -0.0046, -0.0025, -0.0062, -0.0012, -0.0039, -0.0039, -0.0022, -0.0029, -0.0046, -0.0029, -0.0032, -0.0035, -0.0049, -0.0012, -0.0035, -0.0032, -0.0046, -0.0039, -0.0022, -0.0039, -0.0039, -0.0052, -0.0046, -0.0046, -0.0039, -0.0019, -0.0012, -0.0046, -0.0046, -0.0032, -0.0046, -0.0022, -0.0012, -0.0025, -0.0039, -0.0049, -0.0029, -0.0029, -0.0035, -0.0049, -0.0059, -0.0029, -0.0035, -0.0032, -0.0046, -0.0029, -0.0022, -0.0029, -0.0032, -0.0035, -0.0035, -0.0012, -0.0009, -0.0059, -0.0025, -0.0025, -0.0025, -0.0029, -0.0025, -0.0052, -0.0039, -0.0049, -0.0046, -0.0025, -0.0046, -0.0029, -0.0029, -0.0015, -0.0039, -0.0025, -0.0025, -0.0049, -0.0022, -0.0029, -0.0032, -0.0035, -0.0032, -0.0022, -0.0022, -0.0029, -0.0029, -0.0025, -0.0025, -0.0025, -0.0049, -0.0032, -0.0022, -0.0002, -0.0049, -0.0019, -0.0039, -0.0046, -0.0039, -0.0039, -0.0029, -0.0032, -0.0049, -0.0025, 0.0008, -0.0046, -0.0022, -0.0029, -0.0035, -0.0035, -0.0029, -0.0042, -0.0046, -0.0022, -0.0012, -0.0035, -0.0015, -0.0012, -0.0025, -0.0012, -0.0046, -0.0015, -0.0029, -0.0049, -0.0052, -0.0052, -0.0035, -0.0012, -0.0052, -0.0052, -0.0012, -0.0049, -0.0049, -0.0032, -0.0046, -0.0039, -0.0039, -0.0039, -0.0029, -0.0029, -0.0035, -0.0049, -0.0012, -0.0049, -0.0019, -0.0029, -0.0042, -0.0032, -0.0032, -0.0035, -0.0046, -0.0049, -0.0032, -0.0029, -0.0046, -0.0046, -0.0009, -0.0039, -0.0049, -0.0029, -0.0032, -0.0022, -0.0046, -0.0039, -0.0015, -0.0039, -0.0039, -0.0025, -0.0046, -0.0032, -0.0039, -0.0039, -0.0035, -0.0046, -0.0035, -0.0022, -0.0035, -0.0032, -0.0049, -0.0035, -0.0012, -0.0029, -0.0032, -0.0046, -0.0022, -0.0029, -0.0032, -0.0052, -0.0032, -0.0049, -0.0039, -0.0019, -0.0032, -0.0025, -0.0029, -0.0029, -0.0049, -0.0046, -0.0012, -0.0012, -0.0059, -0.0012, -0.0012, -0.0002, -0.0029, -0.0035, -0.0035, -0.0039, -0.0039, -0.0039, -0.0049, -0.0015, -0.0032, -0.0022, -0.0025, -0.0025, -0.0032, -0.0012, -0.0025, -0.0029, -0.0042, -0.0022, -0.0039, -0.0039, -0.0049, -0.0029, -0.0035, -0.0032, -0.0046, -0.0025, -0.0035, -0.0029, -0.0025, -0.0029, -0.0035, -0.0032, -0.0022, -0.0025, -0.0049, -0.0022, -0.0025, -0.0032, -0.0032, -0.0022, -0.0035, -0.0025, -0.0035, -0.0029, -0.0035, -0.0029, -0.0035, -0.0039, -0.0046, -0.0052, -0.0005, -0.0035, -0.0032, -0.0046, -0.0049, -0.0025, -0.0032, -0.0029, -0.0012, -0.0039, -0.0025, -0.0025, -0.0025, -0.0035, -0.0002, -0.0049, -0.0035, -0.0039, -0.0015, -0.0032, -0.0025, -0.0025, -0.0049, -0.0042, -0.0052, -0.0059, -0.0035, -0.0039, -0.0012, -0.0019, -0.0029, -0.0025, -0.0032, -0.0046, -0.0025, -0.0025, -0.0049, -0.0035, -0.0025, -0.0042, -0.0032, -0.0035, -0.0029, -0.0035, -0.0005, -0.0029, -0.0025, -0.0035, -0.0009, -0.0049, -0.0049, -0.0025, -0.0032, -0.0025, -0.0025, -0.0039, -0.0039, -0.0035, -0.0035, -0.0032, -0.0049, -0.0012, -0.0025, -0.0049, -0.0022, -0.0049, -0.0012, -0.0025, -0.0029, -0.0029, -0.0069, -0.0029, -0.0046, -0.0035, -0.0032, -0.0029, -0.0029, -0.0039, -0.0022, -0.0025, -0.0032, -0.0025, -0.0012, -0.0025, -0.0046, -0.0039, -0.0029, -0.0049, -0.0029, -0.0015, -0.0032, -0.0022, -0.0009, -0.0012, -0.0042, -0.0032, -0.0049, -0.0025, -0.0015, -0.0029, -0.0042, -0.0035, -0.0025, -0.0025, -0.0025, -0.0039, -0.0022, -0.0022, -0.0029, -0.0029, -0.0015, -0.0046, -0.0015, -0.0025, -0.0025, -0.0029, -0.0015, -0.0039, -0.0035, -0.0029, -0.0002, -0.0025, -0.0049, -0.0025, -0.0025, -0.0025, -0.0022, -0.0049, -0.0022, -0.0025, -0.0035, -0.0032, -0.0015, -0.0025, -0.0025, -0.0009, -0.0025, -0.0025, -0.0046, -0.0035, -0.0046, -0.0035, -0.0039, -0.0032, -0.0015, -0.0032, -0.0046, -0.0025, -0.0049, -0.0029, -0.0039, -0.0035, -0.0032, -0.0039, -0.0039, -0.0029, -0.0032, -0.0039, -0.0035, -0.0049, -0.0049, -0.0056, -0.0009, -0.0032], [-0.0035, -0.0012, -0.0032, -0.0059, -0.0025, -0.0046, -0.0025, -0.0046, -0.0032, -0.0022, -0.0039, -0.0049, -0.0029, -0.0046, -0.0035, -0.0049, -0.0012, -0.0025, -0.0022, -0.0039, -0.0039, -0.0025, -0.0029, -0.0025, -0.0046, -0.0056, -0.0042, -0.0046, -0.0039, -0.0012, -0.0046, -0.0029, -0.0012, -0.0022, -0.0032, -0.0035, -0.0025, -0.0062, -0.0035, -0.0025, -0.0025, -0.0032, -0.0049, -0.0032, -0.0035, -0.0032, -0.0015, -0.0022, -0.0042, -0.0035, -0.0032, -0.0062, -0.0035, -0.0039, -0.0049, -0.0059, -0.0039, -0.0039, -0.0029, -0.0049, -0.0032, -0.0032, -0.0035, -0.0039, -0.0029, -0.0025, -0.0042, -0.0029, -0.0052, -0.0025, -0.0005, -0.0015, -0.0039, -0.0039, -0.0022, -0.0032, -0.0049, -0.0029, -0.0039, -0.0012, -0.0052, -0.0046, -0.0032, -0.0039, -0.0046, -0.0046, -0.0029, -0.0032, -0.0035, -0.0032, -0.0025, -0.0052, -0.0052, -0.0042, -0.0025, -0.0062, -0.0025, -0.0029, -0.0046, -0.0039, -0.0049, -0.0025, -0.0046, -0.0019, -0.0039, -0.0035, -0.0022, -0.0012, -0.0025, -0.0042, -0.0039, -0.0039, -0.0012, -0.0029, -0.0032, -0.0025, -0.0029, -0.0035, -0.0049, -0.0032, -0.0046, -0.0039, -0.0052, -0.0039, -0.0049, -0.0049, -0.0025, -0.0049, -0.0015, -0.0039, -0.0032, -0.0005, -0.0046, -0.0032, -0.0015, -0.0019, -0.0032, -0.0025, -0.0049, -0.0035, -0.0015, -0.0025, -0.0049, -0.0032, -0.0025, -0.0046, -0.0049, -0.0025, -0.0035, -0.0052, -0.0039, -0.0059, -0.0035, -0.0046, -0.0039, -0.0049, -0.0049, -0.0012, -0.0029, -0.0025, -0.0019, -0.0046, -0.0035, -0.0049, -0.0062, -0.0046, -0.0029, -0.0046, -0.0035, -0.0035, -0.0039, -0.0015, -0.0052, -0.0012, -0.0032, -0.0022, -0.0029, -0.0025, -0.0046, -0.0039, -0.0032, -0.0049, -0.0066, -0.0015, -0.0035, -0.0029, -0.0022, -0.0025, -0.0049, -0.0032, -0.0046, -0.0042, -0.0025, -0.0042, -0.0049, -0.0025, -0.0022, -0.0049, -0.0039, -0.0049, -0.0009, -0.0025, -0.0039, -0.0049, -0.0069, -0.0025, -0.0025, -0.0049, -0.0049, -0.0046, -0.0012, -0.0049, -0.0035, -0.0049, -0.0049, -0.0032, -0.0046, -0.0025, -0.0062, -0.0009, -0.0015, -0.0025, -0.0032, -0.0025, -0.0039, -0.0049, -0.0032, -0.0029, -0.0035, -0.0049, -0.0039, -0.0035, -0.0049, -0.0046, -0.0025, -0.0049, -0.0035, -0.0032, -0.0022, -0.0032, -0.0029, -0.0039, -0.0052, -0.0049, -0.0035, -0.0012, -0.0029, -0.0052, -0.0046, -0.0046, -0.0046, -0.0022, -0.0032, -0.0025, -0.0039, -0.0072, -0.0049, -0.0133, 0.0176, 0.0851, 0.0418, -0.1429, -0.1802, 0.031, 0.2017, 0.1009, -0.1399, -0.2024, 0.0048, 0.1946, 0.1254, -0.1134, -0.2064, -0.0284, 0.1849, 0.1486, -0.0858, -0.2138, -0.0627, 0.1691, 0.1688, -0.0529, -0.1728, -0.0617, 0.0468, 0.0263, -0.0022, -0.0059, -0.0049, -0.0029, -0.0039, -0.0049, -0.0019, -0.0012, -0.0049, -0.0049, -0.0046, -0.0049, -0.0029, -0.0039, -0.0029, -0.0039, -0.0029, -0.0049, -0.0046, -0.0032, -0.0046, -0.0039, -0.0062, -0.0039, -0.0049, -0.0056, -0.0039, -0.0049, -0.0042, -0.0049, -0.0056, -0.0039, -0.0046, -0.0029, -0.0032, -0.0059, -0.0015, -0.0029, -0.0032, -0.0049, -0.0035, -0.0035, -0.0049, -0.0029, -0.0022, -0.0025, -0.0025, -0.0029, -0.0039, -0.0049, -0.0046, -0.0032, -0.0062, -0.0049, -0.0059, -0.0029, -0.0049, -0.0022, -0.0025, -0.0039, -0.0012, -0.0035, -0.0012, -0.0025, -0.0046, -0.0035, -0.0029, -0.0046, -0.0046, -0.0009, -0.0062, -0.0035, -0.0039, -0.0012, -0.0032, -0.0042, -0.0012, -0.0046, -0.0032, -0.0015, -0.0039, -0.0042, -0.0012, -0.0029, -0.0049, -0.0025, -0.0046, -0.0035, -0.0035, -0.0035, -0.0029, -0.0049, -0.0039, -0.0029, -0.0039, -0.0002, -0.0032, -0.0035, -0.0012, -0.0029, -0.0032, -0.0025, -0.0042, -0.0056, -0.0032, -0.0025, -0.0032, -0.0035, -0.0046, -0.0052, -0.0056, -0.0046, -0.0046, -0.0032, -0.0049, -0.0066, -0.0066, -0.0049, -0.0049, -0.0046, -0.0042, -0.0049, -0.0032, -0.0022, -0.0029, -0.0049, -0.0049, -0.0025, -0.0046, -0.0022, -0.0032, -0.0046, -0.0062, -0.0032, -0.0035, -0.0025, -0.0029, -0.0012, -0.0032, -0.0046, -0.0029, -0.0035, -0.0029, -0.0062, -0.0035, -0.0039, -0.0032, -0.0049, -0.0039, -0.0049, -0.0035, -0.0062, -0.0046, 0.0008, -0.0062, -0.0049, -0.0049, -0.0032, -0.0035, -0.0029, -0.0049, -0.0035, -0.0046, -0.0019, -0.0015, -0.0035, -0.0025, -0.0035, -0.0035, -0.0015, -0.0056, -0.0022, -0.0025, -0.0049, -0.0032, -0.0029, -0.0029, -0.0012, -0.0015, -0.0025, -0.0025, -0.0025, -0.0032, -0.0015, -0.0039, -0.0046, -0.0062, -0.0039, -0.0049, -0.0049, -0.0032, -0.0049, -0.0032, -0.0049, -0.0025, -0.0025, -0.0025, -0.0049, -0.0046, -0.0032, -0.0035, -0.0032, -0.0029, -0.0046, -0.0012, -0.0002, -0.0025, -0.0025, -0.0029, -0.0046, -0.0002, -0.0046, -0.0039, -0.0012, -0.0042, -0.0012, -0.0032, -0.0032, -0.0042, -0.0046, -0.0046, -0.0012, -0.0035, -0.0039, -0.0022, -0.0012, -0.0029, -0.0032, -0.0029, -0.0052, -0.0052, -0.0049, -0.0022, -0.0049, -0.0039, -0.0049, -0.0022, -0.0035, -0.0025, -0.0025, -0.0042, -0.0025, -0.0012, -0.0049, -0.0022, -0.0022, -0.0032, -0.0025, -0.0039, -0.0035, -0.0025, -0.0022, -0.0029, -0.0035, -0.0022, -0.0049, -0.0049, -0.0032, -0.0032, -0.0025, -0.0029, -0.0062, -0.0049, -0.0046, -0.0035, -0.0032, -0.0032, -0.0039, -0.0022, -0.0032, -0.0046, -0.0022, -0.0025, -0.0022, -0.0035, -0.0029, -0.0029, -0.0042, -0.0022, -0.0039, -0.0032, -0.0025, -0.0035, -0.0035, -0.0035, -0.0032, -0.0002, -0.0012, -0.0039, -0.0032, -0.0025, -0.0032, -0.0046, -0.0042, -0.0025, -0.0029, -0.0049, -0.0025, -0.0049, -0.0032, -0.0039, -0.0035, -0.0039, -0.0025, -0.0039, -0.0049, -0.0035, -0.0029, -0.0019, -0.0012, -0.0039, -0.0035, -0.0032, -0.0035, -0.0029, -0.0015, -0.0032, -0.0046, -0.0039, -0.0039, -0.0035, -0.0039, -0.0056, -0.0022, -0.0039, -0.0046, -0.0032, -0.0012, -0.0066, -0.0022, -0.0012, -0.0022, -0.0032, -0.0039, -0.0005, -0.0052, -0.0022, -0.0032, -0.0062, -0.0022, -0.0049, -0.0076, -0.0029, -0.0029, -0.0029, -0.0002, -0.0059, -0.0022, -0.0039, -0.0029, -0.0035, -0.0032, -0.0032, -0.0035, -0.0059, -0.0032, -0.0022, -0.0049, -0.0029, -0.0046, -0.0032, -0.0022, -0.0035, -0.0022, -0.0042, -0.0049, -0.0046, -0.0056, -0.0029, -0.0032, -0.0012, -0.0039, -0.0025, -0.0042, -0.0039, -0.0046, -0.0012, -0.0035, -0.0046, -0.0015, -0.0039, -0.0046, -0.0035, -0.0039, -0.0029, -0.0046, -0.0012, -0.0046, -0.0032, -0.0029, -0.0052, -0.0039, -0.0032, -0.0025, -0.0052, -0.0025, -0.0052, -0.0046, -0.0049, -0.0015, -0.0022, -0.0039, -0.0049, -0.0056, -0.0019, -0.0049, -0.0046, -0.0046, -0.0046, -0.0059, -0.0046, -0.0049, -0.0009, -0.0015, -0.0025, -0.0062, -0.0035, -0.0035, -0.0012, -0.0059, -0.0049, -0.0035, -0.0039, -0.0042, -0.0046, -0.0035, -0.0039, -0.0025, -0.0012, -0.0046, -0.0022, -0.0032, -0.0039, -0.0049, -0.0046, -0.0052, -0.0022, -0.0035, -0.0025, -0.0042, -0.0029, -0.0035, -0.0039, -0.0032, -0.0042, -0.0042, -0.0046, -0.0025, -0.0012, -0.0059, -0.0029, -0.0022, -0.0012, -0.0032, -0.0025, -0.0015, -0.0025, -0.0046, -0.0032, -0.0046, -0.0025, -0.0012, -0.0042, -0.0049, -0.0025, -0.0035, -0.0019, -0.0049, -0.0046, -0.0049, -0.0049, -0.0035, -0.0049, -0.0049, -0.0046, -0.0032, -0.0052, -0.0029, -0.0049, -0.0025, -0.0012, -0.0005, -0.0029, -0.0032, -0.0046, -0.0012, -0.0032, -0.0012, -0.0069, -0.0039, -0.0035, -0.0025, -0.0046, -0.0042, -0.0035, -0.0029, -0.0046, -0.0002, -0.0046, -0.0643, -0.0879, 0.0593, 0.1929, 0.0646, -0.1641, -0.1816, 0.0408, 0.2037, 0.0915, -0.147, -0.1987, 0.0085, 0.197, 0.119, -0.1221, -0.2061, -0.021, 0.1866, 0.1429, -0.0936, -0.2115, -0.0566, 0.1711, 0.1627, -0.063, -0.2118, -0.0811, 0.1546, 0.1812, -0.0328, -0.2088, -0.11, 0.1291, 0.1926, -0.0009, -0.199, -0.1396, 0.1029, 0.2047, 0.0304, -0.1886, -0.1594, 0.0737, 0.206, 0.0616, -0.1711, -0.1809, 0.0455, 0.2057, 0.0918, -0.149, -0.1984, 0.0116, 0.1711, 0.0814, -0.0533, -0.0496, -0.0082, -0.0062, -0.0035, -0.0062, -0.0039, -0.0029, -0.0029, -0.0012, -0.0025, -0.0025, -0.0062, -0.0029, -0.0035, -0.0039, -0.0035, -0.0029, -0.0049, -0.0049, -0.0032, -0.0029, -0.0049, -0.0025, -0.0046, -0.0032, -0.0035, -0.0032, -0.0025, -0.0032, -0.0025, -0.0049, -0.0039, -0.0049, -0.0035, -0.0019, -0.0046, -0.0035, -0.0059, -0.0039, -0.0022, -0.0049, -0.0022, -0.0052, -0.0039, -0.0032, -0.0035, -0.0052, -0.0046, -0.0039, -0.0049, -0.0012, -0.0025, -0.0042, -0.0049, -0.0049, -0.0039, -0.0046, -0.0032, -0.0022, -0.0022, -0.0035, -0.0049, -0.0022, -0.0042, -0.0046, -0.0032, -0.0012, -0.0049, -0.0049, -0.0032, -0.0025, -0.0039, -0.0035, -0.0029, -0.0022, -0.0012, -0.0032, -0.0035, -0.0049, -0.0042, -0.0069, -0.0062, -0.0049, -0.0025, -0.0039, -0.0025, -0.0049, -0.0029, -0.0062, -0.0062, -0.0039, -0.0025, -0.0025, -0.0025, -0.0039, -0.0029, -0.0025, -0.0066, -0.0015, -0.0072, -0.0062, -0.0035, -0.0025, -0.0015, -0.0029, -0.0039, -0.0059, -0.0046, -0.0049, -0.0049, -0.0035, -0.0049, -0.0052, -0.0059, -0.0035, -0.0032, -0.0012, -0.0005, -0.0025, -0.0042, -0.0039, -0.0059, -0.0015, -0.0022, -0.0032, -0.0039, -0.0025, -0.0022, -0.0039, -0.0025, -0.0022, -0.0029, -0.0025, -0.0022, -0.0042, -0.0032, -0.0039, -0.0035, -0.0035, -0.0039, -0.0029, -0.0059, -0.0035, -0.0052, -0.0049, -0.0032, -0.0066, -0.0015, -0.0022, -0.0032, -0.0035, -0.0046, -0.0062, -0.0056, -0.0025, -0.0039, -0.0062, -0.0039, -0.0015, 0.0001, -0.0062, -0.0015, -0.0046, -0.0029, -0.0025, -0.0029, -0.0039, -0.0032, -0.0049, -0.0046, -0.0046, -0.0046, -0.0039, -0.0032, -0.0012, -0.0025, -0.0022, -0.0015, -0.0032, -0.0046, 0.0012, -0.0025, -0.0035, -0.0046, -0.0035, -0.0046, -0.0059, -0.0049, -0.0025, -0.0012, -0.0012, -0.0052, -0.0022, -0.0046, -0.0035, -0.0046, -0.0039, -0.0019, -0.0049, -0.0046, -0.0059, -0.0046, -0.0035, -0.0046, -0.0039, -0.0035, -0.0035, -0.0039, -0.0035, -0.0046, -0.0025, -0.0029, -0.0039, -0.0039, -0.0062, -0.0046, -0.0035, -0.0049, -0.0022, -0.0025, -0.0032, -0.0039, -0.0029, -0.0069, -0.0056, -0.0022, -0.0025, -0.0042, -0.0022, -0.0049, -0.0039, -0.0032, -0.0046, -0.0035, -0.0025, -0.0012, -0.0049, -0.0035, -0.0032, -0.0059, -0.0046, -0.0025, -0.0032, -0.0039, -0.0046, -0.0046, -0.0046, -0.0046, -0.0039, -0.0025, -0.0029, -0.0049, -0.0059, -0.0049, -0.0062, -0.0039, -0.0022, -0.0012, -0.0022, -0.0049, -0.0046, -0.0046, -0.0022, -0.0039, -0.0029, -0.0042, -0.0035, -0.0039, -0.0042, -0.0015, -0.0052, -0.0039, -0.0009, -0.0039, -0.0035, -0.0052, -0.0035, -0.0042, -0.0035, -0.0049, -0.0046, -0.0025, -0.0025, -0.0012, -0.0059, -0.0049, -0.0025, -0.0039, -0.0022, -0.0046, -0.0012, -0.0039, -0.0042, -0.0035, -0.0025, -0.0039, -0.0025, -0.0032, -0.0059, -0.0022, -0.0035, -0.0012, -0.0025, -0.0049, -0.0025, -0.0022, -0.0022, -0.0005, -0.0039, -0.0035, -0.0049, -0.0015, -0.0029, -0.0022, -0.0046, -0.0025, -0.0049, -0.0025, -0.0015, -0.0046, -0.0046, -0.0019, -0.0046, -0.0046, -0.0025, -0.0022, -0.0039, -0.0046, -0.0012, -0.0049, -0.0046, -0.0035, -0.0035, -0.0052, -0.0049, -0.0032, -0.0012, -0.0046, -0.0035, -0.0025, -0.0046, -0.0035, -0.0049, -0.0039, -0.0029, -0.0049, -0.0022, -0.0039, -0.0025, -0.0035, -0.0049, -0.0032, -0.0035, -0.0005, -0.0025, -0.0039, -0.0029, -0.0025, -0.0015, -0.0025, -0.0039, -0.0005, -0.0049, -0.0022, -0.0046, -0.0029, -0.0035, -0.0029, -0.0046, -0.0035, -0.0035, -0.0032, -0.0046, -0.0025, -0.0046, -0.0062, -0.0046, -0.0035, -0.0039, -0.0059, -0.0046, -0.0042, -0.0025, -0.0029, -0.0022, -0.0022, -0.0022, -0.0032, -0.0049, -0.0025, -0.0025, -0.0015, -0.0002, -0.0012, -0.0025, -0.0039, -0.0052, -0.0049, -0.0046, -0.0049, -0.0062, -0.0025, -0.0012, -0.0039, -0.0025, -0.0039, -0.0046, -0.0032, -0.0029, -0.0032, -0.0032, -0.0022, -0.0039, -0.0005, -0.0039, -0.0035, -0.0039, -0.0042, -0.0049, -0.0052, -0.0029, -0.0035, -0.0029, -0.0025, -0.0025, -0.0035, -0.0046, -0.0042, -0.0059, -0.0056, -0.0049, -0.0039, -0.0066, -0.0022, -0.0042, -0.0032, -0.0046, -0.0035, -0.0012, -0.0029, -0.0049, -0.0012, -0.0046, -0.0029, -0.0052, -0.0009, -0.0039, -0.0025, -0.0059, -0.0029, -0.0025, -0.0035, -0.0046, -0.0052, -0.0012, -0.0062, -0.0049, -0.0049, -0.0035, -0.0032, -0.0059, -0.0039, -0.0032, -0.0032, -0.0035, -0.0035, -0.0025, -0.0032, -0.0049, -0.0049, -0.0029, -0.0046, -0.0046, -0.0039, -0.0046, -0.0029, -0.0052, -0.0049, -0.0032, -0.0039, -0.0015, -0.0039, -0.0035, -0.0015, -0.0042, -0.0056, -0.0032, -0.0032, -0.0039, -0.0022, -0.0049, -0.0005, -0.0046, -0.0005, -0.0039, -0.0012, -0.0049, -0.0049, -0.0046, -0.0009, -0.0244, -0.0482, 0.0116, 0.0875, 0.0472, -0.0711, -0.1013, -0.0039, 0.0969, 0.0616, -0.0603, -0.1036, -0.014, 0.0895, 0.0714, -0.0439, -0.109, -0.0308, 0.0814, 0.0828, -0.0308, -0.1043, -0.0469, 0.0643, 0.0693, -0.0069, -0.0331, -0.0106, -0.0035, -0.0042, -0.0032, -0.0039, -0.0049, -0.0035, -0.0046, 0.0001, -0.0035, -0.0025, -0.0022, -0.0046, -0.0042, -0.0025, -0.0049, -0.0059, -0.0049, -0.0012, -0.0052, -0.0029, -0.0022, -0.0022, -0.0046, -0.0035, -0.0029, -0.0029, -0.0025, -0.0056, -0.0002, -0.0025, -0.0046, -0.0042, -0.0049, -0.0029, -0.0032, -0.0046, -0.0025, -0.0035, -0.0029, -0.0022, -0.0009, -0.0025, -0.0022, -0.0012, -0.0022, -0.0029, -0.0046, -0.0039, -0.0029, -0.0012, -0.0012, -0.0002, -0.0025, -0.0035, -0.0022, -0.0032, -0.0046, -0.0039, -0.0015, -0.0049, -0.0032, -0.0039, -0.0049, -0.0025, -0.0046, -0.0046, -0.0042, -0.0025, -0.0046, -0.0025, -0.0009, -0.0015, -0.0035, -0.0012, -0.0039, -0.0035, -0.0022, -0.0062, -0.0032, -0.0039, -0.0015, -0.0029, -0.0015, -0.0019, -0.0032, -0.0046, -0.0029, -0.0012, -0.0032, -0.0035, -0.0025, -0.0022, -0.0039, -0.0025, -0.0029, -0.0035, -0.0035, -0.0025, -0.0025, -0.0022, -0.0046, -0.0032, -0.0029, -0.0032, -0.0032, -0.0025, -0.0022, -0.0052, -0.0022, -0.0042, -0.0035, -0.0039, -0.0032, -0.0032, -0.0009, -0.0029, -0.0046, -0.0042, -0.0059, -0.0029, -0.0022, -0.0049, -0.0029, -0.0059, -0.0022, -0.0025, -0.0025, -0.0009, -0.0022, -0.0039, -0.0025, -0.0029, -0.0025, -0.0015, -0.0035, -0.0042, -0.0042, -0.0025, -0.0049, -0.0046, -0.0022, -0.0029, -0.0042, -0.0025, -0.0039, -0.0022, -0.0039, -0.0009, -0.0025, -0.0025, -0.0039, -0.0029, -0.0032, -0.0039, -0.0039, -0.0046, -0.0039, -0.0029, -0.0039, -0.0046, -0.0046, -0.0025, -0.0039, -0.0062, -0.0035, -0.0015, -0.0029, -0.0056, -0.0046, -0.0035, -0.0035, -0.0042, -0.0029, -0.0039, -0.0052, -0.0052, -0.0042, -0.0039, -0.0046, -0.0059, -0.0035, -0.0022, -0.0035, -0.0035, -0.0046, -0.0025, -0.0009, -0.0012, -0.0035, -0.0032, -0.0046, -0.0035, -0.0029, -0.0046, -0.0049, -0.0029, -0.0039, -0.0035, -0.0032, -0.0039, -0.0025, -0.0049, -0.0049, -0.0029, -0.0032, -0.0039, -0.0046, -0.0032, -0.0039, -0.0039, -0.0042, -0.0012, -0.0025, -0.0012, -0.0025, -0.0052, -0.0025, -0.0025, -0.0012, -0.0029, -0.0042, -0.0025, -0.0025, -0.0046, -0.0035, -0.0062, -0.0029, -0.0049, -0.0035, -0.0029, -0.0052, -0.0032, -0.0062, -0.0035, -0.0029, -0.0032, -0.0042, -0.0025, -0.0022, -0.0012, -0.0032, -0.0059, -0.0039, -0.0046, -0.0042, -0.0035, -0.0025, -0.0039, -0.0029, -0.0039, -0.0039, -0.0035, -0.0029, -0.0035, -0.0022, -0.0012, -0.0032, -0.0015, -0.0022, -0.0025, -0.0039, -0.0029, -0.0046, -0.0042, -0.0022, -0.0022, -0.0032, -0.0049, -0.0025, -0.0039, -0.0035, -0.0046, -0.0029, -0.0046, -0.0012, -0.0046, -0.0032, -0.0059, -0.0049, -0.0046, -0.0025, -0.0022, -0.0039, -0.0025, -0.0049, -0.0039, -0.0072, -0.0062, -0.0062, -0.0046, -0.0049, -0.0012, -0.0046, -0.0039, -0.0032, -0.0046, -0.0046, -0.0049, -0.0049, -0.0032, -0.0032, -0.0012, -0.0025, -0.0062, -0.0022, -0.0025, -0.0022, -0.0039, -0.0029, -0.0035, -0.0032, -0.0046, -0.0046, -0.0022, -0.0039, -0.0022, -0.0009, -0.0049, -0.0049, -0.0025, -0.0046, -0.0002, -0.0039, -0.0012, -0.0039, -0.0022, -0.0059, -0.0035, -0.0009, -0.0056, -0.0035, -0.0046, -0.0025, -0.0032, -0.0029, -0.0046, -0.0049, -0.0035, -0.0012, -0.0029, -0.0039, -0.0025, -0.0032, -0.0046, -0.0002, -0.0019, -0.0029, -0.0042, -0.0046, -0.0042, -0.0035, -0.0049, -0.0052, -0.0035, -0.0025, -0.0015, -0.0052, -0.0052, -0.0052, -0.0039, -0.0042, -0.0049, -0.0012, -0.0009, -0.0025, -0.0046, -0.0049, -0.0039, -0.0032, -0.0025, -0.0025, -0.0046, -0.0035, -0.0022, -0.0022, -0.0025, -0.0032, -0.0012, -0.0022, -0.0035, -0.0035, -0.0025, -0.0039, -0.0032, -0.0039, -0.0049, -0.0025, -0.0039, -0.0039, -0.0012, -0.0025, -0.0035, -0.0049, -0.0052, -0.0025, -0.0025, -0.0049, -0.0049, -0.0049, -0.0039, -0.0025, -0.0025, -0.0035, -0.0029, -0.0029, -0.0042, -0.0035, -0.0035, -0.0049, -0.0022, -0.0042, -0.0015, -0.0046, -0.0025, -0.0029, -0.0046, -0.0015, -0.0046, -0.0039, -0.0035, -0.0022, -0.0012, -0.0035, -0.0039, -0.0039, -0.0029, -0.0025, -0.0052, -0.0069, -0.0042, -0.0029, -0.0035, -0.0035, -0.0046, -0.0032, -0.0046, -0.0025, -0.0015, -0.0046, -0.0049, -0.0069, -0.0025, -0.0019, -0.0039, -0.0025, -0.0032, -0.0039, -0.0042, -0.0035, -0.0025, -0.0032, -0.0012, -0.0012, -0.0025, -0.0029, -0.0022, -0.0029, -0.0049, -0.0029, -0.0029, -0.0039, -0.0039, -0.0022, -0.0025, -0.0025, -0.0002, -0.0046, -0.0039, -0.0035, -0.0029, -0.0029, -0.0015, -0.0012, -0.0046, -0.0049, -0.0049, -0.0049, -0.0022, -0.0052, -0.0022, -0.0019, -0.0025, -0.0005, -0.0049, -0.0032, -0.0025, -0.0052, -0.0022, -0.0022, -0.0035, -0.0022, -0.0049, -0.0032, -0.0019, -0.0042, -0.0032, -0.0046, -0.0079, 0.0136, 0.074, 0.0324, -0.1429, -0.1762, 0.0378, 0.203, 0.0939, -0.1436, -0.199, 0.0072, 0.1983, 0.1197, -0.1198, -0.2057, -0.021, 0.1882, 0.1456, -0.0932, -0.2131, -0.0549, 0.1724, 0.1647, -0.064, -0.2138, -0.0845, 0.1526, 0.1798, -0.0328, -0.2094, -0.1124, 0.1301, 0.1956, -0.0005, -0.2, -0.1402, 0.1023, 0.2003, 0.0297, -0.1842, -0.1614, 0.075, 0.2064, 0.0616, -0.1701, -0.1799, 0.0465, 0.204, 0.0905, -0.149, -0.196, 0.0102, 0.1997, 0.1174, -0.1157, -0.1735, -0.0173, 0.0677, 0.026, -0.0049, -0.0035, -0.0029, -0.0039, -0.0025, -0.0022, -0.0032, -0.0025, -0.0046, -0.0019, -0.0049, -0.0046, -0.0002, -0.0049, -0.0022, -0.0046, -0.0029, -0.0012, -0.0032, -0.0015, -0.0049, -0.0032, -0.0029, -0.0062, -0.0025, -0.0002, -0.0035, -0.0025, -0.0025, -0.0025, -0.0005, -0.0039, -0.0012, -0.0025, -0.0035, -0.0015, -0.0012, -0.0015, -0.0039, 0.0001, -0.0035, -0.0032, -0.0039, -0.0059, -0.0062, -0.0052, -0.0025, -0.0029, -0.0039, -0.0032, -0.0046, -0.0025, -0.0049, -0.0039, -0.0025, -0.0049, -0.0039, -0.0046, -0.0012, -0.0012, -0.0029, -0.0049, -0.0039, -0.0022, -0.0039, -0.0012, -0.0025, -0.0002, -0.0049, -0.0012, -0.0052, -0.0062, -0.0029, -0.0015, -0.0015, -0.0052, -0.0032, -0.0009, -0.0022, -0.0025, 0.0005, -0.0032, -0.0039, -0.0029, -0.0039, -0.0049, -0.0035, -0.0039, -0.0012, -0.0052, -0.0029, -0.0025, -0.0046, -0.0012, -0.0009, -0.0022, -0.0046, -0.0012, -0.0076, -0.0039, -0.0046, -0.0029, -0.0015, -0.0039, -0.0029, -0.0035, -0.0049, -0.0035, -0.0046, -0.0066, -0.0015, -0.0025, -0.0025, -0.0046, -0.0042, -0.0032, -0.0039, -0.0052, -0.0029, -0.0046, -0.0046, -0.0025, -0.0025, -0.0062, -0.0049, -0.0022, -0.0046, -0.0049, -0.0039, -0.0049, -0.0012, -0.0029, -0.0012, -0.0032, -0.0059, -0.0039, -0.0039, -0.0029, -0.0039, -0.0062, -0.0032, -0.0029, -0.0035, -0.0025, -0.0002, -0.0032, -0.0059, -0.0029, -0.0049, -0.0066, -0.0039, -0.0035, -0.0049, -0.0062, -0.0059, -0.0039, -0.0056, -0.0035, -0.0046, -0.0029, -0.0029, -0.0032, -0.0072, -0.0032, -0.0056, -0.0009, -0.0015, -0.0049, -0.0022, -0.0025, -0.0019, -0.0039, -0.0049, -0.0035, -0.0025, -0.0022, -0.0042, -0.0025, -0.0015, -0.0039, -0.0029, -0.0049, -0.0015, -0.0025, -0.0049, -0.0025, -0.0039, -0.0039, -0.0049, -0.0052, -0.0012, -0.0032, -0.0035, -0.0049, -0.0025, -0.0012, -0.0046, -0.0022, -0.0042, -0.0049, -0.0039, -0.0032, -0.0066, -0.0049, -0.0049, -0.0049, -0.0039, -0.0046, -0.0012, -0.0042, -0.0049, -0.0049, -0.0022, -0.0049, -0.0046, -0.0022, -0.0035, -0.0039, -0.0032, -0.0039, -0.0025, -0.0046, -0.0046, -0.0035, -0.0015, -0.0039, -0.0022, -0.0035, -0.0025, -0.0009, -0.0039, -0.0025, -0.0012, -0.0049, -0.0035, -0.0046, -0.0049, -0.0012, -0.0046, -0.0049, -0.0025, -0.0032, -0.0029, -0.0022, -0.0046, -0.0042, -0.0022, -0.0062, -0.0025, -0.0025, -0.0046, -0.0049, -0.0049, -0.0049, -0.0032, -0.0012, -0.0049, -0.0015, -0.0046, -0.0015, -0.0025, -0.0029, 0.0005, -0.0022, -0.0046, -0.0002, -0.0032, -0.0025, -0.0025, -0.0039, -0.0012, -0.0025, -0.0049, -0.0046, -0.0032, -0.0049, -0.0052, -0.0035, -0.0032, -0.0049, -0.0039, -0.0056, -0.0049, -0.0032, -0.0035, -0.0035, -0.0039, -0.0025, -0.0049, -0.0039, -0.0025, -0.0046, -0.0035, -0.0039, -0.0025, -0.0035, -0.0042, -0.0049, -0.0042, -0.0025, -0.0035, -0.0029, -0.0052, -0.0052, -0.0032, -0.0049, -0.0039, -0.0039, -0.0052, -0.0042, -0.0062, -0.0022, -0.0035, -0.0049, -0.0025, -0.0046, -0.0062, -0.0052, -0.0012, -0.0039, -0.0035, -0.0005, -0.0025, -0.0049, -0.0025, -0.0062, -0.0029, -0.0052, -0.0069, -0.0049, -0.0049, -0.0025, -0.0049, -0.0062, -0.0046, -0.0062, -0.0035, -0.0049, -0.0035, -0.0035, -0.0025, -0.0022, -0.0012, -0.0029, -0.0029, -0.0029, -0.0042, -0.0039, -0.0032, -0.0056, -0.0046, -0.0025, -0.0056, -0.0039, -0.0049, -0.0066, -0.0032, -0.0049, -0.0012, -0.0046, -0.0042, -0.0049, -0.0039, -0.0046, -0.0049, -0.0022, -0.0025, -0.0029, -0.0035, -0.0025, -0.0022, -0.0029, -0.0049, -0.0022, -0.0046, -0.0039, -0.0029, -0.0032, -0.0059, -0.0012, -0.0046, -0.0046, -0.0046, -0.0056, -0.0029, -0.0025, -0.0025, -0.0025, -0.0022, -0.0069, -0.0025, -0.0039, -0.0029, -0.0029, -0.0012, -0.0049, -0.0025, -0.0062, -0.0039, -0.0035, -0.0049, -0.0049, -0.0015, -0.0029, -0.0035, -0.0046, -0.0022, -0.0049, -0.0039, -0.0062, -0.0046, -0.0049, -0.0039, -0.0012, -0.0032, -0.0035, -0.0032, -0.0049, -0.0029, -0.0025, -0.0049, -0.0049, -0.0042, -0.0049, -0.0029, -0.0049, -0.0029, -0.0012, -0.0032, -0.0032, -0.0035, -0.0025, -0.0049, -0.0046, -0.0035, -0.0046, -0.0049, -0.0035, -0.0042, -0.0046, -0.0035, -0.0012, -0.0035, -0.0032, -0.0049, -0.0046, -0.0022, -0.0062, -0.0039, -0.0025, -0.0035, -0.0062, -0.0029, -0.0049, -0.0046, -0.0069, -0.0012, -0.0032, -0.0049, -0.0035, -0.0025, -0.0025, -0.0039, -0.0039, -0.0056, -0.0029, -0.0046, -0.0025, -0.0012, -0.0012, -0.0046, -0.0046, -0.0015, -0.0035, -0.0022, -0.0012, -0.0046, -0.0022, -0.0025, -0.0022, -0.0046, -0.0042, -0.0025, -0.0035, -0.0015, -0.0029, -0.0049, -0.0049, -0.0039, -0.0059, -0.0025, -0.0049, -0.0025, -0.0029, -0.0022, -0.0042, -0.0052, -0.0069, -0.0009, 0.0284, 0.022, -0.0583, -0.0969, -0.0005, 0.0965, 0.0623, -0.0593, -0.1036, -0.018, 0.0895, 0.0703, -0.0455, -0.1067, -0.0324, 0.0811, 0.0818, -0.0308, -0.1036, -0.0489, 0.07, 0.0878, -0.014, -0.0926, -0.0475, 0.0237, 0.021, -0.0022, -0.0062, -0.0035, -0.0049, -0.0032, -0.0029, -0.0042, -0.0025, -0.0062, -0.0049, -0.0056, -0.0062, -0.0022, -0.0022, -0.0046, -0.0049, -0.0039, -0.0035, -0.0039, -0.0025, -0.0049, -0.0049, -0.0032, -0.0022, -0.0035, -0.0009, -0.0025, -0.0032, -0.0032, -0.0022, -0.0025, -0.0025, -0.0052, -0.0029, -0.0056, -0.0039, -0.0032, -0.0035, -0.0052, -0.0022, -0.0025, -0.0052, -0.0039, -0.0032, -0.0015, -0.0032, -0.0012, -0.0029, -0.0062, -0.0032, -0.0059, -0.0046, -0.0046, -0.0046, -0.0032, -0.0025, -0.0049, -0.0042, -0.0039, -0.0025, -0.0056, -0.0035, -0.0046, -0.0062, -0.0022, -0.0019, -0.0035, -0.0012, -0.0029, -0.0039, -0.0049, -0.0042, -0.0022, -0.0049, -0.0046, -0.0025, -0.0046, -0.0039, -0.0032, -0.0029, -0.0025, -0.0032, -0.0029, -0.0039, -0.0032, -0.0042, -0.0025, -0.0052, -0.0062, -0.0039, -0.0049, -0.0049, -0.0025, -0.0025, -0.0049, -0.0035, -0.0015, -0.0035, -0.0025, -0.0059, -0.0062, -0.0039, -0.0035, -0.0049, -0.0049, -0.0039, -0.0032, -0.0022, -0.0022, -0.0046, -0.0032, -0.0049, -0.0046, -0.0015, -0.0062, -0.0022, -0.0039, -0.0039, -0.0029, -0.0035, -0.0032, -0.0032, -0.0049, -0.0035, -0.0032, -0.0029, -0.0025, -0.0019, -0.0009, -0.0022, -0.0029, -0.0049, -0.0019, -0.0049, -0.0029, -0.0032, -0.0022, -0.0032, -0.0035, -0.0032, -0.0015, -0.0049, -0.0025, -0.0035, -0.0046, -0.0069, -0.0032, -0.0049, -0.0046, -0.0035, -0.0022, -0.0022, -0.0035, -0.0032, -0.0025, -0.0032, -0.0025, -0.0049, -0.0046, -0.0049, -0.0046, -0.0052, -0.0032, -0.0035, -0.0046, -0.0049, -0.0046, -0.0029, -0.0029, -0.0029, -0.0046, -0.0035, -0.0049, -0.0046, -0.0015, -0.0025, -0.0039, -0.0032, -0.0035, -0.0049, -0.0039, -0.0049, -0.0022, -0.0035, -0.0029, -0.0025, -0.0046, -0.0039, -0.0039, -0.0012, -0.0046, -0.0052, -0.0035, -0.0059, -0.0012, -0.0035, -0.0035, -0.0046, -0.0046, -0.0042, -0.0046, -0.0029, -0.0029, -0.0029, -0.0059, -0.0029, -0.0062, -0.0052, -0.0049, -0.0015, -0.0052, -0.0015, -0.0049, -0.0049, -0.0039, -0.0039, -0.0015, -0.0029, -0.0032, -0.0022, -0.0025, -0.0032, -0.0046, -0.0029, -0.0046, -0.0029, -0.0029, -0.0042, -0.0049, -0.0042, -0.0049, -0.0025, -0.0035, -0.0039, -0.0032, -0.0035, -0.0046, -0.0025, -0.0035, -0.0022, -0.0049, -0.0025, -0.0022, -0.0022, -0.0042, -0.0046, -0.0049, -0.0029, -0.0035, -0.0035, -0.0009, -0.0025, -0.0046, -0.0032, -0.0059, -0.0032, -0.0022, -0.0035, -0.0046, -0.0049, -0.0046, -0.0039, -0.0049, -0.0046, -0.0025, -0.0025, -0.0049, -0.0035, -0.0029, -0.0049, -0.0046, -0.0035, -0.0049, -0.0032, -0.0029, -0.0025, -0.0039, -0.0022, -0.0032, -0.0032, -0.0042, -0.0022, -0.0049, -0.0046, -0.0035, -0.0022, -0.0049, -0.0015, -0.0049, -0.0025, -0.0046, -0.0059, -0.0035, -0.0035, -0.0035, -0.0035, -0.0025, -0.0025, -0.0029, -0.0025, -0.0046, -0.0059, -0.0035, -0.0022, -0.0046, -0.0049, -0.0046, -0.0046, -0.0039, -0.0052, -0.0039, -0.0062, -0.0046, -0.0012, -0.0049, -0.0022, -0.0025, -0.0042, -0.0049, -0.0009, -0.0046, -0.0035, -0.0025, -0.0012, -0.0035, -0.0025, -0.0029, -0.0049, -0.0046, -0.0025, -0.0049, -0.0049, -0.0049, -0.0039, -0.0029, -0.0025, -0.0049, -0.0009, -0.0025, -0.0039, -0.0015, -0.0049, -0.0042, -0.0049, -0.0022, -0.0049, -0.0059, -0.0049, -0.0039, -0.0049, -0.0049, -0.0012, -0.0022, -0.0025, -0.0039, -0.0042, -0.0025, -0.0015, -0.0032, -0.0025, -0.0049, -0.0035, -0.0035, -0.0046, -0.0025, -0.0029, -0.0029, -0.0035, -0.0039, -0.0049, -0.0025, -0.0025, -0.0029, -0.0039, -0.0032, -0.0046, -0.0029, -0.0035, -0.0049, -0.0046, -0.0035, -0.0035, -0.0029, -0.0035, -0.0039, -0.0012, -0.0025, -0.0022, -0.0046, -0.0039, -0.0049, -0.0052, -0.0052, -0.0035, -0.0046, -0.0019, -0.0035, -0.0042, -0.0029, -0.0035, -0.0039, -0.0035, -0.0039, -0.0049, -0.0025, -0.0039, -0.0039, -0.0049, -0.0039, -0.0035, -0.0039, -0.0032, -0.0046, -0.0032, -0.0049, -0.0039, -0.0022, -0.0062, -0.0032, -0.0022, -0.0035, -0.0032, -0.0039, -0.0039, -0.0059, -0.0049, -0.0012, -0.0032, -0.0035, -0.0066, -0.0015, -0.0039, -0.0029, -0.0025, -0.0049, -0.0029, -0.0046, -0.0029, -0.0052, -0.0025, -0.0039, -0.0012, -0.0042, -0.0029, -0.0029, -0.0049, -0.0049, -0.0049, -0.0046, -0.0032, -0.0059, -0.0035, -0.0025, -0.0025, -0.0039, -0.0025, -0.0049, -0.0062, -0.0029, -0.0015, -0.0029, -0.0025, -0.0025, -0.0035, -0.0022, -0.0046, -0.0032, -0.0035, -0.0022, -0.0039, -0.0025, -0.0046, -0.0049, -0.0029, -0.0049, -0.0059, -0.0032, -0.0059, -0.0022, -0.0052, -0.0046, -0.0032, -0.0046, -0.0052, -0.0052, -0.0035, -0.0029, -0.0035, -0.0025, -0.0025, -0.0025, -0.0046, -0.0032, -0.0022, -0.0009, -0.0046, -0.0032, -0.0035, -0.0025, -0.0418, -0.0801, 0.0321, 0.1758, 0.0898, -0.1453, -0.1997, 0.0102, 0.196, 0.1211, -0.1194, -0.2064, -0.0234, 0.1886, 0.1452, -0.0926, -0.2111, -0.0556, 0.1701, 0.1641, -0.0643, -0.2145, -0.0845, 0.1506, 0.1839, -0.0308, -0.2084, -0.111, 0.1291, 0.196, 0.0001, -0.1973, -0.1406, 0.1023, 0.2047, 0.0287, -0.1859, -0.1614, 0.075, 0.2057, 0.0609, -0.1701, -0.1822, 0.0448, 0.2047, 0.0898, -0.1463, -0.196, 0.0126, 0.1976, 0.1174, -0.1241, -0.2081, -0.0187, 0.1761, 0.1117, -0.0516, -0.0711, -0.015, -0.0022, -0.0035, -0.0035, -0.0025, -0.0046, -0.0035, -0.0019, -0.0029, -0.0035, -0.0049, -0.0012, -0.0019, -0.0046, -0.0022, -0.0025, -0.0032, -0.0046, -0.0059, -0.0035, -0.0025, -0.0039, -0.0025, -0.0049, -0.0039, -0.0052, -0.0035, -0.0052, -0.0042, -0.0032, -0.0052, -0.0039, -0.0005, -0.0042, -0.0029, -0.0049, -0.0062, -0.0049, -0.0025, -0.0022, -0.0025, -0.0025, -0.0025, -0.0029, -0.0042, -0.0035, -0.0039, -0.0022, -0.0022, -0.0032, -0.0029, -0.0025, -0.0039, -0.0012, -0.0046, -0.0039, -0.0049, -0.0022, -0.0046, -0.0042, -0.0005, -0.0005, -0.0049, -0.0009, -0.0039, -0.0062, -0.0046, -0.0022, -0.0009, -0.0062, -0.0035, -0.0032, -0.0059, -0.0046, -0.0046, -0.0039, -0.0012, -0.0022, -0.0046, -0.0025, -0.0049, -0.0052, -0.0025, -0.0059, -0.0046, -0.0059, -0.0015, -0.0039, -0.0012, -0.0042, -0.0046, -0.0039, -0.0012, -0.0039, -0.0032, -0.0022, -0.0052, -0.0035, -0.0046, -0.0025, -0.0022, -0.0049, -0.0035, -0.0025, -0.0039, -0.0052, -0.0039, -0.0049, -0.0039, -0.0035, -0.0042, -0.0025, -0.0032, -0.0025, -0.0032, -0.0049, -0.0035, -0.0015, -0.0025, -0.0029, 0.0005, -0.0029, -0.0012, -0.0035, -0.0022, -0.0032, -0.0022, -0.0029, -0.0039, -0.0025, -0.0042, -0.0025, -0.0056, -0.0022, -0.0035, -0.0046, -0.0062, -0.0029, -0.0025, -0.0046, -0.0022, -0.0029, -0.0052, -0.0032, -0.0039, -0.0039, -0.0012, -0.0039, -0.0049, -0.0039, -0.0025, -0.0042, -0.0025, -0.0049, -0.0049, -0.0009, -0.0042, -0.0039, -0.0022, -0.0049, -0.0032, -0.0049, -0.0039, -0.0046, -0.0019, -0.0066, -0.0046, -0.0039, -0.0032, -0.0029, -0.0022, -0.0035, -0.0046, -0.0035, -0.0025, -0.0032, -0.0072, -0.0039, -0.0035, -0.0049, -0.0009, -0.0046, -0.0039, -0.0025, -0.0025, -0.0042, -0.0029, -0.0002, -0.0039, -0.0032, -0.0049, -0.0025, -0.0046, -0.0032, -0.0052, -0.0032, -0.0029, -0.0039, -0.0029, -0.0046, -0.0039, 0.0008, -0.0046, -0.0046, -0.0022, -0.0025, -0.0042, -0.0022, -0.0022, -0.0032, -0.0032, -0.0039, -0.0039, -0.0042, -0.0022, -0.0022, -0.0025, -0.0039, -0.0032, -0.0022, -0.0032, -0.0022, -0.0042, -0.0049, -0.0049, -0.0042, -0.0062, -0.0025, -0.0029, -0.0022, -0.0035, -0.0039, -0.0022, -0.0025, -0.0029, -0.0022, -0.0022, -0.0035, -0.0025, -0.0046, -0.0046, -0.0066, -0.0039, -0.0049, -0.0052, -0.0012, -0.0022, -0.0046, -0.0035, -0.0049, -0.0025, -0.0039, -0.0029, -0.0049, -0.0025, -0.0025, -0.0029, -0.0032, -0.0019, -0.0039, -0.0029, -0.0052, -0.0042, -0.0046, -0.0012, -0.0032, -0.0035, -0.0039, -0.0019, -0.0025, -0.0035, -0.0029, -0.0022, -0.0022, -0.0035, -0.0015, -0.0022, -0.0049, -0.0049, -0.0012, -0.0025, -0.0035, -0.0069, -0.0056, -0.0012, -0.0039, -0.0025, -0.0029, -0.0029, -0.0012, -0.0062, -0.0035, -0.0046, -0.0046, -0.0025, -0.0049, -0.0032, -0.0032, -0.0039, -0.0025, -0.0035, -0.0029, -0.0029, -0.0035, -0.0039, -0.0025, -0.0046, -0.0046, -0.0052, -0.0012, -0.0035, -0.0049, -0.0039, -0.0052, -0.0039, -0.0032, -0.0025, -0.0052, -0.0035, -0.0046, -0.0046, -0.0025, -0.0012, -0.0049, -0.0049, -0.0022, -0.0009, -0.0029, -0.0032, -0.0062, -0.0069, -0.0039, -0.0039, -0.0025, -0.0039, -0.0035, -0.0035, -0.0062, -0.0025, -0.0052, -0.0049, -0.0035, -0.0025, -0.0025, -0.0029, 0.0001, -0.0029, -0.0022, -0.0039, -0.0029, -0.0035, -0.0049, -0.0039, -0.0049, -0.0022, -0.0032, -0.0046, -0.0025, -0.0029, -0.0039, -0.0025, -0.0029, -0.0049, -0.0049, -0.0035, -0.0076, -0.0019, -0.0012, -0.0035, -0.0046, -0.0022, -0.0015, -0.0022, -0.0052, -0.0032, -0.0059, -0.0012, -0.0035, -0.0032, -0.0009, -0.0012, -0.0049, -0.0039, -0.0062, -0.0039, -0.0042, -0.0046, -0.0035, -0.0049, -0.0022, -0.0039, -0.0032, -0.0046, -0.0029, -0.0042, -0.0052, -0.0032, -0.0046, -0.0032, -0.0029, -0.0039, -0.0032, -0.0042, -0.0046, -0.0035, -0.0015, -0.0049, -0.0032, -0.0029, -0.0022, -0.0015, -0.0035, -0.0035, -0.0029, -0.0022, -0.0035, -0.0049, -0.0012, -0.0059, -0.0029, -0.0046, -0.0046, -0.0035, -0.0049, -0.0042, -0.0035, -0.0049, 0.0001, -0.0049, -0.0039, -0.0042, -0.0025, -0.0039, -0.0022, -0.0046, -0.0029, -0.0032, -0.0029, -0.0022, -0.0035, -0.0049, -0.0049, -0.0046, -0.0015, -0.0059, -0.0032, -0.0035, -0.0035, -0.0012, -0.0029, -0.0029, -0.0052, -0.0056, -0.0025, -0.0039, -0.0022, -0.0029]], "iq_avg": {"t0_s": 6.6e-06, "dt_s": 7.199999999999999e-07, "re": [0.00011, 0.00021, -2e-05, 0.00054, -0.00018, -0.00066, -0.0, 0.00047, -5e-05, -0.00112, -0.00025, 0.00056, -0.0002, 0.00025, 0.00045, -0.00016, 0.00025, -0.00022, -0.00043, -0.00019, -0.00033, -0.00058, 0.00029, -0.00037, -0.00046, -0.00083, -0.00119, -0.00013, -0.00076, 0.00048, -0.00052, -0.00087, 0.00399, -0.01235, 0.09251, 0.21787, 0.20466, 0.22139, 0.12292, -0.00751, 0.00105, 0.00142, -0.00084, 0.0009, -0.00116, 0.00018, 0.00021, 0.00025, 0.00032, -0.00018, -0.00047, -0.00022, 6e-05, -0.00022, -0.00042, -2e-05, 0.00021, 1e-05, -0.00047, 0.0004, -0.00045, -5e-05, 0.00024, -0.00031, 0.00168, 0.00076, -0.00019, -0.0002, -0.00018, 0.00084, 0.00078, -0.00055, -0.00065, -0.00026, -0.00016, -0.00021, -0.00016, -0.00015, -3e-05, -0.00012, -0.00034, -0.00033, -2e-05, -0.00067, -0.00037, 0.00012, 0.00047, 0.00054, 0.00042, 0.00052, -0.00033, -0.0006, 0.00023, 0.00057, -7e-05, -0.00047, -0.00045, -6e-05, -0.00035, 0.0002, 0.00012, 0.00053, 0.00032, -0.0, 0.00021, -9e-05, 0.0004, 0.00028, -0.00016, -0.0003, -0.00018, -0.00036, 0.0001, -0.00047, -0.00013, 7e-05, 1e-05, 0.00049, 0.001, 0.00086, 0.00053, 0.00073, -0.00091, -0.00055, 0.0005, -0.00031, 0.00077, 0.00094, -0.00041, -0.00011, 0.00024, 0.00017, -0.00055, -0.0003, 5e-05, -0.0006, -0.00031, -0.00093, -0.00028, 0.00023, -0.00028, 0.0004, 2e-05, 8e-05, 0.00077, 0.00067, -0.00105, -0.00056, 0.00066, 0.00072, -0.00017, -0.00078, -0.00045, -0.00029, -5e-05, -4e-05, 0.00056, 0.00094, 3e-05, -0.00023, 0.00035, 0.00104, -0.00013, -0.00065, 0.00021, 0.00035, 0.00035, -0.00018, -0.00032, 0.00094, -0.00035, 0.00044, 0.00059, -0.0009, 0.00087, 0.0004, -0.00026, 0.00054, 0.00125, 0.00047, -0.00095, -0.00075, -0.00048, -0.00012, 0.00047, 0.00017, -0.00047, -0.00091, -0.00021, -0.00017, -0.00071, -0.00042, 0.00053, 0.0004, -0.00083, -0.00054, -0.00018, -0.00034, 0.00036, -0.00023, 0.00023, 0.00034, 0.00045, 0.00038, -0.0006, 1e-05, -0.00035, -3e-05, 0.00031, -0.00038, 0.00028, -0.00163, 0.00261, -0.00134, 0.00321, 0.0777, 0.10882, 0.10292, 0.10183, 0.02866, -0.00673, 0.00302, -0.00067, 8e-05, -0.00011, -0.00035, -0.0005, -0.00054, -5e-05, 0.00017, 2e-05, 4e-05, -0.00027, 0.0004, 0.00046, 0.00026, 3e-05, -0.00026, 4e-05, -0.00033, -0.00086, -0.00077, 3e-05, -6e-05, -0.00016, -0.00057, -3e-05, 0.00084, 0.00024, 0.0006, 0.00034, 0.00014, -5e-05, -0.00055, 0.00024, -0.00034, 0.00014, 0.00072, -0.00038, -0.00029, 0.00032, 0.00061, 0.00035, -0.00062, -0.00094, -0.00035, -0.00021, -0.00024, 0.00049, -0.00053, -0.00118, -2e-05, -0.00054, -8e-05, 0.00054, 0.00056, 0.00014, -0.00018, 0.00111, 0.00025, -0.00051, 0.00042, -5e-05, 0.0003, 0.00089, 0.00071, -0.00011, 6e-05, 0.00071, 0.0005, 0.00063, 0.00044, 0.00086, 0.00019, -0.00063, 0.00031, -0.00038, -0.00067, 0.00061, 0.00057, 9e-05, 0.00052, 0.00061, -0.00109, -0.00018, 0.00046, -0.0, 0.00021, -0.00077, -0.0001, 0.00024, -0.00048, -0.00044, -0.0002, 0.0005, 0.00017, -0.00076, -0.00057, -0.00024, -0.00022, -0.00052, 0.00027, 0.00053, -0.00017, 0.00046, 0.00043, 0.00015, 0.00035, 0.00077, -0.00032, -0.00041, 0.00043, 0.00067, 0.00066, -6e-05, -0.00034, -0.00067, 0.00023, 0.00037, -0.00023, -0.00054, -0.00033, 0.00023, 0.00021, -0.00031, -0.00045, -4e-05, 0.00037, 0.00024, 0.0001, -9e-05, 9e-05, -0.00018, -0.00043, -1e-05, 0.00037, -0.00042, -0.00019, 0.0005, 0.00047, 0.00093, 0.00054, 0.00056, 0.00019, 9e-05, 0.00025, -0.0002, 0.00035, 5e-05, -0.00014, 5e-05, -0.00051, 4e-05, 0.00101, 0.0005, -0.00053, -0.00014, 0.00083, -0.0004, 0.00035, 0.00036, -0.00026, 0.00019, -5e-05, -0.00074, -0.00023, -0.00025, -8e-05, -0.00054, -0.00117, 0.00038, 0.00045, -0.00059, 0.00394, -0.00608, 0.02645, 0.10092, 0.1032, 0.10719, 0.08019, 0.00531, -0.00302, 0.0024, -0.00074, 0.00047, -0.00038, 0.00043, 0.00064, 0.00028, 0.00024, 7e-05, -0.00022, -5e-05, 0.0002, 0.0002, -0.0001, -0.00014, 0.00054, 0.00066, -0.00026, -0.00042, -0.0001, -0.00045, 0.00013, 0.00037, -0.00023, 0.00039, 0.00101, -8e-05, -0.00023, 0.00018, 0.00059, 0.00053, -0.00048, 0.00055, -0.00064, -0.00065, 3e-05, -0.00146, -0.00036, 0.00052, -8e-05, -0.00027, 5e-05, 0.00027, -0.00047, 0.00021, 0.00075, -0.00043, -5e-05, -0.00049, -0.00037, -0.0004, -0.0004, -0.00034, 1e-05, 6e-05, -0.00071, 0.00035, 0.00109, 0.00033, -0.00018, 8e-05, -0.00053, -0.00018, 0.00035, -0.00029, 0.00012, 0.00018, 0.0005, -0.00018, -0.00097, -0.0002, -9e-05, 0.0, 0.00014, 0.00039, 0.00012, 0.00019, -0.00035, -0.00039, -0.00069, -0.0002, -0.00034, -0.00069, -0.00044, -0.00064, 2e-05, -0.00061, -0.0006, -0.00026, 0.00053, 0.00139, -0.00029, -0.00048, 0.00042, 0.00056, 0.00028, -0.00044, -0.00067, 0.00026, -7e-05, 0.00013, 0.00087, -0.00023, -0.0002, 0.00042, 0.00052, -0.00041, -0.00084, 0.0002, 0.00011, 0.00019, -0.00053, -0.00058, 0.00056, -0.00019, -0.0008, -0.0005, 0.00041, 0.00103, 0.00036, 0.00049, -0.00025, -0.00036, 0.00018, -3e-05, -3e-05, -0.00021, -0.00014, -0.00067, -0.00031, 0.00071, 0.00058, 0.0003, 0.00011, -0.00081, -0.00056, -5e-05, -0.00115, -0.00049, 0.00078, 0.00045, -0.0004, -0.00088, -0.00016, -0.00063, -0.00049, 0.00015, -0.0, 4e-05, 0.0002, 0.00082, -9e-05, -0.00106, 0.00011, 0.00065, 0.00085, 0.0005, 0.00017, 0.00059, -0.00031, -0.00016, 0.00017, -0.00028, 6e-05, -0.00014, -0.0007, -0.00061, 0.00011, -0.00025, 0.00038, -0.00101, 0.00019, 0.00103, -0.00392, 0.05744], "im": [0.00102, 0.00027, -0.00052, 0.00014, 0.00059, -0.0002, 0.00063, 0.00023, -0.00029, -0.00042, -4e-05, 3e-05, -0.00049, 0.00015, 0.00051, 0.00015, -0.0007, -5e-05, 0.00092, 0.00034, 0.00032, 0.00018, 0.00019, 0.00054, 0.00037, 0.00053, 4e-05, 8e-05, 0.00051, -6e-05, -0.00036, -0.00055, -0.00123, 0.00163, 0.00342, -0.00024, 0.00012, -0.00079, -0.00401, -0.00038, 0.0012, -0.0002, -0.00014, 0.00059, 0.00071, 0.00013, 0.00023, -0.00033, -0.00051, -0.00045, -1e-05, -0.00013, -0.00054, 3e-05, 0.0003, 0.00039, 0.00063, -0.00053, -0.00071, -0.00074, -2e-05, 0.00032, 0.00019, -0.0003, -0.00043, -0.00046, -0.00085, 8e-05, 0.00062, -7e-05, -0.00016, -0.0007, -0.00077, -0.00024, -2e-05, -0.00044, -0.00046, 0.00055, -8e-05, -0.00034, -0.00032, 0.00021, 0.00094, 0.00027, 0.00031, 0.00025, -0.00046, 0.00065, 0.0008, -0.00053, -0.00049, 0.0003, 0.00049, 0.00061, 0.00073, -0.00041, -0.0006, 0.00019, 4e-05, -0.00033, -6e-05, 5e-05, -0.00025, 0.0003, 0.00061, -0.00081, -0.0007, 0.0008, 0.00038, 6e-05, -6e-05, -0.00035, 0.0006, 0.00035, -2e-05, -0.0002, -0.00078, -0.0007, 0.00021, -0.00063, -0.00031, -0.00198, -0.00393, 0.00053, 0.00062, 5e-05, 0.0001, -0.00042, -1e-05, -0.00099, 8e-05, 0.00425, 0.001, -0.00067, 0.00056, 6e-05, -0.00043, -0.00027, -0.00011, 0.00014, 0.00043, -0.00031, -0.00015, -0.00048, -0.00037, 0.00019, 0.00057, 0.00033, 0.00102, -0.00019, -0.00037, 0.00119, 0.00018, -5e-05, 0.00019, -0.00012, 0.00013, 0.00125, 0.00091, 0.00028, 0.00097, -0.0001, 0.00063, 0.00094, -0.00056, -0.00032, 0.00013, -0.0006, -0.00012, -7e-05, 8e-05, 0.00077, -0.00062, -0.00031, -0.00026, -0.00132, 8e-05, 0.00051, 0.00067, -5e-05, -0.00021, 2e-05, -0.00014, 0.00074, 0.00078, -0.00053, -0.00044, -0.00062, -0.00012, 0.00059, -0.0, -4e-05, 0.00034, 0.0, -0.00045, -0.0004, -0.00019, 6e-05, -0.00084, -0.00053, 0.00011, 0.00043, 1e-05, 0.00014, -0.00051, 0.00045, 0.00112, -0.00071, 0.00023, 0.00077, -0.00062, -0.00082, -9e-05, -0.00057, -7e-05, 0.00015, -0.00037, 0.00064, -0.00092, -0.00135, -0.00011, -0.00038, 5e-05, 7e-05, -0.00107, -0.00017, -0.00058, -0.00028, 0.00049, -0.0006, -0.00013, 0.00041, 1e-05, 0.00049, 4e-05, 0.00039, 0.00061, 0.00026, -0.00033, -0.00062, 0.00072, 0.0001, -0.00042, -0.0003, -7e-05, 0.00053, -0.00036, -0.00094, -0.00017, -0.00055, -0.00084, -0.0001, 1e-05, -0.00021, -0.00058, -0.00056, -0.00047, -0.00012, -3e-05, 1e-05, 0.00022, -0.00059, -0.00011, 0.00038, -0.00051, -0.00021, 0.00028, -0.00015, 0.00018, 8e-05, 0.00022, -0.00042, -0.00037, 0.0002, 0.00063, 0.00091, 0.00044, 0.00015, -0.00084, -0.00014, 0.00092, 0.00061, 0.00044, -0.00015, 0.00051, 0.0005, -0.00024, 0.00012, -9e-05, -0.00022, 7e-05, 0.00066, -0.00016, 0.00025, 0.00044, -0.00063, 0.00015, 0.00047, 0.00022, 0.0005, 0.0004, 0.00085, -0.00366, -0.00335, 0.00099, -0.00026, -0.00029, -0.00048, -3e-05, 0.00057, -0.00107, 0.00309, 0.00389, -0.00062, 7e-05, 0.00033, -0.00059, -0.0007, -0.00035, 0.00029, 0.0005, 0.00052, 0.00014, -0.00017, 0.00071, -0.00014, -0.00042, 0.00076, 2e-05, -0.00029, -0.00048, -0.00054, 3e-05, 0.00035, 0.00043, 0.00024, 0.00041, 0.00016, 0.00071, 0.00116, 0.00087, 0.00064, -0.0004, -2e-05, 0.00051, 0.00026, -0.00052, -0.00055, 0.00053, -8e-05, -0.00066, -0.00035, 0.00012, 0.00023, -0.00065, -0.0001, 0.00061, 3e-05, -0.0002, -0.0004, 5e-05, -5e-05, -0.00022, -0.00082, -0.00011, 0.00088, -0.00091, -0.00068, -0.00013, -0.00028, 6e-05, -0.0002, 0.00011, 0.00038, 0.0001, -0.00013, -0.00038, -0.00023, 0.0001, 0.00017, 0.00039, -0.00058, -0.00059, 7e-05, 0.00046, 0.00056, -0.00016, -4e-05, 0.00076, -0.0001, -0.00035, 0.0003, 0.00017, -0.0002, -0.00032, 0.00146, 0.00063, -0.00014, 0.00033, -0.0016, -0.00098, 0.00018, 9e-05, 0.00042, -0.00015, -0.0003, 0.00037, 0.00019, 0.00013, 0.00049, 0.00028, -0.00034, -0.00018, 0.00075, 0.00038, 2e-05, -0.00062, -0.00062, -0.0006, 0.00034, 0.00042, -0.00057, 0.00039, 0.00059, 0.00032, 0.00037, 0.0001, -9e-05, -0.00016, 0.00013, 0.00048, -0.00028, -0.00054, 0.0002, 0.00039, -0.00019, -0.0004, 0.00011, 0.00055, 1e-05, -0.00013, 8e-05, -0.00103, -0.00013, 0.00031, 6e-05, 0.00063, 0.0001, 0.00058, 0.00012, -0.00031, -0.0002, -0.00053, -0.00058, -0.00061, -0.00017, -0.00048, -0.00041, 0.00081, 0.00061, 2e-05, 0.00075, 0.00068, 0.00086, 0.0008, -5e-05, 4e-05, -0.00016, -0.00024, -0.00011, -0.00049, -0.00033, -0.00026, -1e-05, 0.00049, 0.00032, 8e-05, -0.0001, 0.00058, 0.00069, -0.00061, 0.00044, 0.00038, -0.00399, -0.00123, 0.00094, -7e-05, -0.00048, -0.00043, -0.00017, -0.00062, -0.00036, 0.0039, 0.00196, -0.00198, 0.00015, 0.00043, -0.00031, -0.00019, 1e-05, -0.00041, -0.00048, 0.00015, -0.00065, -0.00071, 0.00105, 0.00086, 0.00058, -2e-05, -0.00049, 3e-05, 0.00025, 0.00036, 0.00022, -0.0004, 0.00021, 0.0004, -0.00018, -0.00036, -0.00029, 0.00033, 0.00031, 8e-05, -0.00011, -0.00042, -0.0, -0.00033, -7e-05, 0.00066, 0.00012, -6e-05, -2e-05, -0.00028, 0.00064, 0.00061, 0.00037, 9e-05, -0.0003, -5e-05, 0.00034, -2e-05, -0.00052, -0.00017, -0.00014, -0.0002, -0.00018, 0.00049, 0.00121, 0.0002, -0.00014, -0.00062, -0.00022, 0.00017, -0.00012, -0.0001, -0.00014, -0.00019, -0.00014, 0.00016, 0.00011, 0.00026, -0.00012, -0.00052, -0.00023, -0.00068, -0.00016, -0.00033, -0.00036, 0.00081, 0.00047, 0.00031, 0.00011, -0.00023, 0.00056, 0.00016, 3e-05, 0.00123]}, "phasors": [{"reference_deg": 76.34607157052868, "receiver_deg": 0.0, "raw": [[0.00457, 0.01773], [0.00434, 0.01761], [0.00453, 0.01726], [0.00425, 0.01746], [0.00366, 0.01734], [0.00413, 0.01746], [0.00409, 0.01708], [0.00406, 0.01708], [0.0043, 0.01691], [0.00418, 0.01652], [0.00399, 0.0164], [0.00398, 0.01653]], "rotated": [[0.01831, -0.00026], [0.01814, -6e-05], [0.01784, -0.00033], [0.01797, -1e-05], [0.01772, 0.00053], [0.01794, 0.00011], [0.01756, 6e-05], [0.01756, 9e-05], [0.01744, -0.00018], [0.01704, -0.00016], [0.01687, -1e-05], [0.017, 4e-05]]}, {"reference_deg": -20.333623650508596, "receiver_deg": 180.0, "raw": [[-0.01675, 0.0064], [-0.01722, 0.00629], [-0.01675, 0.00599], [-0.01655, 0.0065], [-0.01657, 0.00612], [-0.01641, 0.00603], [-0.01658, 0.00624], [-0.01619, 0.00633], [-0.01647, 0.00615], [-0.01598, 0.0057], [-0.01576, 0.00596], [-0.01596, 0.006]], "rotated": [[0.01793, -0.00018], [0.01833, 8e-05], [0.01779, 0.0002], [0.01777, -0.00035], [0.01766, 2e-05], [0.01748, 5e-05], [0.01772, -9e-05], [0.01738, -0.00031], [0.01758, -4e-05], [0.01697, 0.00021], [0.01685, -0.00012], [0.01705, -8e-05]]}], "echoes": {"t_s": [0.00013, 0.0002601, 0.0003901, 0.0005202, 0.0006502, 0.0007803, 0.0009103, 0.0010404, 0.0011704, 0.0013005, 0.0014305, 0.0015606, 0.0016906, 0.0018207, 0.0019507, 0.0020808, 0.0022108, 0.0023409, 0.0024709, 0.002601, 0.002731, 0.0028611, 0.0029911, 0.0031212, 0.0032512, 0.0033812, 0.0035113, 0.0036413, 0.0037714, 0.0039014, 0.0040315, 0.0041615, 0.0042916, 0.0044216, 0.0045517, 0.0046817, 0.0048118, 0.0049418, 0.0050719, 0.0052019, 0.005332, 0.005462, 0.0055921, 0.0057221, 0.0058522, 0.0059822, 0.0061123, 0.0062423, 0.0063724, 0.0065024, 0.0066324, 0.0067625, 0.0068925, 0.0070226, 0.0071526, 0.0072827, 0.0074127, 0.0075428, 0.0076728, 0.0078029, 0.0079329, 0.008063, 0.008193, 0.0083231, 0.0084531, 0.0085832, 0.0087132, 0.0088433, 0.0089733, 0.0091034, 0.0092334, 0.0093635, 0.0094935, 0.0096236, 0.0097536, 0.0098836, 0.0100137, 0.0101437, 0.0102738, 0.0104038, 0.0105339, 0.0106639, 0.010794, 0.010924, 0.0110541, 0.0111841, 0.0113142, 0.0114442, 0.0115743, 0.0117043, 0.0118344, 0.0119644, 0.0120945, 0.0122245, 0.0123546, 0.0124846, 0.0126147, 0.0127447, 0.0128748, 0.0130048, 0.0131348, 0.0132649, 0.0133949, 0.013525, 0.013655, 0.0137851, 0.0139151, 0.0140452, 0.0141752, 0.0143053, 0.0144353, 0.0145654, 0.0146954, 0.0148255, 0.0149555, 0.0150856, 0.0152156, 0.0153457, 0.0154757, 0.0156058, 0.0157358, 0.0158659, 0.0159959, 0.016126, 0.016256, 0.016386, 0.0165161, 0.0166461, 0.0167762, 0.0169062, 0.0170363, 0.0171663, 0.0172964, 0.0174264, 0.0175565, 0.0176865, 0.0178166, 0.0179466, 0.0180767, 0.0182067, 0.0183368, 0.0184668, 0.0185969, 0.0187269, 0.018857, 0.018987, 0.0191171, 0.0192471, 0.0193772, 0.0195072], "re": [0.10995, 0.10916, 0.1084, 0.10764, 0.10697, 0.10655, 0.10599, 0.10531, 0.1048, 0.10323, 0.10285, 0.10264, 0.10165, 0.10106, 0.10053, 0.09969, 0.09889, 0.09799, 0.09791, 0.09668, 0.09637, 0.096, 0.09531, 0.09442, 0.09369, 0.09317, 0.09276, 0.09174, 0.09105, 0.09124, 0.08981, 0.08999, 0.08893, 0.08904, 0.08804, 0.08796, 0.0867, 0.08665, 0.08611, 0.08538, 0.08525, 0.08404, 0.08312, 0.08339, 0.08255, 0.08176, 0.08131, 0.08081, 0.07958, 0.08025, 0.07923, 0.07877, 0.07772, 0.07734, 0.07726, 0.07697, 0.07639, 0.07635, 0.07521, 0.07444, 0.07415, 0.07418, 0.07325, 0.07274, 0.07258, 0.07191, 0.07168, 0.07103, 0.07081, 0.06972, 0.06963, 0.06946, 0.06911, 0.06842, 0.0682, 0.06711, 0.06757, 0.06677, 0.06607, 0.06546, 0.06499, 0.06459, 0.0649, 0.0635, 0.06395, 0.06383, 0.06281, 0.06258, 0.06169, 0.06117, 0.0607, 0.06068, 0.06042, 0.06007, 0.05985, 0.05943, 0.05826, 0.0582, 0.05819, 0.05755, 0.0572, 0.05646, 0.05659, 0.05582, 0.0558, 0.05616, 0.0552, 0.05492, 0.05398, 0.05392, 0.05387, 0.05328, 0.05324, 0.05221, 0.05275, 0.0519, 0.05152, 0.05104, 0.05089, 0.05056, 0.0501, 0.04977, 0.04971, 0.04925, 0.04933, 0.04847, 0.04847, 0.04859, 0.04807, 0.04699, 0.04718, 0.04744, 0.04686, 0.04603, 0.04601, 0.04545, 0.04559, 0.04492, 0.0437, 0.04483, 0.04437, 0.04419, 0.0438, 0.0432, 0.04312, 0.04316, 0.0424, 0.0423, 0.04173, 0.04138], "im": [-0.00026, -4e-05, -0.0003, -0.00011, -0.00019, 0.00033, 0.00034, -0.00023, 0.00011, 0.00057, -0.00026, -0.00017, 1e-05, 0.0003, 5e-05, 0.00011, -0.00016, 0.00012, 0.00024, -0.00011, -0.00022, 0.00031, 0.00017, 0.0007, 0.0002, -0.00013, -0.00053, 0.0001, -0.00011, -0.00037, -0.00017, -0.00014, -0.00022, -0.00054, -6e-05, -3e-05, 0.0, -9e-05, 0.00018, 0.0002, -0.00017, 1e-05, -0.00014, -0.00032, 6e-05, 0.00013, 3e-05, -2e-05, -0.00011, 0.00023, -0.00044, -0.00029, 0.00033, -4e-05, -0.00022, -0.00012, 0.00013, -0.0002, -0.00024, -0.00012, 0.00026, 0.00026, 0.0001, 0.0, -0.00025, -0.00012, -0.00019, -0.00028, 3e-05, -5e-05, 5e-05, 4e-05, -6e-05, -0.0001, -0.0004, 0.00054, -0.00055, 0.00011, -0.00036, -0.0001, -0.00015, -0.00032, 0.00021, -0.00084, -6e-05, 6e-05, -0.00062, -0.00014, 7e-05, -0.00013, -5e-05, -0.00023, -0.00031, -0.00054, -0.00053, -7e-05, -0.00033, -0.00032, -7e-05, -0.00027, -0.00059, 0.00029, -5e-05, -0.00046, 0.00015, -0.0006, -0.00012, 0.00017, -7e-05, -7e-05, 0.0, -0.00059, 0.00027, 5e-05, -0.00046, -0.00026, -0.0006, -3e-05, -0.00049, 5e-05, -0.00046, 4e-05, -0.00016, -0.00034, -0.00036, -0.0003, -0.00022, 0.00022, -0.00073, -0.00043, 5e-05, -0.00011, -0.00083, -0.00054, -0.00061, 0.00014, -0.00069, -0.00074, -0.00054, -4e-05, -0.00053, 7e-05, -0.00054, -0.00047, -0.00026, -0.00043, -0.00047, -0.00041, -0.00049, -0.00065], "fit": {"amplitude": 0.11058894981214488, "t2_s": 0.019975380019737404, "t2_err_s": 2.511218108046171e-05}, "noise_v": 0.00028974681566051733, "snr": 379.4638384903314, "phase_deg": -0.06330434036640756}, "template": {"tau_s": [-8.26e-06, -8.08e-06, -7.9e-06, -7.72e-06, -7.54e-06, -7.36e-06, -7.18e-06, -7e-06, -6.82e-06, -6.64e-06, -6.46e-06, -6.28e-06, -6.1e-06, -5.92e-06, -5.74e-06, -5.56e-06, -5.38e-06, -5.2e-06, -5.02e-06, -4.84e-06, -4.66e-06, -4.48e-06, -4.3e-06, -4.12e-06, -3.94e-06, -3.76e-06, -3.58e-06, -3.4e-06, -3.22e-06, -3.04e-06, -2.86e-06, -2.68e-06, -2.5e-06, -2.32e-06, -2.14e-06, -1.96e-06, -1.78e-06, -1.6e-06, -1.42e-06, -1.24e-06, -1.06e-06, -8.8e-07, -7e-07, -5.2e-07, -3.4e-07, -1.6e-07, 2e-08, 2e-07, 3.8e-07, 5.6e-07, 7.4e-07, 9.2e-07, 1.1e-06, 1.28e-06, 1.46e-06, 1.64e-06, 1.82e-06, 2e-06, 2.18e-06, 2.36e-06, 2.54e-06, 2.72e-06, 2.9e-06, 3.08e-06, 3.26e-06, 3.44e-06, 3.62e-06, 3.8e-06, 3.98e-06, 4.16e-06, 4.34e-06, 4.52e-06, 4.7e-06, 4.88e-06, 5.06e-06, 5.24e-06, 5.42e-06, 5.6e-06, 5.78e-06, 5.96e-06, 6.14e-06, 6.32e-06, 6.5e-06, 6.68e-06, 6.86e-06, 7.04e-06, 7.22e-06, 7.4e-06, 7.58e-06, 7.76e-06, 7.94e-06, 8.12e-06, 8.3e-06], "shape": [-0.002, -0.001, -0.0009, 0.0009, -0.0005, -0.0002, 0.0008, 0.0, -0.0006, -0.0014, -0.0006, 0.0015, -0.0028, -0.0006, -0.0046, -0.0026, -0.0029, 0.002, 0.0022, 0.0057, 0.0072, 0.0035, -0.0031, -0.0086, -0.0112, -0.0119, -0.0028, 0.0105, 0.0253, 0.0263, 0.019, -0.0045, -0.0314, -0.0575, -0.0556, -0.0039, 0.0898, 0.2355, 0.425, 0.6262, 0.7892, 0.9167, 0.9875, 0.9988, 0.9759, 0.9483, 0.9286, 0.9313, 0.9566, 0.9867, 1.0, 0.9625, 0.8751, 0.7376, 0.5479, 0.3485, 0.1778, 0.051, -0.0315, -0.0613, -0.0512, -0.024, 0.0053, 0.0234, 0.0281, 0.0205, 0.0043, -0.0056, -0.0121, -0.0126, -0.0066, -0.0004, 0.0044, 0.0038, 0.0034, 0.0011, -0.0008, -0.0033, -0.0001, -0.002, -0.0002, 0.0001, 0.0023, -0.0006, 0.0021, 0.0016, -0.0003, -0.001, 0.0016, -0.0014, -0.0005, -0.0002, 0.0025]}, "pulse_check": [{"kind": "90", "period": 0, "centre_s": 3.2512e-05, "centre_err_s": 9.059027082474591e-08, "amplitude_v": 0.21017203014858518, "amplitude_ratio": 1.0, "phase_err_deg": 0.01483916768044845}, {"kind": "180", "period": 0, "centre_s": 9.753999999999999e-05, "centre_err_s": 8.234261802253897e-08, "amplitude_v": 0.20920979326421557, "amplitude_ratio": 1.0, "phase_err_deg": 0.03585235556185924}, {"kind": "180", "period": 1, "centre_s": 0.00022758799999999998, "centre_err_s": 9.352686953525112e-08, "amplitude_v": 0.2098743308674205, "amplitude_ratio": 1.0031764172835145, "phase_err_deg": -0.011446965904306185}, {"kind": "180", "period": 2, "centre_s": 0.00035763600000000004, "centre_err_s": 8.642923687927472e-08, "amplitude_v": 0.20963252240961244, "amplitude_ratio": 1.0020205992214857, "phase_err_deg": 0.04705673328927234}, {"kind": "180", "period": 3, "centre_s": 0.000487684, "centre_err_s": 8.706161753650006e-08, "amplitude_v": 0.20956100984053175, "amplitude_ratio": 1.0016787769388626, "phase_err_deg": 0.041691799935291846}, {"kind": "180", "period": 149, "centre_s": 0.019474692000000002, "centre_err_s": 9.679344743426799e-08, "amplitude_v": 0.20939025878906245, "amplitude_ratio": 1.0008626055311807, "phase_err_deg": -0.17432605591341788}], "reports": ["stream whole: 164060 samples, backlog peak 3749, longest poll gap 0.4 ms", "stream whole: 164060 samples, backlog peak 3625, longest poll gap 0.4 ms"], "attempts": [1, 1], "dio": {"fs_hz": 15625000.0, "n": 4470, "lines": {"AD3_SPI_CS": {"first": 1, "edges": [1418, 1452, 1558, 1592, 3450, 3484, 3590, 3624]}, "AD3_SPI_SCLK": {"first": 0, "edges": [1420, 1421, 1422, 1423, 1424, 1425, 1426, 1427, 1428, 1429, 1430, 1431, 1432, 1433, 1434, 1435, 1436, 1437, 1438, 1439, 1440, 1441, 1442, 1443, 1444, 1445, 1446, 1447, 1448, 1449, 1450, 1451, 1560, 1561, 1562, 1563, 1564, 1565, 1566, 1567, 1568, 1569, 1570, 1571, 1572, 1573, 1574, 1575, 1576, 1577, 1578, 1579, 1580, 1581, 1582, 1583, 1584, 1585, 1586, 1587, 1588, 1589, 1590, 1591, 3452, 3453, 3454, 3455, 3456, 3457, 3458, 3459, 3460, 3461, 3462, 3463, 3464, 3465, 3466, 3467, 3468, 3469, 3470, 3471, 3472, 3473, 3474, 3475, 3476, 3477, 3478, 3479, 3480, 3481, 3482, 3483, 3592, 3593, 3594, 3595, 3596, 3597, 3598, 3599, 3600, 3601, 3602, 3603, 3604, 3605, 3606, 3607, 3608, 3609, 3610, 3611, 3612, 3613, 3614, 3615, 3616, 3617, 3618, 3619, 3620, 3621, 3622, 3623]}, "AD3_SPI_SDI": {"first": 0, "edges": [1433, 1435, 1447, 1451, 1573, 1575, 1583, 1587, 3465, 3467, 3479, 3483, 3605, 3607, 3615, 3619]}, "AD3_TR_GATE": {"first": 1, "edges": [2, 1452, 1616, 3484, 3648]}, "AD3_GRAD_EN": {"first": 0, "edges": []}}, "state": 2}}</script>
+<script>
+(function () {
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const NS = "http://www.w3.org/2000/svg";
+const US = 1e6;
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const $ = id => document.getElementById(id);
+function fmt(v, d) { return Number(v).toFixed(d); }
+function ticks(a, b, n) {
+  const span = b - a, raw = span / (n || 5), mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag;
+  const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, out = [];
+  for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + step * 1e-9; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+  return { vals: out, dec: Math.max(0, -Math.floor(Math.log10(step) + 1e-9)) };
+}
+let clipN = 0;
+function chart(svg, o) {
+  const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+  const m = Object.assign({ l: 58, r: 14, t: 12, b: 40 }, o.m || {});
+  const X = v => m.l + (v - o.x[0]) / (o.x[1] - o.x[0]) * (W - m.l - m.r);
+  const pTop = o.top !== undefined ? o.top : m.t, pH = o.h !== undefined ? o.h : H - m.b - m.t;
+  const Y = v => pTop + pH - (v - o.y[0]) / (o.y[1] - o.y[0]) * pH;
+  const y0 = Y(o.y[0]), y1 = Y(o.y[1]);
+  const tx = ticks(o.x[0], o.x[1], o.xn || 6), ty = ticks(o.y[0], o.y[1], o.yn || 4);
+  if (!o.noX) tx.vals.forEach(v => { el("line", { x1: X(v), x2: X(v), y1: y1, y2: y0, class: "gridl" }, svg); el("text", { x: X(v), y: y0 + 15, "text-anchor": "middle", class: "tick" }, svg, v.toFixed(tx.dec)); });
+  ty.vals.forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: "gridl" }, svg); el("text", { x: m.l - 6, y: Y(v) + 3.5, "text-anchor": "end", class: "tick" }, svg, (o.yfmt ? o.yfmt(v) : v.toFixed(ty.dec))); });
+  el("line", { x1: m.l, x2: W - m.r, y1: y0, y2: y0, class: "axis" }, svg);
+  el("line", { x1: m.l, x2: m.l, y1: y1, y2: y0, class: "axis" }, svg);
+  if (o.xlabel && !o.noX) el("text", { x: (m.l + W - m.r) / 2, y: y0 + 32, "text-anchor": "middle", class: "alabel" }, svg, o.xlabel);
+  if (o.ylabel) el("text", { x: 14, y: (y0 + y1) / 2, transform: `rotate(-90 14 ${(y0 + y1) / 2})`, "text-anchor": "middle", class: "alabel" }, svg, o.ylabel);
+  const id = "clip" + (clipN++);
+  const cp = el("clipPath", { id }, el("defs", {}, svg));
+  el("rect", { x: m.l, y: y1, width: W - m.l - m.r, height: y0 - y1 }, cp);
+  const g = el("g", { "clip-path": `url(#${id})` }, svg);
+  return { X, Y, g, m, W, H, y0, y1 };
+}
+function line(c, xs, ys, cls) {
+  let d = "";
+  for (let i = 0; i < xs.length; i++) d += (i ? "L" : "M") + c.X(xs[i]).toFixed(1) + " " + c.Y(ys[i]).toFixed(1);
+  return el("path", { d, class: cls }, c.g);
+}
+function dots(c, xs, ys, cls, r) { for (let i = 0; i < xs.length; i++) el("circle", { cx: c.X(xs[i]), cy: c.Y(ys[i]), r: r || 1.8, class: cls }, c.g); }
+
+/* ---------- facts ---------- */
+const S = D.summary, P = S.echo_spacing_s, E = D.echoes;
+$("f-t2").textContent = fmt(E.fit.t2_s * 1e3, 2) + " ± " + fmt(E.fit.t2_err_s * 1e3, 2) + " ms";
+$("f-snr").textContent = fmt(E.snr, 0);
+$("f-te").textContent = fmt(P * US, 3) + " µs";
+$("f-ftx").textContent = fmt(S.f_tx_hz / 1e6, 6) + " MHz";
+$("s-cyc").textContent = S.cycles_per_period.toLocaleString("en-US") + " cycles in " + S.samples_per_period.toLocaleString("en-US") + " samples";
+$("c-te").textContent = fmt(P * US, 3) + " µs";
+const TR = D.tr, FDO = 125e6 / TR.divider, LAT = TR.do_latency_s;
+$("t-div").textContent = TR.divider;
+$("t-fdo").textContent = fmt(FDO / 1e6, 3) + " Mbit/s";
+const s180 = TR.p180[0] / 125e6, e180 = (TR.p180[0] + TR.p180[1]) / 125e6, s90 = TR.p90[0] / 125e6, e90 = (TR.p90[0] + TR.p90[1]) / 125e6;
+$("t-lead").textContent = fmt((s180 - TR.tx_edge_s - LAT) * 1e9, 0) + " ns";
+$("t-rx").textContent = fmt((TR.rx_edge_s + LAT - e180) * 1e9, 0) + " ns";
+$("sc-run").textContent = fmt(S.run_s * 1e3, 1) + " ms";
+const alias = (S.f_tx_hz / D.raw_fs_hz) % 1;
+$("p-alias").textContent = fmt(Math.min(alias, 1 - alias) * D.raw_fs_hz / 1e6, 3) + " MHz";
+$("w-date").textContent = D.date;
+$("e-fit").textContent = "A = " + fmt(E.fit.amplitude * 1e3, 1) + " mV, T2 = " + fmt(E.fit.t2_s * 1e3, 2) + " ± " + fmt(E.fit.t2_err_s * 1e3, 2) + " ms; noise " + fmt(E.noise_v * 1e3, 2) + " mV rms per echo.";
+document.querySelectorAll("header .eyebrow").forEach(e => e.textContent = e.textContent.replace("__DATE__", D.date.slice(0, 10)));
+
+/* ---------- cycle table ---------- */
+(function () {
+  const tb = $("cycle-table");
+  const rows = [["PAP step 1", "0°", "+1", "90°", "0°"], ["PAP step 2", "0°", "−1", "90°", "180°"], ["CYCLOPS +90° (both PAP steps)", "90°", "±1", "180°", "90° / 270°"]];
+  rows.forEach(r => { const tr = document.createElement("tr"); tr.innerHTML = `<td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td>`; tb.appendChild(tr); });
+})();
+
+/* ---------- block diagram helpers ---------- */
+function box(svg, x, y, w, h, title, sub, cls) {
+  el("rect", { x, y, width: w, height: h, rx: 5, class: "box " + (cls || "") }, svg);
+  el("text", { x: x + 10, y: y + 19, class: "t" }, svg, title);
+  if (sub) (Array.isArray(sub) ? sub : [sub]).forEach((s, i) => el("text", { x: x + 10, y: y + 35 + i * 14, class: "ts" }, svg, s));
+}
+function arrowDefs(svg) {
+  const d = el("defs", {}, svg);
+  ["gate", "w1", "ch1", "dig"].forEach(k => {
+    const mk = el("marker", { id: "ah-" + k + svg.id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, d);
+    el("path", { d: "M0 1 L10 5 L0 9 z", style: `fill: var(--${k})` }, mk);
+  });
+}
+function arrow(svg, pts, cls, k, both) {
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join("");
+  const a = { d, class: "wire " + (cls || ""), "marker-end": `url(#ah-${k || "gate"}${svg.id})` };
+  if (both) a["marker-start"] = `url(#ah-${k || "gate"}${svg.id})`;
+  return el("path", a, svg);
+}
+
+/* ---------- Figure 1: layers ---------- */
+(function () {
+  const s = $("fig-layers"); arrowDefs(s);
+  const bands = [["Experiment", 10, 92], ["Services", 118, 80], ["Device", 214, 70], ["SDK boundary", 300, 54], ["Runtime", 370, 76], ["AD3 instruments", 462, 88]];
+  bands.forEach(b => { el("rect", { x: 0, y: b[1], width: 1040, height: b[2], class: "band", rx: 4 }, s); el("text", { x: 12, y: b[1] + 16, class: "tl" }, s, b[0]); });
+  box(s, 150, 22, 270, 70, "run_cpmg(ad3, CPMGParams)", ["scans repetition_s apart, retries", "returns CPMGResult"], "hl");
+  box(s, 440, 22, 270, 70, "compile_cpmg · check", ["carrier pattern, AM gate, T/R bits", "validator: every reason at once"], "hl");
+  box(s, 730, 22, 300, 70, "process · pulse_check", ["reference, rotate, integrate,", "combine, autophase, fit"], "hl");
+  box(s, 150, 128, 270, 62, "tr_switch", ["ADGS5412 words → CS/SCLK/SDI bits"], "dig");
+  box(s, 440, 128, 270, 62, "record", ["Recorder, demod_for, StreamReport"], "ch1");
+  box(s, 730, 128, 300, 62, "fit", ["fit_exponential (LM, std. errors)"]);
+  box(s, 150, 224, 420, 56, "device.AD3", ["open → safe state; safe_state(); status(); close"]);
+  box(s, 590, 224, 440, 56, "hardware", ["DIO map, safe levels, V+ / V− settings"]);
+  box(s, 150, 310, 880, 40, "dwf_api.PROTOTYPES", ["argument types of every SDK call, checked against dwf.h"]);
+  box(s, 150, 382, 270, 56, "WaveForms runtime (dwf.dll)", ["the real AD3, over USB"]);
+  box(s, 440, 382, 270, 56, "nmr_record.dll", ["reader + demodulator threads"], "ch1");
+  box(s, 730, 382, 300, 56, "mock.MockDWF (tests)", ["same prototypes, simulated AD3"]);
+  const inst = [["W1", "carrier + AM nodes", "w1"], ["DigitalOut", "CS SCLK SDI TR_GATE", "dig"], ["DigitalIO", "six AFE lines, safe", "dig"], ["AnalogIn", "CH1, ch 4 loopback", "ch1"], ["AnalogIO", "V+ 5 V, V− −5 V", ""], ["DigitalIn", "bench check only", "dig"]];
+  inst.forEach((b, i) => box(s, 150 + i * 148, 476, 138, 60, b[0], [b[1]], b[2]));
+  // calls
+  arrow(s, [[285, 92], [285, 128]]); arrow(s, [[575, 92], [575, 128]]); arrow(s, [[880, 92], [880, 128]]);
+  arrow(s, [[420, 57], [440, 57]]); arrow(s, [[710, 57], [730, 57]]);
+  arrow(s, [[230, 92], [230, 224]]);
+  arrow(s, [[285, 190], [285, 310]]); arrow(s, [[575, 190], [575, 310]]); arrow(s, [[360, 280], [360, 310]]);
+  arrow(s, [[285, 350], [285, 382]]); arrow(s, [[575, 350], [575, 382]]); arrow(s, [[880, 350], [880, 382]]);
+  arrow(s, [[285, 438], [285, 476]]); arrow(s, [[575, 438], [575, 452], [660, 452], [660, 476]], "ch1", "ch1");
+  el("text", { x: 668, y: 470, class: "ts" }, s, "drives the open handle");
+})();
+
+/* ---------- Figure 2: signal path ---------- */
+(function () {
+  const s = $("fig-path"); arrowDefs(s);
+  el("rect", { x: 10, y: 20, width: 160, height: 290, rx: 6, class: "box hl" }, s);
+  el("text", { x: 22, y: 42, class: "t" }, s, "Analog Discovery 3");
+  [["W1", 80, "w1"], ["DIO 0, 1, 2", 150, "dig"], ["DIO 10", 190, "dig"], ["CH1", 265, "ch1"]].forEach(p => {
+    el("text", { x: 158, y: p[1] + 4, "text-anchor": "end", class: "tm" }, s, p[0]);
+  });
+  el("text", { x: 22, y: 296, class: "ts" }, s, "ch 4 = W1 loopback");
+  box(s, 230, 58, 150, 46, "THS3092 TX driver", ["gain 8.5"], "w1");
+  box(s, 420, 58, 130, 46, "TX balun", ["T_TX_ISO"], "w1");
+  box(s, 230, 128, 150, 76, "ISO7740", ["4-ch isolator", "A CS · B SCLK", "C SDI · D TR_GATE"], "dig");
+  box(s, 610, 50, 190, 120, "Probe: ADGS5412", ["SW1/SW2: TX in → match", "SW3/SW4: match → RX", "address mode, t_ON ≤ 580 ns"], "dig");
+  box(s, 860, 70, 160, 80, "Matching network", ["+ coil, 18.29 MHz", "Halbach magnet"]);
+  box(s, 610, 220, 140, 48, "TS5A3166 clamp", ["shunts the RX line"], "dig");
+  box(s, 420, 228, 150, 60, "Receiver", ["LNA, A2 LC band-pass,", "2 × MFB, +61 dB"], "ch1");
+  box(s, 230, 238, 150, 48, "CH1 line driver", ["AD8045, 50 Ω out"], "ch1");
+  arrow(s, [[170, 80], [230, 80]], "w1", "w1");
+  arrow(s, [[380, 80], [420, 80]], "w1", "w1");
+  arrow(s, [[550, 80], [610, 80]], "w1", "w1");
+  arrow(s, [[800, 105], [860, 105]], "", "gate", true);
+  arrow(s, [[170, 150], [230, 150]], "dig", "dig");
+  arrow(s, [[170, 190], [230, 190]], "dig", "dig");
+  arrow(s, [[380, 150], [610, 150]], "dig", "dig");
+  arrow(s, [[380, 190], [590, 190], [590, 236], [610, 236]], "dig", "dig");
+  arrow(s, [[700, 170], [700, 200], [575, 200], [575, 240], [570, 240]], "ch1", "ch1");
+  el("text", { x: 708, y: 196, class: "ts" }, s, "RX via SW3/SW4");
+  arrow(s, [[420, 262], [380, 262]], "ch1", "ch1");
+  arrow(s, [[230, 262], [170, 265]], "ch1", "ch1");
+  // bench paths
+  arrow(s, [[190, 80], [200, 80], [200, 310], [140, 310], [140, 282]], "w1 dash", "w1");
+  el("text", { x: 206, y: 322, class: "ts" }, s, "bench: W1 → CH1 by a cable (this report)");
+})();
+
+/* ---------- timing diagram engine ---------- */
+function timing(svg, o) {
+  const W = svg.viewBox.baseVal.width, L = o.label || 140, R = 14, top = o.top || 30, rh = o.rowH || 38;
+  const X = t => L + (t - o.t[0]) / (o.t[1] - o.t[0]) * (W - L - R);
+  const tk = ticks(o.t[0], o.t[1], o.tn || 8);
+  const bottom = top + o.rows.length * rh;
+  tk.vals.forEach(v => { el("line", { x1: X(v), x2: X(v), y1: top - 8, y2: bottom, class: "gridl" }, svg); el("text", { x: X(v), y: bottom + 16, "text-anchor": "middle", class: "tick" }, svg, v.toFixed(tk.dec)); });
+  el("text", { x: (L + W - R) / 2, y: bottom + 32, "text-anchor": "middle", class: "alabel" }, svg, o.xlabel || "time from the trigger (µs)");
+  const id = "tclip" + (clipN++);
+  el("rect", { x: L, y: 0, width: W - L - R, height: bottom + 4 }, el("clipPath", { id }, el("defs", {}, svg)));
+  const g = el("g", { "clip-path": `url(#${id})` }, svg);
+  o.rows.forEach((r, i) => {
+    const y = top + i * rh, hi = y + 7, lo = y + rh - 9, mid = (hi + lo) / 2;
+    el("text", { x: L - 10, y: mid + 4, "text-anchor": "end", class: "tm" }, svg, r.label);
+    if (r.sub) el("text", { x: L - 10, y: mid + 16, "text-anchor": "end", class: "ts" }, svg, r.sub);
+    if (r.kind === "digital") {
+      let d = "", lvl = r.first, t = o.t[0];
+      d = "M" + X(o.t[0]) + " " + (lvl ? hi : lo);
+      r.edges.forEach(te => { d += "L" + X(te).toFixed(2) + " " + (lvl ? hi : lo); lvl = 1 - lvl; d += "L" + X(te).toFixed(2) + " " + (lvl ? hi : lo); });
+      d += "L" + X(o.t[1]) + " " + (lvl ? hi : lo);
+      el("path", { d, class: r.cls || "s-dig" }, g);
+    } else if (r.kind === "bus") {
+      r.segs.forEach(sg => {
+        const x0 = X(sg[0]), x1 = X(sg[1]), k = Math.min(4, (x1 - x0) / 3);
+        el("path", { d: `M${x0} ${mid} L${x0 + k} ${hi} L${x1 - k} ${hi} L${x1} ${mid} L${x1 - k} ${lo} L${x0 + k} ${lo} Z`, class: sg[3] || "f-soft" }, g);
+        if (sg[2] && x1 - x0 > 26) el("text", { x: (x0 + x1) / 2, y: mid + 4, "text-anchor": "middle", class: "ts", style: "fill: var(--ink)" }, g, sg[2]);
+      });
+    } else if (r.kind === "rf") {
+      el("line", { x1: X(o.t[0]), x2: X(o.t[1]), y1: mid, y2: mid, class: "s-gate" }, g);
+      r.segs.forEach(sg => {
+        const x0 = X(sg[0]), x1 = X(sg[1]), amp = (lo - hi) / 2 * (sg[3] || 1);
+        el("rect", { x: x0, y: mid - amp, width: Math.max(1, x1 - x0), height: 2 * amp, class: sg[4] || "f-w1" }, g);
+        const n = Math.max(3, Math.round((x1 - x0) / 3));
+        let d = "";
+        for (let j = 0; j <= n * 6; j++) { const xx = x0 + (x1 - x0) * j / (n * 6); d += (j ? "L" : "M") + xx.toFixed(1) + " " + (mid - amp * 0.85 * Math.sin(j / 6 * 2 * Math.PI)).toFixed(1); }
+        el("path", { d, class: sg[4] === "f-echo" ? "s-echo" : "s-w1", style: "stroke-width:0.8" }, g);
+        if (sg[2]) el("text", { x: (x0 + x1) / 2, y: hi - 1, "text-anchor": "middle", class: "ts", style: "fill: var(--ink)" }, svg, sg[2]);
+      });
+    } else if (r.kind === "window") {
+      r.segs.forEach(sg => {
+        el("rect", { x: X(sg[0]), y: hi + 2, width: X(sg[1]) - X(sg[0]), height: lo - hi - 4, class: sg[3] || "f-echo", rx: 3 }, g);
+        if (sg[2]) el("text", { x: (X(sg[0]) + X(sg[1])) / 2, y: mid + 4, "text-anchor": "middle", class: "ts", style: "fill: var(--ink)" }, g, sg[2]);
+      });
+    }
+  });
+  (o.markers || []).forEach(mk => {
+    el("line", { x1: X(mk.t), x2: X(mk.t), y1: top - 12, y2: bottom, class: "marker" + (mk.strong ? " strong" : "") }, svg);
+    if (mk.label) el("text", { x: X(mk.t) + (mk.dx || 3), y: top - 15 - (mk.row || 0) * 12, "text-anchor": mk.anchor || "start", class: "ts", style: "fill: var(--ink)" }, svg, mk.label);
+  });
+  return { X, top, bottom };
+}
+
+/* ---------- Figure 3: two periods ---------- */
+(function () {
+  const s = $("fig-period"), u = v => v * US, Pu = u(P), w = TR.window_s;
+  const lat = LAT;
+  const cs = [], tg = [];
+  const frameRows = [];
+  for (let k = 0; k < 2; k++) {
+    const o = k * P + lat;
+    cs.push(u(o + TR.tx_frame_start_s), u(o + TR.tx_edge_s), u(o + TR.rx_frame_start_s), u(o + TR.rx_edge_s));
+    tg.push(u(o + TR.tx_edge_s), u(o + TR.clamp_off_s));
+  }
+  const spi = [];
+  for (let k = 0; k < 2; k++) {
+    const o = k * P + lat;
+    spi.push([u(o + TR.tx_frame_start_s), u(o + TR.tx_edge_s), "TX", "f-dig"], [u(o + TR.rx_frame_start_s), u(o + TR.rx_edge_s), "RX", "f-dig"]);
+  }
+  const ton = 580e-9;
+  timing(s, {
+    t: [0, 2 * Pu], top: 52, rowH: 44, label: 150, tn: 13,
+    rows: [
+      { label: "W1 output", sub: "carrier × gate", kind: "rf", segs: [[u(s90), u(e90), "90°x", 1], [u(s180), u(e180), "180°y", 1], [u(P + s180), u(P + e180), "180°y", 1]] },
+      { label: "Carrier pattern", sub: "node 0, 125 MS/s", kind: "bus", segs: [[0, Pu, "one period: both pulses, phases baked in", "f-soft"], [Pu, 2 * Pu, "the same pattern, again", "f-soft"]] },
+      { label: "AM gate", sub: "node 2, whole run", kind: "bus", segs: [[0, Pu / 2, "±1 (PAP)", "f-w1"], [Pu / 2, Pu, "1", "f-w1"], [Pu, 1.5 * Pu, "0", "f-soft"], [1.5 * Pu, 2 * Pu, "1", "f-w1"]] },
+      { label: "CS", sub: "DIO 0", kind: "digital", first: 1, edges: cs },
+      { label: "SPI word", sub: "SCLK, SDI", kind: "bus", segs: spi },
+      { label: "TR_GATE", sub: "DIO 10, clamp", kind: "digital", first: 1, edges: [u(lat)].concat(tg) },
+      { label: "Switch", sub: "ADGS5412", kind: "bus", segs: [[0, u(lat + TR.rx_edge_s), "TX (pre-frame)", "f-w1"], [u(lat + TR.rx_edge_s), u(P + lat + TR.tx_edge_s + ton), "RX", "f-echo"], [u(P + lat + TR.tx_edge_s + ton), u(P + lat + TR.rx_edge_s), "TX", "f-w1"], [u(P + lat + TR.rx_edge_s), 2 * Pu, "RX", "f-echo"]] },
+      { label: "Echo 1", sub: "window " + fmt(w * US, 1) + " µs", kind: "window", segs: [[u(TR.c90_s + P - w / 2), u(TR.c90_s + P + w / 2), "echo", "f-echo"]] },
+    ],
+    markers: [{ t: Pu / 4, label: "P/4" }, { t: Pu / 2, label: "P/2" }, { t: 3 * Pu / 4, label: "3P/4" }, { t: Pu, label: "P", strong: true }, { t: 1.25 * Pu, label: "P + P/4" }, { t: 1.5 * Pu, label: "" }, { t: 1.75 * Pu, label: "" }],
+  });
+})();
+
+/* ---------- Figure 4: carrier zoom ---------- */
+(function () {
+  const s = $("fig-carrier"), cz = D.carrier_zoom, xs = cz.v.map((_, i) => (cz.t0_s + i * cz.dt_s) * US);
+  const c = chart(s, { x: [xs[0], xs[xs.length - 1]], y: [-0.45, 0.45], xlabel: "time in the period (µs)", ylabel: "W1 (V)", xn: 6 });
+  line(c, xs, cz.v, "s-w1");
+  dots(c, xs, cz.v, "d-w1", 1.2);
+  el("line", { x1: c.X(s90 * US), x2: c.X(s90 * US), y1: c.y1, y2: c.y0, class: "marker strong" }, s);
+  el("text", { x: c.X(s90 * US) + 4, y: c.y1 + 12, class: "ts", style: "fill: var(--ink)" }, s, "90° starts");
+  el("line", { x1: c.X(s90 * US + 0.8), x2: c.X(s90 * US + 0.8), y1: c.y1, y2: c.y0, class: "marker" }, s);
+  el("text", { x: c.X(s90 * US + 0.8) + 4, y: c.y1 + 12, class: "ts", style: "fill: var(--ink)" }, s, "ramp done (0.8 µs)");
+})();
+
+/* ---------- Figures 5, 6: DigitalIn ---------- */
+function dioRows(t0, t1) {
+  const L = D.dio.lines, f = D.dio.fs_hz, tt = i => i / f * US;
+  const keep = (n, lab, sub) => ({ label: lab, sub, kind: "digital", first: L[n].first, edges: L[n].edges.map(tt) });
+  return [keep("AD3_SPI_CS", "CS", "DIO 0"), keep("AD3_SPI_SCLK", "SCLK", "DIO 1"), keep("AD3_SPI_SDI", "SDI", "DIO 2"), keep("AD3_TR_GATE", "TR_GATE", "DIO 10")];
+}
+(function () {
+  const s = $("fig-trzoom"), u = v => v * US;
+  const rows = [{ label: "W1 (programmed)", sub: "the 180°", kind: "rf", segs: [[u(s180), u(e180), "180°y", 1]] }].concat(dioRows());
+  const txe = u(TR.tx_edge_s + LAT), rxe = u(TR.rx_edge_s + LAT);
+  timing(s, {
+    t: [89.5, 105.5], top: 70, rowH: 50, label: 150, tn: 9,
+    rows,
+    markers: [
+      { t: txe, label: "TX edge " + fmt(txe, 2), row: 2, strong: true },
+      { t: txe + 0.58, label: "+ t_ON max", row: 1 },
+      { t: u(s180), label: "180° " + fmt(u(s180), 2), row: 0 },
+      { t: u(e180), label: "ends " + fmt(u(e180), 2), row: 0, anchor: "end", dx: -3 },
+      { t: rxe, label: "RX edge " + fmt(rxe, 2), row: 2, strong: true },
+      { t: u(TR.clamp_off_s + LAT), label: "clamp opens", row: 1 },
+    ],
+  });
+  // decode labels under SDI
+  const L0 = 150, W = 1040, R = 14, X = t => L0 + (t - 89.5) / 16 * (W - L0 - R);
+  el("text", { x: X(u(TR.tx_frame_start_s + LAT)), y: 70 + 4 * 50 - 2, class: "ts", style: "fill: var(--dig)" }, s, "0x0103");
+  el("text", { x: X(u(TR.rx_frame_start_s + LAT)), y: 70 + 4 * 50 - 2, class: "ts", style: "fill: var(--dig)" }, s, "0x010C");
+})();
+(function () {
+  const s = $("fig-trfull"), n = D.dio.n / D.dio.fs_hz * US;
+  timing(s, { t: [0, n], top: 22, rowH: 44, label: 150, tn: 11, rows: dioRows(), markers: [{ t: P * US, label: "P", strong: true }, { t: 2 * P * US, label: "2P", strong: true }] });
+})();
+
+/* ---------- Figure 7: one scan swimlane ---------- */
+(function () {
+  const s = $("fig-scan"); arrowDefs(s);
+  const lanes = ["Python", "AnalogIn + helper", "W1 (AnalogOut)", "DigitalOut", "DigitalIO"], L = 150, top = 28, lh = 64;
+  lanes.forEach((n, i) => { el("rect", { x: 0, y: top + i * lh, width: 1345, height: lh - 6, class: "band", rx: 3 }, s); el("text", { x: 12, y: top + i * lh + 34, class: "tm" }, s, n); });
+  const cols = [0, 1, 2, 3, 4, 5].map(i => L + 10 + i * 126);
+  const step = (lane, col, w, title, sub, cls) => { const y = top + lane * lh + 6; el("rect", { x: col, y, width: w, height: lh - 18, rx: 4, class: "box " + (cls || "") }, s); el("text", { x: col + 7, y: y + 17, class: "ts", style: "fill: var(--ink); font-weight: 500" }, s, title); if (sub) el("text", { x: col + 7, y: y + 31, class: "ts" }, s, sub); };
+  step(1, cols[0], 120, "1 configure", "125/15, PC trig.", "ch1");
+  step(2, cols[1], 120, "2 W1 pattern", "+ gate, armed", "w1");
+  step(3, cols[2], 120, "3 enable ×4", "idle = safe", "dig");
+  step(4, cols[3], 120, "4 release T/R", "enable + value", "dig");
+  step(3, cols[4], 120, "5 pre-frame", "switch → TX", "dig");
+  step(3, cols[5], 120, "6 frames", "armed on PC", "dig");
+  step(1, cols[5], 120, "7 helper start", "AnalogIn armed", "ch1");
+  for (let i = 0; i < 7; i++) {
+    const lane = [1, 2, 3, 4, 3, 3, 1][i], col = [0, 1, 2, 3, 4, 5, 5][i];
+    const x = cols[col] + 60, y0 = top + 30, y1 = top + lane * lh + 6;
+    el("line", { x1: x, x2: x, y1: y0 + 14, y2: y1, class: "wire", style: "stroke-dasharray: 2 2" }, s);
+  }
+  el("text", { x: L + 10, y: top + 22, class: "ts", style: "fill: var(--ink)" }, s, "arming: a few ms of USB calls, in this order");
+  const tx = L + 6 * 126 + 14;
+  el("line", { x1: tx, x2: tx, y1: top - 6, y2: top + 5 * lh, class: "trig" }, s);
+  el("text", { x: tx + 6, y: top + 16, class: "ts", style: "fill: var(--echo); font-weight: 500" }, s, "8 FDwfDeviceTriggerPC");
+  const run0 = tx + 4, run1 = tx + 176;
+  [[1, "record + demod threads", "f-dig"], [2, "pattern × gate, run", "f-w1"], [3, "frames every period", "f-dig"]].forEach(r => {
+    const y = top + r[0] * lh + 14;
+    el("rect", { x: run0, y, width: run1 - run0, height: 26, class: r[2], rx: 3 }, s);
+    el("text", { x: run0 + 8, y: y + 17, class: "ts", style: "fill: var(--ink)" }, s, r[1]);
+  });
+  el("text", { x: run0, y: top + 5 * lh + 14, class: "ts" }, s, "9 run: " + fmt(S.run_s * 1e3, 1) + " ms");
+  step(0, run1 + 10, 110, "10 read IQ", "self-check", "hl");
+  step(0, run1 + 126, 110, "11 reference", "first 4 180°s", "hl");
+  step(4, run1 + 126, 110, "12 safe state", "DIO takes back", "dig");
+  el("line", { x1: run1 + 181, x2: run1 + 181, y1: top + lh - 6, y2: top + 4 * lh + 6, class: "wire", style: "stroke-dasharray: 2 2" }, s);
+  el("text", { x: run1 + 12, y: top + 5 * lh + 14, class: "ts" }, s, "not whole → repeat from 1");
+})();
+
+/* ---------- Figure 8: pipeline ---------- */
+(function () {
+  const s = $("fig-pipe"); arrowDefs(s);
+  const B = [["AnalogIn record", ["CH1 int16,", "8.33 MS/s"], "ch1"], ["Reader thread", ["drains FIFO", "→ raw ring"], "ch1"], ["Demod thread", ["mix at f_alias,", "FIR 111, ÷6"], "ch1"], ["Stream check", ["received + lost", "= expected ?"], "hl"],
+             ["Reference", ["first 4 180°s", "− programmed"], ""], ["Rotate", ["− reference", "− receiver φ"], ""], ["Integrate", ["box or matched", "per echo"], "echo"], ["Combine", ["mean of scans,", "autophase"], "echo"], ["Fit", ["A e^(−t/T2)", "± std. errors"], "echo"]];
+  const w = 120, gap = 10, y = 40;
+  B.forEach((b, i) => { const x = 8 + i * (w + gap); box(s, x, y, w, 70, b[0], b[1], b[2]); if (i) arrow(s, [[x - gap, y + 35], [x, y + 35]]); });
+  el("text", { x: 8, y: 26, class: "tl" }, s, "native threads");
+  el("text", { x: 8 + 3 * (w + gap), y: 26, class: "tl" }, s, "Python, per scan");
+  el("text", { x: 8 + 7 * (w + gap), y: 26, class: "tl" }, s, "per experiment");
+  el("path", { d: `M${8 + 3 * (w + gap) + w / 2} 110 L${8 + 3 * (w + gap) + w / 2} 160 L${8 + w / 2} 160 L${8 + w / 2} 112`, class: "wire dash", "marker-end": `url(#ah-gate${s.id})` }, s);
+  el("text", { x: 8 + w / 2 + 8, y: 154, class: "ts" }, s, "slip → repeat the scan (max_retries)");
+  const facts = [["IQ rate", fmt(D.raw_fs_hz / 6 / 1e6, 3) + " MS/s complex"], ["FIR", "Blackman sinc, 0.6 MHz, gain 2"], ["Echo window", fmt(TR.window_s * US, 1) + " µs (t180 + 4/B)"], ["Noise", "std of Im after autophase"]];
+  facts.forEach((f, i) => { el("text", { x: 8 + i * 290, y: 206, class: "tl" }, s, f[0]); el("text", { x: 8 + i * 290, y: 224, class: "tm" }, s, f[1]); });
+})();
+
+/* ---------- Figures 9, 10: raw CH1 ---------- */
+(function () {
+  const r = D.raw[0], f = D.raw_fs_hz, xs = r.map((_, i) => i / f * US);
+  const c = chart($("fig-raw"), { x: [0, xs[xs.length - 1]], y: [-0.25, 0.25], xlabel: "time from the record's start (µs)", ylabel: "CH1 (V)", xn: 8 });
+  line(c, xs, r, "s-ch1");
+  [[s90, "90°"], [s180, "180°"], [P + s180, "180°"], [2 * P + s180, "180°"], [TR.c90_s + P, "echo 1"], [TR.c90_s + 2 * P, "echo 2"]].forEach(m => el("text", { x: c.X(m[0] * US), y: c.y1 + 10, class: "ts", style: "fill: var(--ink)", "text-anchor": "middle" }, $("fig-raw"), m[1]));
+  const a = Math.floor((s90 - 1.5e-6) * f), b = Math.ceil((e90 + 1.5e-6) * f);
+  const zx = xs.slice(a, b), zy = r.slice(a, b);
+  const c2 = chart($("fig-rawzoom"), { x: [zx[0], zx[zx.length - 1]], y: [-0.25, 0.25], xlabel: "time (µs)", ylabel: "CH1 (V)", xn: 6 });
+  line(c2, zx, zy, "s-ch1"); dots(c2, zx, zy, "d-ch1", 2.2);
+})();
+
+/* ---------- Figure 11: template ---------- */
+(function () {
+  const T = D.template; if (!T) return;
+  const xs = T.tau_s.map(v => v * US);
+  const c = chart($("fig-template"), { x: [xs[0], xs[xs.length - 1]], y: [-0.1, 1.05], xlabel: "offset from the echo's centre (µs)", ylabel: "shape (peak 1)", xn: 6 });
+  line(c, xs, T.shape, "s-echo"); dots(c, xs, T.shape, "d-echo", 1.6);
+})();
+
+/* ---------- Figure 12: IQ ---------- */
+(function () {
+  const q = D.iq_avg, xs = q.re.map((_, i) => (q.t0_s + i * q.dt_s) * US);
+  const c = chart($("fig-iq"), { x: [0, xs[xs.length - 1]], y: [-0.25, 0.25], xlabel: "time (µs)", ylabel: "IQ (V)", xn: 8 });
+  line(c, xs, q.im, "s-gate"); line(c, xs, q.re, "s-echo");
+  [[TR.c90_s, "90° (adds)"], [TR.c180_s, "180° (cancels)"], [TR.c90_s + P, "echo 1"], [TR.c180_s + P, "180°"], [TR.c90_s + 2 * P, "echo 2"]].forEach(m => el("text", { x: c.X(m[0] * US), y: c.y1 + 10, class: "ts", style: "fill: var(--ink)", "text-anchor": "middle" }, $("fig-iq"), m[1]));
+})();
+
+/* ---------- Figure 13: phasors ---------- */
+(function () {
+  const s = $("fig-phasor"), cx = 210, cy = 190, R = 160;
+  const all = D.phasors.flatMap(p => p.raw.concat(p.rotated)).map(z => Math.hypot(z[0], z[1]));
+  const sc = R / (Math.max.apply(null, all) * 1.08);
+  [0.5, 1].forEach(f => el("circle", { cx, cy, r: R * f, class: "gridl", fill: "none" }, s));
+  el("line", { x1: cx - R, x2: cx + R, y1: cy, y2: cy, class: "axis" }, s);
+  el("line", { x1: cx, x2: cx, y1: cy - R, y2: cy + R, class: "axis" }, s);
+  el("text", { x: cx + R - 2, y: cy - 6, "text-anchor": "end", class: "tick" }, s, "+Re");
+  el("text", { x: cx + 6, y: cy - R + 12, class: "tick" }, s, "+Im");
+  el("text", { x: cx + R * 0.5 + 3, y: cy + 14, class: "tick" }, s, fmt(R * 0.5 / sc * 1e3, 1) + " mV");
+  const cls = ["s-ch1", "s-w1"], dcls = ["d-ch1", "d-w1"];
+  D.phasors.forEach((p, k) => {
+    p.raw.forEach(z => { el("line", { x1: cx, y1: cy, x2: cx + z[0] * sc, y2: cy - z[1] * sc, class: cls[k], style: "stroke-opacity:0.35" }, s); el("circle", { cx: cx + z[0] * sc, cy: cy - z[1] * sc, r: 3.6, class: cls[k], style: "fill: var(--surface)" }, s); });
+    p.rotated.forEach(z => el("circle", { cx: cx + z[0] * sc, cy: cy - z[1] * sc, r: 3.2, class: dcls[k] }, s));
+    el("text", { x: 10, y: 382 + k * 14, class: "ts", style: `fill: var(--${k ? "w1" : "ch1"})` }, s, `scan ${k}: start phase ${fmt(p.reference_deg, 0)}°, receiver ${p.receiver_deg}°`);
+  });
+  el("text", { x: 10, y: 410, class: "ts" }, s, "open: as recorded · filled: referenced and rotated");
+})();
+
+/* ---------- Figure 14: echoes + fit ---------- */
+(function () {
+  const s = $("fig-echoes"), t = E.t_s.map(v => v * 1e3), y = E.re.map(v => v * 1e3);
+  const A = E.fit.amplitude * 1e3, T2 = E.fit.t2_s * 1e3, model = t.map(v => A * Math.exp(-v / T2));
+  const c = chart(s, { x: [0, Math.ceil(t[t.length - 1])], y: [0, 120], h: 270, top: 12, m: { l: 52, b: 40 }, noX: true, ylabel: "echo (mV)", xn: 5, yn: 4 });
+  dots(c, t, y, "d-echo", 2.1);
+  const tm = []; for (let v = 0; v <= t[t.length - 1]; v += 0.2) tm.push(v);
+  line(c, tm, tm.map(v => A * Math.exp(-v / T2)), "s-ink");
+  const res = y.map((v, i) => (v - model[i]) * 20);
+  const c2 = chart(s, { x: [0, Math.ceil(t[t.length - 1])], y: [-12, 12], h: 70, top: 300, m: { l: 52, b: 40 }, xlabel: "time after the 90° (ms)", ylabel: "×20", xn: 5, yn: 2 });
+  el("line", { x1: c2.X(0), x2: c2.X(Math.ceil(t[t.length - 1])), y1: c2.Y(0), y2: c2.Y(0), class: "s-gate" }, c2.g);
+  dots(c2, t, res, "d-gate", 1.6);
+})();
+
+/* ---------- pulse check table ---------- */
+(function () {
+  const tb = $("pc-table");
+  D.pulse_check.forEach(r => {
+    const ok = Math.abs(r.phase_err_deg) <= 3 && Math.abs(r.amplitude_ratio - 1) <= 0.05 && Math.abs(r.centre_err_s) <= 0.2e-6;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${r.kind}°</td><td class="num">${r.period}</td><td class="num">${fmt(r.centre_s * US, 3)}</td><td class="num">${fmt(r.centre_err_s * 1e9, 0)}</td><td class="num">${fmt(r.amplitude_v, 4)}</td><td class="num">${fmt(r.amplitude_ratio, 4)}</td><td class="num">${fmt(r.phase_err_deg, 2)}</td><td><span class="pill ${ok ? "ok" : "bad"}">${ok ? "as programmed" : "off"}</span></td>`;
+    tb.appendChild(tr);
+  });
+})();
+})();
+</script>
+
+</body>
+</html>

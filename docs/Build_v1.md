@@ -371,8 +371,8 @@ python t2_subtract.py ..\<date>_t2\water.npz ..\<date>_t2\empty.npz water_minus_
 
 We got 308 +- 16 ms.  That is shorter than the real T2 of tap water, because the field varies so much across the sample.
 
-**Always use at least two phase-cycled scans.**  In a single scan the transmitter's leak is several times larger than
-the water signal.  Wait at least 5 seconds between scans so that the water recovers; the scripts do this already.
+**Always use at least two phase-cycled scans.**  They cancel what is left of the transmitter's leak: 1-3 mV on our AD3.  If yours
+shows a large spike in the middle of every echo, run `measurements/v1_bringup/scripts/gate_zero.py`.  Wait at least 5 seconds between scans so that the water recovers; the scripts do this already.
 
 ![Our results: tuning, echo, pulse length and decay](../measurements/v1_bringup/2026-12-20_summary/nmr_first_signals.png)
 
@@ -405,7 +405,7 @@ What each script does, and every run we made, is in [the bench notes](../measure
 | Everything reads twice as large as expected | the 50 ohm feed-through is missing from CH1 |
 | No dip while tuning | the ribbon is off, the AFE has no +-12 V, the feed-through is still on CH1, or the coil or a capacitor has a bad joint |
 | The tuning scripts cannot find a file | the calibration is from another day: repeat it |
-| A steady signal that does not decay | the transmitter's leak: use `pap` or `pap_cyclops`, and compare with the tube out |
+| A steady signal that does not decay | the transmitter's leak: use `pap` or `pap_cyclops`, compare with the tube out, and run `gate_zero.py` |
 | No water signal at all | wrong frequency (step 9.2), the probe is tuned elsewhere, the water is not in the coil, or a magnet is reversed |
 | Scans are repeated, or fail with lost samples | the PC stalled: close other programs, and use a USB port on the PC itself |
 | Bursts of noise and sharp lines near 18.4 and 18.8 MHz | probably pickup by the unshielded coil: move the set-up away from power supplies and screens |

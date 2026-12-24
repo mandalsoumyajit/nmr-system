@@ -116,7 +116,7 @@ drive.  All runs referenced by the first four 180s' breakthrough (`pulse180`).
 * `full_3p8V`: 3.8 V, t90 4 us, 2 scans PAP: 146-172 mV per scan at the echo times, 46 mV after PAP.
 * `water_8` / `empty_8`: the same with 8 scans PAP+CYCLOPS, water in and out.  Per scan 89-103 mV
   with water, **174-184 mV without**: a leak at the echo times that does not follow the 90's sign
-  (the AM gate's residue of the 90's carrier, about -69 dBc, is one candidate), which the phase cycle
+  (the AM gate's residue of the 90's carrier, about -69 dBc: confirmed on 2026-12-24, see "The length of the 180"), which the phase cycle
   cancels.  After the cycle: 13 mV decaying with T2 = 134 +- 33 ms (water), 5-9 mV flat (empty).  The
   water/empty difference per scan, as vectors, is about 265 mV, most of it not following the 90's sign
   either: echoes made by the 180s themselves, the pulses being off their nominal angles at t90 = 4 us.
@@ -226,9 +226,13 @@ room was a couple of degrees colder than on 2026-12-20; no temperature was logge
 | :--- | :--- |
 | `scripts/t1_ir.py <tag> [passes] [inversion\|saturation] [recovery s] [f MHz] [n_echoes] [t90 us] [config] [divider]` | T1 with a CPMG train at each delay: a 180 (or six 90s), a delay of 12 ms to 12 s, then the train, 2 scans PAP.  5 s of recovery before every scan.  Passes run long to short, then short to long, so a steady drift cancels.  About 3 minutes a pass |
 | `scripts/t1_compare.py <out.png> <run.npz>...` | The T1 fits of several saved runs side by side, with residuals, each pass alone, and the decaying part of the train alone.  `a.npz+b.npz` joins runs of one measurement |
+| `scripts/inversion_compare.py <out.png> <run.npz>...` | The inversion efficiency of inversion runs with different pulses |
 | `scripts/t1t2_map.py <out.png> <run.npz>...` | A T1-T2 map from the same files, by the regularised inverse Laplace transform of [MR Spin Dynamics](https://github.com/supertjhok/MRSpinDynamics) (set `SPIN_DYNAMICS_SRC` to its `PythonSpinDynamics/src`) |
 | `scripts/static_gradient.py <tag> [passes]` | The magnet's own gradient over the sample, from water's diffusion: a first echo at 0.13-8.2 ms, then a CPMG train that only reads it.  Pulse length and W1 voltage can be given.  `--fit <out.png> <run.npz>` fits a saved run without hardware |
-| `scripts/nutation_volt.py <t90_us> <from_V> <to_V> <step_V>` | The W1 voltage that makes a 90 of a given length |
+| `scripts/nutation_volt.py <t90_us> <from_V> <to_V> <step_V> [f_MHz] [t180_us]` | The W1 voltage that makes a 90 of a given length; with `t180_us`, the 90's alone |
+| `scripts/ratio_sweep.py <tag> [passes] [t90_us] [ratios]` | The echo against the length of the 180, the 90 fixed; the leak's burst removed from the echo |
+| `scripts/gate_zero.py` | The gate value at which W1 is silent, and single scans on water with the gate closed at 0 and there |
+| `scripts/gradient_compare.py <out.png> <run.npz> <run.npz>...` | Gradient scans at different pulse lengths, side by side |
 | `scripts/gradient_vs_train.py <out.png> <gradient run.npz>[+...] <T1 run.npz>...` | Whether that gradient explains the CPMG decay of the T1 runs |
 
 **Room temperature.**  `cpmg_first.py`, `freq_sweep.py`, `nutation_len.py`, `t2_scan.py` and `t1_ir.py` save the
@@ -252,7 +256,7 @@ message, not yet on the thermometer itself.*
   90's bandwidth, and the line is wider than both: rectangular pulses of 5 and 10 us invert 0.49 of what the train
   detects on a 100 kHz line and 0.28 on a 200 kHz one (simulated); we measure 0.52.  Only 87 % of the magnetisation is
   back after 5 s as well.  The fits have a free amplitude and offset, and the map fits the efficiency, so T1 is not affected.
-* **The leak, not the receiver's noise, sets the error.**  It is 100-200 mV a scan against 30-40 mV of water, and changes by up to
+* **The leak, not the receiver's noise, sets the error** (in these runs; it has since been removed, see "The leak, found and removed").  It is 100-200 mV a scan against 30-40 mV of water, and changes by up to
   1 % and 3 degrees from scan to scan.  Averaged over a train, the random noise is only 0.08 mV; read plainly, the
   passes scatter by several mV.  Two things take the leak out:
   * the signal is read along the leak's direction, where a phase error does not show;
@@ -261,6 +265,23 @@ message, not yet on the thermometer itself.*
 * The gain also changes, by up to 30 % between runs, for the leak and the water alike, so each pass is scaled to the same leak.
 * The `.json` and `.png` that `t1_ir.py` writes beside each run hold its own quick fit, without the flat-part step.
 * `ir_try` is the first single pass, kept for the record.
+
+### A better inversion (`ir_eq10`, `inversion_compare.png`)
+
+The flip angle set by voltage instead of length: 90 and 180 both 10 us, the 90 at W1 2.16 V (`10us_t180_10us`, swept with the
+180s at full drive) and every 180 at 3.8 V.  Delays, echoes and passes as in `ir_4pass`.
+
+| Run | 90 | 180 | Inversion efficiency | T1 |
+| :--- | :--- | :--- | :--- | :--- |
+| `ir_4pass` | 5 us, 3.8 V | 10 us, 3.8 V | 0.513 +- 0.003 | 2.40 +- 0.02 s |
+| `ir_eq10` | 10 us, 2.16 V | 10 us, 3.8 V | **0.683 +- 0.003** | 2.43 +- 0.01 s |
+
+* **The efficiency rises by a third.**  The inversion pulse is the same in both runs; the slower 90 detects only spins nearer
+  the middle of its band.  The curve now starts at -60 % of the full signal; a perfect 180 would give -87 % after the 5 s wait.
+* T1 agrees, and no signal is lost: 31.2 mV in both.  The leak, which measures the gain, is 123 mV in both as well.
+* Hard-pulse simulations agree on the direction, not the size: +0.02 to +0.4, depending on the line and on how the echo filter weights it.
+
+For inversion recovery on this magnet, use `t1_ir.py <tag> 4 inversion 5 17.46 1023 10 0 15 12 10 2.16`.
 
 ### T1-T2 maps (`2026-12-24_t1/t1t2_map.png`, `.json`)
 
@@ -299,29 +320,82 @@ Two scans of 4 passes, 7 minutes each: first echoes from 0.13 to 8.2 ms, each re
 To see a T2 in this magnet the sample's own T2 must be short against the diffusion loss (about 0.5 s for water at 130 us):
 water doped to a T2 of 50 ms or so, or an oil, which diffuses far more slowly.
 
+### Longer pulses at less power (`low1`, `gradient_compare.png`)
+
+Does a thinner slice see one linear gradient?  t90 10 us and t180 20 us at W1 2.11 V, against 5 and 10 us at 3.8 V; the same ten
+first echoes, 6 passes, 11 minutes.
+
+* **No: the spread of gradients stayed.**  The rms of ln G is 0.65 +- 0.02 with the long pulses and 0.68 +- 0.02 with the
+  short ones (change -0.03 +- 0.03).  One gradient still does not fit.  So the gradient varies **across** the slice, over the
+  sample's width or height, and not through its thickness.  Lower power will not make it linear.
+* The median fell a little, 2.00 +- 0.02 T/m against 2.20 +- 0.03, so the two pulse lengths do not pick quite the same spins.
+  Without any model, one factor does not take one scan to the other either (chi2 26 for 8).
+* The signal is 0.64 of the short pulses' (S0 14.3 against 22.2 mV), where the simulation gave 0.42 (470 kHz line) to 0.52 (200 kHz).
+* `2026-12-24_nutation_volt/10us.png`: the largest echo for a 10 us 90 is at W1 = 2.11 V, more than half of 3.8 V, as expected from the
+  diodes' fixed drop.
+
+What could make the field more linear instead: a shorter or narrower water sample, or another frequency, which moves the slice.
+
+### The length of the 180 (`2026-12-24_ratio/ratio1`)
+
+t90 5 us, t180 5 to 11 us, both at 3.8 V; 4,092 echoes, 2 scans PAP, 6 passes, 7 minutes.  Relative to t180 = 2 t90:
+
+| t180/t90 | 1 | 1.2 | 1.4 | 1.6 | 1.8 | 2 | 2.2 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Peak of the echo (+-0.02-0.05) | 0.76 | 0.83 | 0.97 | 0.98 | 0.98 | 1 | 0.95 |
+| Signal-to-noise, matched filter (+-0.01-0.02) | 0.67 | 0.76 | 0.87 | 0.93 | 0.97 | 1 | 0.98 |
+
+* **No gain from a shorter 180 here: keep t180 = 2 t90.**  The peak is flat from 1.4 to 2; the signal-to-noise is best near 2, because
+  the shorter 180s give a narrower echo.
+* Hard-pulse simulations expect a peak 5-11 % higher near 1.4-1.6.  A probe that slows the pulses to a 160 kHz band takes away part of that, not
+  all.  The rest is unexplained.
+* The scatter is 1-3 %, but the way the leak is removed matters more at short 180s: a fit that tells it from the water by its decay
+  gives a signal-to-noise of 0.98-1.01 at 1.6 and 1.00-1.02 at 1.8.  It leaves a remnant of the burst on the echo, so it is not used.
+
+With the leak removed at its source (below), two passes give the same: signal-to-noise 0.92 at 1.6, 1.00 at 1.8 (`ratio_trim`).
+
+### The leak, found and removed (`2026-12-24_gate/`)
+
+Until now every scan carried 100-560 mV of leak on 20-40 mV of water.  It is gone: **1-3 mV is left, and a single scan shows the water.**
+
+**The cause.**  W1 has memory for one echo period of carrier, so it repeats the 90 in every period and an AM gate closes on it.  That slot
+falls on the centre of every echo.  The gate was closed with the value 0, which is not W1's zero:
+
+| Test, 90 left out | Burst on the echo |
+| :--- | :--- |
+| gate closed at 0 | 203 mV, 5 us long, the 90's length |
+| the 90 at 50 % / 1 % in the pattern | 101 / 63 mV |
+| gate closed at -7, **-8**, -9 of its 1/8192 steps | 65, **0.9**, 65 mV |
+| -8/8192 at W1 0.95 and 1.9 V, at a 10 us 90, at 17.30 and 17.60 MHz | 0.3-2.6 mV (75-423 at 0) |
+
+The zero is one step wide and the same in buffer configurations 0 and 5.  One step to either side the burst stays near 63 mV whatever
+the 90's size, as if W1 rounded a tiny carrier up to its last bit: so only the exact step helps.  All of it came through
+the gate; nothing measurable goes round it.
+
+**The remedy** is one constant, `cpmg.GATE_CLOSED` = -8/8192, written wherever a gate cell is closed.  One inversion-recovery pass (`ir_trim`)
+then gives T1 = 2.47 +- 0.02 s, which took four passes before, and the receiver phase stays within 14 deg instead of wandering.
+It has been measured on one AD3; run `gate_zero.py` once on another.
+
+**Other ways, not needed now:**
+
+| Option | What it does | Why not |
+| :--- | :--- | :--- |
+| Phase cycling (PAP) | cancels it between two scans | still used, but alone it leaves 1-3 % of the leak |
+| Removing the burst from the data | tells it by its sharpness | works (`ratio_sweep.py`), on saved runs |
+| A pattern of two or more periods at a lower W1 rate | leaves every second echo free of the slot | half the echoes, more W1 images |
+| The 90 off the echoes' centre | the burst misses the odd echoes | breaks the CPMG timing |
+| Better T/R isolation, or a driver that switches off (v2) | weakens whatever W1 sends in receive | hardware; it would also lower the 1-3 mV and the driver's noise |
+
 ### To try later
 
-None of these has been run; the second is ready to.
+The first three have been run; the last has not.
 
-1. **A shorter 180.**  In a gradient the largest echo is expected at t180/t90 below 2, usually near 1.6 (to be checked).  Sweep
-   t180 with t90 at 5 us.  A shorter 180 also lowers the transmit duty.
-2. **Less RF power, longer pulses** (set up, not run).  A thinner slice should bring the sample back towards one linear gradient.  Two steps:
-
-   ```
-   py -3 scripts/nutation_volt.py 10 1.4 2.9 0.25          # 3 min: the W1 voltage for a 10 us 90
-   py -3 scripts/static_gradient.py low1 6 8.2 5 17.46 900 10 <that voltage>          # 12 min
-   ```
-
-   * What to look for: the rms of ln G, 0.68 at 5 us.  If it falls, the gradient varies through the slice; if it does not, across it.
-     The signal should be about half; on made-up data at half signal, 6 passes find a spread of 0 to 0.68 within 0.05-0.08.
-   * The voltage will be more than half of 3.8 V, since the crossed diodes in the transmit path take a fixed drop.
-   * The 20 us 180s transmit 15 % of the time, over the 10 % limit.  The script allows it up to 3 V and 900 echoes only.  The bridge heats
-     as much at half drive as at full, about 1 W while transmitting (calculated, not measured): 19 mJ a scan here,
-     against 42 mJ in the 4,095-echo T1 runs.
-3. **A better inversion: set the flip angle by RF voltage, not by length.**  With the 90 and the 180 equally long, their bandwidths match, and
-   the train detects only spins the 180 can invert.  W1 is already at the full drive in use (180 in 10 us), so for now that means a
-   10 us 90 at half voltage, not a faster 180.  The train takes separate amplitudes (`a90`, `a180`); W1's amplitude
-   scale must be calibrated first.
+1. **A shorter 180.**  In a gradient the largest echo is expected at t180/t90 below 2, usually near 1.6.  Done: not here, see above.
+2. **Less RF power, longer pulses.**  Done: see above.  The spread of gradients stayed.
+3. **A better inversion: set the flip angle by RF voltage, not by length.**  Done: see above.
+4. **A slower train with a fast inversion.**  90s of 10 us and 180s of 20 us at 2.1 V, after a 10 us inversion at 3.8 V: the train then
+   detects a band half as wide as the inversion's.  The simulation expects more efficiency again.  `nmr_ad3/prep.py` must first give the
+   preparation its own voltage and length.
 
 ### Did the magnet move? (`2026-12-24_freq_sweep/temp_shift`)
 
@@ -334,6 +408,6 @@ but the probe's tuning shapes both curves and the older one is uneven, so this i
 
 Water CPMG works at **17.46 MHz, t90 5.0 us, t180 10 us, W1 3.8 V**: about 39 mV per first echo after
 an 8-step cycle against about 2 mV of noise per echo, **T2 = 308 +- 16 ms** (532 ms train, no-sample
-run subtracted), and **T1 = 2.4 to 2.5 s** (2026-12-24).  The magnet's own gradient is about 2.2 T/m and uneven, and sets the decay of a train on water.  Open: the leak at the echo
-times (100-560 mV per scan, cancelled by the cycle), the 13 ohm off-resonance loss in the probe's RX
+run subtracted), and **T1 = 2.4 to 2.5 s** (2026-12-24).  The magnet's own gradient is about 2.2 T/m and uneven, and sets the decay of a train on water.  The leak at the echo times is
+gone (2026-12-24, `cpmg.GATE_CLOSED`).  Open: the 13 ohm off-resonance loss in the probe's RX
 path, the pulse check's reference clipping at full drive, and the magnet's line centre.
