@@ -27,14 +27,19 @@ must be built (`nmr_ad3/native/build.bat`). Every start asks for a confirmation,
 Leave with Ctrl+C in the program's window: a run is stopped and the instrument put in its safe state first. Do not just close that window
 during a run. Closing the browser's page does not stop a run.
 
-Python needs `numpy`, `scipy`, `matplotlib` (for the saved pictures) and, for a Govee room thermometer, `bleak`.
+Python needs `numpy` and `scipy`. Optional: `matplotlib` (saved pictures), `h5py` (HDF5 files), `bleak` (a Govee room thermometer).
 
-## Run an experiment
+**Stop** and **Restart** are at the top right of every tab. Stop ends whatever is running in the safe state. Restart stops it and starts the
+same run again with the same settings, name and note; if nothing is running it repeats the last run.
+
+## Measure
 
 1. Choose the experiment. The settings start at the values that worked on tap water.
-2. Read the time it takes. Red lines are problems, and Start stays off until they are gone. Remarks do not stop a run.
-3. Press Start. The plots fill in as the scans come.
-4. Stop ends the run within a second or so, always in the safe state. The points already complete are saved.
+2. Look at the drawing of the sequence. It follows the settings. It is not to scale; square brackets with &times; N repeat what is
+   inside, and orange marks what changes from point to point.
+3. Choose the phase cycle. The table under the drawing lists the phases of each scan.
+4. Read the time it takes. Red lines are problems, and Start stays off until they are gone. Remarks do not stop a run.
+5. Press Start. The plots fill in as the scans come. Stop ends the run within a second or so, and the points already complete are saved.
 
 | Experiment | What it gives | Time at the defaults |
 |---|---|---|
@@ -42,30 +47,78 @@ Python needs `numpy`, `scipy`, `matplotlib` (for the saved pictures) and, for a 
 | Frequency sweep | where the water signal is largest | 6 min |
 | Nutation | the 90&deg; pulse, by length or by voltage | 4 min |
 | T1 recovery | T1, by inversion or saturation | 6 min |
-| Static gradient | the magnet's own gradient, from water's diffusion | 8 min |
+| Diffusion (static gradient) | with water, the magnet's gradient; with that, a sample's diffusion | 8 min |
+| Receiver noise | the noise with the probe connected and with the input clamped; transmits nothing | 10 s |
+
+T1 and diffusion offer only the cycles with PAP pairs, because their correction for the transmitter's leak needs the pairs.
 
 Limits the page keeps, whatever is typed: at least 5 s between scans, at most 3.8 V on W1, and the package's 10 % transmit limit.
 So a nutation by length stops near 6.5 &micro;s at 130 &micro;s echo spacing, and long low-voltage pulses are refused. Some bring-up scripts raise
 that limit on purpose; use them for such runs.
 
-**Check**, at the top right, opens the AD3, reads its supplies and safe state, and closes it. It transmits nothing.
+## Tune probe
+
+Four steps, each with a drawing of the cables: move the cables, calibrate with a short, an open end and a 50 &Omega; load, tune, and put the
+cables back. You need an SMA T, an SMA short, a 50 &Omega; load and a non-metallic trimmer tool. The details are in step 8 of
+[Build_v1.md](Build_v1.md).
+
+- Each load is measured twice and judged at once, so a load that was not changed or a feed-through left on CH1 is noticed.
+- The live curve shows the dip, the target and which way to turn. A Smith chart is below it. Stop saves the last sweep.
+- A calibration is kept for the day.
+- **Experiments stay locked until you press "The cables are back"**, even if the program is started again, because W1 would
+  then play its full pulse voltage into the receiver side of the probe.
+
+## Check hardware
+
+Looks at the computer (packages, WaveForms, streaming helper), the AD3 (USB voltage, supplies, control lines, data stream, safe state) and the
+AFE board (its current, its receiver, the receiver switch). Each line says what was found, what is expected, and what to do if it is wrong.
+It transmits nothing. Have the AFE's &plusmn;12 V on.
+
+It cannot check the transmitter, since that would need a pulse, nor the &plusmn;12 V directly: a silent receiver is the sign that they are off.
+
+## Analysis
+
+| Analysis | Needs |
+|---|---|
+| T1-T2 map | a T1 run with two passes or more |
+| D-T2 map | a diffusion run, and the gradient |
+| Gradient from water | a diffusion run on water, and its temperature |
+| Diffusion coefficient | a diffusion run on the sample, and the gradient and its spread from water |
+| 2D map of a saved dataset | a file saved by `nmr_ad3.twod` (T1-T2, D-T2, T2-T2), in a folder with the other runs |
+
+To measure a diffusion coefficient: run *Diffusion* on water, analyse it with *Gradient from water*, press *Use this gradient for a sample*, then
+analyse the sample's run. Use the same pulses for both, because they choose which part of the magnet's field is seen.
+
+The gradient is not the same over the whole sample, so a D-T2 map in it is wide along D even for plain water. D-T2 with pulsed gradients needs the
+gradient coils, which are not connected yet.
+
+The maps need [MRSpinDynamics](https://github.com/supertjhok/MRSpinDynamics): set `SPIN_DYNAMICS_SRC` to its `PythonSpinDynamics/src` folder
+before starting. The rest works without it.
+
+## Save data
+
+Every run has buttons to save it as one file, with the units, the settings and the results inside:
+
+| Format | For |
+|---|---|
+| HDF5 (`.h5`) | Python, MATLAB, Origin, Igor |
+| MATLAB (`.mat`) | MATLAB, Octave |
+| CSV (in a `.zip`) | Excel and anything else |
+| Touchstone (`.s1p`) | tuning runs: network analyzer and RF programs |
 
 ## Past runs
 
-The second tab lists the page's runs and those in `measurements/v1_bringup/`, with their plots, results and files.
+The last tab lists the page's runs and those in `measurements/v1_bringup/`, with their plots, results and files.
 
 Runs are saved in `measurements/ui_runs/<date>_<experiment>/` as `.npz` (data), `.json` (settings and results), `.png` and `_temp.csv` (room
 temperature). Simulated runs go to `measurements/ui_runs/simulated/`, which git ignores. Nothing is overwritten.
-
-T1 runs with two passes or more can also make a T1-T2 map, in about 20 s. That needs
-[MRSpinDynamics](https://github.com/supertjhok/MRSpinDynamics); set `SPIN_DYNAMICS_SRC` to its `PythonSpinDynamics/src` folder before starting.
 
 ## Options
 
 | Option | |
 |---|---|
 | `--hardware` | use the Analog Discovery 3 |
-| `--port 8398` | another port |
+| `--port 8398` | another port (each copy of the program needs its own) |
 | `--data FOLDER` | save somewhere else |
 | `--no-browser` | do not open the page |
 
@@ -77,6 +130,9 @@ T1 runs with two passes or more can also make a T1-T2 map, in about 20 s. That n
 |---|---|
 | `experiments.py` | the experiments: settings, checks, how each runs and is analysed |
 | `instrument.py` | the only place the AD3 is opened: one thread, one owner, safe state on every way out |
+| `tools.py`, `tuning.py` | noise, hardware check, live tuning; the calibration and which way the cables are |
+| `sequence.py` | the drawing of the sequence |
+| `analysis.py`, `export.py` | maps and diffusion from saved runs; standard formats |
 | `simulator.py` | the simulated AD3 and water sample |
 | `session.py`, `runs.py` | one run from start to saved files; reading runs back |
 | `server.py`, `static/` | the server and the page |

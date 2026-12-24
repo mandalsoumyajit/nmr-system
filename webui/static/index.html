@@ -13,9 +13,16 @@
   <h1>Desktop NMR</h1>
   <nav role="tablist">
     <button role="tab" id="tab-measure" aria-controls="measure">Measure</button>
+    <button role="tab" id="tab-tune" aria-controls="tune">Tune probe</button>
+    <button role="tab" id="tab-check" aria-controls="check">Check hardware</button>
+    <button role="tab" id="tab-analysis" aria-controls="analysis">Analysis</button>
     <button role="tab" id="tab-past" aria-controls="past">Past runs</button>
   </nav>
   <div id="status" aria-label="Instrument"></div>
+  <div id="power" class="buttons">
+    <button type="button" id="stop" class="stop" disabled title="Ends the run in the safe state. What is complete is saved.">&#9632; Stop</button>
+    <button type="button" id="restart" disabled title="Stops, then starts the same run again with the same settings.">&#8635; Restart</button>
+  </div>
 </header>
 <div id="lost" class="msg bad" role="alert" hidden>No answer from the program. If its window was closed, start it again: py -3 -m webui</div>
 <main>
@@ -30,7 +37,21 @@
       <div id="go"><div id="plan" aria-live="polite"></div>
       <div class="buttons"><button type="submit" id="start" class="primary">Start</button><button type="button" id="reset">Defaults</button></div></div>
     </form>
-    <div id="live"></div>
+    <div class="stack"><div id="sequence"></div><div id="live" class="stack"></div></div>
+  </section>
+  <section id="tune" role="tabpanel" aria-labelledby="tab-tune" hidden>
+    <div id="steps" role="group" aria-label="Steps"></div>
+    <div id="guide" class="card"></div>
+    <div id="tune-live" class="stack"></div>
+  </section>
+  <section id="check" role="tabpanel" aria-labelledby="tab-check" hidden>
+    <div class="card"><div class="top"><h2>Hardware check</h2><button type="button" id="check-go" class="primary push">Check now</button></div>
+    <p class="soft">Looks at the computer, the AD3 and the AFE board, in about ten seconds. Nothing is transmitted. The AFE's &plusmn;12 V should be on.</p></div>
+    <div id="check-live" class="stack"></div>
+  </section>
+  <section id="analysis" role="tabpanel" aria-labelledby="tab-analysis" hidden>
+    <form id="ana" class="card" autocomplete="off"></form>
+    <div id="result" class="stack"></div>
   </section>
   <section id="past" role="tabpanel" aria-labelledby="tab-past" hidden>
     <div id="list">
@@ -40,11 +61,12 @@
       </div>
       <div id="rows"></div>
     </div>
-    <div id="run"></div>
+    <div id="run" class="stack"></div>
   </section>
 </main>
 <dialog id="confirm"><h2>Start on the real instrument?</h2><p id="confirm-text"></p><div class="buttons"><button id="confirm-yes" class="primary">Transmit</button><button id="confirm-no">Cancel</button></div></dialog>
 <script src="/charts.js"></script>
+<script src="/drawings.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

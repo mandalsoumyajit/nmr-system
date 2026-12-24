@@ -184,16 +184,6 @@ class Instrument:
             vplus_v=st.vplus_v, vminus_v=st.vminus_v, usb_v=st.usb_v, usb_a=st.usb_a,
             safe=all(st.dio_levels[n.name] == n.safe_level for n in hw.DIO_LINES))
 
-    def check(self) -> None:
-        """Open, read the supplies, close.  Nothing is transmitted."""
-        with contextlib.suppress(Exception):        # the reason is in ``status``
-            if self.hardware and not rec.DLL_PATH.exists():
-                self.status = dict(state="error", at=time.time(),
-                                   message="the streaming helper is not built: run nmr_ad3/native/build.bat")
-                return
-            with self.session():
-                pass
-
     def describe(self) -> dict:
         r = self.thermometer.latest() if self.thermometer else None
         room = None

@@ -14,9 +14,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-from . import runs
-from .experiments import EXPERIMENTS
-from .session import Refused, Session
+from .session import EXPERIMENTS, Refused, Session
 
 STATIC = pathlib.Path(__file__).resolve().parent / "static"
 HEADER = "X-NMR-UI"
@@ -75,14 +73,19 @@ class Handler(BaseHTTPRequestHandler):
             seen = q.get("seen", "-1")
             return self._json(s.state(int(seen) if re.fullmatch(r"-?\d+", seen) else -1))
         if url.path == "/api/experiments":
-            return self._json(dict(experiments=[e.describe() for e in EXPERIMENTS.values()], maps=runs.maps_available()))
+            return self._json(dict(experiments=[e.describe() for e in EXPERIMENTS.values()]))
         if url.path == "/api/runs":
             return self._json(s.library.list())
         if url.path == "/api/run":
             got = s.library.view(q.get("id", ""))
             return self._json(got or dict(error="no such run"), 200 if got else 404)
-        if url.path == "/api/map":
-            return self._json(s.library.maps.get(q.get("id", ""), dict(state="none")))
+        if url.path == "/api/analysis":
+            return self._json(s.analyst.choices())
+        if url.path == "/api/export":
+            got = s.library.export(q.get("id", ""), q.get("format", ""))
+            if got is None:
+                return self._json(dict(error="this run cannot be saved like that"), 404)
+            return self._send(200, got[0], got[2], {"Content-Disposition": f'attachment; filename="{got[1]}"'})
         if url.path == "/api/file":
             r = s.library.get(q.get("id", ""))
             f = next((f for f in r.files if f.name == q.get("name")), None) if r else None
@@ -121,14 +124,22 @@ class Handler(BaseHTTPRequestHandler):
                 s.start(body.get("experiment", ""), values, str(body.get("name", "")), str(body.get("note", "")), body.get("confirmed") is True)
             elif self.path == "/api/stop":
                 s.instrument.stop()
-            elif self.path == "/api/instrument":
-                s.check_instrument()
             elif self.path == "/api/speed":
                 if not s.instrument.hardware:
                     s.instrument.speed = {"1": 1.0, "20": 20.0, "0": 0.0}.get(str(body.get("speed")), s.instrument.speed)
-            elif self.path == "/api/map":
-                if not s.library.start_map(str(body.get("id", ""))):
-                    raise Refused("no map can be made of this run")
+            elif self.path == "/api/load":
+                s.measure_load(str(body.get("load", "")), values, body.get("confirmed") is True)
+            elif self.path == "/api/cables":
+                s.cables_back()
+            elif self.path == "/api/trimmer":           # the simulated probe's
+                if s.instrument.sim is not None and isinstance(body.get("turn"), (int, float)):
+                    s.instrument.sim.trimmer = min(1.0, max(0.0, float(body["turn"])))
+            elif self.path == "/api/analyse":
+                ids = body.get("runs")
+                try:
+                    s.analyst.start(str(body.get("kind", "")), ids if isinstance(ids, list) else [], values, str(body.get("name", "")))
+                except ValueError as exc:
+                    raise Refused(str(exc)) from None
             else:
                 return self._json(dict(error="not found"), 404)
             return self._json(dict(ok=True))

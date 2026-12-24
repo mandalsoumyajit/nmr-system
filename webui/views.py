@@ -106,6 +106,13 @@ def heat(pid: str, title: str, xlabel: str, ylabel: str, x: Any, y: Any, z: Any,
     return dict(id=pid, kind="heat", title=title, xlabel=xlabel, ylabel=ylabel, x=x, y=y, z=z, marks=marks or [], note=note)
 
 
+def smith(pid: str, title: str, f_hz: Any, gamma: Any, mark_hz: float, mark: complex) -> dict:
+    """A reflection on the Smith chart, with the target frequency marked."""
+    g = np.asarray(gamma)
+    return dict(id=pid, kind="smith", title=title, f=np.asarray(f_hz, float) / 1e6, re=g.real, im=g.imag,
+                mark=dict(f=mark_hz / 1e6, re=mark.real, im=mark.imag), note="the centre is a perfect 50 \u03a9 match")
+
+
 def picture(path: Any, plots: list[dict], title: str) -> bool:
     """The plots as a PNG for a report.  Needs matplotlib; without it there is no picture and nothing else changes."""
     try:
@@ -113,11 +120,22 @@ def picture(path: Any, plots: list[dict], title: str) -> bool:
         from matplotlib.figure import Figure
     except ImportError:
         return False
+    plots = [p for p in plots if p.get("series") or p.get("kind") == "heat"]
+    if not plots:
+        return False
     colour = {"1": "#257de0", "2": "#f47230", "3": "#00b894", "fit": "#191919", "muted": "#b9b9b9"}
     fig = Figure(figsize=(6.6 * len(plots), 4.8))
     FigureCanvasAgg(fig)
     for k, p in enumerate(plots):
         ax = fig.add_subplot(1, len(plots), k + 1)
+        if p.get("kind") == "heat":
+            ax.pcolormesh(p["x"], p["y"], p["z"], cmap="Blues", shading="nearest")
+            for m in p["marks"]:
+                ax.plot(m["x"], m["y"], "+", color=colour["2"], ms=12, mew=2, label=m["label"])
+            ax.set(title=p["title"], xlabel=p["xlabel"], ylabel=p["ylabel"], xscale="log", yscale="log")
+            if p["marks"]:
+                ax.legend(fontsize=8)
+            continue
         for s in p.get("series", []):
             x, y, c = np.asarray(s["x"], float), np.asarray(s["y"], float), colour[s["color"]]
             if s["kind"] == "line":

@@ -17,6 +17,7 @@ import numpy as np
 from nmr_ad3 import calib, cpmg, prep
 from nmr_ad3.fit import FitError, fit_exponential
 
+from . import sequence
 from . import views as v
 from .instrument import limits_for
 
@@ -67,7 +68,10 @@ T180 = Field("t180_us", "180\u00b0 pulse", 10.0, v.US, 0.5, 40.0, more=True)
 TE = Field("te_us", "Echo spacing", 130.0, v.US, 60.0, 131.0, help="At most 131 \u00b5s: one spacing must fit in the AD3's pattern memory.", more=True)
 CYCLE = Field("cycle", "Phase cycle", "pap_cyclops", options=(
     ("pap_cyclops", "PAP+CYCLOPS (8 scans)"), ("pap", "PAP (2 scans)"), ("cyclops", "CYCLOPS (4 scans)"), ("none", "none")),
-    help="PAP pairs cancel the transmitter's leak, which is several times the water signal.")
+    help="PAP pairs cancel the transmitter's leak, which is several times the water signal. CYCLOPS cancels receiver errors.")
+PAIRS = Field("cycle", "Phase cycle", "pap", options=(("pap", "PAP (2 scans)"), ("pap_cyclops", "PAP+CYCLOPS (8 scans)")),
+              help="Eight scans take four times as long. The leak correction here needs PAP pairs, so the cycles without them are left out.")
+CYCLE_SCANS = {"none": 1, "pap": 2, "cyclops": 4, "pap_cyclops": 8}
 RECOVERY = Field("recovery_s", "Wait between scans", 5.0, "s", MIN_RECOVERY_S, 60.0,
                  help="The water needs about 5 s to recover. Shorter is not allowed.")
 PASSES = "Passes"
@@ -87,14 +91,17 @@ class Plan:
     steps: list[tuple[str, cpmg.CPMGParams, Any]]       # (what, the CPMG, its preparation or None): one per point and pass
     problems: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    phases: list[list[str]] = field(default_factory=list)       # of each scan of the cycle: the 90, the 180, the receiver
+    count: int | None = None                            # for the tools, which have no CPMGs: how many steps, and how long
+    time_s: float | None = None
 
     @property
     def n_scans(self) -> int:
-        return sum(p.n_scans for _, p, _ in self.steps)
+        return self.count if self.count is not None else sum(p.n_scans for _, p, _ in self.steps)
 
     @property
     def seconds(self) -> float:
-        return MIN_RECOVERY_S + sum(p.n_scans * (p.repetition_s + OVERHEAD_S) for _, p, _ in self.steps)
+        return self.time_s if self.time_s is not None else MIN_RECOVERY_S + sum(p.n_scans * (p.repetition_s + OVERHEAD_S) for _, p, _ in self.steps)
 
 
 class Context:
@@ -103,6 +110,11 @@ class Context:
     def __init__(self, ad3: Any, values: dict, plan: Plan, update: Callable[..., None], temperature_c: Callable[[], float | None]):
         self.ad3, self.values, self.plan, self.update, self.temperature_c = ad3, values, plan, update, temperature_c
         self.points: list[tuple[float, cpmg.CPMGResult]] = []       # everything measured, kept if the run is stopped
+        self.partial: Callable[[], Outcome | None] | None = None        # a tool's own way to keep it
+        self.step: Callable[[], None] = lambda: None                    # one more step is done
+        self.instrument: Any = None
+        self.tuning: Any = None
+        self.cables = "measure"
 
 
 @dataclass
@@ -116,6 +128,8 @@ class Outcome:
 
 class Experiment:
     key = title = summary = folder = ""
+    group, place, unit = "Experiments", "measure", "scans"          # in the menu; which tab; what the progress counts
+    transmits, opens_itself = True, False
     fields: tuple[Field, ...] = ()
 
     def read(self, raw: dict) -> tuple[dict, list[str]]:
@@ -134,7 +148,7 @@ class Experiment:
         """The settings every experiment shares, as the bring-up scripts set them.  ``max_tx_duty`` is left alone."""
         n = x.get("n_echoes", 200)
         p = dict(f0_hz=x["f_mhz"] * 1e6 if "f_mhz" in x else 17.46e6, t90_s=x["t90_us"] * 1e-6, tx_amplitude_v=x["w1_v"],
-                 echo_spacing_s=x.get("te_us", 130.0) * 1e-6, n_echoes=n, n_scans=x.get("n_scans", 2), phase_cycle=x.get("cycle", "pap"),
+                 echo_spacing_s=x.get("te_us", 130.0) * 1e-6, n_echoes=n, n_scans=x.get("n_scans", CYCLE_SCANS[x.get("cycle", "pap")]), phase_cycle=x.get("cycle", "pap"),
                  repetition_s=x["recovery_s"] + (n + 1) * x.get("te_us", 130.0) * 1e-6, max_retries=8, reference="pulse180", bandwidth_hz=0.2e6, divider=70 if n > 1023 else 15)
         return cpmg.CPMGParams(**{**p, **kw})
 
@@ -166,6 +180,7 @@ class Experiment:
             if not probs:
                 try:
                     seq = cpmg.compile_cpmg(p, lim)
+                    plan.phases = plan.phases or sequence.phases(seq)
                     warns = list(seq.warnings)          # check's, and what the phase cycle leaves in
                     if pre is not None:
                         pre.compile(seq)
@@ -182,7 +197,7 @@ class Experiment:
         raise NotImplementedError
 
     def describe(self) -> dict:
-        return dict(key=self.key, title=self.title, summary=self.summary, fields=[
+        return dict(key=self.key, title=self.title, summary=self.summary, group=self.group, place=self.place, unit=self.unit, transmits=self.transmits, fields=[
             dict(key=f.key, label=f.label, default=f.default, unit=f.unit, lo=f.lo, hi=f.hi, whole=f.whole, options=f.options,
                  help=f.help, more=f.more, when=f.when) for f in self.fields])
 
@@ -311,7 +326,7 @@ class FrequencySweep(Sweep):
     xlabel, ylabel, xscale = "transmit frequency (MHz)", "signal (mV at CH1)", 1e-6
     fields = (Field("from_mhz", "From", 17.30, "MHz", 15.0, 20.0), Field("to_mhz", "To", 17.58, "MHz", 15.0, 20.0),
               Field("step_khz", "Step", 20.0, "kHz", 2.0, 200.0), scans(4), T90, RECOVERY,
-              replace(CYCLE, default="pap", more=True), echoes(200, more=True), W1)
+              replace(CYCLE, default="pap"), echoes(200, more=True), W1)
 
     def steps(self, x: dict) -> list:
         f = span(x["from_mhz"], x["to_mhz"], x["step_khz"] / 1e3, "Frequencies") * 1e6
@@ -352,7 +367,7 @@ class Nutation(Sweep):
               Field("to_v", "To", 3.8, "V", 0.05, FULL_DRIVE_V, when=("mode", "amplitude")),
               Field("step_v", "Step", 0.3, "V", 0.05, 2.0, when=("mode", "amplitude")),
               replace(T90, when=("mode", "amplitude")), replace(W1, more=False, when=("mode", "length")),
-              F0, scans(4), RECOVERY, replace(CYCLE, default="pap", more=True), echoes(50, more=True))
+              F0, scans(4), RECOVERY, replace(CYCLE, default="pap"), echoes(50, more=True))
 
     def steps(self, x: dict) -> list:
         if x["mode"] == "length":
@@ -406,7 +421,7 @@ class T1(Experiment):
     summary = "Disturb the water, wait, then read it with an echo train. How the signal comes back gives T1."
     fields = (Field("kind", "Method", "inversion", options=(("inversion", "inversion recovery"), ("saturation", "saturation recovery"))),
               Field("passes", PASSES, 2, "", 1, 12, True, help="The delays are run long to short, then short to long, so a slow drift cancels."),
-              Field("tau_max_s", "Longest delay", 12.0, "s", 2.5, 12.0), F0, T90, RECOVERY, echoes(1023, more=True), W1)
+              Field("tau_max_s", "Longest delay", 12.0, "s", 2.5, 12.0), F0, T90, PAIRS, RECOVERY, echoes(1023, more=True), W1)
 
     def steps(self, x: dict) -> list:
         out = []
@@ -449,7 +464,7 @@ class T1(Experiment):
                      [v.number("T1 so far", f.t_s, f.t_err_s, "s", main=True)] if f is not None and f.t_s < 30 else [])
 
         p = self.base(x)
-        r = prep.run_t1(c.ad3, p, x["kind"], taus, recovery_s=x["recovery_s"], passes=x["passes"], train_weighted=True, project_leak=True,
+        r = prep.run_t1(c.ad3, p, x["kind"], taus, recovery_s=x["recovery_s"], passes=x["passes"], train_weighted=True, project_leak=x["cycle"] == "pap",
                         progress=progress)
         scatter = float(np.sqrt((r.passes_v.std(axis=0, ddof=1) ** 2).mean() / len(r.passes_v))) if len(r.passes_v) > 1 else 0.0
         err = np.maximum(r.signal_err_v, scatter)
@@ -530,12 +545,12 @@ def tm_run(a: Any, strong: Any = None) -> Any:
 
 # ------------------------------------------------------------------ the static gradient
 class Gradient(Experiment):
-    key, title, folder = "gradient", "Static gradient", "gradient"
-    summary = "Water diffusing in the magnet's own gradient weakens later echoes. How fast gives the gradient."
+    key, title, folder = "gradient", "Diffusion (static gradient)", "gradient"
+    summary = "Molecules that diffuse in the magnet's own gradient weaken later echoes. With water this gives the gradient; then another sample's diffusion follows, on the Analysis page."
     fields = (Field("passes", PASSES, 4, "", 2, 12, True), Field("te_max_ms", "Longest first echo", 8.2, "ms", 2.0, 20.0),
               Field("temp_c", "Water temperature", 20.0, "\u00b0C", 5.0, 45.0, help="Sets the water's diffusion: 1 \u00b0C changes the gradient by 1.2 %. "
                     "The room thermometer is used instead if one is heard."),
-              F0, T90, RECOVERY, echoes(900, more=True), W1)
+              F0, T90, PAIRS, RECOVERY, echoes(900, more=True), W1)
 
     def steps(self, x: dict) -> list:
         import static_gradient as sg

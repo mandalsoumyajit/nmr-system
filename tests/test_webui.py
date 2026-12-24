@@ -11,9 +11,10 @@ import numpy as np
 import pytest
 
 from nmr_ad3 import cpmg
-from webui import runs, server
+from webui import analysis, runs, server, tuning
 from webui.experiments import EXPERIMENTS
 from webui.instrument import Instrument
+from webui.session import EXPERIMENTS as ALL
 from webui.session import Refused, Session
 from webui.simulator import SimDWF
 
@@ -38,7 +39,7 @@ def session(tmp_path):
 
 
 def finish(s, key, raw=None, **kw):
-    s.start(key, raw or SMALL[key], **kw)
+    s.start(key, SMALL[key] if raw is None else raw, **kw)
     assert s.instrument.join(120)
     return s.run
 
@@ -167,7 +168,7 @@ def test_one_run_at_a_time(session):
     with pytest.raises(Refused, match="busy"):
         session.start("cpmg", SMALL["cpmg"])
     with pytest.raises(Refused, match="busy"):
-        session.check_instrument()
+        session.measure_load("short", {}, False)
 
 
 def test_the_real_instrument_needs_a_confirmation(tmp_path):
@@ -176,6 +177,224 @@ def test_the_real_instrument_needs_a_confirmation(tmp_path):
     s = Session(i, runs.Library(tmp_path))
     with pytest.raises(Refused, match="confirmed"):
         s.start("cpmg", {})
+    with pytest.raises(Refused, match="confirmed"):
+        s.measure_load("short", {}, False)
+
+
+# ---- phase cycles and the sequence's drawing
+def test_every_experiment_offers_phase_cycles_and_is_drawn(session):
+    for key, e in EXPERIMENTS.items():
+        f = next(f for f in e.fields if f.key == "cycle")
+        assert not f.more
+        for cycle, n in (("pap", 2), ("pap_cyclops", 8)):
+            c = session.check(key, dict(cycle=cycle, n_scans=n))
+            assert c["problems"] == [], (key, cycle, c)
+            assert len(c["sequence"]["phases"]) == n and f"{n} scans" in c["sequence"]["repeat"]
+            assert any(i["k"] == "loop" for i in c["sequence"]["items"])
+
+
+def test_the_phase_table_is_the_cycle_that_is_played(session):
+    p = session.check("cpmg", dict(cycle="pap", n_scans=2))["sequence"]["phases"]
+    assert p == [["x", "y", "x"], ["\u2212x", "y", "\u2212x"]]
+
+
+@pytest.mark.parametrize("key, lo, hi", [("t1", 2.0, 2.8), ("gradient", 1.7, 2.7)])
+def test_eight_scan_cycles(session, key, lo, hi):
+    r = finish(session, key, dict(SMALL[key], cycle="pap_cyclops", n_echoes=310))
+    assert r["state"] == "done", r["message"]
+    assert lo < main_number(r) < hi
+
+
+def test_a_run_can_be_started_again_as_it_was(session):
+    a = finish(session, "cpmg", dict(n_echoes=100, cycle="pap", n_scans=2), name="x", note="y")
+    b = finish(session, a["key"], a["values"], name=a["name"], note=a["note"])
+    assert b["state"] == "done" and (b["values"], b["name"], b["note"]) == (a["values"], "x", "y") and b["id"] != a["id"]
+
+
+# ---- noise and the hardware check
+def test_receiver_noise(session):
+    r = finish(session, "noise", dict(repeats=3))
+    n = {q["label"]: float(q["text"]) for q in r["numbers"]}
+    assert r["state"] == "done" and abs(n["Probe connected"] - 2.6) < 0.2 and abs(n["Input clamped"] - 1.95) < 0.2
+    assert r["scans_done"] == 3 and {p["id"] for p in session.library.view(r["id"])["plots"]} == {"noise", "repeats"}
+
+
+def rows(r):
+    return {c["name"]: c for c in r["checks"]}
+
+
+def test_the_hardware_check_passes(session):
+    r = finish(session, "check", {})
+    assert r["state"] == "done" and not [c for c in r["checks"] if c["state"] == "bad"], r["checks"]
+    assert rows(r)["Safe state at the end"]["state"] == "good"
+    assert session.library.view(r["id"])["checks"] == r["checks"]
+
+
+def test_the_hardware_check_finds_an_unplugged_board(session, monkeypatch):
+    sim = session.instrument.sim
+    sim.USB_VPLUS_LOAD_A = 0.0
+    real = sim._coloured
+    monkeypatch.setattr(sim, "_coloured", lambda n, fs: real(n, fs) * 0.05)
+    c = rows(finish(session, "check", {}))
+    assert c["Current from the AD3"]["state"] == "warn" and "column" in c["Current from the AD3"]["advice"]
+    assert c["Receiver amplifies"]["state"] == "bad" and c["Receiver amplifies"]["advice"]
+
+
+def test_the_hardware_check_reports_an_ad3_that_does_not_open(session, monkeypatch):
+    def session_(*a, **k):
+        raise RuntimeError("device is in use")
+    monkeypatch.setattr(session.instrument, "session", session_)
+    r = finish(session, "check", {})
+    c = rows(r)["Opens and powers the board"]
+    assert r["state"] == "done" and r["files"] and c["state"] == "bad" and "in use" in c["value"] and "WaveForms" in c["advice"]
+
+
+# ---- tuning
+def calibrate(s, names=("short", "open", "50"), span=2.0):
+    for k in names:
+        s.measure_load(k, dict(f_mhz=17.46, span_mhz=span), False)
+        assert s.instrument.join(60) and not s.tuning.error, s.tuning.error
+
+
+def test_calibrate_and_tune(session):
+    with pytest.raises(Refused, match="Calibrate"):
+        session.start("s11", {})
+    calibrate(session)
+    d = session.tuning.describe()
+    assert d["cal"]["worst"] < 0.01 and not any(q["warning"] for q in d["loads"].values()), d
+    session.start("s11", {})
+    until(lambda: session.run.get("scans_done", 0) >= 1 and session.run["key"] == "s11")
+    low = main_number(session.run)
+    session.instrument.sim.trimmer = 0.2                         # less capacitance: a higher dip
+    until(lambda: main_number(session.run) > low + 0.05)
+    session.instrument.stop()
+    assert session.instrument.join(20)
+    r = session.run
+    assert r["state"] == "done" and r["files"] and session.instrument.status["safe"] is True
+    text = session.library.export(r["id"], "s1p")[0].decode().splitlines()
+    assert "# HZ S RI R 50" in text
+    q = np.array([[float(x) for x in t.split()] for t in text if t[:1] not in "!#"])
+    f = np.load(next(session.library.get(r["id"]).folder.glob("s11_*.npz")))
+    assert np.allclose(q[:, 0], f["freqs_hz"]) and np.allclose(q[:, 1] + 1j * q[:, 2], f["s11"], atol=1e-6)
+    with pytest.raises(Refused, match="outside"):
+        session.start("s11", dict(f_mhz=19.0))
+
+
+def test_no_pulse_while_the_cables_are_set_for_tuning(session):
+    calibrate(session, ("short",))
+    for key in [*EXPERIMENTS, "noise"]:
+        assert "cables" in " ".join(session.check(key, {})["problems"])
+        with pytest.raises(Refused, match="cables"):
+            session.start(key, {})
+    again = Session(Instrument(speed=0, sim=SimDWF(seed=1)), session.library)      # the program started again: still refused
+    with pytest.raises(Refused, match="cables"):
+        again.start("cpmg", {})
+    assert rows(finish(session, "check", {}))["Receiver"]["value"] == "not checked"
+    session.cables_back()
+    assert session.check("cpmg", {})["problems"] == []
+
+
+def test_a_load_that_was_not_changed_is_noticed(session, monkeypatch):
+    monkeypatch.setattr(session.tuning, "attach", lambda what: setattr(session.instrument.sim, "attached", "short"))
+    calibrate(session, ("short", "open"))
+    assert "same" in session.tuning.describe()["loads"]["open"]["warning"]
+    calibrate(session, ("50",))
+    assert session.tuning.cal is None
+
+
+def test_a_feed_through_left_on_is_noticed():
+    m = {"open": np.full(5, 0.31 + 0j)}
+    assert "feed-through" in tuning.judge(m, "open", 0.0)
+
+
+# ---- standard formats
+def test_exports_read_back(session):
+    import csv
+    import io
+    import zipfile
+
+    from scipy.io import loadmat
+    r = finish(session, "cpmg", note="tap water")
+    want = np.load(next(session.library.get(r["id"]).folder.glob("*.npz")))["echoes"]
+    kinds = [f["key"] for f in r["formats"]]
+    assert {"mat", "csv"} <= set(kinds) and "s1p" not in kinds and session.library.export(r["id"], "s1p") is None
+    m = loadmat(io.BytesIO(session.library.export(r["id"], "mat")[0]), simplify_cells=True)
+    data = m["data"] if "data" in m else m
+    assert np.allclose(data["echoes"], want)
+    z = zipfile.ZipFile(io.BytesIO(session.library.export(r["id"], "csv")[0]))
+    text = [z.read(n).decode("utf-8-sig") for n in z.namelist()]
+    assert "tap water" in "".join(text) and len(list(csv.reader(io.StringIO(max(text, key=len))))) >= len(want)
+    h5py = pytest.importorskip("h5py")
+    with h5py.File(io.BytesIO(session.library.export(r["id"], "h5")[0])) as h:
+        names = []
+        h.visit(names.append)
+        d = h[next(n for n in names if n.split("/")[-1] == "echoes")]
+        assert np.allclose(d[()], want) and d.attrs["units"] == "V"
+
+
+def test_every_kind_of_bringup_run_exports(tmp_path):
+    lib = runs.Library(tmp_path)
+    done = set()
+    for b in lib.list():
+        if b["test"] in done or not lib.formats(b["id"]):
+            continue
+        done.add(b["test"])
+        for f in lib.formats(b["id"]):
+            assert len(lib.export(b["id"], f["key"])[0]) > 100, (b["id"], f)
+    assert len(done) >= 5
+
+
+# ---- the analysis page
+def bringup_run(lib, name):
+    return next(b["id"] for b in lib.list() if b["name"] == name)
+
+
+def analyse(tmp_path, kind, name, values=None):
+    a = analysis.Analyst(runs.Library(tmp_path))
+    a.start(kind, [bringup_run(a.library, name)], values or {})
+    a.join(100)
+    assert a.state["state"] == "done", a.state
+    v = a.library.view(a.state["id"])
+    assert v["plots"] and v["files"] and v["formats"]
+    return a, v
+
+
+def test_the_gradient_from_water_and_back_to_the_diffusion_coefficient(tmp_path):
+    a, v = analyse(tmp_path, "gradient", "grad2")
+    j = json.loads(next(BRINGUP.glob("*_gradient/grad2.json")).read_text(encoding="utf-8"))
+    got = a.state["record"]["spread"]
+    d_run = j["d_m2_s"]
+    assert abs(got["median_g_t_per_m"] ** 2 * 2.02e-9 / (j["spread"]["median_g_t_per_m"] ** 2 * d_run) - 1) < 0.02
+    _, v = analyse(tmp_path, "diffusion", "grad2", dict(g=got["median_g_t_per_m"], g_err=got["err"], spread=got["rms_ln_g"]))
+    assert abs(main_number(v) - 2.02) < 0.05
+    _, v = analyse(tmp_path, "diffusion", "grad2", dict(g=got["median_g_t_per_m"] * 2, spread=got["rms_ln_g"]))
+    assert abs(main_number(v) - 2.02 / 4) < 0.02                 # D goes with 1 / G^2
+
+
+@pytest.mark.skipif(not analysis.maps_available(), reason="MR Spin Dynamics is not installed")
+def test_maps(tmp_path):
+    from nmr_ad3 import twod
+    _, v = analyse(tmp_path, "dt2", "grad2", dict(g=2.21))
+    assert v["plots"][0]["kind"] == "heat" and 0.5 < main_number(v) < 4
+    tau, t = np.geomspace(0.01, 3, 12), np.arange(1, 301) * 1e-3
+    s = np.outer(1 - 2 * np.exp(-tau / 0.3), np.exp(-t / 0.05)) + np.random.default_rng(1).normal(0, 0.003, (12, 300))
+    (tmp_path / "2026-12-24_t1t2").mkdir()
+    twod.Dataset2D("T1-T2 (inversion)", "inversion", tau, "tau_s", tau, "tau_s", t, s, np.full(12, 0.003)).save(str(tmp_path / "2026-12-24_t1t2" / "set1.npz"))
+    _, v = analyse(tmp_path, "stored", "set1")
+    n = v["numbers"]
+    assert abs(float(n[0]["text"]) - 300) < 60 and abs(float(n[1]["text"]) - 50) < 10
+
+
+def test_an_analysis_that_does_not_fit_the_run_is_refused(tmp_path, monkeypatch):
+    a = analysis.Analyst(runs.Library(tmp_path))
+    run = bringup_run(a.library, "grad2")
+    for kind, ids, x in (("t1t2", [run], {}), ("diffusion", [], {}), ("diffusion", ["no/such"], {}), ("diffusion", [run], dict(g="much")), ("diffusion", [run], dict(g=0)),
+                         ("other", [run], {})):
+        with pytest.raises(ValueError):
+            a.start(kind, ids, x)
+    monkeypatch.setattr(analysis, "maps_available", lambda: False)
+    with pytest.raises(ValueError, match="MR Spin Dynamics"):
+        a.start("dt2", [run], {})
 
 
 # ---- the server
@@ -203,7 +422,7 @@ UI = {"X-NMR-UI": "1"}
 
 def test_the_page_can_run_an_experiment(web, session):
     assert b"Desktop NMR" in web("GET", "/")[1]
-    assert {e["key"] for e in web("GET", "/api/experiments")[1]["experiments"]} == set(EXPERIMENTS)
+    assert {e["key"] for e in web("GET", "/api/experiments")[1]["experiments"]} == set(ALL)
     assert web("POST", "/api/check", dict(experiment="cpmg", values={}), **UI)[1]["problems"] == []
     assert web("POST", "/api/start", dict(experiment="cpmg", values=SMALL["cpmg"]), **UI)[0] == 200
     assert session.instrument.join(60)
@@ -223,6 +442,22 @@ def test_other_web_sites_are_refused(web, session):
     assert web("POST", "/api/start", start, host="evil.example", **UI)[0] == 403            # DNS rebinding
     assert web("GET", "/api/runs", host="evil.example")[0] == 403
     assert session.run["state"] == "none"
+
+
+def test_the_page_can_export_and_analyse(web, session):
+    r = finish(session, "cpmg")
+    code, body = web("GET", f"/api/export?id={r['id']}&format=mat")
+    assert code == 200 and body[:6] == b"MATLAB"
+    assert web("GET", f"/api/export?id={r['id']}&format=exe")[0] == 404
+    assert web("GET", "/api/export?id=nothing&format=mat")[0] == 404
+    choices = web("GET", "/api/analysis")[1]
+    run = next(b["id"] for b in choices["runs"]["diffusion"] if b["name"] == "grad2")
+    assert web("POST", "/api/analyse", dict(kind="diffusion", runs=[run], values=dict(g=2.2)), **UI)[0] == 200
+    session.analyst.join()
+    assert web("GET", "/api/state?seen=-1")[1]["analysis"]["state"] == "done"
+    assert web("POST", "/api/analyse", dict(kind="t1t2", runs=[run]), **UI)[0] == 409
+    assert web("POST", "/api/load", dict(load="banana"), **UI)[0] == 409
+    assert web("POST", "/api/trimmer", dict(turn=7), **UI)[0] == 200 and session.instrument.sim.trimmer == 1.0
 
 
 def test_paths_cannot_leave_the_folders(web):
@@ -255,7 +490,7 @@ def test_the_recovery_test_reads_as_the_bringup_read_it(tmp_path):
     b = next(b for b in lib.list() if b["name"] == "ir_4pass")
     v = lib.view(b["id"])
     j = json.loads(next(BRINGUP.glob("*_t1/ir_4pass.json")).read_text(encoding="utf-8"))
-    assert v["mappable"] and abs(main_number(v) - 2.4) < 0.05, j
+    assert v["can"] == ["t1t2"] and abs(main_number(v) - 2.4) < 0.05, j
 
 
 def test_the_program_is_ascii():

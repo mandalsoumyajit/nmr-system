@@ -15,13 +15,14 @@ from typing import Any
 import numpy as np
 
 from . import experiments as ex
+from . import export
 from . import views as v
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 BRINGUP = REPO / "measurements" / "v1_bringup"
 DATA = REPO / "measurements" / "ui_runs"
 TYPES = (".npz", ".json", ".png", ".csv")
-HIDDEN = {"open", "short", "50", "probe_cal"}       # S11 calibration loads: nothing to look at
+HIDDEN = {"open", "short", "50", "probe_cal"}       # S11 calibration loads, and "cal_...": nothing to look at
 
 
 def safe_name(text: str) -> str:
@@ -48,7 +49,7 @@ def save(stem: pathlib.Path, record: dict, arrays: dict, plots: list[dict], titl
     path = stem.with_name(stem.name + ".json")
     path.write_text(json.dumps(v.clean(dict(record, plots=plots)), indent=1) + "\n", encoding="utf-8")
     out.append(path.name)
-    if v.picture(stem.with_name(stem.name + ".png"), [p for p in plots if p.get("kind") != "heat"], title):
+    if v.picture(stem.with_name(stem.name + ".png"), plots, title):
         out.append(stem.name + ".png")
     return out
 
@@ -64,8 +65,11 @@ class Run:
     def file(self, suffix: str) -> pathlib.Path | None:
         return next((f for f in self.files if f.name == self.stem + suffix), None)
 
+    def data(self) -> list[pathlib.Path]:
+        return [f for f in self.files if f.suffix == ".npz"]
 
-LABELS = {"cpmg": "CPMG", "t2": "CPMG (T2)", "freq_sweep": "Frequency sweep", "t1": "T1", "gradient": "Static gradient", "s11": "Probe S11",
+
+LABELS = {"cpmg": "CPMG", "t2": "CPMG (T2)", "freq_sweep": "Frequency sweep", "t1": "T1", "gradient": "Diffusion / gradient", "check": "Hardware check", "analysis": "Analysis", "s11": "Probe S11",
           "echo_shape": "Echo shape", "summary": "Summary", "nutation_volt": "Nutation: pulse voltage"}
 
 
@@ -76,13 +80,12 @@ class Library:
         self.roots = {"measured": data, "simulated": data / "simulated", "bringup": bringup}
         self._cache: dict[tuple, dict] = {}
         self._lock = threading.Lock()
-        self.maps: dict[str, dict] = {}
 
     def list(self) -> list[dict]:
-        found = sorted(self._find(), key=lambda r: max(f.stat().st_mtime for f in r.files), reverse=True)
+        found = sorted(self.find(), key=lambda r: max(f.stat().st_mtime for f in r.files), reverse=True)
         return sorted((self.brief(r) for r in found), key=lambda b: b["date"], reverse=True)
 
-    def _find(self) -> list[Run]:
+    def find(self) -> list[Run]:
         out = []
         for key, root in self.roots.items():
             for folder in sorted([root, *root.glob("????-??-??_*")]) if root.exists() else []:
@@ -97,7 +100,7 @@ class Library:
                         stem = "nutation"
                     groups.setdefault(stem, []).append(f)
                 for stem, files in groups.items():
-                    if stem in HIDDEN and "s11" in folder.name or all(f.suffix == ".csv" for f in files):
+                    if (stem in HIDDEN or stem.startswith("cal_")) and "s11" in folder.name or all(f.suffix == ".csv" for f in files):
                         continue
                     rel = stem if folder == root else f"{folder.name}/{stem}"
                     out.append(Run(f"{key}/{rel}", key, folder, stem, tuple(files)))
@@ -105,7 +108,7 @@ class Library:
 
     def get(self, run_id: str) -> Run | None:
         """Only a run that was found by listing: an id is never turned into a path."""
-        return next((r for r in self._find() if r.id == run_id), None)
+        return next((r for r in self.find() if r.id == run_id), None)
 
     def brief(self, r: Run) -> dict:
         in_folder = re.match(r"(\d{4}-\d\d-\d\d)_(.*)", r.folder.name)
@@ -121,65 +124,36 @@ class Library:
         with self._lock:
             if key in self._cache:
                 return self._cache[key]
+        from . import analysis
         try:
             got = read(r)
         except (Exception, SystemExit) as exc:  # noqa: BLE001     one odd file must not break the browser
             got = dict(plots=[], numbers=[], notes=[f"This run's data could not be drawn: {exc}"])
-        got = v.clean(dict(self.brief(r), files=[f.name for f in r.files], mappable=mappable(r), **got))
+        got = v.clean(dict(self.brief(r), files=[f.name for f in r.files], folder=shown(r.folder), formats=self.formats(run_id), can=analysis.suits(r.file(".npz")), **got))
         with self._lock:
             self._cache[key] = got
         return got
 
-    # ---- T1-T2 maps, only with MR Spin Dynamics
-    def start_map(self, run_id: str) -> bool:
+    def formats(self, run_id: str) -> list[dict]:
         r = self.get(run_id)
-        if r is None or not maps_available() or not mappable(r):
-            return False
-        with self._lock:
-            if self.maps.get(run_id, {}).get("state") in ("working", "done"):
-                return True
-            self.maps[run_id] = dict(state="working")
+        f = r and r.data()
+        if not f:
+            return []
+        with np.load(f[0]) as d:
+            return export.formats(set(d.files))
 
-        def work() -> None:
-            try:
-                got = dict(state="done", **t1t2(dict(np.load(r.file(".npz")))))
-            except (Exception, SystemExit) as exc:  # noqa: BLE001
-                got = dict(state="failed", message=str(exc))
-            with self._lock:
-                self.maps[run_id] = v.clean(got)
-
-        threading.Thread(target=work, name="map", daemon=True).start()
-        return True
+    def export(self, run_id: str, kind: str) -> tuple[bytes, str, str] | None:
+        """(content, file name, media type) of a run in a standard format."""
+        r = self.get(run_id)
+        if r is None or kind not in [f["key"] for f in self.formats(run_id)]:
+            return None
+        body, ext, media = export.export(kind, r.data(), self.view(run_id))
+        return body, f"{r.folder.name}_{r.stem}.{ext}" if r.folder.name[:4].isdigit() else f"{r.stem}.{ext}", media
 
 
-def maps_available() -> bool:
-    """MR Spin Dynamics installed, or named by SPIN_DYNAMICS_SRC; looked up without importing it."""
-    import importlib.util
-    import os
-    src = os.environ.get("SPIN_DYNAMICS_SRC")
-    return importlib.util.find_spec("spin_dynamics") is not None or bool(src and (pathlib.Path(src) / "spin_dynamics").is_dir())
-
-
-def mappable(r: Run) -> bool:
-    f = r.file(".npz")
-    if f is None:
-        return False
-    try:
-        with np.load(f) as d:
-            return "scan_trains" in d.files and str(d["kind"]) in ("inversion", "saturation") and d["scans"].shape[0] > 1 and len(d["taus_s"]) > 5
-    except (OSError, ValueError, KeyError):
-        return False
-
-
-def t1t2(a: dict) -> dict:
-    import t1t2_map as tm
-    m, q = tm.process(ex.tm_run(a))
-    p = m.peaks[0]
-    return dict(plots=[v.heat("map", "T1-T2 map", "T2 (ms)", "T1 (s)", m.grid2 * 1e3, m.grid1, m.f_v / m.f_v.max(),
-                              [dict(x=q["t2_s"] * 1e3, y=q["t1_s"], label="one-exponential fits")])],
-                numbers=[v.number("T1 of the main peak", p.x1, q["err"][0], "s", main=True), v.number("T2 of the main peak, on average", p.x2 * 1e3, q["err"][1] * 1e3, "ms"),
-                         v.number("Its share", p.fraction * 100, unit="%")],
-                notes=["The smoothing widens every peak, and on water most of the spread in T2 is diffusion in the magnet's own gradient."])
+def shown(path: pathlib.Path) -> str:
+    """A folder as the page names it: from the repository down, if it is in it."""
+    return path.relative_to(REPO).as_posix() if path.is_relative_to(REPO) else str(path)
 
 
 # ------------------------------------------------------------------ reading a run of any age
@@ -187,7 +161,7 @@ def read(r: Run) -> dict:
     js, nz = r.file(".json"), r.file(".npz")
     j = json.loads(js.read_text(encoding="utf-8")) if js else None
     if isinstance(j, dict) and str(j.get("format", "")).startswith("nmr_ui"):
-        return {k: j[k] for k in ("plots", "numbers", "notes", "status", "simulated", "settings", "date", "note", "title", "room_temperature") if k in j}
+        return {k: j[k] for k in ("plots", "numbers", "notes", "status", "simulated", "settings", "date", "note", "title", "room_temperature", "checks", "experiment") if k in j}
     if isinstance(j, list) and j and "f_tx" in j[0]:
         return _sweep(j)
     if isinstance(j, dict) and "amplitude_mv" in j and "t90_us" in j:
@@ -216,6 +190,10 @@ def _sweep(rows: list[dict]) -> dict:
 
 
 def _arrays(d: dict, j: dict) -> dict:
+    if "header" in d and "signal_v" in d:
+        t = d["echo_times_s"]
+        k = int(np.argmax(np.abs(d["signal_v"]).sum(axis=1)))
+        return dict(plots=[v.train(t, d["signal_v"][k], title="Echo train, strongest point")], numbers=[], notes=["A two-dimensional dataset: the Analysis page makes its map."])
     kind = str(d.get("kind", ""))
     if kind == "gradient":
         o = ex.Gradient.report(d, float(j.get("temperature_assumed_c", 20.0)))
@@ -248,12 +226,9 @@ def _arrays(d: dict, j: dict) -> dict:
         return dict(plots=[v.plot("s11", "Probe reflection", "frequency (MHz)", "|S11| (dB)", [v.series("|S11|", f, db, "line")])],
                     numbers=[v.number("Best match at", f[k], unit="MHz", digits=5, main=True), v.number("Reflection there", db[k], unit="dB")])
     if "rx" in d and "cl" in d:
-        s = []
-        for name, k, c in (("receiver clamped", "cl", "2"), ("probe connected", "rx", "1")):
-            f, y, _ = v.blocks(np.asarray(d["f"], float), np.sqrt(np.asarray(d[k], float)) * 1e6, 600)
-            i = np.argsort(f)
-            s.append(v.series(name, f[i] / 1e6, y[i], "line", c))
-        return dict(plots=[v.plot("noise", "Receiver noise", "frequency (MHz)", f"noise ({v.US[0]}V per \u221aHz)", s)], numbers=[])
+        from .tools import noise_plot
+        i = np.argsort(d["f"])
+        return dict(plots=[noise_plot(d["f"][i], d["rx"][i], d["cl"][i], float(d["f0"]) if "f0" in d else None)], numbers=[])
     if "echoes" in d and d["echoes"].ndim == 2:
         return dict(plots=[v.train(d["echo_t"], d["echoes"][-1], title="Echo train, last point")], numbers=[])
     return dict(plots=[], numbers=[], notes=["No plot for this kind of file; use the download."])

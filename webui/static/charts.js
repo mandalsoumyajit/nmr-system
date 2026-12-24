@@ -1,5 +1,5 @@
 "use strict";
-/* Draws what webui/views.py describes: points with error bars, lines, dashed marks, a heat map. */
+/* Draws what webui/views.py describes: points with error bars, lines, dashed marks, a heat map, a Smith chart. */
 
 function el(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -144,8 +144,36 @@ const Chart = (() => {
       tip.hidden = fx < 0 || fx > 1 || fy < 0 || fy > 1;
       if (tip.hidden) return;
       const i = Math.min(nx - 1, Math.floor(fx * nx)), j = Math.min(ny - 1, Math.floor(fy * ny));
-      tip.replaceChildren(el("b", {}, Math.round(p.z[j][i] * 100) + " % of the peak"), el("div", { class: "soft" }, `T2 ${(+p.x[i]).toPrecision(3)} ms, T1 ${(+p.y[j]).toPrecision(3)} s`));
+      tip.replaceChildren(el("b", {}, Math.round(p.z[j][i] * 100) + " % of the peak"), el("div", { class: "soft" }, `${p.xlabel}: ${(+p.x[i]).toPrecision(3)}`), el("div", { class: "soft" }, `${p.ylabel}: ${(+p.y[j]).toPrecision(3)}`));
       place(tip, box, g, (ev.clientX - q.left) / q.width, (ev.clientY - q.top) / q.height);
+    });
+    g.addEventListener("pointerleave", () => { tip.hidden = true; });
+    return g;
+  }
+
+  function smith(box, p, W) {
+    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": p.title }), r = H / 2 - 16, cx = W / 2, cy = H / 2;
+    const id = "clip-" + p.id, clip = svg("clipPath", { id });
+    clip.append(svg("circle", { cx, cy, r })); g.append(clip);
+    const net = svg("g", { "clip-path": `url(#${id})`, fill: "none", stroke: "var(--line)" });
+    for (const z of [0.2, 0.5, 1, 2, 5]) {                       /* constant resistance, then constant reactance */
+      net.append(svg("circle", { cx: cx + r * z / (1 + z), cy, r: r / (1 + z) }));
+      for (const q of [1, -1]) net.append(svg("circle", { cx: cx + r, cy: cy - q * r / z, r: r / z }));
+    }
+    g.append(net, svg("circle", { cx, cy, r, fill: "none", stroke: "var(--soft)" }), svg("path", { d: `M${cx - r} ${cy}H${cx + r}`, stroke: "var(--line)" }));
+    const pts = p.re.map((x, i) => [cx + r * x, cy - r * p.im[i], p.f[i]]);
+    g.append(svg("path", { d: pts.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join(""), fill: "none", stroke: "var(--s1)", "stroke-width": 2 }));
+    const mx = cx + r * p.mark.re, my = cy - r * p.mark.im, left = mx > cx;
+    g.append(svg("circle", { cx: mx, cy: my, r: 6, fill: "var(--s2)", stroke: "var(--surface)", "stroke-width": 2 }), svg("text", { class: "ref", x: mx + (left ? -11 : 11), y: my - 9, "text-anchor": left ? "end" : "start" }, `${p.mark.f.toFixed(2)} MHz`));
+    g.append(svg("circle", { cx, cy, r: 3, fill: "var(--soft)" }));
+    const tip = el("div", { class: "tip", hidden: true }); box.append(tip);
+    g.addEventListener("pointermove", ev => {
+      const q = g.getBoundingClientRect(), x = (ev.clientX - q.left) * W / q.width, y = (ev.clientY - q.top) * H / q.height;
+      let best = 0, d = 1e9; pts.forEach((t, i) => { const e = (t[0] - x) ** 2 + (t[1] - y) ** 2; if (e < d) { d = e; best = i; } });
+      tip.hidden = d > 1600; if (tip.hidden) return;
+      const a = p.re[best], b = p.im[best], n = (1 - a) ** 2 + b * b, R = 50 * (1 - a * a - b * b) / n, Q = 100 * b / n;
+      tip.replaceChildren(el("b", {}, `${R.toFixed(0)} ${Q < 0 ? "\u2212" : "+"} j${Math.abs(Q).toFixed(0)} \u03a9`), el("div", { class: "soft" }, `${p.f[best].toFixed(3)} MHz`));
+      place(tip, box, g, pts[best][0] / W, pts[best][1] / H);
     });
     g.addEventListener("pointerleave", () => { tip.hidden = true; });
     return g;
@@ -153,7 +181,6 @@ const Chart = (() => {
 
   function table(p) {
     const box = el("div", { class: "table", tabindex: 0 });
-    if (p.kind === "heat") return box;
     for (const s of p.series) box.append(el("table", {}, el("tr", {}, el("th", {}, p.xlabel), el("th", {}, s.name), s.err ? el("th", {}, "error") : null),
       ...s.x.map((x, i) => el("tr", {}, el("td", {}, show(x)), el("td", {}, show(s.y[i])), s.err ? el("td", {}, show(s.err[i])) : null))));
     return box;
@@ -161,10 +188,10 @@ const Chart = (() => {
 
   const asTable = new Set();
   function draw(box, p) {
-    const W = Math.max(300, box.clientWidth - 26), on = asTable.has(p.id) && p.kind !== "heat";
-    box.replaceChildren(el("div", { class: "top" }, el("h3", {}, p.title), p.kind === "heat" ? null
+    const W = Math.max(300, box.clientWidth - 26), flat = p.kind !== "heat" && p.kind !== "smith", on = asTable.has(p.id) && flat;
+    box.replaceChildren(el("div", { class: "top" }, el("h3", {}, p.title), !flat ? null
       : el("button", { class: "push", type: "button", "aria-pressed": on, onclick: () => { on ? asTable.delete(p.id) : asTable.add(p.id); draw(box, p); } }, on ? "Plot" : "Table")));
-    box.append(on ? table(p) : p.kind === "heat" ? heat(box, p, W) : lines(box, p, W));
+    box.append(on ? table(p) : p.kind === "heat" ? heat(box, p, W) : p.kind === "smith" ? smith(box, p, W) : lines(box, p, W));
     if (!on && p.series && p.series.length > 1) box.append(el("div", { class: "legend" }, ...p.series.map(s =>
       el("span", {}, el("i", s.kind === "line" ? { style: "border-color:" + color[s.color] } : { class: "p", style: "background:" + color[s.color] }), s.name))));
     if (p.note) box.append(el("div", { class: "soft" }, p.note));
