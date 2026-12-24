@@ -1,6 +1,6 @@
 """v1 bring-up: does the magnet's own gradient explain the CPMG decay?  No hardware.
-Usage: gradient_vs_train.py <out.png> <gradient run.npz> <T1 run.npz> [<T1 run.npz> ...]
-The gradient run is static_gradient.py's; the T1 runs are t1_ir.py's, whose trains (all delays together, weighted by the
+Usage: gradient_vs_train.py <out.png> <gradient run.npz>[+<gradient run.npz>...] <T1 run.npz> [<T1 run.npz> ...]
+The gradient runs are static_gradient.py's, each fitted with its own S0; the T1 runs are t1_ir.py's, whose trains (all delays together, weighted by the
 recovery) give the decay at tE = 130 us.  With a log-normal spread of gradients P(G), diffusion gives
     first echo     S(TE1) = S0 < exp(-(gamma G)^2 D TE1^3 / 12) >
     train          S(t)   = A  < exp(-k (gamma G)^2 D tE^2 t / 12) > exp(-t / T2)
@@ -54,49 +54,69 @@ def fit(fun, p0, hi):
     return b.x, np.sqrt(np.diag(np.linalg.pinv(b.jac.T @ b.jac))), float(2 * b.cost)
 
 
-def main():
-    out, gpath, paths, d = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3:], sg.water_d(20.0)
-    te1 = np.load(gpath)["taus_s"]
+def scan_points(path):
+    """(TE1, signal, error, whether it is fitted) of one gradient run."""
+    te1 = np.load(path)["taus_s"]
     strong = np.argsort(te1)[:3]
-    y, _, _ = tm.amplitudes(tm.load(gpath, strong), strong)
-    m, err, (_, (scan, scan_err, _)) = sg.fit(te1, y, d)
-    use = te1 > 1.5 * sg.TE
+    y, _, _ = tm.amplitudes(tm.load(path, strong), strong)
+    return te1, y.mean(axis=0), np.full(len(te1), math.sqrt(y.var(axis=0, ddof=1).mean() / len(y))), te1 > 1.5 * sg.TE
+
+
+def scan_chi2(scans, shape):
+    """Residuals of every gradient run's fitted points for shape(TE1), each run with its own S0; and the S0s."""
+    res, amp = [], []
+    for te1, m, err, use in scans:
+        a, b = shape(te1[use]) / err[use], m[use] / err[use]
+        amp.append(float(a @ b / (a @ a)))
+        res.append(b - amp[-1] * a)
+    return np.concatenate(res), amp
+
+
+def main():
+    out, d = pathlib.Path(sys.argv[1]), sg.water_d(20.0)
+    scans, paths = [scan_points(p) for p in sys.argv[2].split("+")], sys.argv[3:]
     sets = [(r, *decay(r)) for r in map(tm.load, paths)]
-    n = sum(len(s[1]) for s in sets) - len(sets)
+    n, n1 = sum(len(s[1]) for s in sets) - len(sets), sum(int(s[3].sum()) for s in scans)
 
     def both(p):
-        g, w, s0, k, t2 = p
-        return np.concatenate([(sg.model(te1[use], s0, g, w, d) - m[use]) / err[use],
+        g, w, k, t2 = p
+        return np.concatenate([scan_chi2(scans, lambda t: sg.model(t, 1.0, g, w, d))[0],
                                train_chi2(sets, lambda t: diffusion(t, g, w, d, k) * np.exp(-t / t2))[0]])
 
-    one, one_e, c1 = fit(lambda p: train_chi2(sets, lambda t: np.exp(-t / p[0]))[0], [0.5], [9])
-    two, two_e, c2 = fit(lambda p: train_chi2(sets, lambda t: p[2] * np.exp(-t / p[0]) + (1 - p[2]) * np.exp(-t / p[1]))[0], [0.1, 0.7, 0.25], [0.3, 9, 0.9])
-    j, je, _ = fit(both, [scan[1], scan[2], scan[0], 1.2, 2.4], [20, 3, 100, 5, 60])
+    single, _, c0 = fit(lambda p: scan_chi2(scans, lambda t: sg.model(t, 1.0, p[0], 0.0, d))[0], [2.0], [20])
+    scan, scan_e, c = fit(lambda p: scan_chi2(scans, lambda t: sg.model(t, 1.0, *p, d))[0], [2.0, 0.6], [20, 3])
+    one, _, c1 = fit(lambda p: train_chi2(sets, lambda t: np.exp(-t / p[0]))[0], [0.5], [9])
+    two, _, c2 = fit(lambda p: train_chi2(sets, lambda t: p[2] * np.exp(-t / p[0]) + (1 - p[2]) * np.exp(-t / p[1]))[0], [0.1, 0.7, 0.25], [0.3, 9, 0.9])
+    j, je, _ = fit(both, [*scan, 1.2, 2.4], [20, 3, 5, 60])
     r = both(j)
-    cs, ct = float((r[:use.sum()] ** 2).sum()), float((r[use.sum():] ** 2).sum())
-    print(f"scan alone:  median G {scan[1]:.2f} +- {scan_err[1]:.2f} T/m, rms of ln G {scan[2]:.2f} +- {scan_err[2]:.2f}")
+    cs, ct = float((r[:n1] ** 2).sum()), float((r[n1:] ** 2).sum())
+    print(f"scans alone, one gradient: {single[0]:.2f} T/m, chi2 {c0:.0f} for {n1} points")
+    print(f"scans alone, a spread:     median G {scan[0]:.2f} +- {scan_e[0]:.2f} T/m, rms of ln G {scan[1]:.2f} +- {scan_e[1]:.2f}, chi2 {c:.1f}")
     print(f"trains, one exponential:  T2 {one[0] * 1e3:.0f} ms, chi2 {c1:.0f} for {n - 1}")
     print(f"trains, two exponentials: {two[0] * 1e3:.0f} and {two[1] * 1e3:.0f} ms ({two[2] * 100:.0f} % fast), chi2 {c2:.0f} for {n - 3}")
-    print(f"both, spread of gradients: median G {j[0]:.2f} +- {je[0]:.2f} T/m, rms of ln G {j[1]:.2f} +- {je[1]:.2f}, k {j[3]:.2f} +- {je[3]:.2f}, "
-          f"T2 of the water {j[4]:.1f} +- {je[4]:.1f} s; chi2 {cs:.0f} for the scan's {use.sum()} points and {ct:.0f} for the trains' {n}")
+    print(f"both, a spread:            median G {j[0]:.2f} +- {je[0]:.2f} T/m, rms of ln G {j[1]:.2f} +- {je[1]:.2f}, k {j[2]:.2f} +- {je[2]:.2f}, "
+          f"T2 of the water {j[3]:.1f} +- {je[3]:.1f} s; chi2 {cs:.1f} for the scans' {n1} points and {ct:.0f} for the trains' {n}")
 
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(13.5, 5))
-    tt = np.linspace(1.5 * sg.TE, te1.max(), 300)
-    a1.errorbar(te1[use] * 1e3, m[use], err[use], fmt="o", color="C0", capsize=3, label="measured")
-    a1.plot(te1[~use] * 1e3, m[~use], "o", mfc="none", color="C0", label="TE1 = tE: other pathways add, not fitted")
-    a1.plot(tt * 1e3, sg.model(tt, *scan, d), color="C3", lw=1.8, label=f"spread of gradients, median {scan[1]:.1f} T/m")
-    p1 = least_squares(lambda p: (sg.model(te1[use], *p, 0, d) - m[use]) / err[use], [20, 2]).x
-    a1.plot(tt * 1e3, sg.model(tt, *p1, 0, d), "--", color="0.45", lw=1.5, label=f"one gradient, {p1[1]:.1f} T/m")
+    s1, s2 = (scan_chi2(scans, lambda t: sg.model(t, 1.0, *p, d))[1] for p in ((single[0], 0.0), scan))
+    tt = np.linspace(1.5 * sg.TE, max(s[0].max() for s in scans), 300)
+    for i, (te1, m, err, use) in enumerate(scans):
+        q = s2[0] / s2[i]                                       # on the first run's scale
+        a1.errorbar(te1[use] * 1e3, m[use] * q, err[use] * q, fmt="os^"[i % 3], color=("C0", "C2", "C1")[i % 3], capsize=3, label=f"measured, scan {i + 1}")
+        a1.plot(te1[~use] * 1e3, m[~use] * q, "os^"[i % 3], mfc="none", color=("C0", "C2", "C1")[i % 3],
+                label=None if i else "TE1 = tE: other pathways add, not fitted")
+    a1.plot(tt * 1e3, sg.model(tt, s2[0], *scan, d), color="C3", lw=1.8, label=f"spread of gradients, median {scan[0]:.1f} T/m")
+    a1.plot(tt * 1e3, sg.model(tt, s1[0], single[0], 0, d), "--", color="0.45", lw=1.5, label=f"one gradient, {single[0]:.1f} T/m")
     a1.set(yscale="log", ylim=(0.15, 40), xlabel="first echo time TE1 (ms)", ylabel="signal (mV at CH1)", title="Diffusion scan")
-    amps = train_chi2(sets, lambda t: diffusion(t, j[0], j[1], d, j[3]) * np.exp(-t / j[4]))[1]
+    amps = train_chi2(sets, lambda t: diffusion(t, j[0], j[1], d, j[2]) * np.exp(-t / j[3]))[1]
     t = sets[0][0].t.mean(axis=1)
     mean = np.mean([s[1] / a for s, a in zip(sets, amps)], axis=0)
     e = np.sqrt(np.sum([(s[3] / a) ** 2 for s, a in zip(sets, amps)])) / len(sets)
     x = np.linspace(0, t.max(), 300)
     a2.errorbar(t * 1e3, mean, e, fmt=".", color="C0", ms=5, elinewidth=0.6, label=f"measured, {len(sets)} runs")
-    a2.plot(x * 1e3, diffusion(x, j[0], j[1], d, j[3]) * np.exp(-x / j[4]), color="C3", lw=1.8, label="spread of gradients, fitted to both")
-    band = [diffusion(x, scan[1], scan[2], d, k) * np.exp(-x / 2.4) for k in (0.9, 1.4)]
-    a2.fill_between(x * 1e3, *band, color="C3", alpha=0.18, lw=0, label="predicted from the scan alone (k 0.9-1.4, T2 2.4 s)")
+    a2.plot(x * 1e3, diffusion(x, j[0], j[1], d, j[2]) * np.exp(-x / j[3]), color="C3", lw=1.8, label="spread of gradients, fitted to both")
+    band = [diffusion(x, scan[0], scan[1], d, k) * np.exp(-x / 2.4) for k in (0.9, 1.4)]
+    a2.fill_between(x * 1e3, *band, color="C3", alpha=0.18, lw=0, label="predicted from the scans alone (k 0.9-1.4, T2 2.4 s)")
     ref = np.exp(-t / one[0])
     a2.plot(x * 1e3, np.exp(-x / one[0]) * (mean @ ref) / (ref @ ref), "--", color="0.45", lw=1.5, label=f"one exponential, {one[0] * 1e3:.0f} ms")
     a2.set(yscale="log", ylim=(0.25, 1.05), xlabel="time along the CPMG train (ms)", ylabel="signal / signal at 0", title="CPMG decay, tE 130 us")
@@ -106,9 +126,9 @@ def main():
     fig.tight_layout()
     fig.savefig(out, dpi=110)
     out.with_suffix(".json").write_text(json.dumps(dict(
-        d_m2_s=d, scan=dict(median_g=scan[1], rms_ln_g=scan[2], err=scan_err[1:].tolist()),
+        d_m2_s=d, scan=dict(median_g=scan[0], rms_ln_g=scan[1], err=scan_e.tolist(), chi2=c, points=n1, one_gradient=single[0], one_gradient_chi2=c0),
         one_exponential=dict(t2_s=one[0], chi2=c1), two_exponentials=dict(t2_s=two[:2].tolist(), fast=two[2], chi2=c2),
-        both=dict(median_g=j[0], rms_ln_g=j[1], k=j[3], t2_s=j[4], err=je[[0, 1, 3, 4]].tolist(), chi2_scan=cs, chi2_trains=ct), train_numbers=n), indent=1) + "\n", encoding="utf-8")
+        both=dict(median_g=j[0], rms_ln_g=j[1], k=j[2], t2_s=j[3], err=je.tolist(), chi2_scan=cs, chi2_trains=ct), train_numbers=n), indent=1) + "\n", encoding="utf-8")
     print("plot", out)
 
 

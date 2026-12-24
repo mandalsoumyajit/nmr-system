@@ -228,7 +228,7 @@ room was a couple of degrees colder than on 2026-12-20; no temperature was logge
 | `scripts/t1_compare.py <out.png> <run.npz>...` | The T1 fits of several saved runs side by side, with residuals, each pass alone, and the decaying part of the train alone.  `a.npz+b.npz` joins runs of one measurement |
 | `scripts/t1t2_map.py <out.png> <run.npz>...` | A T1-T2 map from the same files, by the regularised inverse Laplace transform of [MR Spin Dynamics](https://github.com/supertjhok/MRSpinDynamics) (set `SPIN_DYNAMICS_SRC` to its `PythonSpinDynamics/src`) |
 | `scripts/static_gradient.py <tag> [passes]` | The magnet's own gradient over the sample, from water's diffusion: a first echo at 0.13-8.2 ms, then a CPMG train that only reads it.  `--fit <out.png> <run.npz>` fits a saved run without hardware |
-| `scripts/gradient_vs_train.py <out.png> <gradient run.npz> <T1 run.npz>...` | Whether that gradient explains the CPMG decay of the T1 runs |
+| `scripts/gradient_vs_train.py <out.png> <gradient run.npz>[+...] <T1 run.npz>...` | Whether that gradient explains the CPMG decay of the T1 runs |
 
 **Room temperature.**  `cpmg_first.py`, `freq_sweep.py`, `nutation_len.py`, `t2_scan.py` and `t1_ir.py` save the
 temperature at every scan in `<tag>_temp.csv` (`nutation_len.py`: `room_temp.csv`) if they hear a Govee H5103
@@ -275,28 +275,43 @@ inversion's blur and not the water** (next section).
 
 ### The static gradient (`2026-12-24_gradient/`)
 
-`grad1`: first echoes at 0.13 to 8.2 ms, each read by the same 900-echo train; 4 passes, 7 minutes.  Room temperature not
-measured; D = 2.02e-9 m^2/s for 20 C (1 C more lowers G by 1.2 %).
+Two scans of 4 passes, 7 minutes each: first echoes from 0.13 to 8.2 ms, each read by the same 900-echo train.  `grad2` adds
+0.39, 0.65 and 0.91 ms.  Room temperature not measured; D = 2.02e-9 m^2/s for 20 C (1 C more lowers G by 1.2 %).
 
-* **The gradient is about 2.2 T/m, and it is not uniform**: median 2.16 +- 0.07 T/m with an rms of ln G of 0.66 +- 0.04, so
-  about two thirds of the signal lies between 1.1 and 4.2 T/m.  One gradient does not fit (chi2/dof 26, against 0.4), nor does |G| growing
-  evenly from a flat centre in two or three dimensions (chi2/dof 4 and 12).  The log-normal form is a description, not a field model.
+* **The gradient is about 2.2 T/m, and it is not uniform.**  The scans agree: median 2.15 +- 0.07 and 2.21 +- 0.04 T/m, rms of ln G
+  0.66 +- 0.04 and 0.69 +- 0.03; together **2.20 +- 0.03 T/m and 0.68 +- 0.02** (chi2 3.5 for 18 points).  About two thirds of
+  the signal lies between 1.1 and 4.3 T/m.  One gradient does not fit (chi2 534), nor, in `grad1`, does |G| growing evenly
+  from a flat centre in two or three dimensions (chi2/dof 4 and 12).  The log-normal form is a description, not a field model.
 * That is 5 times the probe's largest pulsed gradient (0.40 T/m), and spreads a 5 mm sample over about 470 kHz.  The pulses reach
   about 100 kHz of it: a slice about 1 mm thick.
-* **It explains the T2 smear** (`gradient_vs_train.png`).  The same kind of spread fits the scan and the four long trains
-  together: median 2.24 T/m, chi2 4 for 9 points and 560 for 524.  What is left for the water is one long T2, 3.8 +- 1.0 s.
+* **It explains most of the T2 smear** (`gradient_vs_train.png`).  The same kind of spread fits the scans and the four long trains
+  together: median 2.22 T/m, chi2 4 for 18 points and 561 for 524.  What is left for the water is one long T2, 4.3 +- 0.9 s.
   That is a lower limit more than a value: with other assumptions about k (below) it moves from about 2 s upward, and
   it cannot really exceed T1.
-* **Not settled:** the joint fit needs the trains to lose k = 1.7 +- 0.2 times what ideal pulses would.  A random-walk simulation of our
-  pulses gives 0.9 to 1.4.  The scan had no TE1 between 0.13 and 1.17 ms, where the strongest gradients show, so it may
-  miss some of them.  `static_gradient.py` now adds 0.39, 0.65 and 0.91 ms.
+* **Not explained:** the joint fit needs the trains to lose k = 1.81 +- 0.11 times what ideal pulses would.  A random-walk simulation of our
+  pulses gives 0.9 to 1.4.  Strong gradients missed by `grad1` were a possible reason; `grad2`'s short delays rule that out.
 * The point at TE1 = tE is not fitted: there the other echo pathways add to the direct one.  A simulation without diffusion puts
-  the longer TE1 at 0.73-0.93 of it (200 to 50 kHz lines); the fit gives 0.78.
+  the longer TE1 at 0.73-0.93 of it (200 to 50 kHz lines); the scans give 0.78 and 0.79.
 * Changing the train's echo spacing instead is not practical here.  W1's memory holds one period, at most
   131 us, and the 10 % transmit limit stops it at 100 us, so tE^2 would change by only 1.7 times.
 
 To see a T2 in this magnet the sample's own T2 must be short against the diffusion loss (about 0.5 s for water at 130 us):
 water doped to a T2 of 50 ms or so, or an oil, which diffuses far more slowly.
+
+### To try later
+
+None of these has been run.
+
+1. **A shorter 180.**  In a gradient the largest echo is expected at t180/t90 below 2, usually near 1.6 (to be checked).  Sweep
+   t180 with t90 at 5 us.  A shorter 180 also lowers the transmit duty.
+2. **Less RF power, longer pulses.**  A thinner slice should bring the sample back towards one linear gradient.  Repeat the
+   gradient scan at, say, t90 10 us and half the voltage: the rms of ln G (0.68 now) should fall.  If it does not, the gradient varies
+   across the slice and not through it.  The signal falls with the slice.  At tE 130 us a 20 us 180 is 15 % duty, over the
+   provisional 10 % limit, though each pulse then carries half the energy.
+3. **A better inversion: set the flip angle by RF voltage, not by length.**  With the 90 and the 180 equally long, their bandwidths match, and
+   the train detects only spins the 180 can invert.  W1 is already at the full drive in use (180 in 10 us), so for now that means a
+   10 us 90 at half voltage, not a faster 180.  The train takes separate amplitudes (`a90`, `a180`); W1's amplitude
+   scale must be calibrated first.
 
 ### Did the magnet move? (`2026-12-24_freq_sweep/temp_shift`)
 
