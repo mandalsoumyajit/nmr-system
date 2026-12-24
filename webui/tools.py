@@ -26,6 +26,7 @@ from .instrument import RunStopped
 
 UV = f"{v.US[0]}V/\u221aHz"
 NOISE_BAND_HZ = 100e3
+PICKUP_DB = 6.0            # the probe adds 1.5 to 3 dB when all is quiet (2026-12-13), 7 to 12 dB when it picks something up
 
 
 class Tool(Experiment):
@@ -98,7 +99,10 @@ class Noise(Tool):
         near = [(f, d) for f, d in mid.spurs if abs(f - f0) < 1.5e6][:5]
         if near:
             notes.append("Sharp lines at " + ", ".join(f"{f / 1e6:.3f} MHz ({d:.0f} dB)" for f, d in near) + ".")
-        notes.append(f"On the bench in December 2026: about 2.6 {UV} with the probe and 2.0 clamped, at 17.33 MHz.")
+        if excess > PICKUP_DB:
+            notes.append(f"{'Every repeat' if len(got) > 1 and rx.min() > b * 10 ** (PICKUP_DB / 20) else 'The probe'} is noisier than it can be: when all is quiet the probe "
+                         "adds 1.5 to 3 dB. The coil is not shielded and probably picks this up. Switch off or unplug things nearby, one at a time, and measure again.")
+        notes.append(f"Quietest on the bench, 13 December 2026: about 2.6 {UV} with the probe and 2.0 clamped, at 17.33 MHz.")
         rec_ = dict(f0_hz=f0, rx_uv_rthz=rx.tolist(), clamped_uv_rthz=cl.tolist(), probe_adds_db=excess, spurs=mid.spurs[:20], fs_hz=mid.fs_hz)
         return Outcome(plots, numbers, rec_, dict(f=mid.f_rf_hz, rx=mid.psd_v2_hz, cl=mid.psd_clamped_v2_hz, fs=mid.fs_hz, f0=f0,
                                                   rx_all=np.array([s.psd_v2_hz for s in got]), cl_all=np.array([s.psd_clamped_v2_hz for s in got])), notes)
@@ -209,8 +213,8 @@ class BoardCheck(Tool):
         t.add(g, "Found", True, f"{i.name}, WaveForms {i.dwf_version}")
         t.add(g, "USB voltage", 4.6 <= st.usb_v <= 5.5, f"{st.usb_v:.2f} V", "4.6 to 5.5 V", "Plug the AD3 straight into the computer, with a short cable.", "warn")
         tol = hw.V_PLUS_TOLERANCE
-        for name, volts, amps, want in (("Supply V+", st.vplus_v, st.vplus_a, hw.V_PLUS), ("Supply V\u2212", st.vminus_v, st.vminus_a, hw.V_MINUS)):
-            t.add(g, name, abs(volts - want) <= tol, f"{volts:+.3f} V, {amps * 1e3:.0f} mA".replace("-", "\u2212"), f"{want:+.0f} V \u00b1 {tol} V".replace("-", "\u2212"), BoardCheck.advice("supply"))
+        for name, volts, want in (("Supply V+", st.vplus_v, hw.V_PLUS), ("Supply V\u2212", st.vminus_v, hw.V_MINUS)):
+            t.add(g, name, abs(volts - want) <= tol, f"{volts:+.3f} V".replace("-", "\u2212"), f"{want:+.0f} V \u00b1 {tol} V".replace("-", "\u2212"), BoardCheck.advice("supply"))
         t.add(g, "Supplies come up in", ad3.vplus_rise_s <= 0.6, f"{ad3.vplus_rise_s:.2f} s", "about 0.3 s", "Slow: too little USB power, or a heavy load on the board.", "warn")
         t.add(g, "Temperature", None, f"{ad3._read_aio(hw.AIO_SYSMON, 0):.0f} \u00b0C")
 
@@ -256,14 +260,16 @@ class BoardCheck(Tool):
     @staticmethod
     def receiver(t: Checks, ad3: Any) -> tuple[list, dict]:
         f0, g = F0.default * 1e6, "AFE board"
-        s = noise(ad3, f0, True)
+        s = min((noise(ad3, f0, True) for _ in range(3)), key=lambda q: q.density_v_rthz)         # a passing burst does not count
         a, b = s.density_v_rthz * 1e6, s.density_clamped_v_rthz * 1e6
         t.add(g, "Receiver amplifies", b > 0.6, f"{b:.2f} {UV} with the input clamped", f"about 1.9 {UV}",
               "Only the AD3's own noise is seen (about 0.15): check the AFE's \u00b112 V and its LEDs, and the CH1 cable.")
         t.add(g, "Receiver not too noisy", b < 6, f"{b:.2f} {UV}", f"under 6 {UV}", "Without the 50 ohm feed-through on CH1 everything reads twice as large. Also look for a noisy supply nearby.", "warn")
         db = 20 * math.log10(a / b)
-        t.add(g, "Receiver switch opens", db > 0.8, f"{db:.1f} dB more noise with the probe", "1 to 8 dB",
+        t.add(g, "Receiver switch opens", db > 0.8, f"{db:.1f} dB more noise with the probe", "over 0.8 dB",
               "The probe is not heard: check the RX cable and the ribbon to the probe (red stripe at pin 1 on both ends).")
+        t.add(g, "Probe picks up little noise", db < PICKUP_DB, f"{a:.1f} {UV}, {db:.1f} dB above the receiver", f"under {PICKUP_DB:.0f} dB",
+              "Measuring still works, with more noise. The coil is not shielded: switch off or unplug things nearby, one at a time, and run Receiver noise again.", "warn")
         lost = 0
         for _ in range(3):
             r = rec.Recorder(ad3)

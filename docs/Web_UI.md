@@ -79,6 +79,9 @@ Looks at the computer (packages, WaveForms, streaming helper), the AD3 (USB volt
 AFE board (its current, its receiver, the receiver switch). Each line says what was found, what is expected, and what to do if it is wrong.
 It transmits nothing. Have the AFE's &plusmn;12 V on.
 
+A warning at *Probe picks up little noise* means that the coil hears something nearby. Measuring still works, but needs more scans. Switch things off
+or unplug them one at a time, and watch *Receiver noise*: when all is quiet the probe adds only 1.5 to 3 dB.
+
 It cannot check the transmitter, since that would need a pulse, nor the &plusmn;12 V directly: a silent receiver is the sign that they are off.
 
 ## Analysis

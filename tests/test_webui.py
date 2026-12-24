@@ -286,6 +286,25 @@ def test_the_hardware_check_finds_an_unplugged_board(session, monkeypatch):
     assert c["Receiver amplifies"]["state"] == "bad" and c["Receiver amplifies"]["advice"]
 
 
+def test_steady_pickup_is_pointed_out_and_a_burst_is_not(session, monkeypatch):
+    sim, real, n = session.instrument.sim, session.instrument.sim._FDwfDigitalOutConfigure, [0]
+
+    def configure(bursts):
+        def f(hdwf, start):
+            ok = real(hdwf, start)
+            n[0] += 1
+            sim._burst = 4.0 if bursts(n[0]) else 1.0
+            return ok
+        return f
+    monkeypatch.setattr(sim, "_FDwfDigitalOutConfigure", configure(lambda k: True))
+    c = rows(finish(session, "check", {}))
+    assert c["Probe picks up little noise"]["state"] == "warn" and c["Receiver switch opens"]["state"] == "good"
+    assert any("Every repeat" in q for q in finish(session, "noise", dict(repeats=3))["notes"])
+    monkeypatch.setattr(sim, "_FDwfDigitalOutConfigure", configure(lambda k: False))
+    assert rows(finish(session, "check", {}))["Probe picks up little noise"]["state"] == "good"
+    assert not any("quiet the probe" in q for q in finish(session, "noise", dict(repeats=3))["notes"])
+
+
 def test_the_hardware_check_reports_an_ad3_that_does_not_open(session, monkeypatch):
     def session_(*a, **k):
         raise RuntimeError("device is in use")
