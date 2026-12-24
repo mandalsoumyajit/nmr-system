@@ -2,7 +2,7 @@
  "bom": [],
  "bound": {
   "checks": "checks_r5",
-  "doc": "doc_r5",
+  "doc": "doc_r6",
   "firmware": "firmware_r5",
   "results": "results",
   "tools": "tools_r2"
@@ -532,6 +532,43 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-12-24, W1's gate closed at its true zero",
+    "note": "the software's scope, the sequences, and the CPMG architecture report"
+   },
+   "type": "doc"
+  },
+  "doc_r6": {
+   "files": [
+    {
+     "bytes": 67267,
+     "commit": "12b1990 2026-12-24",
+     "md5": "9cf0e81e7d98bff5e7ab41421f562b16",
+     "origin": "docs/Software_Interface_Scope.md",
+     "path": "nmr_v2/firmware/doc_r6/docs/Software_Interface_Scope.md"
+    },
+    {
+     "bytes": 34984,
+     "commit": "2ad93e2 2026-12-24",
+     "md5": "3ebdb8dc75d1aa9de1e93e5b76ccd651",
+     "origin": "docs/Preparation_Acquisition_Sequences.md",
+     "path": "nmr_v2/firmware/doc_r6/docs/Preparation_Acquisition_Sequences.md"
+    },
+    {
+     "bytes": 148649,
+     "commit": "3a71b1f 2026-10-20",
+     "md5": "6555b95a786a8b7b5e0eafe31c4deb12",
+     "origin": "docs/CPMG_Software_Architecture.html",
+     "path": "nmr_v2/firmware/doc_r6/docs/CPMG_Software_Architecture.html"
+    },
+    {
+     "bytes": 59800,
+     "commit": "3a71b1f 2026-10-20",
+     "md5": "5c33cb261ceb222d064a6328e79867e2",
+     "origin": "docs/CPMG_Software_Architecture.template.html",
+     "path": "nmr_v2/firmware/doc_r6/docs/CPMG_Software_Architecture.template.html"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-24, the static gradient corrected",
     "note": "the software's scope, the sequences, and the CPMG architecture report"
    },
    "type": "doc"

@@ -1,0 +1,753 @@
+<title>nmr_ad3 CPMG Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: one reading column of ~70ch, figures break out to a wider measure; instrument-trace colours name the signal, not decoration. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #16202a; --muted: #56626e; --rule: #d3d9de; --soft: #e9edf0;
+  --w1: #0b7a72; --ch1: #a85008; --dig: #4136c4; --gate: #5f6e7d; --echo: #b4165a; --ok: #157a3c; --bad: #b42318;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --step--1: 0.8125rem; --step-0: 1rem; --step-1: 1.25rem; --step-2: 1.6rem; --step-3: 2.3rem;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1317; --surface: #151b21; --ink: #e2e8ee; --muted: #9aa7b3; --rule: #2a343d; --soft: #1c242b;
+  --w1: #34d1bf; --ch1: #f2a03c; --dig: #a9b4ff; --gate: #93a3b3; --echo: #f272ad; --ok: #4ade80; --bad: #f87171; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1317; --surface: #151b21; --ink: #e2e8ee; --muted: #9aa7b3; --rule: #2a343d; --soft: #1c242b;
+  --w1: #34d1bf; --ch1: #f2a03c; --dig: #a9b4ff; --gate: #93a3b3; --echo: #f272ad; --ok: #4ade80; --bad: #f87171; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 400 var(--step-0)/1.6 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; }
+.page { max-width: 1080px; margin: 0 auto; }
+.prose { max-width: 70ch; }
+header.top { padding-block: 40px 24px; border-bottom: 1px solid var(--rule); display: grid; gap: 14px; }
+.eyebrow { font: 500 var(--step--1)/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font: 600 var(--step-3)/1.1 var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font: 600 var(--step-2)/1.2 var(--font-display); margin: 0; text-wrap: balance; }
+h3 { font: 600 var(--step-1)/1.3 var(--font-display); margin: 0; text-wrap: balance; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+code { background: var(--soft); padding: 0.05em 0.3em; border-radius: 3px; }
+a { color: var(--dig); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--dig); outline-offset: 2px; }
+.lede { font-size: var(--step-1); line-height: 1.5; color: var(--ink); max-width: 62ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding: 0; list-style: none; font: 400 var(--step--1)/1.4 var(--font-mono); color: var(--muted); }
+.facts b { color: var(--ink); font-weight: 500; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-block: 14px; border-bottom: 1px solid var(--rule); font-size: var(--step--1); }
+nav.toc a { color: var(--muted); text-decoration: none; }
+nav.toc a:hover { color: var(--ink); text-decoration: underline; }
+section { padding-block: 40px 8px; display: grid; gap: 16px; border-bottom: 1px solid var(--rule); }
+section:last-of-type { border-bottom: 0; }
+.secno { font: 500 var(--step--1)/1 var(--font-mono); color: var(--muted); letter-spacing: 0.06em; }
+figure { margin: 8px 0 12px; display: grid; gap: 8px; min-width: 0; }
+figure .scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 8px 6px; }
+figure svg { display: block; width: 100%; height: auto; }
+figure .scroll.wide svg { min-width: 680px; }
+figcaption { font-size: var(--step--1); color: var(--muted); max-width: 90ch; line-height: 1.5; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.two > * { min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
+.tablewrap { overflow-x: auto; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 var(--step--1)/1.3 var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.72rem; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+td code { white-space: nowrap; }
+.pill { display: inline-block; font: 500 0.72rem/1.5 var(--font-mono); padding: 0 7px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.ok { color: var(--ok); } .pill.bad { color: var(--bad); } .pill.open { color: var(--gate); }
+ul.tight { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.note { border-left: 3px solid var(--echo); padding: 4px 0 4px 14px; max-width: 70ch; }
+footer { padding-block: 28px; font-size: var(--step--1); color: var(--muted); display: grid; gap: 6px; max-width: 90ch; }
+
+/* SVG vocabulary, all from the tokens */
+.box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.2; }
+.box.hl { stroke: var(--ink); stroke-width: 1.4; }
+.box.w1 { stroke: var(--w1); } .box.ch1 { stroke: var(--ch1); } .box.dig { stroke: var(--dig); } .box.echo { stroke: var(--echo); }
+.band { fill: var(--soft); stroke: none; }
+.t { fill: var(--ink); font: 500 13px var(--font-body); }
+.ts { fill: var(--muted); font: 400 11px var(--font-mono); }
+.tl { fill: var(--muted); font: 600 10.5px var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; }
+.tm { fill: var(--ink); font: 500 11.5px var(--font-mono); }
+.wire { stroke: var(--gate); stroke-width: 1.3; fill: none; }
+.wire.w1 { stroke: var(--w1); } .wire.ch1 { stroke: var(--ch1); } .wire.dig { stroke: var(--dig); } .wire.dash { stroke-dasharray: 4 3; }
+.arrowhead { fill: var(--gate); }
+.axis { stroke: var(--muted); stroke-width: 1; }
+.gridl { stroke: var(--rule); stroke-width: 1; }
+.tick { fill: var(--muted); font: 400 10.5px var(--font-mono); }
+.alabel { fill: var(--muted); font: 500 11px var(--font-body); }
+.s-w1 { stroke: var(--w1); fill: none; stroke-width: 1.3; }
+.s-ch1 { stroke: var(--ch1); fill: none; stroke-width: 1.1; }
+.s-dig { stroke: var(--dig); fill: none; stroke-width: 1.4; }
+.s-echo { stroke: var(--echo); fill: none; stroke-width: 1.6; }
+.s-gate { stroke: var(--gate); fill: none; stroke-width: 1.2; }
+.s-ink { stroke: var(--ink); fill: none; stroke-width: 1.3; }
+.d-ch1 { fill: var(--ch1); } .d-echo { fill: var(--echo); } .d-w1 { fill: var(--w1); } .d-gate { fill: var(--gate); }
+.f-w1 { fill: var(--w1); fill-opacity: 0.16; stroke: var(--w1); stroke-width: 1.2; }
+.f-echo { fill: var(--echo); fill-opacity: 0.14; stroke: var(--echo); stroke-width: 1.2; }
+.f-dig { fill: var(--dig); fill-opacity: 0.16; stroke: var(--dig); stroke-width: 1; }
+.f-gate { fill: var(--gate); fill-opacity: 0.12; stroke: var(--gate); stroke-width: 1; }
+.f-soft { fill: var(--soft); stroke: var(--rule); stroke-width: 1; }
+.marker { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
+.marker.strong { stroke: var(--ink); stroke-dasharray: none; stroke-width: 1.2; }
+.trig { stroke: var(--echo); stroke-width: 2; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media (max-width: 520px) { h1 { font-size: 1.85rem; } .lede { font-size: 1.08rem; } }
+</style>
+
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Educational NMR system · rev-3 hardware · software report, __DATE__</p>
+  <h1>nmr_ad3: the CPMG experiment, from Python to the pins</h1>
+  <p class="lede">How the <code>nmr_ad3</code> package turns one parameter set into a CPMG echo train on an Analog Discovery 3: the software layers, what each AD3 instrument plays and when, how a scan is armed and read, and how the echoes become a T2. Every waveform below was captured on the bench AD3 with W1 cabled to CH1.</p>
+  <ul class="facts">
+    <li>T2 measured <b id="f-t2"></b> for 20.00 ms programmed</li>
+    <li>SNR per echo <b id="f-snr"></b></li>
+    <li>tE <b id="f-te"></b>, f<sub>TX</sub> <b id="f-ftx"></b></li>
+    <li>up to <b>1,023</b> echoes in buffer configuration 0</li>
+    <li><b>47</b> tests on the simulated runtime</li>
+  </ul>
+</header>
+<nav class="toc" aria-label="Sections">
+  <a href="#layers">1 Layers</a><a href="#path">2 Signal path</a><a href="#sequence">3 The sequence</a><a href="#tr">4 T/R switching</a>
+  <a href="#scan">5 One scan</a><a href="#processing">6 Processing</a><a href="#waveforms">7 Measured waveforms</a><a href="#validator">8 Validator</a><a href="#findings">9 Bench findings</a><a href="#open">10 Open items</a>
+</nav>
+
+<section id="layers">
+  <span class="secno">1</span>
+  <h2>Software layers</h2>
+  <p class="prose">Each layer talks only to the one below it. The experiment layer never touches the SDK; it asks the services for frames, records and fits, and the device layer for the safe state. One table, <code>dwf_api.PROTOTYPES</code>, is the only place an SDK function's argument types are written down. It is checked against the SDK's <code>dwf.h</code> by a test, installed on the real library, and enforced by the simulated runtime on every call, so the same code runs on the bench and in CI.</p>
+  <figure>
+    <div class="scroll wide"><svg id="fig-layers" viewBox="0 0 1040 560" role="img" aria-label="Block diagram of the nmr_ad3 software layers"></svg></div>
+    <figcaption><b>Figure 1.</b> The package in layers. Arrows point from caller to callee. The native helper runs its own two threads on the device handle Python opened. The mock replaces both DLLs in the tests, behind the same prototypes.</figcaption>
+  </figure>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Module</th><th>Role</th><th class="num">Lines</th></tr></thead>
+    <tbody>
+      <tr><td><code>cpmg.py</code></td><td>Parameters, compiler, validator, instrument programming, the scan, processing, the pulse check, <code>run_cpmg</code></td><td class="num">~980</td></tr>
+      <tr><td><code>record.py</code> + <code>native/nmr_record.c</code></td><td>One streamed AnalogIn record per scan: reader and demodulator threads, IQ ring, the stream's self-check</td><td class="num">~620 + 420</td></tr>
+      <tr><td><code>tr_switch.py</code></td><td>ADGS5412 address-mode words and their DigitalOut waveforms; a decoder for captured lines</td><td class="num">~85</td></tr>
+      <tr><td><code>fit.py</code></td><td>Levenberg–Marquardt fit of A·exp(−t/T) (+C) with standard errors</td><td class="num">~120</td></tr>
+      <tr><td><code>device.py</code>, <code>hardware.py</code></td><td>Open into a safe state, hold it, return to it; the AFE's DIO map and safe levels</td><td class="num">~400</td></tr>
+      <tr><td><code>dwf_api.py</code></td><td>SDK constants and the prototype table, checked against <code>dwf.h</code></td><td class="num">~220</td></tr>
+      <tr><td><code>mock.py</code></td><td>A simulated AD3: W1's pattern and gate, PC trigger, record mode with faults, DigitalOut runs, the measured DIO pin rules</td><td class="num">~1,000</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="path">
+  <span class="secno">2</span>
+  <h2>Signal path</h2>
+  <p class="prose">The software drives five AD3 instruments. W1 is the RF source; four DIO lines carry the T/R switch's SPI frames and the receiver clamp through an ISO7740; CH1 records the receiver, or on the bench the cable from W1. AnalogIn channel 4 is W1's on-device loopback, an exact phase reference that costs a second channel.</p>
+  <figure>
+    <div class="scroll wide"><svg id="fig-path" viewBox="0 0 1040 330" role="img" aria-label="Signal path from the AD3 through the AFE and probe"></svg></div>
+    <figcaption><b>Figure 2.</b> What the software touches. Teal is the transmit path, amber the receive path, indigo the digital control. The dashed lines are the bench paths used for every measurement in this report.</figcaption>
+  </figure>
+</section>
+
+<section id="sequence">
+  <span class="secno">3</span>
+  <h2>The sequence: one echo period, repeated</h2>
+  <p class="prose">A CPMG train is built from one echo period P = tE. Inside it the 90° pulse is centred at P/4 and the 180° at 3P/4, so τ = P/2 and echo <i>k</i> falls at P/4 of period <i>k</i>. W1 makes the whole train from two of its nodes:</p>
+  <ul class="tight prose">
+    <li><b>The carrier node plays one period</b> as a custom pattern at 125 MS/s, one sample per system-clock tick, with both pulses, their phases and amplitudes baked in. f<sub>TX</sub> is rounded so that a period holds a whole number of cycles (here <span class="mono" id="s-cyc"></span>), and the pattern repeats phase-coherently for the whole train.</li>
+    <li><b>The AM node plays a gate over the whole run</b>, two cells per period, as a multiplier (amplitude 100 %, offset −100 %). The 90°'s cell is open only in period 0. The 180°'s cell is open in periods 0 to N−1. So the train's length is set by the AM buffer, 2(N+1) points, not by the carrier's.</li>
+  </ul>
+  <figure>
+    <div class="scroll wide"><svg id="fig-period" viewBox="0 0 1040 470" role="img" aria-label="To-scale timing diagram of the first two echo periods"></svg></div>
+    <figcaption><b>Figure 3.</b> The first two periods, to scale, from the compiled sequence (tE = <span id="c-te"></span>). The T/R edges include DigitalOut's measured 112 ns latency. Period 1 shows every later period: the 90°'s cell is closed and the echo sits in it.</figcaption>
+  </figure>
+  <div class="two">
+    <div class="tablewrap"><table>
+      <thead><tr><th>Gate cell</th><th>Period 0</th><th>Periods 1 … N−1</th><th>Period N</th></tr></thead>
+      <tbody>
+        <tr><td>first half (90°)</td><td class="num">±1</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>second half (180°)</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr>
+        <tr><td>first half, synthetic mode</td><td class="num">±1</td><td class="num">±A e<sup>−k tE/T2</sup></td><td class="num">±A e<sup>−N tE/T2</sup></td></tr>
+      </tbody>
+    </table></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Cycle step</th><th class="num">90° pattern</th><th class="num">gate sign</th><th class="num">180°</th><th class="num">receiver</th></tr></thead>
+      <tbody id="cycle-table"></tbody>
+    </table></div>
+  </div>
+  <p class="note prose"><b>PAP lives in the gate sign, not in the pattern.</b> AM at −100 % does not quite null the carrier (−69 dBc), so the closed 90° cell still leaks into every later period, exactly where the echoes are, with the 90°'s phase. With the inversion in the gate, that leak keeps its phase while the echoes flip, and PAP cancels it. The first version put the inversion in the pattern; the leak then flipped with the echoes and a 20 ms T2 read 23 ms. CYCLOPS rotates the whole pattern by 0, 90, 180 and 270°.</p>
+  <figure>
+    <div class="scroll"><svg id="fig-carrier" viewBox="0 0 760 220" role="img" aria-label="The programmed carrier pattern at the start of the 90 degree pulse"></svg></div>
+    <figcaption><b>Figure 4.</b> The carrier pattern as W1 plays it, sample by sample at 125 MS/s, over the first 2.4 µs of the 90° pulse with its 0.8 µs raised-cosine edge (0.4 V full scale).</figcaption>
+  </figure>
+</section>
+
+<section id="tr">
+  <span class="secno">4</span>
+  <h2>T/R switching on DigitalOut</h2>
+  <p class="prose">The probe's ADGS5412 takes 16-bit address-mode words: R/W, a 7-bit register, an 8-bit switch pattern. TX closes SW1 and SW2 (word <span class="mono">0x0103</span>) and RX closes SW3 and SW4 (<span class="mono">0x010C</span>); the switches change on CS's rising edge, 580 ns at most. DigitalOut plays one period of all four lines, looping for the run, at 125 MHz / <span id="t-div"></span> = <span id="t-fdo"></span>:</p>
+  <ul class="tight prose">
+    <li>a TX frame whose CS rises <span id="t-lead"></span> before each 180° starts;</li>
+    <li>an RX frame whose CS rises <span id="t-rx"></span> after it ends;</li>
+    <li>TR_GATE (the receiver clamp) high from the TX edge until 1.5 µs after the RX edge.</li>
+  </ul>
+  <p class="prose">A one-shot TX frame before the run puts the switch in TX for the 90°. Between scans, DigitalIO holds every AFE line at its safe level; the hand-over is in §5 and the rules behind it in §9.</p>
+  <figure>
+    <div class="scroll wide"><svg id="fig-trzoom" viewBox="0 0 1040 380" role="img" aria-label="DigitalIn capture of the T/R lines around the first 180 degree pulse"></svg></div>
+    <figcaption><b>Figure 5.</b> <b>Measured.</b> DigitalIn captured CS, SCLK, SDI and TR_GATE at the DigitalOut bit rate from the PC trigger, around the first 180°. The frames decode to 0x0103 and 0x010C, and every edge lands 112 ns after its programmed time, which the validator now counts against the TX lead.</figcaption>
+  </figure>
+  <figure>
+    <div class="scroll wide"><svg id="fig-trfull" viewBox="0 0 1040 250" role="img" aria-label="DigitalIn capture of the T/R lines over two periods"></svg></div>
+    <figcaption><b>Figure 6.</b> <b>Measured.</b> The same capture over two periods. TR_GATE starts high, held over from the pre-frame's idle level, and opens at the first bit of the periodic pattern; the gradient enable stayed low throughout.</figcaption>
+  </figure>
+</section>
+
+<section id="scan">
+  <span class="secno">5</span>
+  <h2>One scan: arming, trigger, readback</h2>
+  <p class="prose">Every instrument is armed on the PC trigger and started by a single <code>FDwfDeviceTriggerPC</code>. The order of the arming steps matters. DigitalOut must hold the four T/R lines before DigitalIO lets go of them, and DigitalIO must clear its output value as well as its enable. Whatever happens, <code>AD3.safe_state()</code> runs at the end of the scan, and a scan whose stream is not whole is repeated.</p>
+  <figure>
+    <div class="scroll wide"><svg id="fig-scan" viewBox="0 0 1345 400" role="img" aria-label="Swimlane timing diagram of one scan"></svg></div>
+    <figcaption><b>Figure 7.</b> One scan, not to scale. The arming steps take a few milliseconds of USB calls; the run is <span id="sc-run"></span> for this report's 150 echoes (133 ms for 1,023). The native reader drains AnalogIn throughout, and the demodulator turns its samples into IQ as they arrive.</figcaption>
+  </figure>
+</section>
+
+<section id="processing">
+  <span class="secno">6</span>
+  <h2>Processing: samples to T2</h2>
+  <p class="prose">CH1 is band-pass sampled at 125/15 = 8.33 MS/s. The 18.29 MHz echo band aliases to <span id="p-alias"></span>, where the demodulator mixes it to baseband using each sample's absolute index, so a tone keeps its phase across the record. The record's start phase is random from scan to scan, in whole 8 ns ticks (52.7° each at f<sub>0</sub>). Each scan is therefore rotated by its own reference: the summed phase of its first four 180° pulses, less the phase they were programmed with. Then it is rotated by the cycle step's receiver phase.</p>
+  <figure>
+    <div class="scroll wide"><svg id="fig-pipe" viewBox="0 0 1180 250" role="img" aria-label="Processing pipeline block diagram"></svg></div>
+    <figcaption><b>Figure 8.</b> The processing chain. The two threads on the left are native; everything after the stream check is numpy on the finished scan.</figcaption>
+  </figure>
+  <p class="prose">Echoes are integrated in a window centred on each one, either as a box mean or by projecting on the echo's own averaged shape. The tE is not a whole number of IQ samples, so each echo falls at a different fraction of a sample. The matched filter's template is therefore pooled from all echoes at their exact sub-sample offsets, and each echo is matched against the template read off at its own offsets. Without that, the echo-to-echo ripple is 1.4 %; with it, 0.2 %.</p>
+</section>
+
+<section id="waveforms">
+  <span class="secno">7</span>
+  <h2>Measured waveforms</h2>
+  <p class="prose">One experiment of 150 echoes, PAP (2 scans), synthetic echoes at 0.5 of the 90° with T2 = 20 ms. In synthetic mode W1 replays the 90°'s window in the echo cells, so the whole chain down to the fit is exercised with no spins. Captured <span id="w-date"></span>; both streams whole.</p>
+  <figure>
+    <div class="scroll"><svg id="fig-raw" viewBox="0 0 760 250" role="img" aria-label="Raw CH1 samples over the first three periods"></svg></div>
+    <figcaption><b>Figure 9.</b> Raw CH1, scan 0, the first three periods at 8.33 MS/s. The pulses (0.21 V) and echoes appear as their 1.63 MHz alias. The 90° is in period 0, a 180° in each period, and the echoes at P/4 of periods 1 and 2.</figcaption>
+  </figure>
+  <div class="two">
+    <figure>
+      <div class="scroll"><svg id="fig-rawzoom" viewBox="0 0 760 260" role="img" aria-label="Raw CH1 samples across the 90 degree pulse"></svg></div>
+      <figcaption><b>Figure 10.</b> Raw CH1 across the 90°, sample by sample: 30 samples per pulse.</figcaption>
+    </figure>
+    <figure>
+      <div class="scroll"><svg id="fig-template" viewBox="0 0 760 260" role="img" aria-label="Matched filter template"></svg></div>
+      <figcaption><b>Figure 11.</b> The matched filter's echo shape, pooled from every echo at quarter-sample resolution: the 3.7 µs window as the 0.6 MHz demodulator passes it.</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <div class="scroll"><svg id="fig-iq" viewBox="0 0 760 260" role="img" aria-label="Scan-averaged IQ trace"></svg></div>
+    <figcaption><b>Figure 12.</b> The demodulated IQ, both scans referenced, rotated and averaged (real part in magenta, imaginary in grey). PAP keeps what the cycle flips. The 90° and the echoes add; the 180°s, which the cycle does not flip, cancel to a residue.</figcaption>
+  </figure>
+  <div class="two">
+    <figure>
+      <div class="scroll"><svg id="fig-phasor" viewBox="0 0 420 420" role="img" aria-label="Echo phasors before and after referencing"></svg></div>
+      <figcaption><b>Figure 13.</b> The first 12 echoes of each scan as phasors. Open circles are as recorded, where each scan starts at its own random phase and PAP has turned scan 1 by a further 180°. Filled circles are after the reference and receiver rotations: both on +real.</figcaption>
+    </figure>
+    <figure>
+      <div class="scroll"><svg id="fig-echoes" viewBox="0 0 520 420" role="img" aria-label="Echo train with exponential fit"></svg></div>
+      <figcaption><b>Figure 14.</b> The phased echo train (dots), the fit (line) and its residuals (below, ×20). <span id="e-fit"></span></figcaption>
+    </figure>
+  </div>
+  <div class="tablewrap"><table>
+    <caption class="eyebrow" style="text-align:left;padding-bottom:6px">The pulse check, scan 0</caption>
+    <thead><tr><th>Pulse</th><th class="num">Period</th><th class="num">Centre (µs)</th><th class="num">Centre error (ns)</th><th class="num">Amplitude (V)</th><th class="num">vs first</th><th class="num">Phase error (°)</th><th>Result</th></tr></thead>
+    <tbody id="pc-table"></tbody>
+  </table></div>
+</section>
+
+<section id="validator">
+  <span class="secno">8</span>
+  <h2>What the validator refuses</h2>
+  <p class="prose"><code>compile_cpmg</code> checks the parameters against the open device's limits and raises one <code>SequenceError</code> listing every reason at once. <code>check</code> returns the same list, plus warnings, without raising.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Rule</th><th>Limit</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Carrier samples per period</td><td class="mono">≤ 16,384 (tE ≤ 131 µs)</td><td>W1's carrier buffer in configurations 0 and 5</td></tr>
+      <tr><td>Gate points</td><td class="mono">2(N+1) ≤ 2,048 (N ≤ 1,023)</td><td>AM buffer, configuration 0; 8,192 in 5</td></tr>
+      <tr><td>DigitalOut bits per period</td><td class="mono">≤ 2,048</td><td>Picks the divider; tE rounds to whole bit pairs</td></tr>
+      <tr><td>Pulse inside its gate cell</td><td class="mono">≥ 2 µs from each edge</td><td>Start-latency margin between nodes</td></tr>
+      <tr><td>TX edge before each 180°</td><td class="mono">≥ 580 + 100 ns, after 112 ns latency</td><td>ADGS5412 t<sub>ON</sub> max</td></tr>
+      <tr><td>Clamp release after RX edge</td><td class="mono">≥ 270 ns</td><td>ADGS5412 t<sub>OFF</sub> max</td></tr>
+      <tr><td>Frames</td><td class="mono">no overlap; none during the echo window</td><td>No SPI clocking while receiving</td></tr>
+      <tr><td>Echo window</td><td class="mono">after the clamp opens</td><td>Warns if within the FIR's half-length</td></tr>
+      <tr><td>SCLK</td><td class="mono">≤ 10 MHz</td><td>ISO7740 pulse-width distortion</td></tr>
+      <tr><td>f<sub>TX</sub></td><td class="mono">&lt; f<sub>sys</sub>/4</td><td>W1 outputs nothing above 31.25 MHz</td></tr>
+      <tr><td>TX duty</td><td class="mono">≤ 10 % (provisional)</td><td>No thermal measurement of the bridge yet</td></tr>
+      <tr><td>Demodulator band</td><td class="mono">inside one Nyquist zone</td><td>Band-pass sampling must not fold the echo band</td></tr>
+      <tr><td>Two channels</td><td class="mono">divider ≥ 22</td><td>The record link fails above 2 × 5.68 MS/s</td></tr>
+      <tr><td>Scans</td><td class="mono">whole phase cycles</td><td>Warns when the cycle has no PAP</td></tr>
+      <tr><td>AnalogIn buffer</td><td class="mono">warn if &lt; 4.5 ms held</td><td>Host poll gaps reach 3 ms (§9)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="findings">
+  <span class="secno">9</span>
+  <h2>Bench findings that shaped the code</h2>
+  <h3>How the AD3 shares a DIO pin</h3>
+  <p class="prose">The SDK manual does not say. Measured on the bench AD3, with nothing on the header:</p>
+  <div class="tablewrap"><table style="max-width:640px">
+    <thead><tr><th>DigitalIO enable</th><th>DigitalIO value</th><th>The pin carries</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td class="num">0 or 1</td><td>DigitalIO's value, whatever DigitalOut plays</td></tr>
+      <tr><td class="num">0</td><td class="num">0</td><td>DigitalOut</td></tr>
+      <tr><td class="num">0</td><td class="num">1</td><td>Nothing: DigitalOut is held off</td></tr>
+    </tbody>
+  </table></div>
+  <p class="prose">A DigitalOut idle level also drives only a channel DigitalOut enables, and the AD3 offers Init, Low and High idle levels but no Z. The first hand-over cleared only the enables. CS and TR_GATE, whose safe level is high, were held off and no frame reached the pins. The simulated runtime now follows this table, and its test fails without the fix.</p>
+  <h3>Buffer configuration 0, not 5, for streaming</h3>
+  <div class="tablewrap"><table style="max-width:820px">
+    <thead><tr><th>Config.</th><th class="num">AnalogIn buffer</th><th class="num">Held at 8.33 MS/s</th><th>Measured</th></tr></thead>
+    <tbody>
+      <tr><td>5</td><td class="num">8 Ki</td><td class="num">0.98 ms</td><td>2–5 of 10 66 ms scans slipped; no 4,095-echo scan whole in 9 attempts <span class="pill bad">unusable</span></td></tr>
+      <tr><td>0</td><td class="num">16 Ki</td><td class="num">1.97 ms</td><td>2 of 20 133 ms scans slipped; repeated automatically <span class="pill ok">used</span></td></tr>
+      <tr><td>1</td><td class="num">32 Ki</td><td class="num">3.9 ms</td><td>WP4's 180 s streams clean, but tE ≤ 32.8 µs</td></tr>
+    </tbody>
+  </table></div>
+  <p class="prose">Record mode holds only the AnalogIn buffer between the native reader's polls, and on this laptop those gaps reach 2.4–3.2 ms. A slip shows as a shortfall of two buffers or as corrupted samples, and the stream's self-check catches every one.</p>
+  <h3>W1's AM is not linear near zero</h3>
+  <p class="prose">Synthetic echoes at 0.05 of the 90° fitted 21.9 ms for 20 ms; an offset term recovered it but needed 1.1–1.4 × 10⁻³ of full scale. At 0.5 they fit 19.9 ms without one. So synthetic echoes run at ≥ 0.3 of the 90°. Real echoes are unaffected, since their gate cells are 0.</p>
+</section>
+
+<section id="open">
+  <span class="secno">10</span>
+  <h2>Open items</h2>
+  <ul class="tight prose">
+    <li><span class="pill open">open</span> Whether the DigitalOut reset between the pre-frame and the run can glitch a line: DigitalIn starts at the trigger, after it.</li>
+    <li><span class="pill open">open</span> The receiver's leakage as the switch changes state, which needs the built probe.</li>
+    <li><span class="pill open">open</span> A real TX duty limit for the THS3092 bridge; 10 % is a placeholder.</li>
+    <li><span class="pill open">open</span> The clamp is open during the 90° (TR_GATE is low at P/4, where the echoes are), so SW3/SW4's off isolation alone protects the receiver then.</li>
+    <li><span class="pill open">open</span> Trains beyond 1,023 echoes need configuration 5's AM buffer and a host whose poll gaps stay under 1 ms; not yet found.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>Data: <span class="mono">results/cpmg_report_data.json</span>, captured from the bench AD3 (buffer configuration 0, W1 → CH1 by a cable, nothing on the header) by <span class="mono">spikes/cpmg_report.py --capture</span> with <span class="mono">nmr_ad3</span> at commit c78a039 of mandalsoumyajit/nmr-system; <span class="mono">spikes/cpmg_report.py</span> rebuilds this page from it and <span class="mono">docs/CPMG_Software_Architecture.template.html</span>. The bench numbers quoted in §9 come from <span class="mono">results/cpmg_bench.json</span> (<span class="mono">spikes/cpmg_bench.py</span>).</span>
+  <span>Code: <span class="mono">nmr_ad3/cpmg.py</span>, <span class="mono">tr_switch.py</span>, <span class="mono">record.py</span>, <span class="mono">fit.py</span>; tests in <span class="mono">tests/test_cpmg.py</span>; the plan in <span class="mono">docs/Software_Interface_Scope.md</span>.</span>
+</footer>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function () {
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const NS = "http://www.w3.org/2000/svg";
+const US = 1e6;
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const $ = id => document.getElementById(id);
+function fmt(v, d) { return Number(v).toFixed(d); }
+function ticks(a, b, n) {
+  const span = b - a, raw = span / (n || 5), mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag;
+  const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, out = [];
+  for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + step * 1e-9; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+  return { vals: out, dec: Math.max(0, -Math.floor(Math.log10(step) + 1e-9)) };
+}
+let clipN = 0;
+function chart(svg, o) {
+  const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+  const m = Object.assign({ l: 58, r: 14, t: 12, b: 40 }, o.m || {});
+  const X = v => m.l + (v - o.x[0]) / (o.x[1] - o.x[0]) * (W - m.l - m.r);
+  const pTop = o.top !== undefined ? o.top : m.t, pH = o.h !== undefined ? o.h : H - m.b - m.t;
+  const Y = v => pTop + pH - (v - o.y[0]) / (o.y[1] - o.y[0]) * pH;
+  const y0 = Y(o.y[0]), y1 = Y(o.y[1]);
+  const tx = ticks(o.x[0], o.x[1], o.xn || 6), ty = ticks(o.y[0], o.y[1], o.yn || 4);
+  if (!o.noX) tx.vals.forEach(v => { el("line", { x1: X(v), x2: X(v), y1: y1, y2: y0, class: "gridl" }, svg); el("text", { x: X(v), y: y0 + 15, "text-anchor": "middle", class: "tick" }, svg, v.toFixed(tx.dec)); });
+  ty.vals.forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: "gridl" }, svg); el("text", { x: m.l - 6, y: Y(v) + 3.5, "text-anchor": "end", class: "tick" }, svg, (o.yfmt ? o.yfmt(v) : v.toFixed(ty.dec))); });
+  el("line", { x1: m.l, x2: W - m.r, y1: y0, y2: y0, class: "axis" }, svg);
+  el("line", { x1: m.l, x2: m.l, y1: y1, y2: y0, class: "axis" }, svg);
+  if (o.xlabel && !o.noX) el("text", { x: (m.l + W - m.r) / 2, y: y0 + 32, "text-anchor": "middle", class: "alabel" }, svg, o.xlabel);
+  if (o.ylabel) el("text", { x: 14, y: (y0 + y1) / 2, transform: `rotate(-90 14 ${(y0 + y1) / 2})`, "text-anchor": "middle", class: "alabel" }, svg, o.ylabel);
+  const id = "clip" + (clipN++);
+  const cp = el("clipPath", { id }, el("defs", {}, svg));
+  el("rect", { x: m.l, y: y1, width: W - m.l - m.r, height: y0 - y1 }, cp);
+  const g = el("g", { "clip-path": `url(#${id})` }, svg);
+  return { X, Y, g, m, W, H, y0, y1 };
+}
+function line(c, xs, ys, cls) {
+  let d = "";
+  for (let i = 0; i < xs.length; i++) d += (i ? "L" : "M") + c.X(xs[i]).toFixed(1) + " " + c.Y(ys[i]).toFixed(1);
+  return el("path", { d, class: cls }, c.g);
+}
+function dots(c, xs, ys, cls, r) { for (let i = 0; i < xs.length; i++) el("circle", { cx: c.X(xs[i]), cy: c.Y(ys[i]), r: r || 1.8, class: cls }, c.g); }
+
+/* ---------- facts ---------- */
+const S = D.summary, P = S.echo_spacing_s, E = D.echoes;
+$("f-t2").textContent = fmt(E.fit.t2_s * 1e3, 2) + " ± " + fmt(E.fit.t2_err_s * 1e3, 2) + " ms";
+$("f-snr").textContent = fmt(E.snr, 0);
+$("f-te").textContent = fmt(P * US, 3) + " µs";
+$("f-ftx").textContent = fmt(S.f_tx_hz / 1e6, 6) + " MHz";
+$("s-cyc").textContent = S.cycles_per_period.toLocaleString("en-US") + " cycles in " + S.samples_per_period.toLocaleString("en-US") + " samples";
+$("c-te").textContent = fmt(P * US, 3) + " µs";
+const TR = D.tr, FDO = 125e6 / TR.divider, LAT = TR.do_latency_s;
+$("t-div").textContent = TR.divider;
+$("t-fdo").textContent = fmt(FDO / 1e6, 3) + " Mbit/s";
+const s180 = TR.p180[0] / 125e6, e180 = (TR.p180[0] + TR.p180[1]) / 125e6, s90 = TR.p90[0] / 125e6, e90 = (TR.p90[0] + TR.p90[1]) / 125e6;
+$("t-lead").textContent = fmt((s180 - TR.tx_edge_s - LAT) * 1e9, 0) + " ns";
+$("t-rx").textContent = fmt((TR.rx_edge_s + LAT - e180) * 1e9, 0) + " ns";
+$("sc-run").textContent = fmt(S.run_s * 1e3, 1) + " ms";
+const alias = (S.f_tx_hz / D.raw_fs_hz) % 1;
+$("p-alias").textContent = fmt(Math.min(alias, 1 - alias) * D.raw_fs_hz / 1e6, 3) + " MHz";
+$("w-date").textContent = D.date;
+$("e-fit").textContent = "A = " + fmt(E.fit.amplitude * 1e3, 1) + " mV, T2 = " + fmt(E.fit.t2_s * 1e3, 2) + " ± " + fmt(E.fit.t2_err_s * 1e3, 2) + " ms; noise " + fmt(E.noise_v * 1e3, 2) + " mV rms per echo.";
+document.querySelectorAll("header .eyebrow").forEach(e => e.textContent = e.textContent.replace("__DATE__", D.date.slice(0, 10)));
+
+/* ---------- cycle table ---------- */
+(function () {
+  const tb = $("cycle-table");
+  const rows = [["PAP step 1", "0°", "+1", "90°", "0°"], ["PAP step 2", "0°", "−1", "90°", "180°"], ["CYCLOPS +90° (both PAP steps)", "90°", "±1", "180°", "90° / 270°"]];
+  rows.forEach(r => { const tr = document.createElement("tr"); tr.innerHTML = `<td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td>`; tb.appendChild(tr); });
+})();
+
+/* ---------- block diagram helpers ---------- */
+function box(svg, x, y, w, h, title, sub, cls) {
+  el("rect", { x, y, width: w, height: h, rx: 5, class: "box " + (cls || "") }, svg);
+  el("text", { x: x + 10, y: y + 19, class: "t" }, svg, title);
+  if (sub) (Array.isArray(sub) ? sub : [sub]).forEach((s, i) => el("text", { x: x + 10, y: y + 35 + i * 14, class: "ts" }, svg, s));
+}
+function arrowDefs(svg) {
+  const d = el("defs", {}, svg);
+  ["gate", "w1", "ch1", "dig"].forEach(k => {
+    const mk = el("marker", { id: "ah-" + k + svg.id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, d);
+    el("path", { d: "M0 1 L10 5 L0 9 z", style: `fill: var(--${k})` }, mk);
+  });
+}
+function arrow(svg, pts, cls, k, both) {
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join("");
+  const a = { d, class: "wire " + (cls || ""), "marker-end": `url(#ah-${k || "gate"}${svg.id})` };
+  if (both) a["marker-start"] = `url(#ah-${k || "gate"}${svg.id})`;
+  return el("path", a, svg);
+}
+
+/* ---------- Figure 1: layers ---------- */
+(function () {
+  const s = $("fig-layers"); arrowDefs(s);
+  const bands = [["Experiment", 10, 92], ["Services", 118, 80], ["Device", 214, 70], ["SDK boundary", 300, 54], ["Runtime", 370, 76], ["AD3 instruments", 462, 88]];
+  bands.forEach(b => { el("rect", { x: 0, y: b[1], width: 1040, height: b[2], class: "band", rx: 4 }, s); el("text", { x: 12, y: b[1] + 16, class: "tl" }, s, b[0]); });
+  box(s, 150, 22, 270, 70, "run_cpmg(ad3, CPMGParams)", ["scans repetition_s apart, retries", "returns CPMGResult"], "hl");
+  box(s, 440, 22, 270, 70, "compile_cpmg · check", ["carrier pattern, AM gate, T/R bits", "validator: every reason at once"], "hl");
+  box(s, 730, 22, 300, 70, "process · pulse_check", ["reference, rotate, integrate,", "combine, autophase, fit"], "hl");
+  box(s, 150, 128, 270, 62, "tr_switch", ["ADGS5412 words → CS/SCLK/SDI bits"], "dig");
+  box(s, 440, 128, 270, 62, "record", ["Recorder, demod_for, StreamReport"], "ch1");
+  box(s, 730, 128, 300, 62, "fit", ["fit_exponential (LM, std. errors)"]);
+  box(s, 150, 224, 420, 56, "device.AD3", ["open → safe state; safe_state(); status(); close"]);
+  box(s, 590, 224, 440, 56, "hardware", ["DIO map, safe levels, V+ / V− settings"]);
+  box(s, 150, 310, 880, 40, "dwf_api.PROTOTYPES", ["argument types of every SDK call, checked against dwf.h"]);
+  box(s, 150, 382, 270, 56, "WaveForms runtime (dwf.dll)", ["the real AD3, over USB"]);
+  box(s, 440, 382, 270, 56, "nmr_record.dll", ["reader + demodulator threads"], "ch1");
+  box(s, 730, 382, 300, 56, "mock.MockDWF (tests)", ["same prototypes, simulated AD3"]);
+  const inst = [["W1", "carrier + AM nodes", "w1"], ["DigitalOut", "CS SCLK SDI TR_GATE", "dig"], ["DigitalIO", "six AFE lines, safe", "dig"], ["AnalogIn", "CH1, ch 4 loopback", "ch1"], ["AnalogIO", "V+ 5 V, V− −5 V", ""], ["DigitalIn", "bench check only", "dig"]];
+  inst.forEach((b, i) => box(s, 150 + i * 148, 476, 138, 60, b[0], [b[1]], b[2]));
+  // calls
+  arrow(s, [[285, 92], [285, 128]]); arrow(s, [[575, 92], [575, 128]]); arrow(s, [[880, 92], [880, 128]]);
+  arrow(s, [[420, 57], [440, 57]]); arrow(s, [[710, 57], [730, 57]]);
+  arrow(s, [[230, 92], [230, 224]]);
+  arrow(s, [[285, 190], [285, 310]]); arrow(s, [[575, 190], [575, 310]]); arrow(s, [[360, 280], [360, 310]]);
+  arrow(s, [[285, 350], [285, 382]]); arrow(s, [[575, 350], [575, 382]]); arrow(s, [[880, 350], [880, 382]]);
+  arrow(s, [[285, 438], [285, 476]]); arrow(s, [[575, 438], [575, 452], [660, 452], [660, 476]], "ch1", "ch1");
+  el("text", { x: 668, y: 470, class: "ts" }, s, "drives the open handle");
+})();
+
+/* ---------- Figure 2: signal path ---------- */
+(function () {
+  const s = $("fig-path"); arrowDefs(s);
+  el("rect", { x: 10, y: 20, width: 160, height: 290, rx: 6, class: "box hl" }, s);
+  el("text", { x: 22, y: 42, class: "t" }, s, "Analog Discovery 3");
+  [["W1", 80, "w1"], ["DIO 0, 1, 2", 150, "dig"], ["DIO 10", 190, "dig"], ["CH1", 265, "ch1"]].forEach(p => {
+    el("text", { x: 158, y: p[1] + 4, "text-anchor": "end", class: "tm" }, s, p[0]);
+  });
+  el("text", { x: 22, y: 296, class: "ts" }, s, "ch 4 = W1 loopback");
+  box(s, 230, 58, 150, 46, "THS3092 TX driver", ["gain 8.5"], "w1");
+  box(s, 420, 58, 130, 46, "TX balun", ["T_TX_ISO"], "w1");
+  box(s, 230, 128, 150, 76, "ISO7740", ["4-ch isolator", "A CS · B SCLK", "C SDI · D TR_GATE"], "dig");
+  box(s, 610, 50, 190, 120, "Probe: ADGS5412", ["SW1/SW2: TX in → match", "SW3/SW4: match → RX", "address mode, t_ON ≤ 580 ns"], "dig");
+  box(s, 860, 70, 160, 80, "Matching network", ["+ coil, 18.29 MHz", "Halbach magnet"]);
+  box(s, 610, 220, 140, 48, "TS5A3166 clamp", ["shunts the RX line"], "dig");
+  box(s, 420, 228, 150, 60, "Receiver", ["LNA, A2 LC band-pass,", "2 × MFB, +61 dB"], "ch1");
+  box(s, 230, 238, 150, 48, "CH1 line driver", ["AD8045, 50 Ω out"], "ch1");
+  arrow(s, [[170, 80], [230, 80]], "w1", "w1");
+  arrow(s, [[380, 80], [420, 80]], "w1", "w1");
+  arrow(s, [[550, 80], [610, 80]], "w1", "w1");
+  arrow(s, [[800, 105], [860, 105]], "", "gate", true);
+  arrow(s, [[170, 150], [230, 150]], "dig", "dig");
+  arrow(s, [[170, 190], [230, 190]], "dig", "dig");
+  arrow(s, [[380, 150], [610, 150]], "dig", "dig");
+  arrow(s, [[380, 190], [590, 190], [590, 236], [610, 236]], "dig", "dig");
+  arrow(s, [[700, 170], [700, 200], [575, 200], [575, 240], [570, 240]], "ch1", "ch1");
+  el("text", { x: 708, y: 196, class: "ts" }, s, "RX via SW3/SW4");
+  arrow(s, [[420, 262], [380, 262]], "ch1", "ch1");
+  arrow(s, [[230, 262], [170, 265]], "ch1", "ch1");
+  // bench paths
+  arrow(s, [[190, 80], [200, 80], [200, 310], [140, 310], [140, 282]], "w1 dash", "w1");
+  el("text", { x: 206, y: 322, class: "ts" }, s, "bench: W1 → CH1 by a cable (this report)");
+})();
+
+/* ---------- timing diagram engine ---------- */
+function timing(svg, o) {
+  const W = svg.viewBox.baseVal.width, L = o.label || 140, R = 14, top = o.top || 30, rh = o.rowH || 38;
+  const X = t => L + (t - o.t[0]) / (o.t[1] - o.t[0]) * (W - L - R);
+  const tk = ticks(o.t[0], o.t[1], o.tn || 8);
+  const bottom = top + o.rows.length * rh;
+  tk.vals.forEach(v => { el("line", { x1: X(v), x2: X(v), y1: top - 8, y2: bottom, class: "gridl" }, svg); el("text", { x: X(v), y: bottom + 16, "text-anchor": "middle", class: "tick" }, svg, v.toFixed(tk.dec)); });
+  el("text", { x: (L + W - R) / 2, y: bottom + 32, "text-anchor": "middle", class: "alabel" }, svg, o.xlabel || "time from the trigger (µs)");
+  const id = "tclip" + (clipN++);
+  el("rect", { x: L, y: 0, width: W - L - R, height: bottom + 4 }, el("clipPath", { id }, el("defs", {}, svg)));
+  const g = el("g", { "clip-path": `url(#${id})` }, svg);
+  o.rows.forEach((r, i) => {
+    const y = top + i * rh, hi = y + 7, lo = y + rh - 9, mid = (hi + lo) / 2;
+    el("text", { x: L - 10, y: mid + 4, "text-anchor": "end", class: "tm" }, svg, r.label);
+    if (r.sub) el("text", { x: L - 10, y: mid + 16, "text-anchor": "end", class: "ts" }, svg, r.sub);
+    if (r.kind === "digital") {
+      let d = "", lvl = r.first, t = o.t[0];
+      d = "M" + X(o.t[0]) + " " + (lvl ? hi : lo);
+      r.edges.forEach(te => { d += "L" + X(te).toFixed(2) + " " + (lvl ? hi : lo); lvl = 1 - lvl; d += "L" + X(te).toFixed(2) + " " + (lvl ? hi : lo); });
+      d += "L" + X(o.t[1]) + " " + (lvl ? hi : lo);
+      el("path", { d, class: r.cls || "s-dig" }, g);
+    } else if (r.kind === "bus") {
+      r.segs.forEach(sg => {
+        const x0 = X(sg[0]), x1 = X(sg[1]), k = Math.min(4, (x1 - x0) / 3);
+        el("path", { d: `M${x0} ${mid} L${x0 + k} ${hi} L${x1 - k} ${hi} L${x1} ${mid} L${x1 - k} ${lo} L${x0 + k} ${lo} Z`, class: sg[3] || "f-soft" }, g);
+        if (sg[2] && x1 - x0 > 26) el("text", { x: (x0 + x1) / 2, y: mid + 4, "text-anchor": "middle", class: "ts", style: "fill: var(--ink)" }, g, sg[2]);
+      });
+    } else if (r.kind === "rf") {
+      el("line", { x1: X(o.t[0]), x2: X(o.t[1]), y1: mid, y2: mid, class: "s-gate" }, g);
+      r.segs.forEach(sg => {
+        const x0 = X(sg[0]), x1 = X(sg[1]), amp = (lo - hi) / 2 * (sg[3] || 1);
+        el("rect", { x: x0, y: mid - amp, width: Math.max(1, x1 - x0), height: 2 * amp, class: sg[4] || "f-w1" }, g);
+        const n = Math.max(3, Math.round((x1 - x0) / 3));
+        let d = "";
+        for (let j = 0; j <= n * 6; j++) { const xx = x0 + (x1 - x0) * j / (n * 6); d += (j ? "L" : "M") + xx.toFixed(1) + " " + (mid - amp * 0.85 * Math.sin(j / 6 * 2 * Math.PI)).toFixed(1); }
+        el("path", { d, class: sg[4] === "f-echo" ? "s-echo" : "s-w1", style: "stroke-width:0.8" }, g);
+        if (sg[2]) el("text", { x: (x0 + x1) / 2, y: hi - 1, "text-anchor": "middle", class: "ts", style: "fill: var(--ink)" }, svg, sg[2]);
+      });
+    } else if (r.kind === "window") {
+      r.segs.forEach(sg => {
+        el("rect", { x: X(sg[0]), y: hi + 2, width: X(sg[1]) - X(sg[0]), height: lo - hi - 4, class: sg[3] || "f-echo", rx: 3 }, g);
+        if (sg[2]) el("text", { x: (X(sg[0]) + X(sg[1])) / 2, y: mid + 4, "text-anchor": "middle", class: "ts", style: "fill: var(--ink)" }, g, sg[2]);
+      });
+    }
+  });
+  (o.markers || []).forEach(mk => {
+    el("line", { x1: X(mk.t), x2: X(mk.t), y1: top - 12, y2: bottom, class: "marker" + (mk.strong ? " strong" : "") }, svg);
+    if (mk.label) el("text", { x: X(mk.t) + (mk.dx || 3), y: top - 15 - (mk.row || 0) * 12, "text-anchor": mk.anchor || "start", class: "ts", style: "fill: var(--ink)" }, svg, mk.label);
+  });
+  return { X, top, bottom };
+}
+
+/* ---------- Figure 3: two periods ---------- */
+(function () {
+  const s = $("fig-period"), u = v => v * US, Pu = u(P), w = TR.window_s;
+  const lat = LAT;
+  const cs = [], tg = [];
+  const frameRows = [];
+  for (let k = 0; k < 2; k++) {
+    const o = k * P + lat;
+    cs.push(u(o + TR.tx_frame_start_s), u(o + TR.tx_edge_s), u(o + TR.rx_frame_start_s), u(o + TR.rx_edge_s));
+    tg.push(u(o + TR.tx_edge_s), u(o + TR.clamp_off_s));
+  }
+  const spi = [];
+  for (let k = 0; k < 2; k++) {
+    const o = k * P + lat;
+    spi.push([u(o + TR.tx_frame_start_s), u(o + TR.tx_edge_s), "TX", "f-dig"], [u(o + TR.rx_frame_start_s), u(o + TR.rx_edge_s), "RX", "f-dig"]);
+  }
+  const ton = 580e-9;
+  timing(s, {
+    t: [0, 2 * Pu], top: 52, rowH: 44, label: 150, tn: 13,
+    rows: [
+      { label: "W1 output", sub: "carrier × gate", kind: "rf", segs: [[u(s90), u(e90), "90°x", 1], [u(s180), u(e180), "180°y", 1], [u(P + s180), u(P + e180), "180°y", 1]] },
+      { label: "Carrier pattern", sub: "node 0, 125 MS/s", kind: "bus", segs: [[0, Pu, "one period: both pulses, phases baked in", "f-soft"], [Pu, 2 * Pu, "the same pattern, again", "f-soft"]] },
+      { label: "AM gate", sub: "node 2, whole run", kind: "bus", segs: [[0, Pu / 2, "±1 (PAP)", "f-w1"], [Pu / 2, Pu, "1", "f-w1"], [Pu, 1.5 * Pu, "0", "f-soft"], [1.5 * Pu, 2 * Pu, "1", "f-w1"]] },
+      { label: "CS", sub: "DIO 0", kind: "digital", first: 1, edges: cs },
+      { label: "SPI word", sub: "SCLK, SDI", kind: "bus", segs: spi },
+      { label: "TR_GATE", sub: "DIO 10, clamp", kind: "digital", first: 1, edges: [u(lat)].concat(tg) },
+      { label: "Switch", sub: "ADGS5412", kind: "bus", segs: [[0, u(lat + TR.rx_edge_s), "TX (pre-frame)", "f-w1"], [u(lat + TR.rx_edge_s), u(P + lat + TR.tx_edge_s + ton), "RX", "f-echo"], [u(P + lat + TR.tx_edge_s + ton), u(P + lat + TR.rx_edge_s), "TX", "f-w1"], [u(P + lat + TR.rx_edge_s), 2 * Pu, "RX", "f-echo"]] },
+      { label: "Echo 1", sub: "window " + fmt(w * US, 1) + " µs", kind: "window", segs: [[u(TR.c90_s + P - w / 2), u(TR.c90_s + P + w / 2), "echo", "f-echo"]] },
+    ],
+    markers: [{ t: Pu / 4, label: "P/4" }, { t: Pu / 2, label: "P/2" }, { t: 3 * Pu / 4, label: "3P/4" }, { t: Pu, label: "P", strong: true }, { t: 1.25 * Pu, label: "P + P/4" }, { t: 1.5 * Pu, label: "" }, { t: 1.75 * Pu, label: "" }],
+  });
+})();
+
+/* ---------- Figure 4: carrier zoom ---------- */
+(function () {
+  const s = $("fig-carrier"), cz = D.carrier_zoom, xs = cz.v.map((_, i) => (cz.t0_s + i * cz.dt_s) * US);
+  const c = chart(s, { x: [xs[0], xs[xs.length - 1]], y: [-0.45, 0.45], xlabel: "time in the period (µs)", ylabel: "W1 (V)", xn: 6 });
+  line(c, xs, cz.v, "s-w1");
+  dots(c, xs, cz.v, "d-w1", 1.2);
+  el("line", { x1: c.X(s90 * US), x2: c.X(s90 * US), y1: c.y1, y2: c.y0, class: "marker strong" }, s);
+  el("text", { x: c.X(s90 * US) + 4, y: c.y1 + 12, class: "ts", style: "fill: var(--ink)" }, s, "90° starts");
+  el("line", { x1: c.X(s90 * US + 0.8), x2: c.X(s90 * US + 0.8), y1: c.y1, y2: c.y0, class: "marker" }, s);
+  el("text", { x: c.X(s90 * US + 0.8) + 4, y: c.y1 + 12, class: "ts", style: "fill: var(--ink)" }, s, "ramp done (0.8 µs)");
+})();
+
+/* ---------- Figures 5, 6: DigitalIn ---------- */
+function dioRows(t0, t1) {
+  const L = D.dio.lines, f = D.dio.fs_hz, tt = i => i / f * US;
+  const keep = (n, lab, sub) => ({ label: lab, sub, kind: "digital", first: L[n].first, edges: L[n].edges.map(tt) });
+  return [keep("AD3_SPI_CS", "CS", "DIO 0"), keep("AD3_SPI_SCLK", "SCLK", "DIO 1"), keep("AD3_SPI_SDI", "SDI", "DIO 2"), keep("AD3_TR_GATE", "TR_GATE", "DIO 10")];
+}
+(function () {
+  const s = $("fig-trzoom"), u = v => v * US;
+  const rows = [{ label: "W1 (programmed)", sub: "the 180°", kind: "rf", segs: [[u(s180), u(e180), "180°y", 1]] }].concat(dioRows());
+  const txe = u(TR.tx_edge_s + LAT), rxe = u(TR.rx_edge_s + LAT);
+  timing(s, {
+    t: [89.5, 105.5], top: 70, rowH: 50, label: 150, tn: 9,
+    rows,
+    markers: [
+      { t: txe, label: "TX edge " + fmt(txe, 2), row: 2, strong: true },
+      { t: txe + 0.58, label: "+ t_ON max", row: 1 },
+      { t: u(s180), label: "180° " + fmt(u(s180), 2), row: 0 },
+      { t: u(e180), label: "ends " + fmt(u(e180), 2), row: 0, anchor: "end", dx: -3 },
+      { t: rxe, label: "RX edge " + fmt(rxe, 2), row: 2, strong: true },
+      { t: u(TR.clamp_off_s + LAT), label: "clamp opens", row: 1 },
+    ],
+  });
+  // decode labels under SDI
+  const L0 = 150, W = 1040, R = 14, X = t => L0 + (t - 89.5) / 16 * (W - L0 - R);
+  el("text", { x: X(u(TR.tx_frame_start_s + LAT)), y: 70 + 4 * 50 - 2, class: "ts", style: "fill: var(--dig)" }, s, "0x0103");
+  el("text", { x: X(u(TR.rx_frame_start_s + LAT)), y: 70 + 4 * 50 - 2, class: "ts", style: "fill: var(--dig)" }, s, "0x010C");
+})();
+(function () {
+  const s = $("fig-trfull"), n = D.dio.n / D.dio.fs_hz * US;
+  timing(s, { t: [0, n], top: 22, rowH: 44, label: 150, tn: 11, rows: dioRows(), markers: [{ t: P * US, label: "P", strong: true }, { t: 2 * P * US, label: "2P", strong: true }] });
+})();
+
+/* ---------- Figure 7: one scan swimlane ---------- */
+(function () {
+  const s = $("fig-scan"); arrowDefs(s);
+  const lanes = ["Python", "AnalogIn + helper", "W1 (AnalogOut)", "DigitalOut", "DigitalIO"], L = 150, top = 28, lh = 64;
+  lanes.forEach((n, i) => { el("rect", { x: 0, y: top + i * lh, width: 1345, height: lh - 6, class: "band", rx: 3 }, s); el("text", { x: 12, y: top + i * lh + 34, class: "tm" }, s, n); });
+  const cols = [0, 1, 2, 3, 4, 5].map(i => L + 10 + i * 126);
+  const step = (lane, col, w, title, sub, cls) => { const y = top + lane * lh + 6; el("rect", { x: col, y, width: w, height: lh - 18, rx: 4, class: "box " + (cls || "") }, s); el("text", { x: col + 7, y: y + 17, class: "ts", style: "fill: var(--ink); font-weight: 500" }, s, title); if (sub) el("text", { x: col + 7, y: y + 31, class: "ts" }, s, sub); };
+  step(1, cols[0], 120, "1 configure", "125/15, PC trig.", "ch1");
+  step(2, cols[1], 120, "2 W1 pattern", "+ gate, armed", "w1");
+  step(3, cols[2], 120, "3 enable ×4", "idle = safe", "dig");
+  step(4, cols[3], 120, "4 release T/R", "enable + value", "dig");
+  step(3, cols[4], 120, "5 pre-frame", "switch → TX", "dig");
+  step(3, cols[5], 120, "6 frames", "armed on PC", "dig");
+  step(1, cols[5], 120, "7 helper start", "AnalogIn armed", "ch1");
+  for (let i = 0; i < 7; i++) {
+    const lane = [1, 2, 3, 4, 3, 3, 1][i], col = [0, 1, 2, 3, 4, 5, 5][i];
+    const x = cols[col] + 60, y0 = top + 30, y1 = top + lane * lh + 6;
+    el("line", { x1: x, x2: x, y1: y0 + 14, y2: y1, class: "wire", style: "stroke-dasharray: 2 2" }, s);
+  }
+  el("text", { x: L + 10, y: top + 22, class: "ts", style: "fill: var(--ink)" }, s, "arming: a few ms of USB calls, in this order");
+  const tx = L + 6 * 126 + 14;
+  el("line", { x1: tx, x2: tx, y1: top - 6, y2: top + 5 * lh, class: "trig" }, s);
+  el("text", { x: tx + 6, y: top + 16, class: "ts", style: "fill: var(--echo); font-weight: 500" }, s, "8 FDwfDeviceTriggerPC");
+  const run0 = tx + 4, run1 = tx + 176;
+  [[1, "record + demod threads", "f-dig"], [2, "pattern × gate, run", "f-w1"], [3, "frames every period", "f-dig"]].forEach(r => {
+    const y = top + r[0] * lh + 14;
+    el("rect", { x: run0, y, width: run1 - run0, height: 26, class: r[2], rx: 3 }, s);
+    el("text", { x: run0 + 8, y: y + 17, class: "ts", style: "fill: var(--ink)" }, s, r[1]);
+  });
+  el("text", { x: run0, y: top + 5 * lh + 14, class: "ts" }, s, "9 run: " + fmt(S.run_s * 1e3, 1) + " ms");
+  step(0, run1 + 10, 110, "10 read IQ", "self-check", "hl");
+  step(0, run1 + 126, 110, "11 reference", "first 4 180°s", "hl");
+  step(4, run1 + 126, 110, "12 safe state", "DIO takes back", "dig");
+  el("line", { x1: run1 + 181, x2: run1 + 181, y1: top + lh - 6, y2: top + 4 * lh + 6, class: "wire", style: "stroke-dasharray: 2 2" }, s);
+  el("text", { x: run1 + 12, y: top + 5 * lh + 14, class: "ts" }, s, "not whole → repeat from 1");
+})();
+
+/* ---------- Figure 8: pipeline ---------- */
+(function () {
+  const s = $("fig-pipe"); arrowDefs(s);
+  const B = [["AnalogIn record", ["CH1 int16,", "8.33 MS/s"], "ch1"], ["Reader thread", ["drains FIFO", "→ raw ring"], "ch1"], ["Demod thread", ["mix at f_alias,", "FIR 111, ÷6"], "ch1"], ["Stream check", ["received + lost", "= expected ?"], "hl"],
+             ["Reference", ["first 4 180°s", "− programmed"], ""], ["Rotate", ["− reference", "− receiver φ"], ""], ["Integrate", ["box or matched", "per echo"], "echo"], ["Combine", ["mean of scans,", "autophase"], "echo"], ["Fit", ["A e^(−t/T2)", "± std. errors"], "echo"]];
+  const w = 120, gap = 10, y = 40;
+  B.forEach((b, i) => { const x = 8 + i * (w + gap); box(s, x, y, w, 70, b[0], b[1], b[2]); if (i) arrow(s, [[x - gap, y + 35], [x, y + 35]]); });
+  el("text", { x: 8, y: 26, class: "tl" }, s, "native threads");
+  el("text", { x: 8 + 3 * (w + gap), y: 26, class: "tl" }, s, "Python, per scan");
+  el("text", { x: 8 + 7 * (w + gap), y: 26, class: "tl" }, s, "per experiment");
+  el("path", { d: `M${8 + 3 * (w + gap) + w / 2} 110 L${8 + 3 * (w + gap) + w / 2} 160 L${8 + w / 2} 160 L${8 + w / 2} 112`, class: "wire dash", "marker-end": `url(#ah-gate${s.id})` }, s);
+  el("text", { x: 8 + w / 2 + 8, y: 154, class: "ts" }, s, "slip → repeat the scan (max_retries)");
+  const facts = [["IQ rate", fmt(D.raw_fs_hz / 6 / 1e6, 3) + " MS/s complex"], ["FIR", "Blackman sinc, 0.6 MHz, gain 2"], ["Echo window", fmt(TR.window_s * US, 1) + " µs (t180 + 4/B)"], ["Noise", "std of Im after autophase"]];
+  facts.forEach((f, i) => { el("text", { x: 8 + i * 290, y: 206, class: "tl" }, s, f[0]); el("text", { x: 8 + i * 290, y: 224, class: "tm" }, s, f[1]); });
+})();
+
+/* ---------- Figures 9, 10: raw CH1 ---------- */
+(function () {
+  const r = D.raw[0], f = D.raw_fs_hz, xs = r.map((_, i) => i / f * US);
+  const c = chart($("fig-raw"), { x: [0, xs[xs.length - 1]], y: [-0.25, 0.25], xlabel: "time from the record's start (µs)", ylabel: "CH1 (V)", xn: 8 });
+  line(c, xs, r, "s-ch1");
+  [[s90, "90°"], [s180, "180°"], [P + s180, "180°"], [2 * P + s180, "180°"], [TR.c90_s + P, "echo 1"], [TR.c90_s + 2 * P, "echo 2"]].forEach(m => el("text", { x: c.X(m[0] * US), y: c.y1 + 10, class: "ts", style: "fill: var(--ink)", "text-anchor": "middle" }, $("fig-raw"), m[1]));
+  const a = Math.floor((s90 - 1.5e-6) * f), b = Math.ceil((e90 + 1.5e-6) * f);
+  const zx = xs.slice(a, b), zy = r.slice(a, b);
+  const c2 = chart($("fig-rawzoom"), { x: [zx[0], zx[zx.length - 1]], y: [-0.25, 0.25], xlabel: "time (µs)", ylabel: "CH1 (V)", xn: 6 });
+  line(c2, zx, zy, "s-ch1"); dots(c2, zx, zy, "d-ch1", 2.2);
+})();
+
+/* ---------- Figure 11: template ---------- */
+(function () {
+  const T = D.template; if (!T) return;
+  const xs = T.tau_s.map(v => v * US);
+  const c = chart($("fig-template"), { x: [xs[0], xs[xs.length - 1]], y: [-0.1, 1.05], xlabel: "offset from the echo's centre (µs)", ylabel: "shape (peak 1)", xn: 6 });
+  line(c, xs, T.shape, "s-echo"); dots(c, xs, T.shape, "d-echo", 1.6);
+})();
+
+/* ---------- Figure 12: IQ ---------- */
+(function () {
+  const q = D.iq_avg, xs = q.re.map((_, i) => (q.t0_s + i * q.dt_s) * US);
+  const c = chart($("fig-iq"), { x: [0, xs[xs.length - 1]], y: [-0.25, 0.25], xlabel: "time (µs)", ylabel: "IQ (V)", xn: 8 });
+  line(c, xs, q.im, "s-gate"); line(c, xs, q.re, "s-echo");
+  [[TR.c90_s, "90° (adds)"], [TR.c180_s, "180° (cancels)"], [TR.c90_s + P, "echo 1"], [TR.c180_s + P, "180°"], [TR.c90_s + 2 * P, "echo 2"]].forEach(m => el("text", { x: c.X(m[0] * US), y: c.y1 + 10, class: "ts", style: "fill: var(--ink)", "text-anchor": "middle" }, $("fig-iq"), m[1]));
+})();
+
+/* ---------- Figure 13: phasors ---------- */
+(function () {
+  const s = $("fig-phasor"), cx = 210, cy = 190, R = 160;
+  const all = D.phasors.flatMap(p => p.raw.concat(p.rotated)).map(z => Math.hypot(z[0], z[1]));
+  const sc = R / (Math.max.apply(null, all) * 1.08);
+  [0.5, 1].forEach(f => el("circle", { cx, cy, r: R * f, class: "gridl", fill: "none" }, s));
+  el("line", { x1: cx - R, x2: cx + R, y1: cy, y2: cy, class: "axis" }, s);
+  el("line", { x1: cx, x2: cx, y1: cy - R, y2: cy + R, class: "axis" }, s);
+  el("text", { x: cx + R - 2, y: cy - 6, "text-anchor": "end", class: "tick" }, s, "+Re");
+  el("text", { x: cx + 6, y: cy - R + 12, class: "tick" }, s, "+Im");
+  el("text", { x: cx + R * 0.5 + 3, y: cy + 14, class: "tick" }, s, fmt(R * 0.5 / sc * 1e3, 1) + " mV");
+  const cls = ["s-ch1", "s-w1"], dcls = ["d-ch1", "d-w1"];
+  D.phasors.forEach((p, k) => {
+    p.raw.forEach(z => { el("line", { x1: cx, y1: cy, x2: cx + z[0] * sc, y2: cy - z[1] * sc, class: cls[k], style: "stroke-opacity:0.35" }, s); el("circle", { cx: cx + z[0] * sc, cy: cy - z[1] * sc, r: 3.6, class: cls[k], style: "fill: var(--surface)" }, s); });
+    p.rotated.forEach(z => el("circle", { cx: cx + z[0] * sc, cy: cy - z[1] * sc, r: 3.2, class: dcls[k] }, s));
+    el("text", { x: 10, y: 382 + k * 14, class: "ts", style: `fill: var(--${k ? "w1" : "ch1"})` }, s, `scan ${k}: start phase ${fmt(p.reference_deg, 0)}°, receiver ${p.receiver_deg}°`);
+  });
+  el("text", { x: 10, y: 410, class: "ts" }, s, "open: as recorded · filled: referenced and rotated");
+})();
+
+/* ---------- Figure 14: echoes + fit ---------- */
+(function () {
+  const s = $("fig-echoes"), t = E.t_s.map(v => v * 1e3), y = E.re.map(v => v * 1e3);
+  const A = E.fit.amplitude * 1e3, T2 = E.fit.t2_s * 1e3, model = t.map(v => A * Math.exp(-v / T2));
+  const c = chart(s, { x: [0, Math.ceil(t[t.length - 1])], y: [0, 120], h: 270, top: 12, m: { l: 52, b: 40 }, noX: true, ylabel: "echo (mV)", xn: 5, yn: 4 });
+  dots(c, t, y, "d-echo", 2.1);
+  const tm = []; for (let v = 0; v <= t[t.length - 1]; v += 0.2) tm.push(v);
+  line(c, tm, tm.map(v => A * Math.exp(-v / T2)), "s-ink");
+  const res = y.map((v, i) => (v - model[i]) * 20);
+  const c2 = chart(s, { x: [0, Math.ceil(t[t.length - 1])], y: [-12, 12], h: 70, top: 300, m: { l: 52, b: 40 }, xlabel: "time after the 90° (ms)", ylabel: "×20", xn: 5, yn: 2 });
+  el("line", { x1: c2.X(0), x2: c2.X(Math.ceil(t[t.length - 1])), y1: c2.Y(0), y2: c2.Y(0), class: "s-gate" }, c2.g);
+  dots(c2, t, res, "d-gate", 1.6);
+})();
+
+/* ---------- pulse check table ---------- */
+(function () {
+  const tb = $("pc-table");
+  D.pulse_check.forEach(r => {
+    const ok = Math.abs(r.phase_err_deg) <= 3 && Math.abs(r.amplitude_ratio - 1) <= 0.05 && Math.abs(r.centre_err_s) <= 0.2e-6;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${r.kind}°</td><td class="num">${r.period}</td><td class="num">${fmt(r.centre_s * US, 3)}</td><td class="num">${fmt(r.centre_err_s * 1e9, 0)}</td><td class="num">${fmt(r.amplitude_v, 4)}</td><td class="num">${fmt(r.amplitude_ratio, 4)}</td><td class="num">${fmt(r.phase_err_deg, 2)}</td><td><span class="pill ${ok ? "ok" : "bad"}">${ok ? "as programmed" : "off"}</span></td>`;
+    tb.appendChild(tr);
+  });
+})();
+})();
+</script>
