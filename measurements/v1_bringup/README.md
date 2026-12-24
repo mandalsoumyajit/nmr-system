@@ -116,7 +116,7 @@ drive.  All runs referenced by the first four 180s' breakthrough (`pulse180`).
 * `full_3p8V`: 3.8 V, t90 4 us, 2 scans PAP: 146-172 mV per scan at the echo times, 46 mV after PAP.
 * `water_8` / `empty_8`: the same with 8 scans PAP+CYCLOPS, water in and out.  Per scan 89-103 mV
   with water, **174-184 mV without**: a leak at the echo times that does not follow the 90's sign
-  (the AM gate's residue of the 90's carrier, about -69 dBc, is one candidate), which the phase cycle
+  (the AM gate's residue of the 90's carrier, about -69 dBc: confirmed on 2026-12-24, see "The length of the 180"), which the phase cycle
   cancels.  After the cycle: 13 mV decaying with T2 = 134 +- 33 ms (water), 5-9 mV flat (empty).  The
   water/empty difference per scan, as vectors, is about 265 mV, most of it not following the 90's sign
   either: echoes made by the 180s themselves, the pulses being off their nominal angles at t90 = 4 us.
@@ -230,6 +230,7 @@ room was a couple of degrees colder than on 2026-12-20; no temperature was logge
 | `scripts/t1t2_map.py <out.png> <run.npz>...` | A T1-T2 map from the same files, by the regularised inverse Laplace transform of [MR Spin Dynamics](https://github.com/supertjhok/MRSpinDynamics) (set `SPIN_DYNAMICS_SRC` to its `PythonSpinDynamics/src`) |
 | `scripts/static_gradient.py <tag> [passes]` | The magnet's own gradient over the sample, from water's diffusion: a first echo at 0.13-8.2 ms, then a CPMG train that only reads it.  Pulse length and W1 voltage can be given.  `--fit <out.png> <run.npz>` fits a saved run without hardware |
 | `scripts/nutation_volt.py <t90_us> <from_V> <to_V> <step_V> [f_MHz] [t180_us]` | The W1 voltage that makes a 90 of a given length; with `t180_us`, the 90's alone |
+| `scripts/ratio_sweep.py <tag> [passes] [t90_us] [ratios]` | The echo against the length of the 180, the 90 fixed; the leak's burst removed from the echo |
 | `scripts/gradient_compare.py <out.png> <run.npz> <run.npz>...` | Gradient scans at different pulse lengths, side by side |
 | `scripts/gradient_vs_train.py <out.png> <gradient run.npz>[+...] <T1 run.npz>...` | Whether that gradient explains the CPMG decay of the T1 runs |
 
@@ -334,12 +335,31 @@ first echoes, 6 passes, 11 minutes.
 
 What could make the field more linear instead: a shorter or narrower water sample, or another frequency, which moves the slice.
 
+### The length of the 180 (`2026-12-24_ratio/ratio1`)
+
+t90 5 us, t180 5 to 11 us, both at 3.8 V; 4,092 echoes, 2 scans PAP, 6 passes, 7 minutes.  Relative to t180 = 2 t90:
+
+| t180/t90 | 1 | 1.2 | 1.4 | 1.6 | 1.8 | 2 | 2.2 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Peak of the echo (+-0.02-0.05) | 0.76 | 0.83 | 0.97 | 0.98 | 0.98 | 1 | 0.95 |
+| Signal-to-noise, matched filter (+-0.01-0.02) | 0.67 | 0.76 | 0.87 | 0.93 | 0.97 | 1 | 0.98 |
+
+* **No gain from a shorter 180 here: keep t180 = 2 t90.**  The peak is flat from 1.4 to 2; the signal-to-noise is best near 2, because
+  the shorter 180s give a narrower echo.
+* Hard-pulse simulations expect a peak 5-11 % higher near 1.4-1.6.  A probe that slows the pulses to a 160 kHz band takes away part of that, not
+  all.  The rest is unexplained.
+* The scatter is 1-3 %, but the way the leak is removed matters more at short 180s: a fit that tells it from the water by its decay
+  gives a signal-to-noise of 0.98-1.01 at 1.6 and 1.00-1.02 at 1.8.  It leaves a remnant of the burst on the echo, so it is not used.
+
+**Where the leak comes from.**  It is a burst at the centre of every echo, 243 mV here, as long as the 90 (its spectrum has the nulls of a
+5 us pulse).  W1 repeats one period of carrier for the whole train, with the 90's slot in it, and that slot falls on the echoes.  The AM
+gate is closed there but lets about -69 dBc through.  Trimming the gate's closed value might null it; not tried yet.
+
 ### To try later
 
-The second and third have been run; the others have not.
+The first three have been run; the last has not.
 
-1. **A shorter 180.**  In a gradient the largest echo is expected at t180/t90 below 2, usually near 1.6 (to be checked).  Sweep
-   t180 with t90 at 5 us.  A shorter 180 also lowers the transmit duty.
+1. **A shorter 180.**  In a gradient the largest echo is expected at t180/t90 below 2, usually near 1.6.  Done: not here, see above.
 2. **Less RF power, longer pulses.**  Done: see above.  The spread of gradients stayed.
 3. **A better inversion: set the flip angle by RF voltage, not by length.**  Done: see above.
 4. **A slower train with a fast inversion.**  90s of 10 us and 180s of 20 us at 2.1 V, after a 10 us inversion at 3.8 V: the train then
