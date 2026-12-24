@@ -26,7 +26,7 @@ from .instrument import RunStopped
 
 UV = f"{v.US[0]}V/\u221aHz"
 NOISE_BAND_HZ = 100e3
-PICKUP_DB = 6.0            # the probe adds 1.5 to 3 dB when all is quiet (2026-12-13), 7 to 12 dB when it picks something up
+PICKUP_DB = 6.0            # with the probe: 1 dB over the receiver alone without W1, 7 to 12 dB with W1's own noise (2026-12-24, noise_source.py)
 
 
 class Tool(Experiment):
@@ -95,13 +95,13 @@ class Noise(Tool):
             notes.append("Both readings are the same, so the receiver is not working: check the AFE's \u00b112 V and the ribbon to the probe.")
         bursts = int(np.sum(rx > 1.6 * a))
         if bursts:
-            notes.append(f"{bursts} of {len(got)} repeats read much higher: a burst, probably picked up by the coil.")
+            notes.append(f"{bursts} of {len(got)} repeats read much higher: a burst.")
         near = [(f, d) for f, d in mid.spurs if abs(f - f0) < 1.5e6][:5]
         if near:
             notes.append("Sharp lines at " + ", ".join(f"{f / 1e6:.3f} MHz ({d:.0f} dB)" for f, d in near) + ".")
         if excess > PICKUP_DB:
             notes.append(f"{'Every repeat' if len(got) > 1 and rx.min() > b * 10 ** (PICKUP_DB / 20) else 'The probe'} is noisier than it can be: when all is quiet the probe "
-                         "adds 1.5 to 3 dB. The coil is not shielded and probably picks this up. Switch off or unplug things nearby, one at a time, and measure again.")
+                         "adds 1 to 3 dB. Most of the rest is the noise of the AD3's own W1 output, which gets past the idle transmitter. To check, unplug W1 and measure again.")
         notes.append(f"Quietest on the bench, 13 December 2026: about 2.6 {UV} with the probe and 2.0 clamped, at 17.33 MHz.")
         rec_ = dict(f0_hz=f0, rx_uv_rthz=rx.tolist(), clamped_uv_rthz=cl.tolist(), probe_adds_db=excess, spurs=mid.spurs[:20], fs_hz=mid.fs_hz)
         return Outcome(plots, numbers, rec_, dict(f=mid.f_rf_hz, rx=mid.psd_v2_hz, cl=mid.psd_clamped_v2_hz, fs=mid.fs_hz, f0=f0,
@@ -268,8 +268,8 @@ class BoardCheck(Tool):
         db = 20 * math.log10(a / b)
         t.add(g, "Receiver switch opens", db > 0.8, f"{db:.1f} dB more noise with the probe", "over 0.8 dB",
               "The probe is not heard: check the RX cable and the ribbon to the probe (red stripe at pin 1 on both ends).")
-        t.add(g, "Probe picks up little noise", db < PICKUP_DB, f"{a:.1f} {UV}, {db:.1f} dB above the receiver", f"under {PICKUP_DB:.0f} dB",
-              "Measuring still works, with more noise. The coil is not shielded: switch off or unplug things nearby, one at a time, and run Receiver noise again.", "warn")
+        t.add(g, "Little noise besides the receiver's", db < PICKUP_DB, f"{a:.1f} {UV}, {db:.1f} dB above the receiver", f"under {PICKUP_DB:.0f} dB",
+              "Measuring still works, with more noise. It is mostly the AD3's own W1 output, through the idle transmitter: unplug W1 and run Receiver noise again to check.", "warn")
         lost = 0
         for _ in range(3):
             r = rec.Recorder(ad3)

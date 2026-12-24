@@ -404,10 +404,10 @@ def test_steady_pickup_is_pointed_out_and_a_burst_is_not(session, monkeypatch):
         return f
     monkeypatch.setattr(sim, "_FDwfDigitalOutConfigure", configure(lambda k: True))
     c = rows(finish(session, "check", {}))
-    assert c["Probe picks up little noise"]["state"] == "warn" and c["Receiver switch opens"]["state"] == "good"
+    assert c["Little noise besides the receiver's"]["state"] == "warn" and c["Receiver switch opens"]["state"] == "good"
     assert any("Every repeat" in q for q in finish(session, "noise", dict(repeats=3))["notes"])
     monkeypatch.setattr(sim, "_FDwfDigitalOutConfigure", configure(lambda k: False))
-    assert rows(finish(session, "check", {}))["Probe picks up little noise"]["state"] == "good"
+    assert rows(finish(session, "check", {}))["Little noise besides the receiver's"]["state"] == "good"
     assert not any("quiet the probe" in q for q in finish(session, "noise", dict(repeats=3))["notes"])
 
 

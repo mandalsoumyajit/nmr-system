@@ -1,0 +1,39 @@
+[
+ {
+  "run": "w1_connected.npz",
+  "probe_17.33_mhz_uv_rthz": 5.68,
+  "clamped_17.33_mhz_uv_rthz": 2.06,
+  "probe_17.46_mhz_uv_rthz": 10.03,
+  "clamped_17.46_mhz_uv_rthz": 2.39,
+  "probe_17.85_mhz_uv_rthz": 33.88,
+  "clamped_17.85_mhz_uv_rthz": 3.34,
+  "probe_20.0_mhz_uv_rthz": 10.91,
+  "clamped_20.0_mhz_uv_rthz": 1.24,
+  "shape": {
+   "coil": -0.6074057832680353,
+   "junction": 0.951251344846908
+  }
+ },
+ {
+  "run": "w1_off_at_afe.npz",
+  "probe_17.33_mhz_uv_rthz": 2.22,
+  "clamped_17.33_mhz_uv_rthz": 2.05,
+  "probe_17.46_mhz_uv_rthz": 2.68,
+  "clamped_17.46_mhz_uv_rthz": 2.39,
+  "probe_17.85_mhz_uv_rthz": 5.04,
+  "clamped_17.85_mhz_uv_rthz": 3.3,
+  "probe_20.0_mhz_uv_rthz": 1.85,
+  "clamped_20.0_mhz_uv_rthz": 1.23
+ },
+ {
+  "run": "w1_off_at_ad3.npz",
+  "probe_17.33_mhz_uv_rthz": 2.23,
+  "clamped_17.33_mhz_uv_rthz": 2.06,
+  "probe_17.46_mhz_uv_rthz": 2.67,
+  "clamped_17.46_mhz_uv_rthz": 2.41,
+  "probe_17.85_mhz_uv_rthz": 5.08,
+  "clamped_17.85_mhz_uv_rthz": 3.31,
+  "probe_20.0_mhz_uv_rthz": 1.85,
+  "clamped_20.0_mhz_uv_rthz": 1.23
+ }
+]

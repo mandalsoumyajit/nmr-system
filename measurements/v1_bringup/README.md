@@ -56,14 +56,14 @@ from USB.
 * **The power source makes no difference.**  On the packs the receiver alone (clamped) and the
   probe-connected noise match the bench-supply run within about 1 dB; the clamped differences change
   sign between the two sampling modes.
-* **The probe resonates above f0.**  With the probe connected the noise rises about 2 dB at
+* **The probe resonates above f0.**  *(Wrong: the peak is not the probe's resonance.  See "The receive noise" below.)*  With the probe connected the noise rises about 2 dB at
   17.33 MHz and about 11 dB over 17.6-18.2 MHz: the tank sits near 17.9 MHz, which the trimmer range
   was not expected to bring down to 17.33 MHz without about 33 pF more across C1.  *(No capacitor was added: the
   S11 of 2026-12-20, below, found the tank at 17.57 MHz, and the trimmer alone brought it to 17.45 MHz.)*
 * **The probe-connected noise has bursts.**  6-8 dB across the whole band, only with the probe
   connected, on both power sources (the 2026-11-29 direct and the 2026-12-13 band-pass readings were
   bursts).  Sharp spurs near 18.40 and 18.79 MHz also appear only with the probe connected, in both
-  runs.  Both point to pickup by the unshielded coil and leads, not to the supplies.
+  runs.  Both seemed to point to pickup by the unshielded coil and leads.  *(Wrong for the broad noise: it comes from W1, below.)*
 * **A clamped-only spur drifts near f0:** about 17.3 MHz on 2026-11-29, 17.68 MHz on 2026-12-13.
 
 ## 2026-12-20: probe S11, then the first water echoes
@@ -388,6 +388,29 @@ It has been measured on one AD3; run `gate_zero.py` once on another.
 | A pattern of two or more periods at a lower W1 rate | leaves every second echo free of the slot | half the echoes, more W1 images |
 | The 90 off the echoes' centre | the burst misses the odd echoes | breaks the CPMG timing |
 | Better T/R isolation, or a driver that switches off (v2) | weakens whatever W1 sends in receive | hardware; it would also lower the 1-3 mV and the driver's noise |
+
+### The receive noise comes from W1 (`2026-12-24_noise_source/`)
+
+**About 98 % of the noise power above the receiver's own is made by the AD3's W1 output, with W1 idle, and leaks through the
+transmitter.**  Noise at CH1 in uV/rtHz, nothing transmitted (`scripts/noise_source.py`):
+
+| | 17.46 MHz | 17.85 MHz |
+| :--- | ---: | ---: |
+| all connected (all day: 8.3 to 10 at 17.46 MHz) | 10.0 | 33.9 |
+| W1's cable off at the AFE | **2.7** | 5.0 |
+| W1's cable on the AFE, off at the AD3 | **2.7** | 5.0 |
+| receiver alone, input clamped | 2.4 | 3.3 |
+
+* So it is not the coil, nor the cable acting as an antenna.  It needs the AD3 at the other end.
+* **The size is as expected.**  The leak of the old gate (205 mV for 1.9 mV of carrier on W1) and W1's idle noise (95-120 nV/rtHz, October)
+  predict 10-13 uV/rtHz.
+* **The peak near 17.85 MHz is not the probe's resonance,** which is at 17.45 MHz.  It is the receiver's filter times the probe's
+  impedance, which is low at the match and high just above it.  Noise put in where transmitter, probe and receiver meet has that shape
+  (correlation 0.95); noise from the coil would have the opposite one (-0.6).
+* **It is worth about 3.5 in signal-to-noise** at 17.46 MHz (9.5 to 2.7), or 12 times fewer scans, if W1 can be blocked in receive.
+* **Not explained:** on 2026-12-13 this noise was about 2.7 times lower in 39 of 40 runs, with the same shape.  On 2026-12-24 it was high in all.
+* Even clamped, the receiver reads 2.4 uV/rtHz at 17.46 MHz, where the design expects about 0.6 in its band.  Not looked into yet.
+* The web page's hardware check wants the probe to add 0.8 dB.  Without W1 it adds 0.9, so that limit must come down once W1 is blocked.
 
 ### To try later
 
