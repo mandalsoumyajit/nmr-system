@@ -482,3 +482,13 @@ fits a circuit to it.  At 17.46 MHz, uV/rtHz (W1 unplugged, that morning: 2.7):
   (from their datasheet figures): the adapter does not touch it.
 * The later readings of that day were lower (7.8 with W1 connected) and W1 was not unplugged again, so 10 to 11.5 dB is the honest range.
 * Not in the model: noise on the switch's own supplies, and coupling round the switch beyond the pessimistic case's.
+
+### CPMG with W1's hold line playing (`2026-12-24_dio12/`)
+
+`scripts/cpmg_hold.py`: oil, 17.46 MHz, 5 and 10 us pulses, 1000 echoes, 1 s between scans, DIO12 (`nmr_ad3.cpmg.w1_hold`) on / off / on / off,
+with today's adapter (nothing on DIO12; the ADG619 adapter is not built).
+
+* Read back during the scans: DIO12 is high once, 29.1 to 36.1 us, round the 90 at 30.0 to 35.0 us.
+* The echoes do not change: 24.1 mV either way, on - off = 0.00 +- 0.12 mV; T2 0.12 s.
+* `bubble/`: the same test with an air bubble in the coil, 1.8 mV (5 s between scans).  T2 was still 0.12 s: a weak signal with the right T2
+  can be a sample that is not in the coil.
