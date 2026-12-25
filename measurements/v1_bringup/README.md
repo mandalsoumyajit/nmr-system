@@ -339,6 +339,10 @@ first echoes, 6 passes, 11 minutes.
 
 What could make the field more linear instead: a shorter or narrower water sample, or another frequency, which moves the slice.
 
+**A perfect magnet would read about the same** (`magnet_holder/model_v1_gradient.py`): the four-bar design is flat only at its centre, and the
+model fits these three scans without any error in the bars.  The scans leave room for about 1 T/m of errors at the centre
+([the analysis](../../docs/Halbach_Magnet_and_Coil_Analysis.md#59-the-measured-static-gradient-magnet-errors-or-the-design)).
+
 ### The length of the 180 (`2026-12-24_ratio/ratio1`)
 
 t90 5 us, t180 5 to 11 us, both at 3.8 V; 4,092 echoes, 2 scans PAP, 6 passes, 7 minutes.  Relative to t180 = 2 t90:

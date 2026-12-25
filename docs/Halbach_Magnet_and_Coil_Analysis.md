@@ -241,3 +241,25 @@ To take a bar out, fit the guide first, loosen that bar's screws and draw it up 
 **An older holder** has no ears, so the guide does not fit it: print the new one.  Never drill a holder with magnets in it.
 
 **Not yet proven:** neither the guide nor the holder with its ears has been printed.  MJF nylon holds about $\pm 0.3$ mm, more than the 0.12 mm a side that the widest bar (6.60 mm) has in a channel, so step 2 matters; a nominal 6.35 mm bar has 0.25 mm a side.
+
+### 5.9 The measured static gradient: magnet errors or the design?
+
+![The modelled gradient over the sample, perfect magnet and one bar out by 0.3 mm](../results/magnet_v1_gradient.png)
+
+Water's diffusion measures a median gradient of 2.3 T/m over the sample, with an rms of ln G of about 0.7 ([v1_bringup](../measurements/v1_bringup/README.md)).  **That is what a perfect v1 magnet should read, so it is not evidence of misplaced or mismatched bars.**  [model_v1_gradient.py](../magnet_holder/model_v1_gradient.py) computes the field of the four bars exactly, simulates the scan (hard pulses, the coil's $B_1$, the same fit) and compares it with the three recorded scans ([magnet_v1_gradient.json](../results/magnet_v1_gradient.json)).
+
+* **The design's own gradient.**  By symmetry the field is flat only at the centre; away from it, it curves.  Over the sample ($r \le 2.1$, $\lvert z \rvert \le 2.5$ mm) the median $\lvert\nabla B\rvert$ is 3.1 T/m.  With the transmitter within 30 kHz of the centre frequency the 5 us scan would read 2.3 to 2.8 T/m, and 25 kHz below it the model fits all three scans ($\chi^2$ 26 for 24 degrees of freedom, with 2 % allowed for the model).
+* **Its direction** is mostly across the bore: rms 2.4 T/m along $B_0$, 2.2 vertical and 1.3 to 1.5 along the bore in the slice the pulses select.
+* **Errors add to it.**  One bar 0.3 mm out makes 2.1 T/m at the centre, and the scan would then read 3.2 to 3.5 T/m.
+
+| Error | Alone makes 2.2 T/m at the centre | Still fits the scans |
+| :--- | :---: | :---: |
+| One bar out of place | 0.3 mm | up to 0.10-0.15 mm |
+| One bar's $B_r$ | 9 % | up to about 4 % |
+| All four, position (rms, x and y) | 0.13 mm | 0.05 mm in 51 of 100 simulated magnets, 0.075 mm in 31, 0.1 mm in 8 |
+| All four, $B_r$ (rms) | 6 % | 2 % in 61 of 100, 3 % in 36, 5 % in 12 |
+| All four, angle (rms) | 2.3 deg | 1 deg in 63 of 100, 1.5 deg in 26, 2 deg in 11 |
+
+Together the errors make at most about 1 T/m at the centre: of the simulated magnets with less than 0.5 T/m 98 % fit, from 0.5 to 1 T/m 72 %, from 1 to 1.5 T/m 10 %.
+
+**What this cannot see:** errors that cancel, or that all four bars share, such as the field being 5 % low.  The magnet's centre frequency is not measured; it is fitted, within the gaussmeter's reading.  0.05 mm rms is better than the holder's $\pm 0.3$ mm print tolerance promises, so it deserves an independent check.
