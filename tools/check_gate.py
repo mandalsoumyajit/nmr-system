@@ -12,12 +12,35 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from pcbgen.gate import problems  # noqa: E402
+from pcbgen import gate  # noqa: E402
 
 HOOK = """#!/bin/sh
 # full-build gate (tools/check_gate.py)
 exec python "$(git rev-parse --show-toplevel)/tools/check_gate.py"
 """
+
+
+def problems() -> list[str]:
+    """gate.problems(), whichever system the build ran on.
+
+    A record's hash depends on the order of the files, which the gate takes from sorted(): Windows ignores case there
+    (NMR_... after afe_...) and Linux does not, so a record made on one was refused on the other.  Both orders are tried
+    for every project.  Each hash still covers every file's name and bytes, so a changed file matches neither.
+    (Not in pcbgen/gate.py: that file is one of the sources the records hash.)"""
+    names, files = gate.PROJECTS, gate.output_files
+    orders = (lambda p: p.name, lambda p: p.name.lower())
+    out = []
+    try:
+        for name in names:
+            gate.PROJECTS = (name,)
+            tries = []
+            for key in orders:
+                gate.output_files = lambda project, key=key: sorted(files(project), key=lambda p: (p.suffix != ".kicad_pcb", key(p)))
+                tries.append(gate.problems())
+            out += min(tries, key=len)
+    finally:
+        gate.PROJECTS, gate.output_files = names, files
+    return out
 
 
 def main() -> int:

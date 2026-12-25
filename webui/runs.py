@@ -204,6 +204,21 @@ def _sweep(rows: list[dict]) -> dict:
     return dict(plots=[p], numbers=[v.number("Largest signal at", f[k] / 1e6, unit="MHz", digits=6, main=True), v.number("Signal there", y[k], e[k], "mV")])
 
 
+def _switch_noise(d: dict, j: dict) -> dict:
+    """The bring-up's tx_path_noise.py: the idle noise for each choice of closed switches in the T/R switch."""
+    from .tools import UV
+    lines = []
+    for key, name, color in (("RX_+_SW1_+_SW2", "receive and transmit switches closed", "2"), ("RX", "receive switches closed", "1"),
+                             ("all_open", "all open", "3"), ("clamped", "receiver input clamped", "muted")):
+        if key in d:
+            f, y, _ = v.blocks(d["f"], np.sqrt(np.asarray(d[key], float)) * 1e6, 600)
+            lines.append(v.series(name, f / 1e6, y, "line", color))
+    k = int(np.argmin(np.abs(np.array(j["mhz"]) - 17.46)))
+    return dict(plots=[v.plot("noise", "Idle noise through the T/R switch", "frequency (MHz)", f"noise at CH1 ({UV})", lines)],
+                numbers=[v.number(f"{name}, at {j['mhz'][k]:g} MHz", row[k], unit=UV, main=name == "RX") for name, row in j["uv_rthz"].items()],
+                notes=["Nothing was transmitted. RX is SW3 and SW4, the receiver's switches; SW1 and SW2 are the transmitter's."])
+
+
 def _arrays(d: dict, j: dict) -> dict:
     if "header" in d and "signal_v" in d:
         t = d["echo_times_s"]
@@ -244,6 +259,8 @@ def _arrays(d: dict, j: dict) -> dict:
         from .tools import noise_plot
         i = np.argsort(d["f"])
         return dict(plots=[noise_plot(d["f"][i], d["rx"][i], d["cl"][i], float(d["f0"]) if "f0" in d else None)], numbers=[])
+    if "clamped" in d and "RX" in d and "uv_rthz" in j:
+        return _switch_noise(d, j)
     if "echoes" in d and d["echoes"].ndim == 2:
         return dict(plots=[v.train(d["echo_t"], d["echoes"][-1], title="Echo train, last point")], numbers=[])
     return dict(plots=[], numbers=[], notes=["No plot for this kind of file; use the download."])
