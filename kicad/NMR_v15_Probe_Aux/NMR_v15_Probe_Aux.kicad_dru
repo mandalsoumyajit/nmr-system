@@ -1,0 +1,11 @@
+(version 1)
+(rule "one spoke J_PROBE_CTRL"
+  (condition "A.memberOfFootprint('J_PROBE_CTRL') || B.memberOfFootprint('J_PROBE_CTRL')")
+  (constraint min_resolved_spokes 1))
+(rule "one spoke J_AFE_CTRL"
+  (condition "A.memberOfFootprint('J_AFE_CTRL') || B.memberOfFootprint('J_AFE_CTRL')")
+  (constraint min_resolved_spokes 1))
+(rule "a winding and its own vias"
+  (condition "A.memberOfFootprint('L_G*_W') && B.memberOfFootprint('L_G*_W')")
+  (constraint hole_clearance (min 0mm))
+  (severity ignore))

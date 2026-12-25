@@ -1,0 +1,608 @@
+[
+ {
+  "ref": "C1",
+  "value": "180pF_C0G_250V_NonMag",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Top",
+  "x": 109.0,
+  "y": 100.0,
+  "angle": 90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "180pF 250V C0G non-magnetic 0805"
+ },
+ {
+  "ref": "C2A",
+  "value": "47pF_C0G_100V_MatchP",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Top",
+  "x": 153.0,
+  "y": 108.6,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "47pF 100V C0G 0805"
+ },
+ {
+  "ref": "C2B",
+  "value": "47pF_C0G_100V_MatchN",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Top",
+  "x": 153.0,
+  "y": 103.4,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "47pF 100V C0G 0805"
+ },
+ {
+  "ref": "C3",
+  "value": "100nF_VDD",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Bottom",
+  "x": 170.4,
+  "y": 109.3,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "100nF 50V X7R 10% 0805"
+ },
+ {
+  "ref": "C4",
+  "value": "100nF_VSS",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Bottom",
+  "x": 177.6,
+  "y": 107.4,
+  "angle": 90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "100nF 50V X7R 10% 0805"
+ },
+ {
+  "ref": "C5",
+  "value": "100nF_VL",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Bottom",
+  "x": 170.4,
+  "y": 102.7,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "100nF 50V X7R 10% 0805"
+ },
+ {
+  "ref": "C6",
+  "value": "4.7uF_25V_X7R_VDD",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Bottom",
+  "x": 170.4,
+  "y": 111.6,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "4.7uF 25V X7R 10% 0805"
+ },
+ {
+  "ref": "C7",
+  "value": "4.7uF_25V_X7R_VSS",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Bottom",
+  "x": 180.2,
+  "y": 107.4,
+  "angle": 90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "4.7uF 25V X7R 10% 0805"
+ },
+ {
+  "ref": "C8",
+  "value": "1.0uF_VL",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Bottom",
+  "x": 170.4,
+  "y": 100.4,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "1uF 25V X7R 10% 0805"
+ },
+ {
+  "ref": "C_CLAMP_DEC",
+  "value": "100nF_Clamp_Dec",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "side": "Top",
+  "x": 174.5,
+  "y": 112.3,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "100nF 50V X7R 10% 0805"
+ },
+ {
+  "ref": "C_TRIM",
+  "value": "5-30pF_NonMag_Trim",
+  "lib_id": "Capacitor_SMD:C_Trimmer_Voltronics_JZ",
+  "side": "Top",
+  "x": 149.0,
+  "y": 106.0,
+  "angle": 90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "C_Trimmer_Voltronics_JZ",
+  "smd": true,
+  "listed": true,
+  "catalog": "5-30pF non-magnetic SMD trimmer capacitor"
+ },
+ {
+  "ref": "FB1",
+  "value": "74279226101_100R_6A",
+  "lib_id": "Inductor_SMD:L_1812_4532Metric",
+  "side": "Bottom",
+  "x": 162.5,
+  "y": 94.4,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "L_1812_4532Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "Ferrite bead 100R@100MHz 6A 1812 Wurth 74279226101"
+ },
+ {
+  "ref": "FB2",
+  "value": "74279226101_100R_6A",
+  "lib_id": "Inductor_SMD:L_1812_4532Metric",
+  "side": "Bottom",
+  "x": 182.3,
+  "y": 94.4,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "L_1812_4532Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "Ferrite bead 100R@100MHz 6A 1812 Wurth 74279226101"
+ },
+ {
+  "ref": "FB3",
+  "value": "74279226101_100R_6A",
+  "lib_id": "Inductor_SMD:L_1812_4532Metric",
+  "side": "Bottom",
+  "x": 169.1,
+  "y": 94.4,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "L_1812_4532Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "Ferrite bead 100R@100MHz 6A 1812 Wurth 74279226101"
+ },
+ {
+  "ref": "FB4",
+  "value": "74279226101_100R_6A",
+  "lib_id": "Inductor_SMD:L_1812_4532Metric",
+  "side": "Bottom",
+  "x": 175.7,
+  "y": 94.4,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "L_1812_4532Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "Ferrite bead 100R@100MHz 6A 1812 Wurth 74279226101"
+ },
+ {
+  "ref": "H1",
+  "value": "M2_Standoff_TL",
+  "lib_id": "MountingHole:MountingHole_2.2mm_M2_Pad_Via",
+  "side": "Top",
+  "x": 149.6,
+  "y": 115.3,
+  "angle": 0.0,
+  "attrs": [
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.225,
+  "name": "MountingHole_2.2mm_M2_Pad_Via",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "H2",
+  "value": "M2_Standoff_TR",
+  "lib_id": "MountingHole:MountingHole_2.2mm_M2_Pad_Via",
+  "side": "Top",
+  "x": 194.3,
+  "y": 115.3,
+  "angle": 0.0,
+  "attrs": [
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.225,
+  "name": "MountingHole_2.2mm_M2_Pad_Via",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "H3",
+  "value": "M2_Standoff_BL",
+  "lib_id": "MountingHole:MountingHole_2.2mm_M2_Pad_Via",
+  "side": "Top",
+  "x": 179.0,
+  "y": 84.6,
+  "angle": 0.0,
+  "attrs": [
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.225,
+  "name": "MountingHole_2.2mm_M2_Pad_Via",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "H4",
+  "value": "M2_Standoff_BR",
+  "lib_id": "MountingHole:MountingHole_2.2mm_M2_Pad_Via",
+  "side": "Top",
+  "x": 194.3,
+  "y": 84.7,
+  "angle": 0.0,
+  "attrs": [
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.225,
+  "name": "MountingHole_2.2mm_M2_Pad_Via",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "HS1",
+  "value": "MountingHole_2.7mm_M2.5",
+  "lib_id": "MountingHole:MountingHole_2.7mm_M2.5",
+  "side": "Top",
+  "x": 142.5,
+  "y": 108.7,
+  "angle": 0.0,
+  "attrs": [
+   "board_only",
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.475,
+  "name": "MountingHole_2.7mm_M2.5",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "H_N",
+  "value": "M2.5_Brass_Spacer_G-",
+  "lib_id": "MountingHole:MountingHole_2.7mm_M2.5_Pad_Via",
+  "side": "Top",
+  "x": 153.9,
+  "y": 87.4,
+  "angle": 0.0,
+  "attrs": [
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.475,
+  "name": "MountingHole_2.7mm_M2.5_Pad_Via",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "H_P",
+  "value": "M2.5_Brass_Spacer_G+",
+  "lib_id": "MountingHole:MountingHole_2.7mm_M2.5_Pad_Via",
+  "side": "Top",
+  "x": 147.3,
+  "y": 87.4,
+  "angle": 0.0,
+  "attrs": [
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.475,
+  "name": "MountingHole_2.7mm_M2.5_Pad_Via",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "J_AFE_CTRL",
+  "value": "IDC_2x04_IsoSPI_Pwr",
+  "lib_id": "Connector_IDC:IDC-Header_2x04_P2.54mm_Vertical",
+  "side": "Top",
+  "x": 190.81,
+  "y": 100.93,
+  "angle": -90.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 4.016092628413842,
+  "name": "IDC-Header_2x04_P2.54mm_Vertical",
+  "smd": false,
+  "listed": true,
+  "catalog": "Box header 2x4 2.54mm vertical (IDC)"
+ },
+ {
+  "ref": "J_GRAD_IN",
+  "value": "ScrewTerm_Grad_From_AFE",
+  "lib_id": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+  "side": "Top",
+  "x": 173.045,
+  "y": 87.795,
+  "angle": 180.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 2.563210877005636,
+  "name": "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+  "smd": false,
+  "listed": true,
+  "catalog": "Terminal block 2-pos 5.08mm Phoenix MKDS 1,5/2-5,08"
+ },
+ {
+  "ref": "J_RX",
+  "value": "SMA_RX_50Ohm_VNA",
+  "lib_id": "NMR_Custom:SMA_Amphenol_132134_Vertical",
+  "side": "Top",
+  "x": 184.5,
+  "y": 113.9,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "SMA_Amphenol_132134_Vertical",
+  "smd": false,
+  "listed": true,
+  "catalog": "SMA jack, vertical, through-hole, 50Ω Amphenol 132134"
+ },
+ {
+  "ref": "J_TX_N",
+  "value": "SMA_TX_N_50Ohm",
+  "lib_id": "NMR_Custom:SMA_Amphenol_132134_Vertical",
+  "side": "Top",
+  "x": 165.0,
+  "y": 113.9,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "SMA_Amphenol_132134_Vertical",
+  "smd": false,
+  "listed": true,
+  "catalog": "SMA jack, vertical, through-hole, 50Ω Amphenol 132134"
+ },
+ {
+  "ref": "J_TX_P",
+  "value": "SMA_TX_P_50Ohm",
+  "lib_id": "NMR_Custom:SMA_Amphenol_132134_Vertical",
+  "side": "Top",
+  "x": 156.5,
+  "y": 113.9,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "SMA_Amphenol_132134_Vertical",
+  "smd": false,
+  "listed": true,
+  "catalog": "SMA jack, vertical, through-hole, 50Ω Amphenol 132134"
+ },
+ {
+  "ref": "L1",
+  "value": "2929SQ-331_330nH_Q114",
+  "lib_id": "NMR_Custom:Coilcraft_2929SQ",
+  "side": "Top",
+  "x": 100.0,
+  "y": 100.0,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "Coilcraft_2929SQ",
+  "smd": true,
+  "listed": true,
+  "catalog": "330nH air-core inductor Coilcraft 2929SQ-331"
+ },
+ {
+  "ref": "L_GBOT_W",
+  "value": "Winding_dBxdx",
+  "lib_id": "NMR_v15_Custom:Winding_v15_Main",
+  "side": "Top",
+  "x": 100.0,
+  "y": 100.0,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole",
+   "exclude_from_pos_files",
+   "exclude_from_bom",
+   "allow_missing_courtyard"
+  ],
+  "origin_offset_mm": 19.43169125423724,
+  "name": "Winding_v15_Main",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "R_BLEED_N",
+  "value": "100k_Bleed",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Bottom",
+  "x": 153.0,
+  "y": 101.6,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "100kΩ 1% 0805"
+ },
+ {
+  "ref": "R_BLEED_P",
+  "value": "100k_Bleed",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Bottom",
+  "x": 151.0,
+  "y": 110.4,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "100kΩ 1% 0805"
+ },
+ {
+  "ref": "R_SDO",
+  "value": "10k",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "side": "Top",
+  "x": 178.5,
+  "y": 110.0,
+  "angle": 90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "R_0805_2012Metric",
+  "smd": true,
+  "listed": true,
+  "catalog": "10kΩ 1% 0805"
+ },
+ {
+  "ref": "T_RX",
+  "value": "PWB-2-BLC_1:2_RX",
+  "lib_id": "NMR_Custom:Coilcraft_PWB",
+  "side": "Top",
+  "x": 162.5,
+  "y": 104.6,
+  "angle": 180.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "Coilcraft_PWB",
+  "smd": true,
+  "listed": true,
+  "catalog": "1:2 balun transformer Coilcraft PWB-2-BLC"
+ },
+ {
+  "ref": "U1",
+  "value": "ADGS5412BCPZ",
+  "lib_id": "NMR_Custom:LFCSP-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm",
+  "side": "Top",
+  "x": 174.0,
+  "y": 106.0,
+  "angle": -90.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "LFCSP-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm",
+  "smd": true,
+  "listed": true,
+  "catalog": "ADGS5412BCPZ"
+ },
+ {
+  "ref": "U_CLAMP",
+  "value": "TS5A3166DBVR_RX_Clamp",
+  "lib_id": "Package_TO_SOT_SMD:SOT-23-5",
+  "side": "Top",
+  "x": 174.5,
+  "y": 115.5,
+  "angle": 0.0,
+  "attrs": [
+   "smd"
+  ],
+  "origin_offset_mm": 0.0,
+  "name": "SOT-23-5",
+  "smd": true,
+  "listed": true,
+  "catalog": "TS5A3166DBVR"
+ }
+]

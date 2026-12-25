@@ -1,0 +1,11 @@
+{
+ "erc_errors": 0,
+ "erc_warnings": 0,
+ "drc_errors": 0,
+ "drc_warnings": 0,
+ "unconnected": 0,
+ "parity": 0,
+ "ignored_drc_checks": 0,
+ "ignored_erc_checks": 0,
+ "sch_layout": 0
+}

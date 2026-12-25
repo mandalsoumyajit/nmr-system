@@ -22,6 +22,10 @@ simulation package, [MRSpinDynamics](https://github.com/supertjhok/MRSpinDynamic
 
 **To build one today, build v1.**  The v2 files are here to read and comment on, not to order.
 
+**In between: [v1.5](docs/Magnet_v1_5_Eight_Bar_Nylon.md), designed but not built.**  It puts v2's eight 2 in bars in a printed
+nylon holder and keeps v1's electronics.  You replace the magnet, the two probe boards and one base tile.  The field
+should be about four times more uniform, and the new gradient coil gives twice the gradient per ampere.
+
 ## What v1 has measured so far
 
 ![First NMR signals](measurements/v1_bringup/2026-12-20_summary/nmr_first_signals.png)
@@ -104,7 +108,8 @@ reach 46 N.  It needs its own [assembly jig](docs/Magnet_Rev4_Eight_Bar_Halbach.
   you put each screw, its washers and its nut together in your fingers and drop them into slots from
   underneath.  Use socket-head M3 x 16 screws and a 2.5 mm hex key: no screwdriver fits in line.  Tiles
   already printed can be opened up the same way: file each hole into a 3.5 mm slot down to the underside
-  (wet, with a dust mask), and hold the nut with a 5.5 mm wrench.
+  (wet, with a dust mask), and hold the nut with a 5.5 mm wrench.  [v1.5](docs/Magnet_v1_5_Eight_Bar_Nylon.md)'s tile B has more
+  room, and also fits an old tile A without filing.
 * **Check the brass inserts when the base arrives.**  On our tile B, which carries the probe and the
   magnet, they had been fitted upside down.  `base/out/base_tile_B_inserts.pdf` shows the right way.
 * **RF leaks into the receiver at the echo times.**  Phase cycling cancels most of it, so a single scan
@@ -191,8 +196,8 @@ above does not need it.
 | Folder | What is in it |
 |---|---|
 | `docs/` | The [build guide](docs/Build_v1.md), the logo and the design write-ups: magnet, RF front end, software, sequences, v2's gradients and controller |
-| `kicad/`, `pcbgen/` | The boards, and the Python that generates them (`NMR_v2_*` are v2's) |
-| `magnet_holder/`, `base/`, `base_v2/`, `gradients/` | Mechanics and gradient coils (`rev4` files are v2's magnet, `base_v2/` its [base](docs/Base_v2.md)) |
+| `kicad/`, `pcbgen/` | The boards, and the Python that generates them (`NMR_v2_*` are v2's, `NMR_v15_*` [v1.5](docs/Magnet_v1_5_Eight_Bar_Nylon.md)'s) |
+| `magnet_holder/`, `base/`, `base_v2/`, `gradients/` | Mechanics and gradient coils (`rev4` files are v2's magnet, `base_v2/` its [base](docs/Base_v2.md); `v15` files and `base_v15/` are v1.5's) |
 | `nmr_ad3/`, `labs/`, `tests/` | The software |
 | `measurements/` | Bench data, plots and scripts |
 | `design/`, `design_store/` | The archive of finished versions, `nmr_v1` and `nmr_v2` ([how it works](design/README.md)) |

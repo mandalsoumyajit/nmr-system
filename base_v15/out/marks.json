@@ -1,0 +1,43 @@
+{
+ "labels": {
+  "AD3": {
+   "stroke_blob_mm2": 0.10040000000000002,
+   "gap_blob_mm2": 0.0024,
+   "face_gap_mm": 1.5674946791711488,
+   "ok": true,
+   "to_grooves_mm": 5.718266105709414
+  },
+  "PUSH": {
+   "stroke_blob_mm2": 0.0976,
+   "gap_blob_mm2": 0.0032,
+   "face_gap_mm": 1.5296876433162516,
+   "ok": true,
+   "to_grooves_mm": 2.8527888969243236
+  },
+  "ADAPTER": {
+   "stroke_blob_mm2": 0.10640000000000001,
+   "gap_blob_mm2": 0.002,
+   "face_gap_mm": 0.9942219598332555,
+   "ok": true,
+   "to_grooves_mm": 4.948486328125
+  },
+  "AFE": {
+   "stroke_blob_mm2": 0.0836,
+   "gap_blob_mm2": 0.0032,
+   "face_gap_mm": 1.2774754093264296,
+   "ok": true,
+   "to_grooves_mm": 5.448486328124999
+  },
+  "PROBE": {
+   "stroke_blob_mm2": 0.10640000000000001,
+   "gap_blob_mm2": 0.0032,
+   "face_gap_mm": 1.529683447361009,
+   "ok": true,
+   "to_grooves_mm": 9.583501953124994
+  }
+ },
+ "to_edges_mm": 0.8999999999999915,
+ "between_marks_mm": 0.9948280742082071,
+ "gap_blob_mm2": 0.011200000000000002,
+ "ok": true
+}

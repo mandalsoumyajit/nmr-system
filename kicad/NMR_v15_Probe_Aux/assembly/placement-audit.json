@@ -1,0 +1,77 @@
+[
+ {
+  "ref": "HS1",
+  "value": "MountingHole_2.7mm_M2.5",
+  "lib_id": "MountingHole:MountingHole_2.7mm_M2.5",
+  "side": "Top",
+  "x": 142.5,
+  "y": 91.3,
+  "angle": 0.0,
+  "attrs": [
+   "board_only",
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.475,
+  "name": "MountingHole_2.7mm_M2.5",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "H_N",
+  "value": "M2.5_Brass_Spacer_G-",
+  "lib_id": "MountingHole:MountingHole_2.7mm_M2.5_Pad_Via",
+  "side": "Top",
+  "x": 153.9,
+  "y": 112.6,
+  "angle": 0.0,
+  "attrs": [
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.475,
+  "name": "MountingHole_2.7mm_M2.5_Pad_Via",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "H_P",
+  "value": "M2.5_Brass_Spacer_G+",
+  "lib_id": "MountingHole:MountingHole_2.7mm_M2.5_Pad_Via",
+  "side": "Top",
+  "x": 147.3,
+  "y": 112.6,
+  "angle": 0.0,
+  "attrs": [
+   "exclude_from_pos_files",
+   "exclude_from_bom"
+  ],
+  "origin_offset_mm": 1.475,
+  "name": "MountingHole_2.7mm_M2.5_Pad_Via",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ },
+ {
+  "ref": "L_GTOP_W",
+  "value": "Winding_dBxdx",
+  "lib_id": "NMR_v15_Custom:Winding_v15_Aux",
+  "side": "Top",
+  "x": 100.0,
+  "y": 100.0,
+  "angle": 0.0,
+  "attrs": [
+   "through_hole",
+   "exclude_from_pos_files",
+   "exclude_from_bom",
+   "allow_missing_courtyard"
+  ],
+  "origin_offset_mm": 19.43169125423724,
+  "name": "Winding_v15_Aux",
+  "smd": false,
+  "listed": false,
+  "catalog": null
+ }
+]
