@@ -241,3 +241,66 @@ To take a bar out, fit the guide first, loosen that bar's screws and draw it up 
 **An older holder** has no ears, so the guide does not fit it: print the new one.  Never drill a holder with magnets in it.
 
 **Not yet proven:** neither the guide nor the holder with its ears has been printed.  MJF nylon holds about $\pm 0.3$ mm, more than the 0.12 mm a side that the widest bar (6.60 mm) has in a channel, so step 2 matters; a nominal 6.35 mm bar has 0.25 mm a side.
+
+### 5.9 The measured static gradient: magnet errors or the design?
+
+![The modelled gradient over the sample, perfect magnet and one bar out by 0.3 mm](../results/magnet_v1_gradient.png)
+
+Water's diffusion measures a median gradient of 2.3 T/m over the sample, with an rms of ln G of about 0.7 ([v1_bringup](../measurements/v1_bringup/README.md)).  **That is what a perfect v1 magnet should read, so it is not evidence of misplaced or mismatched bars.**  [model_v1_gradient.py](../magnet_holder/model_v1_gradient.py) computes the field of the four bars exactly, simulates the scan (hard pulses, the coil's $B_1$, the same fit) and compares it with the three recorded scans ([magnet_v1_gradient.json](../results/magnet_v1_gradient.json)).
+
+* **The design's own gradient.**  By symmetry the field is flat only at the centre; away from it, it curves.  Over the sample ($r \le 2.1$, $\lvert z \rvert \le 2.5$ mm) the median $\lvert\nabla B\rvert$ is 3.1 T/m.  With the transmitter within 30 kHz of the centre frequency the 5 us scan would read 2.3 to 2.8 T/m, and 25 kHz below it the model fits all three scans ($\chi^2$ 26 for 24 degrees of freedom, with 2 % allowed for the model).
+* **Its direction** is mostly across the bore: rms 2.4 T/m along $B_0$, 2.2 vertical and 1.3 to 1.5 along the bore in the slice the pulses select.
+* **Errors add to it.**  One bar 0.3 mm out makes 2.1 T/m at the centre, and the scan would then read 3.2 to 3.5 T/m.
+
+| Error | Alone makes 2.2 T/m at the centre | Still fits the scans |
+| :--- | :---: | :---: |
+| One bar out of place | 0.3 mm | up to 0.10-0.15 mm |
+| One bar's $B_r$ | 9 % | up to about 4 % |
+| All four, position (rms, x and y) | 0.13 mm | 0.05 mm in 51 of 100 simulated magnets, 0.075 mm in 31, 0.1 mm in 8 |
+| All four, $B_r$ (rms) | 6 % | 2 % in 61 of 100, 3 % in 36, 5 % in 12 |
+| All four, angle (rms) | 2.3 deg | 1 deg in 63 of 100, 1.5 deg in 26, 2 deg in 11 |
+
+Together the errors make at most about 1 T/m at the centre: of the simulated magnets with less than 0.5 T/m 98 % fit, from 0.5 to 1 T/m 72 %, from 1 to 1.5 T/m 10 %.
+
+**What this cannot see:** errors that cancel, or that all four bars share, such as the field being 5 % low.  The magnet's centre frequency is not measured; it is fitted, within the gaussmeter's reading.  0.05 mm rms is better than the holder's $\pm 0.3$ mm print tolerance promises, so it deserves an independent check.
+
+### 5.10 Would more selective pulses see a smaller gradient?
+
+![Median gradient, its distribution and the signal against pulse length, and where the signal comes from](../results/magnet_v1_pulse_length.png)
+
+Only partly ([model_v1_pulse_length.py](../magnet_holder/model_v1_pulse_length.py), [magnet_v1_pulse_length.json](../results/magnet_v1_pulse_length.json); the 180 is always twice the 90).  Median gradient over the signal, T/m:
+
+| 90 deg pulse | 5 us | 10 us | 20 us | 40 us | 160 us |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Perfect magnet, at the centre frequency | 2.3 | 1.9 | 1.5 | 1.2 | 0.9 |
+| (signal, of all the water on resonance) | 26 % | 16 % | 10 % | 6 % | 2 % |
+| (RF power, against the 5 us pulse) | 1 | 1/4 | 1/16 | 1/64 | 1/1024 |
+| Perfect magnet, 25 kHz below it | 2.4 | 2.2 | 2.2 | 2.2 | 2.2 |
+| One bar 0.1 mm out | 2.4 | 2.1 | 2.1 | 2.1 | 2.0 |
+| One bar 0.3 mm out | 3.2 | 3.2 | 3.1 | 3.1 | 3.1 |
+| Perfect magnet, water only within 1 mm of the centre | 0.8 | 0.8 | 0.7 | 0.5 | 0.4 |
+
+* **The centre is a saddle, not a peak.**  $B_0$ rises across the bore and falls along it, so the centre's own field continues along a cone out to the glass.  A narrow band keeps that cone, with its strong gradients: a tenth of the signal stays above 4.6 T/m even at 160 us, and the spread (rms ln G) grows from 0.8 to 1.1.
+* **The recorded 5 and 10 us scans** (2.32 and 2.17 T/m) fell by 7 %.  A perfect magnet at its centre frequency would give 18 % by the scans' own fit, 25 kHz off 5 %, with one bar 0.1 mm out 10 %.  The pulses do not reach nearly all of the coil: the model gives 26 and 16 %, and the measured signal fell to 0.64, where the model has 0.62 at the centre frequency and 0.56 at 25 kHz below it.
+* **A small sample at the centre** does far more than a long pulse.
+
+### 5.11 Why larger Halbach dipoles are so much more uniform
+
+![Gradient against the size of the magnet, and against its length and number of bars](../results/magnet_v1_size_scaling.png)
+
+v1's field is uneven mostly because the magnet is small for its sample.  [model_v1_size_scaling.py](../magnet_holder/model_v1_size_scaling.py) ([magnet_v1_size_scaling.json](../results/magnet_v1_size_scaling.json)) multiplies all its dimensions, round the same water ($r \le 2.1$, $\lvert z \rvert \le 2.5$ mm), with perfect bars.  Its spreads for v1 and v2 agree with the filed ones (28,460 and 1,657 ppm).
+
+| Magnet | $B_0$ | Spread over the water | Median $\lvert\nabla B\rvert$ | Added by one bar 0.1 mm out | Magnet volume |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **v1** | 430 mT | 28,450 ppm | 3.2 T/m | 0.73 T/m | 4.1 cm3 |
+| v1 x 1.5 | 430 mT | 8,390 ppm | 1.0 T/m | 0.33 T/m | 13.8 cm3 |
+| v1 x 2 | 430 mT | 4,100 ppm | 0.51 T/m | 0.19 T/m | 33 cm3 |
+| v1 x 3 | 430 mT | 1,680 ppm | 0.22 T/m | 0.08 T/m | 111 cm3 |
+| v1, bars twice as long | 448 mT | 17,630 ppm | 2.6 T/m | 0.71 T/m | 8.2 cm3 |
+| Eight v1 bars, 11 mm ring | 580 mT | 17,360 ppm | 3.4 T/m | 0.38 T/m | 8.2 cm3 |
+| Eight, 11 mm ring, twice as long | 622 mT | 3,920 ppm | 0.69 T/m | 0.36 T/m | 16.4 cm3 |
+| **v2** | 388 mT | 1,657 ppm | 0.22 T/m | 0.17 T/m | 16.4 cm3 |
+
+* **Size.**  Scaling keeps $B_0$, but the water then reaches 18 % of the way to the magnets at twice the size, against 35 % in v1.  The median gradient falls 6.4 times from v1 to twice its size, and 4.2 times on the next doubling.
+* **Errors matter less too.**  At twice the size, one bar 0.1 mm out adds a quarter of the gradient, and one bar 1 % strong adds half.
+* **Length and number of bars work only together.**  Short bars make the field droop along the bore, and four bars make it climb towards them; mending one leaves the other.  v2 mends both, on a larger ring, and matches v1 scaled up three times with about a seventh of the magnet material.

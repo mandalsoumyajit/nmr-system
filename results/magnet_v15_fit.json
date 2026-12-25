@@ -1,0 +1,1385 @@
+{
+ "ok": true,
+ "checks": [
+  {
+   "check": "bar +x 6.15 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x 6.15 mm wide, 0.02 mm past its seat",
+   "value": "0.0346 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar +x+y 6.15 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x+y 6.15 mm wide, 0.02 mm past its seat",
+   "value": "5.6501 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x+y 6.15 mm wide, 0.02 mm past its seat",
+   "value": "5.6501 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar +y 6.15 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +y 6.15 mm wide, 0.02 mm past its seat",
+   "value": "0.0346 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar -x+y 6.15 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x+y 6.15 mm wide, 0.02 mm past its seat",
+   "value": "5.6501 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x+y 6.15 mm wide, 0.02 mm past its seat",
+   "value": "5.6501 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar -x 6.15 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x 6.15 mm wide, 0.02 mm past its seat",
+   "value": "0.0346 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar -x-y 6.15 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x-y 6.15 mm wide, 0.02 mm past its seat",
+   "value": "5.6501 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x-y 6.15 mm wide, 0.02 mm past its seat",
+   "value": "5.6501 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar -y 6.15 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -y 6.15 mm wide, 0.02 mm past its seat",
+   "value": "0.0346 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar +x-y 6.15 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x-y 6.15 mm wide, 0.02 mm past its seat",
+   "value": "5.6501 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x-y 6.15 mm wide, 0.02 mm past its seat",
+   "value": "5.6501 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar +x 6.35 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x 6.35 mm wide, 0.02 mm past its seat",
+   "value": "0.0346 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar +x+y 6.35 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x+y 6.35 mm wide, 0.02 mm past its seat",
+   "value": "5.8501 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x+y 6.35 mm wide, 0.02 mm past its seat",
+   "value": "5.8501 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar +y 6.35 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +y 6.35 mm wide, 0.02 mm past its seat",
+   "value": "0.0346 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar -x+y 6.35 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x+y 6.35 mm wide, 0.02 mm past its seat",
+   "value": "5.8501 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x+y 6.35 mm wide, 0.02 mm past its seat",
+   "value": "5.8501 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar -x 6.35 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x 6.35 mm wide, 0.02 mm past its seat",
+   "value": "0.0346 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar -x-y 6.35 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x-y 6.35 mm wide, 0.02 mm past its seat",
+   "value": "5.8501 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x-y 6.35 mm wide, 0.02 mm past its seat",
+   "value": "5.8501 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar -y 6.35 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -y 6.35 mm wide, 0.02 mm past its seat",
+   "value": "0.0346 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar +x-y 6.35 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x-y 6.35 mm wide, 0.02 mm past its seat",
+   "value": "5.8501 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x-y 6.35 mm wide, 0.02 mm past its seat",
+   "value": "5.8501 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar +x 6.55 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x 6.55 mm wide, 0.02 mm past its seat",
+   "value": "0.0346 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar +x+y 6.55 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x+y 6.55 mm wide, 0.02 mm past its seat",
+   "value": "6.0501 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x+y 6.55 mm wide, 0.02 mm past its seat",
+   "value": "6.0501 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar +y 6.55 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +y 6.55 mm wide, 0.02 mm past its seat",
+   "value": "0.0346 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar -x+y 6.55 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x+y 6.55 mm wide, 0.02 mm past its seat",
+   "value": "6.0501 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x+y 6.55 mm wide, 0.02 mm past its seat",
+   "value": "6.0501 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar -x 6.55 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x 6.55 mm wide, 0.02 mm past its seat",
+   "value": "0.0346 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar -x-y 6.55 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x-y 6.55 mm wide, 0.02 mm past its seat",
+   "value": "6.0501 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -x-y 6.55 mm wide, 0.02 mm past its seat",
+   "value": "6.0501 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar -y 6.55 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar -y 6.55 mm wide, 0.02 mm past its seat",
+   "value": "0.0346 mm3",
+   "ok": true
+  },
+  {
+   "check": "bar +x-y 6.55 mm wide, on its seat",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x-y 6.55 mm wide, 0.02 mm past its seat",
+   "value": "6.0501 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: bar +x-y 6.55 mm wide, 0.02 mm past its seat",
+   "value": "6.0501 mm3",
+   "ok": true
+  },
+  {
+   "check": "the seats put nominal bars on the modelled ring",
+   "value": "12.377, 12.833 mm",
+   "ok": true
+  },
+  {
+   "check": "cover over 0.25 mm long bars",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: cover over a bar raised 0.4 mm",
+   "value": "3.9466 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: a bar 7.0 mm wide",
+   "value": "88.9622 mm3",
+   "ok": true
+  },
+  {
+   "check": "vent behind +x: a 2.8 mm rod reaches the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "vent behind +x+y: a 2.8 mm rod reaches the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "vent behind +y: a 2.8 mm rod reaches the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "vent behind -x+y: a 2.8 mm rod reaches the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "vent behind -x: a 2.8 mm rod reaches the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "vent behind -x-y: a 2.8 mm rod reaches the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "vent behind -y: a 2.8 mm rod reaches the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "vent behind +x-y: a 2.8 mm rod reaches the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw +x z -12.7: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw +x z +12.7: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw -x z -12.7: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw -x z +12.7: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw +x+y z -15.0: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw +x+y z +0.0: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw +x+y z +15.0: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw -x+y z -15.0: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw -x+y z +0.0: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw -x+y z +15.0: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw -x-y z -15.0: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw -x-y z +0.0: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw -x-y z +15.0: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw +x-y z -15.0: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw +x-y z +0.0: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screw +x-y z +15.0: open from the outside to the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: a set screw 1 mm off its hole",
+   "value": "6.9696 mm3",
+   "ok": true
+  },
+  {
+   "check": "set screws of +x+y press on the bar, inside its edge",
+   "value": "2.60 mm",
+   "ok": true
+  },
+  {
+   "check": "set screws of -x+y press on the bar, inside its edge",
+   "value": "2.60 mm",
+   "ok": true
+  },
+  {
+   "check": "set screws of -x-y press on the bar, inside its edge",
+   "value": "2.60 mm",
+   "ok": true
+  },
+  {
+   "check": "set screws of +x-y press on the bar, inside its edge",
+   "value": "2.60 mm",
+   "ok": true
+  },
+  {
+   "check": "main board, whole outline, in holder and cover",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "aux board, whole outline, in holder and cover",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: v1's main board, whose flare starts too early",
+   "value": "57.3395 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: main board 0.5 mm further in",
+   "value": "1.1594 mm3",
+   "ok": true
+  },
+  {
+   "check": "the paddle's full width ends outside the cover",
+   "value": "3.30 mm",
+   "ok": true
+  },
+  {
+   "check": "coil",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "coil on its way in",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "5 mm tube through everything",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "the tube, its hole printed 0.4 mm small",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: a 5.7 mm tube",
+   "value": "7.1439 mm3",
+   "ok": true
+  },
+  {
+   "check": "spacer H_P: the two boards' holes line up",
+   "value": "(47.30, -12.60)",
+   "ok": true
+  },
+  {
+   "check": "spacer H_P: a 5 mm hexagon stands inside both boards",
+   "value": "4.31 mm to the nearest edge",
+   "ok": true
+  },
+  {
+   "check": "spacer H_P, its screws and a 6 mm driver",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "spacer H_N: the two boards' holes line up",
+   "value": "(53.90, -12.60)",
+   "ok": true
+  },
+  {
+   "check": "spacer H_N: a 5 mm hexagon stands inside both boards",
+   "value": "4.10 mm to the nearest edge",
+   "ok": true
+  },
+  {
+   "check": "spacer H_N, its screws and a 6 mm driver",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "spacer HS1: the two boards' holes line up",
+   "value": "(42.50, 8.70)",
+   "ok": true
+  },
+  {
+   "check": "spacer HS1: a 5 mm hexagon stands inside both boards",
+   "value": "3.50 mm to the nearest edge",
+   "ok": true
+  },
+  {
+   "check": "spacer HS1, its screws and a 6 mm driver",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "spacers H_P and H_N stay apart, however turned",
+   "value": "0.83 mm",
+   "ok": true
+  },
+  {
+   "check": "under the aux board: the coil, C1 (0805), the winding's pads and the spacers, nothing else",
+   "value": "C1, HS1, H_N, H_P, L1, L_GBOT_W",
+   "ok": true
+  },
+  {
+   "check": "nearest component pad or spacer behind the cover",
+   "value": "10.8 mm",
+   "ok": true
+  },
+  {
+   "check": "base plate under the holder",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "the body clears its seat on the base",
+   "value": "1.98 mm",
+   "ok": true
+  },
+  {
+   "check": "the plate's step up toward the probe",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: the same step 2 mm nearer the magnet",
+   "value": "21.9622 mm3",
+   "ok": true
+  },
+  {
+   "check": "the seat's step stands clear of the cover",
+   "value": "1.35 mm",
+   "ok": true
+  },
+  {
+   "check": "foot screw at (+22.5, -26.1): head and driver, straight up",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "foot screw at (-22.5, -26.1): head and driver, straight up",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "foot screw at (+22.5, +11.0): head and driver, straight up",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "foot screw at (-22.5, +11.0): head and driver, straight up",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: a foot screw's driver 4 mm nearer the ears",
+   "value": "22.7373 mm3",
+   "ok": true
+  },
+  {
+   "check": "guide seated on the holder",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: guide 0.3 mm to one side",
+   "value": "3.7172 mm3",
+   "ok": true
+  },
+  {
+   "check": "guide screw at (+23.5, +14.0): head and driver, straight up",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "  its thread in the ear",
+   "value": "5.0 mm",
+   "ok": true
+  },
+  {
+   "check": "guide screw at (+23.5, -14.0): head and driver, straight up",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "  its thread in the ear",
+   "value": "5.0 mm",
+   "ok": true
+  },
+  {
+   "check": "guide screw at (-23.5, +14.0): head and driver, straight up",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "  its thread in the ear",
+   "value": "5.0 mm",
+   "ok": true
+  },
+  {
+   "check": "guide screw at (-23.5, -14.0): head and driver, straight up",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "  its thread in the ear",
+   "value": "5.0 mm",
+   "ok": true
+  },
+  {
+   "check": "+x: a 6.35 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x: a 6.55 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x: rod in the channel with the bar home",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x: the pin slides in past the rod and over the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: +x: the pin and a rod turned the wrong way",
+   "value": "39.1513 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x: a stock strip 2.38 x 6.35 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x: a stock strip 3.00 x 6.00 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: +x: the pin and a plain 1/4 in square bar instead of the rod",
+   "value": "50.2749 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: +x: the pin stops a bar that rises 0.7 mm",
+   "value": "2.2369 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x's pin and +x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x's pin and +y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x's pin and -x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x's pin and -x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x's pin and -x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x's pin and -y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x's pin and +x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x+y: a 6.35 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x+y: a 6.55 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x+y: rod in the channel with the bar home",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x+y: the pin slides in past the rod and over the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: +x+y: the pin and a rod turned the wrong way",
+   "value": "39.1513 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x+y: a stock strip 2.38 x 6.35 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x+y: a stock strip 3.00 x 6.00 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: +x+y: the pin and a plain 1/4 in square bar instead of the rod",
+   "value": "50.2749 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: +x+y: the pin stops a bar that rises 0.7 mm",
+   "value": "2.2369 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x+y's pin and +x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x+y's pin and +y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x+y's pin and -x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x+y's pin and -x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x+y's pin and -x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x+y's pin and -y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x+y's pin and +x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+y: a 6.35 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+y: a 6.55 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+y: rod in the channel with the bar home",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+y: the pin slides in past the rod and over the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: +y: the pin and a rod turned the wrong way",
+   "value": "39.1513 mm3",
+   "ok": true
+  },
+  {
+   "check": "+y: a stock strip 2.38 x 6.35 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+y: a stock strip 3.00 x 6.00 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: +y: the pin and a plain 1/4 in square bar instead of the rod",
+   "value": "50.2749 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: +y: the pin stops a bar that rises 0.7 mm",
+   "value": "2.2369 mm3",
+   "ok": true
+  },
+  {
+   "check": "+y's pin and +x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+y's pin and +x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+y's pin and -x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+y's pin and -x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+y's pin and -x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+y's pin and -y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+y's pin and +x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x+y: a 6.35 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x+y: a 6.55 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x+y: rod in the channel with the bar home",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x+y: the pin slides in past the rod and over the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: -x+y: the pin and a rod turned the wrong way",
+   "value": "39.1513 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x+y: a stock strip 2.38 x 6.35 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x+y: a stock strip 3.00 x 6.00 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: -x+y: the pin and a plain 1/4 in square bar instead of the rod",
+   "value": "50.2749 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: -x+y: the pin stops a bar that rises 0.7 mm",
+   "value": "2.2369 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x+y's pin and +x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x+y's pin and +x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x+y's pin and +y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x+y's pin and -x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x+y's pin and -x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x+y's pin and -y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x+y's pin and +x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x: a 6.35 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x: a 6.55 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x: rod in the channel with the bar home",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x: the pin slides in past the rod and over the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: -x: the pin and a rod turned the wrong way",
+   "value": "39.1513 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x: a stock strip 2.38 x 6.35 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x: a stock strip 3.00 x 6.00 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: -x: the pin and a plain 1/4 in square bar instead of the rod",
+   "value": "50.2749 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: -x: the pin stops a bar that rises 0.7 mm",
+   "value": "2.2369 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x's pin and +x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x's pin and +x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x's pin and +y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x's pin and -x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x's pin and -x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x's pin and -y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x's pin and +x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x-y: a 6.35 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x-y: a 6.55 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x-y: rod in the channel with the bar home",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x-y: the pin slides in past the rod and over the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: -x-y: the pin and a rod turned the wrong way",
+   "value": "39.1513 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x-y: a stock strip 2.38 x 6.35 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x-y: a stock strip 3.00 x 6.00 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: -x-y: the pin and a plain 1/4 in square bar instead of the rod",
+   "value": "50.2749 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: -x-y: the pin stops a bar that rises 0.7 mm",
+   "value": "2.2369 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x-y's pin and +x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x-y's pin and +x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x-y's pin and +y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x-y's pin and -x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x-y's pin and -x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x-y's pin and -y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-x-y's pin and +x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-y: a 6.35 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-y: a 6.55 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-y: rod in the channel with the bar home",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-y: the pin slides in past the rod and over the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: -y: the pin and a rod turned the wrong way",
+   "value": "39.1513 mm3",
+   "ok": true
+  },
+  {
+   "check": "-y: a stock strip 2.38 x 6.35 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-y: a stock strip 3.00 x 6.00 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: -y: the pin and a plain 1/4 in square bar instead of the rod",
+   "value": "50.2749 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: -y: the pin stops a bar that rises 0.7 mm",
+   "value": "2.2369 mm3",
+   "ok": true
+  },
+  {
+   "check": "-y's pin and +x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-y's pin and +x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-y's pin and +y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-y's pin and -x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-y's pin and -x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-y's pin and -x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "-y's pin and +x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x-y: a 6.35 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x-y: a 6.55 mm bar straight down from the loading end to the floor",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x-y: rod in the channel with the bar home",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x-y: the pin slides in past the rod and over the bar",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: +x-y: the pin and a rod turned the wrong way",
+   "value": "39.1513 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x-y: a stock strip 2.38 x 6.35 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x-y: a stock strip 3.00 x 6.00 mm instead of the rod, and the pin past it",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: +x-y: the pin and a plain 1/4 in square bar instead of the rod",
+   "value": "50.2749 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: +x-y: the pin stops a bar that rises 0.7 mm",
+   "value": "2.2369 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x-y's pin and +x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x-y's pin and +x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x-y's pin and +y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x-y's pin and -x+y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x-y's pin and -x's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x-y's pin and -x-y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "+x-y's pin and -y's channel",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "the guide holds a whole bar before it reaches the holder",
+   "value": "56.0 > 50.8 mm",
+   "ok": true
+  },
+  {
+   "check": "side force where a bar enters the holder's reach",
+   "value": "0.36 N",
+   "ok": true
+  },
+  {
+   "check": "the jig's order is the model's",
+   "value": "",
+   "ok": true
+  },
+  {
+   "check": "cover arrow +x points along its bar's magnetisation",
+   "value": "(+1, +0)",
+   "ok": true
+  },
+  {
+   "check": "cover arrow +x+y points along its bar's magnetisation",
+   "value": "(+0, +1)",
+   "ok": true
+  },
+  {
+   "check": "cover arrow +y points along its bar's magnetisation",
+   "value": "(-1, +0)",
+   "ok": true
+  },
+  {
+   "check": "cover arrow -x+y points along its bar's magnetisation",
+   "value": "(+0, -1)",
+   "ok": true
+  },
+  {
+   "check": "cover arrow -x points along its bar's magnetisation",
+   "value": "(+1, +0)",
+   "ok": true
+  },
+  {
+   "check": "cover arrow -x-y points along its bar's magnetisation",
+   "value": "(+0, +1)",
+   "ok": true
+  },
+  {
+   "check": "cover arrow -y points along its bar's magnetisation",
+   "value": "(-1, +0)",
+   "ok": true
+  },
+  {
+   "check": "cover arrow +x-y points along its bar's magnetisation",
+   "value": "(+0, -1)",
+   "ok": true
+  },
+  {
+   "check": "arrow shafts and gaps >= 0.8 mm",
+   "value": "{'stroke_blob_mm2': 0.123, 'gap_blob_mm2': 0.006, 'face_gap_mm': inf, 'ok': True}",
+   "ok": true
+  },
+  {
+   "check": "set screws against twice the twist, per diagonal bar (3 nylon M3)",
+   "value": "17 N a screw at least",
+   "ok": true
+  }
+ ]
+}

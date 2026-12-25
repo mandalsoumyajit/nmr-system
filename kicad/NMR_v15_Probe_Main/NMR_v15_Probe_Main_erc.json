@@ -1,0 +1,35 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-25T02:38:02",
+    "ignored_checks": [],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.6",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/ae19549e-1fd4-5295-a73c-6f6756962130",
+            "violations": []
+        },
+        {
+            "path": "/1_RF_Probe_And_Balanced_100Ohm_Match/",
+            "uuid_path": "/ae19549e-1fd4-5295-a73c-6f6756962130/027448cf-4c4c-5372-b8d7-ecb32a2c0991",
+            "violations": []
+        },
+        {
+            "path": "/2_ADGS5412_Duplexer_And_PWB2010L_Baluns/",
+            "uuid_path": "/ae19549e-1fd4-5295-a73c-6f6756962130/a0d7a8ad-34fe-5565-a492-1cda93e8a55e",
+            "violations": []
+        },
+        {
+            "path": "/3_Bottom_6Wire_zGradient_And_RF_Ferrites/",
+            "uuid_path": "/ae19549e-1fd4-5295-a73c-6f6756962130/a7247033-64d7-5025-a37d-be9edcd877c1",
+            "violations": []
+        }
+    ],
+    "source": "NMR_v15_Probe_Main.kicad_sch"
+}

@@ -1,0 +1,25 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-25T02:37:29",
+    "ignored_checks": [],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.6",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/bf190cd0-0a37-5dcd-8c20-1daf045b3f19",
+            "violations": []
+        },
+        {
+            "path": "/1_Top_6Wire_zGradient_And_RF_Ferrites/",
+            "uuid_path": "/bf190cd0-0a37-5dcd-8c20-1daf045b3f19/1868473c-702a-5d66-9ed2-0394ae89f5e0",
+            "violations": []
+        }
+    ],
+    "source": "NMR_v15_Probe_Aux.kicad_sch"
+}

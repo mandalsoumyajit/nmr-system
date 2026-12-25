@@ -1,0 +1,99 @@
+{
+ "board": "NMR_v15_Probe_Aux",
+ "board_sha256": "3ab12bfde8f14e5be1eb13f0f7157498a8c25a45bba3ce969de0326d9b244d7c",
+ "vendor": "JLCPCB",
+ "smt_sides": "none",
+ "counts": {
+  "smt_top": 0,
+  "smt_bottom": 0,
+  "smt_total": 0,
+  "bom_groups": 0,
+  "hand_solder": 0,
+  "not_listed": 4,
+  "catalog_parts": 0
+ },
+ "headers": {
+  "BOM": [
+   "Comment",
+   "Designator",
+   "Footprint",
+   "JLCPCB Part #（optional）"
+  ],
+  "CPL": [
+   "Designator",
+   "Mid X",
+   "Mid Y",
+   "Layer",
+   "Rotation"
+  ]
+ },
+ "jlc_sets": {},
+ "files": [],
+ "coordinate_system": "KiCad absolute origin, mm, +X right, +Y up (Y negative); the Gerbers' frame when plotted without the drill/place file origin. Bottom placements are not mirrored.",
+ "rotation": "KiCad's position-file rotation normalised to [0, 360); no vendor-library offsets applied.",
+ "native_cross_check": {
+  "native": true,
+  "compared": 0,
+  "max_position_error_mm": 0.0
+ },
+ "build_checks": {
+  "erc_errors": 0,
+  "erc_warnings": 0,
+  "drc_errors": 0,
+  "drc_warnings": 0,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_drc_checks": 0,
+  "ignored_erc_checks": 0,
+  "sch_layout": 0
+ },
+ "problems": [],
+ "open_items": [],
+ "smt_without_lcsc_part": [],
+ "assumed_ratings": [],
+ "notes": [],
+ "origin_offsets": [],
+ "hand_solder": [],
+ "not_listed": [
+  {
+   "ref": "HS1",
+   "value": "MountingHole_2.7mm_M2.5",
+   "footprint": "MountingHole_2.7mm_M2.5",
+   "attrs": [
+    "board_only",
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "H_N",
+   "value": "M2.5_Brass_Spacer_G-",
+   "footprint": "MountingHole_2.7mm_M2.5_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "H_P",
+   "value": "M2.5_Brass_Spacer_G+",
+   "footprint": "MountingHole_2.7mm_M2.5_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "L_GTOP_W",
+   "value": "Winding_dBxdx",
+   "footprint": "Winding_v15_Aux",
+   "attrs": [
+    "through_hole",
+    "exclude_from_pos_files",
+    "exclude_from_bom",
+    "allow_missing_courtyard"
+   ]
+  }
+ ],
+ "ready_files": true
+}
