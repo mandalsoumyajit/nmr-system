@@ -114,11 +114,23 @@ def check() -> int:
         ('"base_fit.json"', '"base_v15_fit.json"')]).main()
 
 
+# the insert drawing's outline is a cut 1.5 mm under the top face, which over the magnet's seat is SEAT_DROP lower
+DRAWING = [("    slab = body & (Pos(0, 0, z) * Box(1000, 400, 0.02))\n",
+            "    cuts = [body & (Pos(g.X_STEP + s * 500, 0, z + g.top(g.X_STEP + s)) * Box(1000, 400, 0.02)) for s in (-1, 1)]\n"),
+           ("    for f in slab.faces():\n", "    for f in [f for c in cuts for f in c.faces()]:\n"),
+           ("or f.center().Z < z:", "or f.center().Z < z + g.top(f.center().X):"),
+           ("{r['face']:18s}", "{r['face'] if g.top(r['x']) == 0 else 'lower top face':18s}"),
+           ('"are plain clearance."]', '"are plain clearance.",\n'
+            '              f"The top face right of X = {g.X_STEP - x0:.1f} is {g.SEAT_DROP:.0f} mm lower than the rest (\'lower top face\'): inserts there are flush with it."]'),
+           ('    ax.set_aspect("equal")\n', '    ax.annotate(f"step: the top face is {g.SEAT_DROP:.0f} mm lower to the right", xy=(g.X_STEP - x0, bb.max.Y - y0 - 33), '
+            'xytext=(g.X_STEP - x0 - 60, bb.max.Y - y0 - 8), fontsize=11, arrowprops=dict(arrowstyle="->", lw=0.8))\n    ax.set_aspect("equal")\n')]
+
+
 def draw() -> int:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    d = v1_script("insert_drawing", [("base_tile_{tile}.step", "base_v15_tile_{tile}.step"), ('f"base_tile_{tile}.stl, top', 'f"base_v15_tile_{tile}.stl, top'),
+    d = v1_script("insert_drawing", DRAWING + [("base_tile_{tile}.step", "base_v15_tile_{tile}.step"), ('f"base_tile_{tile}.stl, top', 'f"base_v15_tile_{tile}.stl, top'),
                                      ('f"base_tile_{tile}_inserts.{ext}"', 'f"base_v15_tile_{tile}_inserts.{ext}"'), ('f"base_tile_{tile}_inserts.pdf"', 'f"base_v15_tile_{tile}_inserts.pdf"')])
     d.OUT = OUT
     d.draw("B")
