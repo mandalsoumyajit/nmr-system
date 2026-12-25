@@ -3,7 +3,7 @@
     python magnet_holder/model_v1_pulse_length.py
 
 The magnet, coil and pulses of model_v1_gradient.py, with the 90 from 2.5 to 160 us (the 180 always 2 t90, the RF field lowered to
-match).  For each: the gradients |grad B| over the signal (median, 10th and 90th percentile, rms of ln G), what static_gradient.py's
+match, so the RF power goes as 1 / t90^2).  For each: the gradients |grad B| over the signal (median, 10th and 90th percentile, rms of ln G), what static_gradient.py's
 fit would read, and the signal, as a share of what the coil would give with all its water on resonance.  A perfect magnet with the transmitter at
 its centre frequency and 25 kHz below it (where the recorded scans fit), one bar 0.1 and 0.3 mm out, and a small sample
 (r <= 1 mm, |z| <= 1 mm).  Relaxation and diffusion during the pulses are left out, which matters for the longest ones.
@@ -52,7 +52,7 @@ def sweep(mm, offset, r, z, n=300000):
         lg = np.log(size)
         mean = np.average(lg, weights=w)
         s = np.array([(w * np.exp(-(m.GAMMA * size) ** 2 * DIFF * te ** 3 / 12)).sum() for te in HARD["te"]]) / w.sum()
-        rows.append(dict(t90_us=t, g10_50_90=percentile(size, w, [0.1, 0.5, 0.9]).tolist(),
+        rows.append(dict(t90_us=t, rf_power_over_5us=(5 / t) ** 2, g10_50_90=percentile(size, w, [0.1, 0.5, 0.9]).tolist(),
                          rms_ln_g=float(math.sqrt(np.average((lg - mean) ** 2, weights=w))), scan_reads=m.spread_fit(HARD["te"], s, DIFF),
                          signal_share=float(w.sum() / m.echo_weight(0 * df, t * 1e-6).sum())))
         weights.append(w)
@@ -67,7 +67,7 @@ def main():
         res["cases"][name] = rows
         print(name)
         for q in rows:
-            print(f"  t90 {q['t90_us']:5g} us  |G| 10/50/90 % " + " ".join(f"{v:.2f}" for v in q["g10_50_90"])
+            print(f"  t90 {q['t90_us']:5g} us  RF power x{q['rf_power_over_5us']:<7.2g} |G| 10/50/90 % " + " ".join(f"{v:.2f}" for v in q["g10_50_90"])
                   + f"  rms ln G {q['rms_ln_g']:.2f}  scan reads {q['scan_reads'][0]:.2f}, {q['scan_reads'][1]:.2f}  signal {q['signal_share']:.3f}")
     OUT.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     plot(res, *keep)
