@@ -263,3 +263,22 @@ Water's diffusion measures a median gradient of 2.3 T/m over the sample, with an
 Together the errors make at most about 1 T/m at the centre: of the simulated magnets with less than 0.5 T/m 98 % fit, from 0.5 to 1 T/m 72 %, from 1 to 1.5 T/m 10 %.
 
 **What this cannot see:** errors that cancel, or that all four bars share, such as the field being 5 % low.  The magnet's centre frequency is not measured; it is fitted, within the gaussmeter's reading.  0.05 mm rms is better than the holder's $\pm 0.3$ mm print tolerance promises, so it deserves an independent check.
+
+### 5.10 Would more selective pulses see a smaller gradient?
+
+![Median gradient, its distribution and the signal against pulse length, and where the signal comes from](../results/magnet_v1_pulse_length.png)
+
+Only partly ([model_v1_pulse_length.py](../magnet_holder/model_v1_pulse_length.py), [magnet_v1_pulse_length.json](../results/magnet_v1_pulse_length.json); the 180 is always twice the 90).  Median gradient over the signal, T/m:
+
+| 90 deg pulse | 5 us | 10 us | 20 us | 40 us | 160 us |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Perfect magnet, at the centre frequency | 2.3 | 1.9 | 1.5 | 1.2 | 0.9 |
+| (signal, of all the water on resonance) | 26 % | 16 % | 10 % | 6 % | 2 % |
+| Perfect magnet, 25 kHz below it | 2.4 | 2.2 | 2.2 | 2.2 | 2.2 |
+| One bar 0.1 mm out | 2.4 | 2.1 | 2.1 | 2.1 | 2.0 |
+| One bar 0.3 mm out | 3.2 | 3.2 | 3.1 | 3.1 | 3.1 |
+| Perfect magnet, water only within 1 mm of the centre | 0.8 | 0.8 | 0.7 | 0.5 | 0.4 |
+
+* **The centre is a saddle, not a peak.**  $B_0$ rises across the bore and falls along it, so the centre's own field continues along a cone out to the glass.  A narrow band keeps that cone, with its strong gradients: a tenth of the signal stays above 4.6 T/m even at 160 us, and the spread (rms ln G) grows from 0.8 to 1.1.
+* **The recorded 5 and 10 us scans** (2.32 and 2.17 T/m) fell by 7 %.  A perfect magnet at its centre frequency would give 18 % by the scans' own fit, 25 kHz off 5 %, with one bar 0.1 mm out 10 %.  The pulses do not reach nearly all of the coil: the model gives 26 and 16 %, and the measured signal fell to 0.64, where the model has 0.62 at the centre frequency and 0.56 at 25 kHz below it.
+* **A small sample at the centre** does far more than a long pulse.
