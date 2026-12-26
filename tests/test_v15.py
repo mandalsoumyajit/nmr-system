@@ -1,7 +1,11 @@
 """v1.5: the filed results hold what docs/Magnet_v1_5_Eight_Bar_Nylon.md says, and the boards are what the models used."""
+import csv
+import hashlib
+import io
 import json
 import math
 import pathlib
+import zipfile
 
 import pytest
 
@@ -19,6 +23,27 @@ def test_boards_pass_kicads_checks():
     for name in ("NMR_v15_Probe_Main", "NMR_v15_Probe_Aux"):
         c = json.loads((ROOT / "kicad" / name / f"{name}.checks.json").read_text(encoding="utf-8"))
         assert not any(c.values()), (name, c)
+
+
+def test_jlcpcb_gets_only_parts_it_can_place():
+    """Each BOM and CPL name the same parts, each with a number; the hand-fitted ones are in neither; the zips match."""
+    from assembly_v15 import HAND, NAME
+    d = ROOT / "kicad" / NAME
+    out = d / "assembly"
+    rec = json.loads((out / "assembly-validation.json").read_text(encoding="utf-8"))
+    board = (d / f"{NAME}.kicad_pcb").read_bytes().replace(b"\r\n", b"\n")
+    assert rec["board_sha256"] == hashlib.sha256(board).hexdigest() and rec["ready_files"]
+    for side, n in (("top", 4), ("bottom", 12), ("both", 16)):
+        s = rec["jlc_sets"][side]
+        with zipfile.ZipFile(out / s["zip"]) as z:
+            files = {name: z.read(name).replace(b"\r\n", b"\n") for name in z.namelist()}
+        assert set(files) == {s["bom"], s["cpl"], "ASSEMBLY-README.txt"}
+        assert all((out / k).read_bytes().replace(b"\r\n", b"\n") == v for k, v in files.items())
+        bom, cpl = (list(csv.DictReader(io.StringIO(files[s[k]].decode("utf-8")))) for k in ("bom", "cpl"))
+        refs = [r for row in bom for r in row["Designator"].split(",")]
+        assert sorted(refs) == sorted(r["Designator"] for r in cpl) and len(set(refs)) == n
+        assert not set(refs) & set(HAND)
+        assert all(list(row.values())[3].startswith("C") for row in bom)
 
 
 def test_gradient_read_back_from_the_boards():

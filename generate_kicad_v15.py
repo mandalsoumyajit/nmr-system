@@ -16,6 +16,7 @@ import inspect
 import json
 import sys
 
+import assembly_v15
 import generate_kicad_projects as gk
 import probe_v15_boards as v15
 from pcbgen import fab, fabrication, gate
@@ -106,6 +107,8 @@ def main() -> int:
         checks = {k: res.get(k) for k in gate.CHECK_KEYS}
         (p["dir"] / f"{p['name']}.checks.json").write_text(json.dumps(checks, indent=1) + "\n", encoding="utf-8")
         rec = fab.export_assembly(p["dir"], p["name"], checks)
+        if key == "main" and not rec["problems"]:
+            rec = assembly_v15.leave_out(p["dir"] / "assembly", rec)
         man = fabrication.export_fabrication(p["dir"], p["name"], checks)
         c = rec["counts"]
         print(f"   [{p['name']}] assembly: {c['smt_total']} SMT, {c['hand_solder']} hand-solder, open items {len(rec['open_items'])}")

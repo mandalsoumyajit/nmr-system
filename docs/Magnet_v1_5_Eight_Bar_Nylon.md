@@ -131,6 +131,7 @@ stop 12.7 mm**.
 | Jig: push rod, only if you have no stock strip | `magnet_holder/out/v15_jig_rod.stl` |
 | Tile B (SLA resin, with inserts) | `base_v15/out/base_v15_tile_B.stl`, `base_v15_tile_B_inserts.pdf` |
 | Probe boards, **0.8 mm thick**, 4 layers | `kicad/NMR_v15_Probe_Main/fabrication/`, `kicad/NMR_v15_Probe_Aux/fabrication/` |
+| Main probe board's parts: 16 placed by JLCPCB, the rest by hand (its README lists them) | `kicad/NMR_v15_Probe_Main/assembly/` |
 
 Also needed: a brass or aluminium push strip, 3/32 x 1/4 in or 3 x 6 mm; eight brass pins, 1/8 in; 16 nylon M3 set screws; four brass M3 x 10; four nylon M3 x 12; the spacers, shims and
 screws above.
@@ -142,6 +143,7 @@ To rebuild and check everything:
 | `magnet_holder/model_v15_magnet.py`, `model_v15_stiffness.py` | field, forces, errors; nylon |
 | `gradients/winding_v15.py` | the winding, and its KiCad footprints |
 | `generate_kicad_v15.py` | both boards (needs KiCad) |
+| `assembly_v15.py` | the main board's BOM and CPL again, from the finished board |
 | `magnet_holder/model_v15_probe.py` | reads the boards back: gradient, resistance, tuning |
 | `magnet_holder/build_holder_v15.py`, `jig_v15.py`, `check_v15.py` | CAD and fit checks |
 | `base_v15/run.py build`, `check`, `draw` | tile B |

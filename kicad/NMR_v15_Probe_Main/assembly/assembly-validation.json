@@ -4,13 +4,14 @@
  "vendor": "JLCPCB",
  "smt_sides": "Both",
  "counts": {
-  "smt_top": 10,
+  "smt_top": 4,
   "smt_bottom": 12,
-  "smt_total": 22,
-  "bom_groups": 13,
+  "smt_total": 16,
+  "bom_groups": 8,
   "hand_solder": 5,
   "not_listed": 8,
-  "catalog_parts": 16
+  "catalog_parts": 16,
+  "hand_solder_smd": 6
  },
  "headers": {
   "BOM": [
@@ -32,16 +33,9 @@
    "bom": "NMR_v15_Probe_Main_BOM-JLCPCB-top.csv",
    "cpl": "NMR_v15_Probe_Main_CPL-JLCPCB-top.csv",
    "zip": "NMR_v15_Probe_Main_JLCPCB_Assembly-top.zip",
-   "bom_rows": 9,
-   "parts": 10,
-   "without_lcsc": [
-    "C1",
-    "C2A",
-    "C2B",
-    "C_TRIM",
-    "L1",
-    "T_RX"
-   ]
+   "bom_rows": 4,
+   "parts": 4,
+   "without_lcsc": []
   },
   "bottom": {
    "bom": "NMR_v15_Probe_Main_BOM-JLCPCB-bottom.csv",
@@ -55,16 +49,9 @@
    "bom": "NMR_v15_Probe_Main_BOM-JLCPCB-both.csv",
    "cpl": "NMR_v15_Probe_Main_CPL-JLCPCB-both.csv",
    "zip": "NMR_v15_Probe_Main_JLCPCB_Assembly-both.zip",
-   "bom_rows": 13,
-   "parts": 22,
-   "without_lcsc": [
-    "C1",
-    "C2A",
-    "C2B",
-    "C_TRIM",
-    "L1",
-    "T_RX"
-   ]
+   "bom_rows": 8,
+   "parts": 16,
+   "without_lcsc": []
   }
  },
  "files": [
@@ -98,24 +85,12 @@
  "problems": [],
  "open_items": [
   {
-   "refs": "C_TRIM",
-   "comment": "5-30pF non-magnetic SMD trimmer capacitor",
-   "item": "exact Voltronics JZ-series part to choose; unlikely to be stocked for SMT assembly"
-  },
-  {
    "refs": "J_AFE_CTRL",
    "comment": "Box header 2x4 2.54mm vertical (IDC)",
    "item": "generic part: any shrouded 2x4 2.54 mm box header"
   }
  ],
- "smt_without_lcsc_part": [
-  "C1",
-  "C2A",
-  "C2B",
-  "C_TRIM",
-  "L1",
-  "T_RX"
- ],
+ "smt_without_lcsc_part": [],
  "assumed_ratings": [
   {
    "refs": "C3,C4,C5,C_CLAMP_DEC",
@@ -133,16 +108,6 @@
    "assumed": "25 V and 10% where not stated"
   },
   {
-   "refs": "C1",
-   "comment": "180pF 250V C0G non-magnetic 0805",
-   "assumed": "tolerance not given"
-  },
-  {
-   "refs": "C2A,C2B",
-   "comment": "47pF 100V C0G 0805",
-   "assumed": "tolerance not given"
-  },
-  {
    "refs": "R_BLEED_N,R_BLEED_P",
    "comment": "100kΩ 1% 0805",
    "assumed": "1%"
@@ -157,18 +122,6 @@
   {
    "refs": "C6,C7",
    "note": "0805 X7R loses much of its capacitance at DC bias: check the parts on the +-15 V and +12 V rails"
-  },
-  {
-   "refs": "C1",
-   "note": "non-magnetic terminations (no nickel barrier): the probe sits in the magnet bore"
-  },
-  {
-   "refs": "C2A,C2B",
-   "note": "matching capacitors beside the coil: consider non-magnetic parts, as for C1"
-  },
-  {
-   "refs": "L1",
-   "note": "tolerance and termination suffix to choose"
   }
  ],
  "origin_offsets": [],
@@ -276,5 +229,55 @@
    ]
   }
  ],
- "ready_files": true
+ "ready_files": true,
+ "hand_solder_smd": [
+  {
+   "ref": "C1",
+   "value": "180pF_C0G_250V_NonMag",
+   "footprint": "C_0805_2012Metric",
+   "side": "Top",
+   "manufacturer": "Knowles Syfer",
+   "mpn": "050523000181GQTAF9LM"
+  },
+  {
+   "ref": "C2A",
+   "value": "47pF_C0G_100V_MatchP",
+   "footprint": "C_0805_2012Metric",
+   "side": "Top",
+   "manufacturer": "Knowles Syfer",
+   "mpn": "050525000470GQTAF9LM"
+  },
+  {
+   "ref": "C2B",
+   "value": "47pF_C0G_100V_MatchN",
+   "footprint": "C_0805_2012Metric",
+   "side": "Top",
+   "manufacturer": "Knowles Syfer",
+   "mpn": "050525000470GQTAF9LM"
+  },
+  {
+   "ref": "C_TRIM",
+   "value": "5-30pF_NonMag_Trim",
+   "footprint": "C_Trimmer_Voltronics_JZ",
+   "side": "Top",
+   "manufacturer": "Knowles Voltronics",
+   "mpn": "JZ300HV"
+  },
+  {
+   "ref": "L1",
+   "value": "2929SQ-331_330nH_Q114",
+   "footprint": "Coilcraft_2929SQ",
+   "side": "Top",
+   "manufacturer": "Coilcraft",
+   "mpn": "2929SQ-331JEC"
+  },
+  {
+   "ref": "T_RX",
+   "value": "PWB-2-BLC_1:2_RX",
+   "footprint": "Coilcraft_PWB",
+   "side": "Top",
+   "manufacturer": "Coilcraft",
+   "mpn": "PWB-2-BLC"
+  }
+ ]
 }
