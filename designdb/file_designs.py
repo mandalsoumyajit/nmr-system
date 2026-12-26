@@ -57,6 +57,7 @@ FILED_R19 = "designdb/file_designs.py, 2026-12-24, W1's gate closed at its true 
 FILED_R20 = "designdb/file_designs.py, 2026-12-24, the static gradient corrected"
 FILED_R21 = "designdb/file_designs.py, 2026-12-24, DIO12 holds W1 on through the 90"
 FILED_R22 = "designdb/file_designs.py, 2026-12-25, longer trimmer pads on the v2 probe's main board"
+FILED_R23 = "designdb/file_designs.py, 2026-12-25, v1's gate on Linux and its magnet's gradient"
 FILED_R9 = "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide"
 
 
@@ -160,9 +161,11 @@ def nmr_v1() -> None:
                       "sampling was corrected 2026-10-31 (forces 10 % higher, field unchanged)", filed=FILED_R9),
         "results": view("results", ["results/magnet_holder_b0.json", "results/magnet_holder_b0.png"],
                         "B0 429.6 mT, f0 18.29 MHz, the spread over the water sample"),
-        # (the first "doc" and "doc_r2" to "doc_r4" stay filed, unbound: corrected 2026-11-08, the guide and the measured field added since)
-        "doc_r5": view("doc", ["docs/Halbach_Magnet_and_Coil_Analysis.md"], "the magnet and RF coil analysis; section 5 is this "
-                       "magnet, 5.8 its insertion guide", filed=FILED_R14),
+        # (the first "doc" and "doc_r2" to "doc_r5" stay filed, unbound: corrected 2026-11-08, the guide, the measured field and
+        # sections 5.9 to 5.11 added since)
+        "doc_r6": view("doc", ["docs/Halbach_Magnet_and_Coil_Analysis.md"], "the magnet and RF coil analysis; section 5 is this "
+                       "magnet, 5.8 its insertion guide, 5.9 to 5.11 its static gradient: the design's own, not misplaced bars; "
+                       "longer pulses; the magnet's size", filed=FILED_R23),
     }, note="Four K&J BX044-N52 bars (1 x 1/4 x 1/4 in) at Rc 9.099 mm, held by nmr_v1/magnet_holder.")
     file_cell(L, "magnet_holder", {
         # (the first "source", "cad", "drawing" and "checks" stay filed, unbound: the holder as printed, 2026-10-22,
@@ -219,24 +222,29 @@ def nmr_v1() -> None:
     # 12.9) made AFE rev 4.1 (_r3), probe main rev 3.1 (_r2) and source_r3; a power LED on each
     # battery rail (2026-12-23, section 12.10) made AFE rev 4.2 (_r4) and source_r4; and longer
     # transformer pads (2026-12-23, section 12.11) AFE rev 4.3 (_r5), probe main rev 3.2 (_r3) and source_r5; and the
-    # label of the probe's pin 8 (section 12.12) probe main rev 3.3 (_r4) and source_r6.  The last are bound; the rest stay filed.
+    # label of the probe's pin 8 (section 12.12) probe main rev 3.3 (_r4) and source_r6.  The last are bound (source_r7, the same generators,
+    # for source_r6); the rest stay filed.
     file_cell(L, "board_generator", {
-        # (the first "source" and "source_r2" to "source_r5" stay filed, unbound: the generators of rev 3, AFE rev 4, 4.1, 4.2, 4.3)
-        "source_r6": view("source", ["generate_kicad_projects.py", *tracked("pcbgen"),
+        # (the first "source" and "source_r2" to "source_r5" stay filed, unbound: the generators of rev 3, AFE rev 4, 4.1, 4.2, 4.3;
+        # and "source_r6", whose tools/check_gate.py refused on Linux a gate record made on Windows.  The generators are source_r6's)
+        "source_r7": view("source", ["generate_kicad_projects.py", *tracked("pcbgen"),
                                      *(f"tools/{t}.py" for t in ("check_gate", "check_gradient_logic",
                                                                  "check_schematic_layout", "engraving", "hand_parts",
                                                                  "jlc_parts", "wall_check"))],
                           "the generator as it built AFE rev 4.3 and probe main rev 3.3 (pin 8's label, longer transformer pads, on "
                           "4.2's power LEDs and the thermal reliefs of 4.1 and 3.1; the revisions in pcbgen/project.py) and the aux "
-                          "board, unchanged; pcbgen as it now is, shared with nmr_v2/board_generator", filed=FILED_R15),
+                          "board, unchanged; pcbgen as it now is, shared with nmr_v2/board_generator; source_r6 but for the "
+                          "commit gate (tools/check_gate.py), which now takes a record made on Windows or Linux", filed=FILED_R23),
         "checks": view("checks", tracked(*(f"tests/test_{t}.py" for t in
                                             ("fab", "fabrication", "hand_parts", "jlc_parts", "sources"))),
                        "the fabrication, assembly and sourcing tests"),
     }, note="Changing it requires a full KiCad build before committing (the pre-commit gate).")
     # (the AFE is not re-filed either: its record keeps rev 4.3's bytes (_r5).  The build that made probe main
-    # rev 3.3 wrote the same AFE, every track, via, pad and label compared, with new UUIDs and one pour's edge
-    # moved by 0.3 mm2)
-    # (the aux board is not re-filed: its record keeps the fabricated bytes)
+    # rev 3.3 wrote the same AFE, with new UUIDs.  Compared again 2026-12-25: every track, via, pad, drill, label
+    # and zone outline is the same; three pours on In2.Cu lost 0.26 and gained 0.04 mm2, no edge moved over 0.07 mm)
+    # (the aux board is not re-filed: its record keeps the fabricated bytes.  Compared 2026-12-25: the rebuilt file has
+    # the same tracks, via, pads, drills, outline and labels; what differs is UUIDs, their order in the Gerbers, KiCad
+    # 10.0.8 for 10.0.6, two design rules for connectors it does not have, and its header's line in the full BOM)
     board(L, "probe_main", "NMR_Probe_Main",
           "Probe main board rev 3.3 (2026-12-23, not yet fabricated): rev 3.2 with the label of J_AFE_CTRL's pin 8 corrected from "
           "nc to TRG (section 12.12).  Rev 3.2: rev 3.1 with the transformer's pads lengthened for "
