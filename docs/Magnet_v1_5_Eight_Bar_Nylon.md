@@ -77,10 +77,16 @@ Two of them (`H_P`, `H_N`) sit on plated pads and carry the gradient's current. 
 * Use 7 mm female-female spacers, 5 mm across flats, such as Harwin R25-1000702
   ([Farnell](https://ie.farnell.com/harwin/r25-1000702/standoff-brass-hex-f-f-m2-5-7mm/dp/3755669),
   [stock](https://findchips.com/detail/r25-1000702/Harwin)) or Wurth 970070154
-  ([stock](https://www.findchips.com/detail/970070154/Wurth-Elektronik)).
-* Make up the difference with **brass** shim rings.  Measure the soldered coil's height first; the gap should be that height
-  plus 0.06 mm, so 0.3 mm of shims for a nominal coil.  The same shims go on all three.
-* Six brass M2.5 x 5 screws hold them.  Undo the three upper ones and the boards come apart.
+  ([stock](https://www.findchips.com/detail/970070154/Wurth-Elektronik)).  Both are nickel-plated brass.  That is acceptable
+  here: 10 um of nickel on one spacer, fully magnetised 42 mm away, adds about 0.2 mT/m at the sample, against the magnet's 800.
+* Put one brass M2.5 flat washer (DIN 125: 6 mm across, 0.5 mm thick) on each spacer, **at the aux board's end**.  The
+  boards then stand 7.5 mm apart.  That takes a coil at the top of its tolerance, and the magnet's slots, which take up to
+  7.6 mm.  Nothing has to be measured, cut or filed.  A nominal coil has 0.2 mm free above it, and the gradient is 3.6 %
+  weaker than at 7.3 mm.  At the main board's end a washer could slide over the ground copper beside `H_P` and `H_N`.
+* Six brass M2.5 x **4** screws hold them.  Do not use 5 mm ones: two would meet inside the spacer before they clamp the
+  boards.  Undo the three upper ones and the boards come apart.
+* Try every screw, washer and spacer with a magnet first.  Cheap "brass" ones can be plated steel, which jumps to it;
+  nickel plating on brass pulls faintly at most.
 * Tighten the two current-carrying ones properly.  A loose one adds resistance and heats up.
 
 ## The base
@@ -158,4 +164,4 @@ To rebuild and check everything:
   with the bare coil and again between the boards.
 * **The balun.**  The new magnet's stray field there is about 0.9 mT, over the 0.4 mT v1 was held to.  Compare transmit level
   and receive noise with the magnet on and off the probe.
-* **The gap.**  Slide the probe in by hand before mounting it.  If it binds, reduce the shims.
+* **The gap.**  Slide the probe in by hand before mounting it.  If it binds, check that each spacer has one washer, not two, and that both boards sit flat on them.

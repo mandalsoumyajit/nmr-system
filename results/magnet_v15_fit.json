@@ -492,6 +492,26 @@
    "ok": true
   },
   {
+   "check": "main board, half the spacers' extra gap down",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "aux board, half the spacers' extra gap up",
+   "value": "0.0000 mm3",
+   "ok": true
+  },
+  {
+   "check": "MUST touch: aux board on two washers a spacer, that much up",
+   "value": "2.1491 mm3",
+   "ok": true
+  },
+  {
+   "check": "two M2.5 x 4 screws do not meet in a spacer",
+   "value": "1.1 mm between them",
+   "ok": true
+  },
+  {
    "check": "coil",
    "value": "0.0000 mm3",
    "ok": true
