@@ -82,7 +82,8 @@ work files and the AFE's have been rebuilt since they were filed; compared on 20
 via, pad, drill and label is the same (`designdb/file_designs.py` says what differs).
 
 On 2026-12-23 the magnet holder gained the insertion guide and the base its drop-in joint, and on
-2026-12-25 `halbach_magnet` gained the static gradient (`model_r4`, `results_r2`, `doc_r6`).  The bound
+2026-12-25 `halbach_magnet` gained the static gradient (`model_r4`, `results_r2`, `doc_r6`).  On 2026-12-26 `board_generator`
+was re-filed (`source_r9`) for its wall check alone.  The bound
 views, earlier ones staying filed:
 
 | Cell | What | Views |
@@ -94,7 +95,7 @@ views, earlier ones staying filed:
 | `afe_board` | AFE rev 4.3, not yet fabricated: transmitter, receiver, gradient driver, AD3 interface | kicad_r5, checks_r5, fabrication_r5, assembly_r5, drawing_r5 |
 | `probe_main` | rev 3.3, not yet fabricated: the coil, its match at 18.29 MHz, duplexer, z gradient | kicad_r4, checks_r4, fabrication_r4, assembly_r4, drawing_r4 |
 | `probe_aux_top` | the probe's top auxiliary board, as fabricated | kicad, checks, fabrication, assembly, drawing |
-| `board_generator` | the generator of all three boards, and its gate | source_r8, checks |
+| `board_generator` | the generator of all three boards, and its gate | source_r9, checks |
 | `kicad_libraries` | NMR_Custom footprints and symbols | library_r4 |
 | `firmware` | `nmr_ad3`, the AD3 host software, as bench-tested on 2026-10-20 | firmware, tools, checks, results, doc |
 
@@ -108,9 +109,9 @@ layers: DRC 0 errors, 0 unconnected, parity 0 (2026-11-03).
 
 | Cell | What | Views |
 |---|---|---|
-| `nmr_system` | the top, and what v2 does not have yet (`pending`); its write-ups include the base and the AFE v2: controller, drivers, RF, layout | doc_r13 |
-| `halbach_magnet` | the eight-bar ring and its models | model_r3, results, doc_r6 |
-| `magnet_holder` | the wire-EDM aluminium body and PA12 end plates (167 checks pass); brass set screws on polyurethane pads clamp the diagonal bars; the PA12 assembly jig (62 checks pass) | source_r5, cad, drawing, checks, jig_cad, jig_drawing, jig_results, jig_checks |
+| `nmr_system` | the top, and what v2 does not have yet (`pending`); its write-ups include the base and the AFE v2: controller, drivers, RF, layout | doc_r14 |
+| `halbach_magnet` | the eight-bar ring and its models | model_r3, results, doc_r7 |
+| `magnet_holder` | the wire-EDM aluminium body and PA12 end plates (167 checks pass); brass set screws on polyurethane pads clamp the diagonal bars; the PA12 assembly jig (64 checks pass) | source_r6, cad, drawing, checks, jig_cad_r2, jig_drawing_r2, jig_results, jig_checks_r2 |
 | `thermostat` | heaters, fan, NTC and loop, modelled | model_r2, results |
 | `gradient_stack` | Gz, Gx, Gy on three boards: traces, board elements and links, the laid-out field (Gz 4.61, Gx 4.20, Gy 4.42 %) | model_r3, results_r2, doc_r3 |
 | `probe_main` | board 1 below the coil: the coil and match at 16.50 MHz, duplexer, bottom Gz, chokes, the AFE interface on its rear edge; thermal reliefs, and longer balun and trimmer pads, for hand soldering | kicad_r4, checks_r4, drawing_r4 |
@@ -140,7 +141,9 @@ Drafting the assembly jig (2026-11-03) re-filed `halbach_magnet` (`doc_r4`), `ma
 (`doc_r7`); the holder's own files are unchanged.  Since then, to 2026-12-25: `afe` (`_r3` power LEDs,
 `_r4` thermal reliefs and longer transformer pads), `probe_main` (`_r2` longer balun pads, `_r3` thermal
 reliefs, `_r4` longer trimmer pads), the new `system_base`, the host software (`firmware_r6`), and the
-sources, libraries and write-ups that go with them.  The comments in `designdb/file_designs.py` say why
+sources, libraries and write-ups that go with them.  On 2026-12-26 the insertion guide lost its thin
+walls: `magnet_holder` (`source_r6`, `jig_cad_r2`, `jig_drawing_r2`, `jig_checks_r2`),
+`halbach_magnet` (`doc_r7`) and `nmr_system` (`doc_r14`).  The comments in `designdb/file_designs.py` say why
 each view was re-filed.
 
 Pending in `nmr_v2/nmr_system`: the probe boards' fabrication and assembly packages; the AFE v2's

@@ -5,7 +5,7 @@
   "checks": "checks",
   "drawing": "drawing",
   "results": "jig_results",
-  "source": "source_r5"
+  "source": "source_r6"
  },
  "cell": "magnet_holder",
  "library": "nmr_v2",
@@ -146,6 +146,57 @@
    },
    "type": "cad"
   },
+  "jig_cad_r2": {
+   "files": [
+    {
+     "bytes": 947615,
+     "commit": "3bf6d20 2026-12-26",
+     "md5": "36c029a083053183864d7b67ef97cc54",
+     "origin": "magnet_holder/out/rev4_jig_guide.step",
+     "path": "nmr_v2/magnet_holder/jig_cad_r2/magnet_holder/out/rev4_jig_guide.step"
+    },
+    {
+     "bytes": 427084,
+     "commit": "3bf6d20 2026-12-26",
+     "md5": "b5560fe03f6c936c8432eadce5cdf447",
+     "origin": "magnet_holder/out/rev4_jig_guide.stl",
+     "path": "nmr_v2/magnet_holder/jig_cad_r2/magnet_holder/out/rev4_jig_guide.stl"
+    },
+    {
+     "bytes": 16015,
+     "commit": "0afb968 2026-11-03",
+     "md5": "81515604e2366eecd251798b534d0e4c",
+     "origin": "magnet_holder/out/rev4_jig_rod.step",
+     "path": "nmr_v2/magnet_holder/jig_cad_r2/magnet_holder/out/rev4_jig_rod.step"
+    },
+    {
+     "bytes": 100684,
+     "commit": "0afb968 2026-11-03",
+     "md5": "52fe70f3a98d3a7985d2854412c4951a",
+     "origin": "magnet_holder/out/rev4_jig_rod.stl",
+     "path": "nmr_v2/magnet_holder/jig_cad_r2/magnet_holder/out/rev4_jig_rod.stl"
+    },
+    {
+     "bytes": 38007,
+     "commit": "0afb968 2026-11-03",
+     "md5": "def98916fd0c2b8617578674cabb4f8c",
+     "origin": "magnet_holder/out/rev4_jig_cradle.step",
+     "path": "nmr_v2/magnet_holder/jig_cad_r2/magnet_holder/out/rev4_jig_cradle.step"
+    },
+    {
+     "bytes": 51884,
+     "commit": "0afb968 2026-11-03",
+     "md5": "058367982e0ac71d682df57cc8991478",
+     "origin": "magnet_holder/out/rev4_jig_cradle.stl",
+     "path": "nmr_v2/magnet_holder/jig_cad_r2/magnet_holder/out/rev4_jig_cradle.stl"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-26, no thin walls in v2's insertion guide",
+    "note": "the assembly jig, printed PA12: the guide with eight channels and keeper-pin holes open to the end face, the push rod, the cradle; no wall under 1 mm; not printed"
+   },
+   "type": "cad"
+  },
   "jig_checks": {
    "files": [
     {
@@ -162,6 +213,22 @@
    },
    "type": "checks"
   },
+  "jig_checks_r2": {
+   "files": [
+    {
+     "bytes": 4816,
+     "commit": "generated",
+     "md5": "1be7e757bc578f26dfbfc4a392288567",
+     "origin": "magnet_holder/check_jig_rev4.py, run 2026-12-26",
+     "path": "nmr_v2/magnet_holder/jig_checks_r2/check_jig/magnet_holder_check_jig_rev4_r2.py.log"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-26, no thin walls in v2's insertion guide",
+    "note": "64 checks, all passing: the loads, channels over the pockets, webs, keeper pins, the rod's stop, the cradle's seats, the arrows, and the checks that must fail"
+   },
+   "type": "checks"
+  },
   "jig_drawing": {
    "files": [
     {
@@ -174,6 +241,22 @@
    ],
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-03, the holder's assembly jig drafted",
+    "note": "the jig on the holder, the guide's loading face, and the loads per stage of filling"
+   },
+   "type": "drawing"
+  },
+  "jig_drawing_r2": {
+   "files": [
+    {
+     "bytes": 217783,
+     "commit": "3bf6d20 2026-12-26",
+     "md5": "95581bd081bbd7d8afac7f112c86513a",
+     "origin": "results/magnet_holder_rev4_jig.png",
+     "path": "nmr_v2/magnet_holder/jig_drawing_r2/results/magnet_holder_rev4_jig.png"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-26, no thin walls in v2's insertion guide",
     "note": "the jig on the holder, the guide's loading face, and the loads per stage of filling"
    },
    "type": "drawing"
@@ -516,6 +599,85 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide",
     "note": "geometry_rev4.py holds every dimension; build_holder_rev4.py (build123d) writes the three parts; the clamps are brass set screws on polyurethane pads; jig_rev4.py and build_jig_rev4.py the assembly jig, sized by model_octet_assembly.py"
+   },
+   "type": "source"
+  },
+  "source_r6": {
+   "files": [
+    {
+     "bytes": 17200,
+     "commit": "49d0b45 2026-11-03",
+     "md5": "7572f2f1de6b0951cc93972b76888f96",
+     "origin": "magnet_holder/geometry_rev4.py",
+     "path": "nmr_v2/magnet_holder/source_r6/magnet_holder/geometry_rev4.py"
+    },
+    {
+     "bytes": 9592,
+     "commit": "49d0b45 2026-11-03",
+     "md5": "b6c9212875887607ad9291fdbcce386a",
+     "origin": "magnet_holder/build_holder_rev4.py",
+     "path": "nmr_v2/magnet_holder/source_r6/magnet_holder/build_holder_rev4.py"
+    },
+    {
+     "bytes": 17019,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "b4d429f8301205d04d659eb424a862ed",
+     "origin": "magnet_holder/check_fit_rev4.py",
+     "path": "nmr_v2/magnet_holder/source_r6/magnet_holder/check_fit_rev4.py"
+    },
+    {
+     "bytes": 8471,
+     "commit": "b830e2b 2026-11-01",
+     "md5": "da093209e0971760fe9274f877de8e12",
+     "origin": "magnet_holder/render_holder_rev4.py",
+     "path": "nmr_v2/magnet_holder/source_r6/magnet_holder/render_holder_rev4.py"
+    },
+    {
+     "bytes": 10801,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "38def5093a816ff567f547197aa21870",
+     "origin": "magnet_holder/geometry.py",
+     "path": "nmr_v2/magnet_holder/source_r6/magnet_holder/geometry.py"
+    },
+    {
+     "bytes": 7329,
+     "commit": "3bf6d20 2026-12-26",
+     "md5": "5de59b6fe8f4a73c7cf16c8c8d7481a7",
+     "origin": "magnet_holder/jig_rev4.py",
+     "path": "nmr_v2/magnet_holder/source_r6/magnet_holder/jig_rev4.py"
+    },
+    {
+     "bytes": 6246,
+     "commit": "3bf6d20 2026-12-26",
+     "md5": "30ab98c38888b046c3131550be4a8d46",
+     "origin": "magnet_holder/build_jig_rev4.py",
+     "path": "nmr_v2/magnet_holder/source_r6/magnet_holder/build_jig_rev4.py"
+    },
+    {
+     "bytes": 11003,
+     "commit": "3bf6d20 2026-12-26",
+     "md5": "712e5c226bdf126490a3b9132dad9ed9",
+     "origin": "magnet_holder/check_jig_rev4.py",
+     "path": "nmr_v2/magnet_holder/source_r6/magnet_holder/check_jig_rev4.py"
+    },
+    {
+     "bytes": 8958,
+     "commit": "3bf6d20 2026-12-26",
+     "md5": "654ea6f30de9005ba484cdae45e58849",
+     "origin": "magnet_holder/render_jig_rev4.py",
+     "path": "nmr_v2/magnet_holder/source_r6/magnet_holder/render_jig_rev4.py"
+    },
+    {
+     "bytes": 5034,
+     "commit": "0afb968 2026-11-03",
+     "md5": "75af431ac88610966f945234623295a8",
+     "origin": "magnet_holder/model_octet_assembly.py",
+     "path": "nmr_v2/magnet_holder/source_r6/magnet_holder/model_octet_assembly.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-26, no thin walls in v2's insertion guide",
+    "note": "geometry_rev4.py holds every dimension; build_holder_rev4.py (build123d) writes the three parts; the clamps are brass set screws on polyurethane pads; jig_rev4.py and build_jig_rev4.py the assembly jig, sized by model_octet_assembly.py, its guide with no wall under 1 mm"
    },
    "type": "source"
   }

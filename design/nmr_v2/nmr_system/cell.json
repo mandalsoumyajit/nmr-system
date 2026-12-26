@@ -13,7 +13,7 @@
   "nmr_v2/firmware"
  ],
  "bound": {
-  "doc": "doc_r13"
+  "doc": "doc_r14"
  },
  "cell": "nmr_system",
  "library": "nmr_v2",
@@ -195,6 +195,43 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-12-23, the v2 base",
     "note": "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, and its board as laid out and routed (section 13); the holder's diagonal clamps chosen and its assembly jig drafted, with a handling warning; the power LEDs, thermal reliefs and transformer pads; the base"
+   },
+   "type": "doc"
+  },
+  "doc_r14": {
+   "files": [
+    {
+     "bytes": 4875,
+     "commit": "e4b492f 2026-12-23",
+     "md5": "b79b470f1ef1faaf7eb031e18cc8a0c1",
+     "origin": "docs/Base_v2.md",
+     "path": "nmr_v2/nmr_system/doc_r14/docs/Base_v2.md"
+    },
+    {
+     "bytes": 62924,
+     "commit": "3bf6d20 2026-12-26",
+     "md5": "67806c130e7a3462ebce21fed834dbf3",
+     "origin": "docs/Magnet_Rev4_Eight_Bar_Halbach.md",
+     "path": "nmr_v2/nmr_system/doc_r14/docs/Magnet_Rev4_Eight_Bar_Halbach.md"
+    },
+    {
+     "bytes": 24633,
+     "commit": "ae1a01d 2026-11-02",
+     "md5": "33004c9b7ce6d9e8684db3811c6ed931",
+     "origin": "docs/Gradient_Set_3D.md",
+     "path": "nmr_v2/nmr_system/doc_r14/docs/Gradient_Set_3D.md"
+    },
+    {
+     "bytes": 50325,
+     "commit": "763244c 2026-12-23",
+     "md5": "a80aa3bb52a83887003326aba2b9e954",
+     "origin": "docs/AFE_v2_Controller.md",
+     "path": "nmr_v2/nmr_system/doc_r14/docs/AFE_v2_Controller.md"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-26, no thin walls in v2's insertion guide",
+    "note": "the system's design write-ups, and the AFE v2: controller, gradient drivers and RF as drawn, and its board as laid out and routed (section 13); the holder's diagonal clamps chosen and its assembly jig drafted, with a handling warning; the power LEDs, thermal reliefs and transformer pads; the base; the insertion guide with no thin walls"
    },
    "type": "doc"
   },
