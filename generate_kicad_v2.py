@@ -243,7 +243,8 @@ def rf_match_sheet(P, root):
     # trimmer is centred rather than set near an end as v1's (28 of 30 pF) was
     s.place("NMR:L_Coil_V", "L1", "2929SQ-331_330nH", G(28), G(34), {"1": "COIL_P", "2": "COIL_N"})
     s.place("NMR:C_V", "C1", "240pF_C0G_250V_NonMag", G(44), G(34), {"1": "COIL_P", "2": "COIL_N"})
-    s.place("NMR:C_Trim_V", "C_TRIM", "5-30pF_NonMag_Trim", G(60), G(34), {"1": "COIL_P", "2": "COIL_N"})
+    s.place("NMR:C_Trim_V", "C_TRIM", "5-30pF_NonMag_Trim", G(60), G(34), {"1": "COIL_P", "2": "COIL_N"},
+            fp_override="NMR_v2_Custom:C_Trimmer_Voltronics_JZ")           # KiCad's, with longer pads to hand-solder
     s.place("NMR:C", "C2A", "51pF_C0G_100V_MatchP", G(80), G(31), {"1": "COIL_P", "2": "MATCH_P"})
     s.place("NMR:C", "C2B", "51pF_C0G_100V_MatchN", G(80), G(37), {"1": "COIL_N", "2": "MATCH_N"})
     return s

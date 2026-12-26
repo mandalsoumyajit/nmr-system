@@ -189,7 +189,7 @@
 		(uuid "348b2d4e-8d44-5bfb-b027-f3398212984e")
 		(property "Reference" "C_TRIM" (at 156.49 85.06 0) (effects (font (size 1.15 1.15) bold) (justify left)))
 		(property "Value" "5-30pF_NonMag_Trim" (at 156.49 87.66 0) (effects (font (size 1.0 1.0)) (justify left)))
-		(property "Footprint" "Capacitor_SMD:C_Trimmer_Voltronics_JZ" (at 152.40 86.36 0) (effects (font (size 1.0 1.0)) (hide yes)))
+		(property "Footprint" "NMR_v2_Custom:C_Trimmer_Voltronics_JZ" (at 152.40 86.36 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(property "Datasheet" "~" (at 152.40 86.36 0) (effects (font (size 1.0 1.0)) (hide yes)))
 		(pin "1" (uuid "9c2aa7c5-b56b-5f17-be70-b2bb75cdad4e"))
 		(pin "2" (uuid "334edc4b-0543-5157-846d-9408f46f8067"))

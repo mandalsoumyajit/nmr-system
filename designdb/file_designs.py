@@ -56,6 +56,7 @@ FILED_R18 = "designdb/file_designs.py, 2026-12-24, the static gradient measured"
 FILED_R19 = "designdb/file_designs.py, 2026-12-24, W1's gate closed at its true zero"
 FILED_R20 = "designdb/file_designs.py, 2026-12-24, the static gradient corrected"
 FILED_R21 = "designdb/file_designs.py, 2026-12-24, DIO12 holds W1 on through the 90"
+FILED_R22 = "designdb/file_designs.py, 2026-12-25, longer trimmer pads on the v2 probe's main board"
 FILED_R9 = "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide"
 
 
@@ -249,7 +250,7 @@ def nmr_v1() -> None:
         # (kicad/libraries now also holds v2's NMR_v2 symbols and footprints: nmr_v2/kicad_libraries)
         # (the first "library" stays filed, unbound: KiCad's stock LFCSP-24 has since moved its pin-1 mark;
         # "library_r2", which lacks the power LED's symbols, and "library_r3", with the transformers' short pads)
-        "library_r4": view("library", tracked("kicad/libraries", exclude=("NMR_v2", "NMR_AD3_Adapter")), "NMR_Custom footprints and "
+        "library_r4": view("library", tracked("kicad/libraries", exclude=("NMR_v2", "NMR_v15", "NMR_AD3_Adapter")), "NMR_Custom footprints and "
                            "symbols, with the power LED's and the transformers' longer pads", filed=FILED_R11),
     })
     # firmware: filed 2026-11-01 from the bytes bench-tested on 2026-10-20 (WP1-WP6) and frozen.  nmr_ad3
@@ -373,15 +374,16 @@ def nmr_v2() -> None:
         # has since laid out the AFE v2, on a pcbgen that takes six layers; and v1's AFE rev 4 (2026-11-07)
         # and its and the probe's thermal reliefs (2026-12-23) changed pcbgen; the AFE v2 was
         # rebuilt with its power LEDs, thermal reliefs and longer transformer pads on 2026-12-23, and the probe's
-        # main board with the reliefs and the pads; v2's other boards were not)
-        "source_r10": view("source", ["generate_kicad_v2.py", "probe_v2_boards.py", "probe_v2_interface_sketch.py",
+        # main board with the reliefs and the pads; v2's other boards were not; nor "source_r10": the probe's
+        # trimmer has longer pads since)
+        "source_r11": view("source", ["generate_kicad_v2.py", "probe_v2_boards.py", "probe_v2_interface_sketch.py",
                                      "afe_v2_schematic.py", "afe_v2_layout.py", *tracked("pcbgen")],
                           "the four v2 boards' schematics (generate_kicad_v2.py) and layouts (probe_v2_boards.py); the "
                           "probe-AFE interface sketch; the AFE v2's schematic (afe_v2_schematic.py) and its placement "
                           "and routing on six layers (afe_v2_layout.py); and pcbgen as it now is, with the layer "
                           "count, search windows and a via's landing check that the AFE v2 needed, and v1's AFE "
                           "rev 4 (pcbgen/afe_board.py, AFE_REV in pcbgen/project.py; nmr_v1/board_generator "
-                          "source_r2) thermal reliefs (its source_r3) power LEDs (its source_r4) and longer transformer pads (its source_r5) and the probe's pin 8 label (its source_r6)", filed=FILED_R15),
+                          "source_r2) thermal reliefs (its source_r3) power LEDs (its source_r4) and longer transformer pads (its source_r5) and the probe's pin 8 label (its source_r6)", filed=FILED_R22),
     }, bom=["nmr_v1/board_generator", f"{L}/gradient_stack"],
         note="Run with KiCad's Python: generate_kicad_v2.py [main aux gx gy afe] [--afe-pcb].  The windings' "
              "footprints come from results/gradient_copper.json (nmr_v2/gradient_stack); generate_kicad_projects.py "
@@ -390,11 +392,11 @@ def nmr_v2() -> None:
         # (the first "library", "library_r2" and "library_r3" stay filed, unbound: NMR_v2.kicad_sym has since
         # grown the gradient drivers' parts, and NMR_Custom's LFCSP-24 moved its pin-1 mark; nor
         # "library_r4": NMR_Custom and NMR_v2_AFE have the power LED's symbols since; nor "library_r5": the
-        # transformers' pads are longer since)
-        "library_r6": view("library", tracked("kicad/libraries", exclude=("NMR_AD3_Adapter",)), "NMR_Custom (v1's, the same bytes), NMR_v2 (the "
-                           "winding elements as net-tie footprints, the M2 slot, the v2 symbols, the AFE v2's "
+        # transformers' pads are longer since; nor "library_r6": NMR_v2_Custom has the trimmer with longer pads since)
+        "library_r7": view("library", tracked("kicad/libraries", exclude=("NMR_v15", "NMR_AD3_Adapter")), "NMR_Custom (v1's, the same bytes), NMR_v2 (the "
+                           "winding elements as net-tie footprints, the M2 slot, the trimmer with pads to hand-solder, the v2 symbols, the AFE v2's "
                            "parts with the gradient drivers') and NMR_v2_AFE (v1's symbols plus the controller's "
-                           "rails)", filed=FILED_R11),
+                           "rails)", filed=FILED_R22),
     })
     v2_board(L, "probe_main", "NMR_v2_Probe_Main",
              "Board 1 below the coil (4 layers, 0.6 mm): the 2929SQ coil and its balanced match at 16.50 MHz, v1's "
@@ -402,8 +404,9 @@ def nmr_v2() -> None:
              "thermostat's pass-throughs; the AFE interface in one window on the rear edge (RX, TX+, TX- SMAs, the "
              "control IDC, J_GRAD: Micro-Fit 2x5, pins k and k+5 a pair: Gz, Gx, Gy, heater, NTC).  The balun's "
              "pads were lengthened, and every pad but the switch's given thermal reliefs, for hand soldering on "
-             "2026-12-23; the first views and _r2 (without the reliefs) stay filed, unbound.",
-             extra_drawings=["results/probe_v2_interface.png"], filed=FILED_R12, r="_r3")
+             "2026-12-23, and the trimmer's pads were lengthened on 2026-12-25; the first views, _r2 (without the "
+             "reliefs) and _r3 (short trimmer pads) stay filed, unbound.",
+             extra_drawings=["results/probe_v2_interface.png"], filed=FILED_R22, r="_r4")
     v2_board(L, "probe_aux", "NMR_v2_Probe_Aux", "Board 1 above the coil, mounted turned over: the top Gz winding, "
              "the three stacking headers, the pins to the Gx and Gy boards above.")
     v2_board(L, "grad_x", "NMR_v2_Grad_X", "Board 2x (2 layers, 0.2 mm): the Gx winding and its two pins; one design "

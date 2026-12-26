@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-23T16:51:51",
+    "date": "2026-12-25T20:31:26",
     "ignored_checks": [],
     "included_severities": [
         "error",
@@ -22,7 +22,7 @@
                         "x": 102.4995,
                         "y": 97.9149
                     },
-                    "uuid": "bd230ee7-4a21-410b-9964-3bab4cc6410f"
+                    "uuid": "ef879cfd-3056-4ed6-ba2e-dcf172ecd1e5"
                 },
                 {
                     "description": "Footprint L1",
@@ -30,7 +30,7 @@
                         "x": 100.0,
                         "y": 100.0
                     },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
                 }
             ],
             "severity": "warning",
@@ -45,7 +45,7 @@
                         "x": 101.8684,
                         "y": 97.4621
                     },
-                    "uuid": "7577be77-8df5-48d0-8695-e4e4b046a7c2"
+                    "uuid": "ff742fa2-e722-4b2c-a1c2-9d6b5755b90e"
                 },
                 {
                     "description": "Footprint L1",
@@ -53,7 +53,7 @@
                         "x": 100.0,
                         "y": 100.0
                     },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
                 }
             ],
             "severity": "warning",
@@ -68,7 +68,7 @@
                         "x": 101.3891,
                         "y": 98.936
                     },
-                    "uuid": "96c7f5aa-3fc9-43b3-9e0a-d0359bd0c5c4"
+                    "uuid": "50b074c2-bf75-4796-811f-6fe8a97756c2"
                 },
                 {
                     "description": "Footprint L1",
@@ -76,7 +76,7 @@
                         "x": 100.0,
                         "y": 100.0
                     },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
                 }
             ],
             "severity": "warning",
@@ -91,7 +91,7 @@
                         "x": 102.0852,
                         "y": 99.2794
                     },
-                    "uuid": "69ff7665-f21e-44fa-b390-da6d53cc6feb"
+                    "uuid": "719a929a-a982-4a5f-9864-12c5c17679ba"
                 },
                 {
                     "description": "Footprint L1",
@@ -99,191 +99,7 @@
                         "x": 100.0,
                         "y": 100.0
                     },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
-                }
-            ],
-            "severity": "warning",
-            "type": "pth_inside_courtyard"
-        },
-        {
-            "description": "PTH inside courtyard",
-            "items": [
-                {
-                    "description": "PTH pad 1 [/5_Gz_Winding_Elements/GZB_N3] of L_GZB_E04",
-                    "pos": {
-                        "x": 98.723,
-                        "y": 101.1105
-                    },
-                    "uuid": "839177a4-cbaa-45e6-bfe5-57d3bf599b7c"
-                },
-                {
-                    "description": "Footprint L1",
-                    "pos": {
-                        "x": 100.0,
-                        "y": 100.0
-                    },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
-                }
-            ],
-            "severity": "warning",
-            "type": "pth_inside_courtyard"
-        },
-        {
-            "description": "PTH inside courtyard",
-            "items": [
-                {
-                    "description": "PTH pad 2 [/5_Gz_Winding_Elements/GZB_N4] of L_GZB_E04",
-                    "pos": {
-                        "x": 98.0199,
-                        "y": 100.7813
-                    },
-                    "uuid": "ac0c27ce-ccd5-404d-a972-88a72efb4b23"
-                },
-                {
-                    "description": "Footprint L1",
-                    "pos": {
-                        "x": 100.0,
-                        "y": 100.0
-                    },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
-                }
-            ],
-            "severity": "warning",
-            "type": "pth_inside_courtyard"
-        },
-        {
-            "description": "PTH inside courtyard",
-            "items": [
-                {
-                    "description": "PTH pad 1 [/5_Gz_Winding_Elements/GZB_N1] of L_GZB_E02",
-                    "pos": {
-                        "x": 102.5134,
-                        "y": 102.0763
-                    },
-                    "uuid": "faf9a3e6-1841-42a2-8bb1-0270be25a463"
-                },
-                {
-                    "description": "Footprint L1",
-                    "pos": {
-                        "x": 100.0,
-                        "y": 100.0
-                    },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
-                }
-            ],
-            "severity": "warning",
-            "type": "pth_inside_courtyard"
-        },
-        {
-            "description": "PTH inside courtyard",
-            "items": [
-                {
-                    "description": "PTH pad 2 [/5_Gz_Winding_Elements/GZB_N2] of L_GZB_E02",
-                    "pos": {
-                        "x": 101.8814,
-                        "y": 102.5279
-                    },
-                    "uuid": "dbe5201d-a98c-424f-945a-f48ca7259436"
-                },
-                {
-                    "description": "Footprint L1",
-                    "pos": {
-                        "x": 100.0,
-                        "y": 100.0
-                    },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
-                }
-            ],
-            "severity": "warning",
-            "type": "pth_inside_courtyard"
-        },
-        {
-            "description": "PTH inside courtyard",
-            "items": [
-                {
-                    "description": "PTH pad 1 [/5_Gz_Winding_Elements/GZB_N4] of L_GZB_E05",
-                    "pos": {
-                        "x": 97.5063,
-                        "y": 102.0888
-                    },
-                    "uuid": "32e98f89-2113-4911-97c5-aad94651a8a3"
-                },
-                {
-                    "description": "Footprint L1",
-                    "pos": {
-                        "x": 100.0,
-                        "y": 100.0
-                    },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
-                }
-            ],
-            "severity": "warning",
-            "type": "pth_inside_courtyard"
-        },
-        {
-            "description": "PTH inside courtyard",
-            "items": [
-                {
-                    "description": "PTH pad 2 [/5_Gz_Winding_Elements/GZB_N5] of L_GZB_E05",
-                    "pos": {
-                        "x": 98.137,
-                        "y": 102.5421
-                    },
-                    "uuid": "4516817e-556b-443a-9cd3-12b98797c99f"
-                },
-                {
-                    "description": "Footprint L1",
-                    "pos": {
-                        "x": 100.0,
-                        "y": 100.0
-                    },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
-                }
-            ],
-            "severity": "warning",
-            "type": "pth_inside_courtyard"
-        },
-        {
-            "description": "PTH inside courtyard",
-            "items": [
-                {
-                    "description": "PTH pad 1 [/5_Gz_Winding_Elements/GZB_N7] of L_GZB_E08",
-                    "pos": {
-                        "x": 97.4927,
-                        "y": 97.9198
-                    },
-                    "uuid": "3b7ecc26-e7e1-41cb-acbf-6fb83a328b88"
-                },
-                {
-                    "description": "Footprint L1",
-                    "pos": {
-                        "x": 100.0,
-                        "y": 100.0
-                    },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
-                }
-            ],
-            "severity": "warning",
-            "type": "pth_inside_courtyard"
-        },
-        {
-            "description": "PTH inside courtyard",
-            "items": [
-                {
-                    "description": "PTH pad 2 [/5_Gz_Winding_Elements/GZB_N8] of L_GZB_E08",
-                    "pos": {
-                        "x": 98.1244,
-                        "y": 97.4677
-                    },
-                    "uuid": "666cb29e-d82a-45b8-a664-9868033c8243"
-                },
-                {
-                    "description": "Footprint L1",
-                    "pos": {
-                        "x": 100.0,
-                        "y": 100.0
-                    },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
                 }
             ],
             "severity": "warning",
@@ -298,7 +114,7 @@
                         "x": 98.7211,
                         "y": 98.8903
                     },
-                    "uuid": "e2fef7bf-095d-4cdc-9185-f502ac2b86c3"
+                    "uuid": "96906b6e-ac81-43d6-97f8-ec2ae113ea71"
                 },
                 {
                     "description": "Footprint L1",
@@ -306,7 +122,7 @@
                         "x": 100.0,
                         "y": 100.0
                     },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
                 }
             ],
             "severity": "warning",
@@ -321,7 +137,7 @@
                         "x": 98.0182,
                         "y": 99.2196
                     },
-                    "uuid": "d290e8a1-094a-474e-81f9-5dd7377b0372"
+                    "uuid": "7ddc5671-a08b-413c-be84-fbaac16bc60c"
                 },
                 {
                     "description": "Footprint L1",
@@ -329,7 +145,99 @@
                         "x": 100.0,
                         "y": 100.0
                     },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
+                }
+            ],
+            "severity": "warning",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "PTH pad 1 [/5_Gz_Winding_Elements/GZB_N4] of L_GZB_E05",
+                    "pos": {
+                        "x": 97.5063,
+                        "y": 102.0888
+                    },
+                    "uuid": "d642aa9e-81d5-4494-9f9d-1c357d8f210e"
+                },
+                {
+                    "description": "Footprint L1",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
+                }
+            ],
+            "severity": "warning",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "PTH pad 2 [/5_Gz_Winding_Elements/GZB_N5] of L_GZB_E05",
+                    "pos": {
+                        "x": 98.137,
+                        "y": 102.5421
+                    },
+                    "uuid": "812a7c15-4525-486a-be56-7de3776e9301"
+                },
+                {
+                    "description": "Footprint L1",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
+                }
+            ],
+            "severity": "warning",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "PTH pad 1 [/5_Gz_Winding_Elements/GZB_N3] of L_GZB_E04",
+                    "pos": {
+                        "x": 98.723,
+                        "y": 101.1105
+                    },
+                    "uuid": "b0d507c5-1b60-4a37-86ba-43df61880c5e"
+                },
+                {
+                    "description": "Footprint L1",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
+                }
+            ],
+            "severity": "warning",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "PTH pad 2 [/5_Gz_Winding_Elements/GZB_N4] of L_GZB_E04",
+                    "pos": {
+                        "x": 98.0199,
+                        "y": 100.7813
+                    },
+                    "uuid": "83eed114-1010-44a8-bda3-7823bdf5c3d9"
+                },
+                {
+                    "description": "Footprint L1",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
                 }
             ],
             "severity": "warning",
@@ -344,7 +252,7 @@
                         "x": 101.212,
                         "y": 101.1376
                     },
-                    "uuid": "101c4783-d91a-4e82-b441-30516c259cc7"
+                    "uuid": "96f99637-e31a-4eae-a309-074054a36df5"
                 },
                 {
                     "description": "Footprint L1",
@@ -352,7 +260,7 @@
                         "x": 100.0,
                         "y": 100.0
                     },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
                 }
             ],
             "severity": "warning",
@@ -367,7 +275,7 @@
                         "x": 101.9188,
                         "y": 100.8159
                     },
-                    "uuid": "49c01cb2-c635-4bca-8bbf-f71621718d3d"
+                    "uuid": "e7e17f76-1580-4c50-bdb0-27a0b15f3b09"
                 },
                 {
                     "description": "Footprint L1",
@@ -375,7 +283,99 @@
                         "x": 100.0,
                         "y": 100.0
                     },
-                    "uuid": "7afc32ce-5900-4548-b7ea-5d82522b3440"
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
+                }
+            ],
+            "severity": "warning",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "PTH pad 1 [/5_Gz_Winding_Elements/GZB_N1] of L_GZB_E02",
+                    "pos": {
+                        "x": 102.5134,
+                        "y": 102.0763
+                    },
+                    "uuid": "8c655594-867e-4d41-bd5a-73c3b88b9315"
+                },
+                {
+                    "description": "Footprint L1",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
+                }
+            ],
+            "severity": "warning",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "PTH pad 2 [/5_Gz_Winding_Elements/GZB_N2] of L_GZB_E02",
+                    "pos": {
+                        "x": 101.8814,
+                        "y": 102.5279
+                    },
+                    "uuid": "acafbb92-2524-4d60-81df-886f7bd67342"
+                },
+                {
+                    "description": "Footprint L1",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
+                }
+            ],
+            "severity": "warning",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "PTH pad 1 [/5_Gz_Winding_Elements/GZB_N7] of L_GZB_E08",
+                    "pos": {
+                        "x": 97.4927,
+                        "y": 97.9198
+                    },
+                    "uuid": "ac8a7a7b-2d3f-4fae-bbc8-f963373d23bd"
+                },
+                {
+                    "description": "Footprint L1",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
+                }
+            ],
+            "severity": "warning",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "PTH pad 2 [/5_Gz_Winding_Elements/GZB_N8] of L_GZB_E08",
+                    "pos": {
+                        "x": 98.1244,
+                        "y": 97.4677
+                    },
+                    "uuid": "06b47332-03d8-42bb-9743-450a4eee45b9"
+                },
+                {
+                    "description": "Footprint L1",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "a6994b11-e5e4-4c2c-888d-74253df4c52c"
                 }
             ],
             "severity": "warning",
