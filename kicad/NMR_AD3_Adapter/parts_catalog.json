@@ -101,7 +101,7 @@
    "manufacturer": "Kinghelm",
    "mpn": "KH-BNC50-3511",
    "lcsc": "C2837587",
-   "note": "11,807 in stock; same holes as the Amphenol B6252HB-NPP3G-50 (none in stock)"
+   "note": "or TE 5227161-9 from Mouser; same holes as the Amphenol B6252HB-NPP3G-50 (none in stock)"
   },
   {
    "comment": "HC-PM254-8.5H-2x15PW",
@@ -123,7 +123,7 @@
    "manufacturer": "YIXINYING",
    "mpn": "YXY-PZ2.54-2X15PIN-DIPWZ",
    "lcsc": "C56434820",
-   "note": "195 in stock 2026-12-26; its drawing matches the footprint"
+   "note": "or Amphenol 10129382-930001BLF from Mouser; both drawings match the footprint"
   },
   {
    "comment": "PZ2.54-1x2P",
@@ -138,7 +138,7 @@
    "manufacturer": "hanxia",
    "mpn": "PZ2.54-1x2P",
    "lcsc": "C32713268",
-   "note": "with a jumper cap each, C5305"
+   "note": "with a jumper cap each, C5305; or Wurth 61300211121 and Harwin M7582-05 from Mouser"
   },
   {
    "comment": "PZ2.54-1x3P",
@@ -149,7 +149,7 @@
    "manufacturer": "hanxia",
    "mpn": "PZ2.54-1x3P",
    "lcsc": "C32713269",
-   "note": "with a jumper cap, C5305"
+   "note": "with a jumper cap, C5305; or Wurth 61300311121 and Harwin M7582-05 from Mouser"
   }
  ]
 }

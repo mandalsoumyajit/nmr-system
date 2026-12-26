@@ -76,7 +76,7 @@ Two of them (`H_P`, `H_N`) sit on plated pads and carry the gradient's current. 
 
 | Part | Qty | From |
 |---|---|---|
-| Brass M2.5 spacer, 7 mm body, 6 mm stud (XHHD DTTZ4304) | 3 | [LCSC C50377847](https://www.lcsc.com/product-detail/C50377847.html) |
+| Brass M2.5 spacer, 7 mm body, 6 mm stud (Wurth 971070154) | 3 | [Mouser 710-971070154](https://www.mouser.com/ProductDetail/Wurth-Elektronik/971070154) |
 | Brass M2.5 nut, 1.6 mm high | 3 | [McMaster 93187A112](https://www.mcmaster.com/93187A112/) |
 | Brass M2.5 flat washer, DIN 125, 0.5 mm thick | 6 | [McMaster 91635A180](https://www.mcmaster.com/91635A180/) |
 | Brass M2.5 x 5 pan-head screw | 3 | [McMaster 90928A205](https://www.mcmaster.com/90928A205/) |

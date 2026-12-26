@@ -92,14 +92,14 @@ PARTS = [
     ("C49678", "CC0805KRX7R9BB104", "YAGEO", "C_0805_2012Metric", ["100nF_50V"], ""),
     ("C28323", "CL21B105KBFNNNE", "Samsung", "C_0805_2012Metric", ["1.0uF_50V"], ""),
     ("C2837587", "KH-BNC50-3511", "Kinghelm", BNC_FP.split(":")[1], ["BNC_W1", "BNC_W2", "BNC_CH1", "BNC_CH2"],
-     "11,807 in stock; same holes as the Amphenol B6252HB-NPP3G-50 (none in stock)"),
+     "or TE 5227161-9 from Mouser; same holes as the Amphenol B6252HB-NPP3G-50 (none in stock)"),
     ("C22373938", "HC-PM254-8.5H-2x15PW", "Hong Cheng", "PinSocket_2x15_P2.54mm_Horizontal", ["AD3_2x15_Socket"],
      "2,606 in stock; or Sullins PPPC152LJBN-RC, as on the AFE"),
     ("C56434820", "YXY-PZ2.54-2X15PIN-DIPWZ", "YIXINYING", "PinHeader_2x15_P2.54mm_Horizontal", ["AFE_2x15_Header"],
-     "195 in stock 2026-12-26; its drawing matches the footprint"),
+     "or Amphenol 10129382-930001BLF from Mouser; both drawings match the footprint"),
     ("C32713268", "PZ2.54-1x2P", "hanxia", "PinHeader_1x02_P2.54mm_Vertical",
-     ["Jumper_W2_0ohm", "Jumper_CH1_50ohm", "Jumper_CH2_50ohm", "Jumper_CH1_DC", "Jumper_CH2_DC"], "with a jumper cap each, C5305"),
-    ("C32713269", "PZ2.54-1x3P", "hanxia", "PinHeader_1x03_P2.54mm_Vertical", ["Jumper_W1_On_Off"], "with a jumper cap, C5305"),
+     ["Jumper_W2_0ohm", "Jumper_CH1_50ohm", "Jumper_CH2_50ohm", "Jumper_CH1_DC", "Jumper_CH2_DC"], "with a jumper cap each, C5305; or Wurth 61300211121 and Harwin M7582-05 from Mouser"),
+    ("C32713269", "PZ2.54-1x3P", "hanxia", "PinHeader_1x03_P2.54mm_Vertical", ["Jumper_W1_On_Off"], "with a jumper cap, C5305; or Wurth 61300311121 and Harwin M7582-05 from Mouser"),
 ]
 
 
