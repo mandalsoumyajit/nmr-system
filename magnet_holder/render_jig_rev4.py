@@ -35,6 +35,17 @@ def rounded_square(h: float, r: float, n: int = 12) -> list[tuple[float, float]]
     return pts
 
 
+def tower_outline(h: float, a: float, r: float, n: int = 12) -> list[tuple[float, float]]:
+    """The square tower with its corners cut away over the screws at (+-a, +-a)."""
+    corner = [(h, a - r)] + [(a - r * math.sin(t), a - r * math.cos(t)) for t in
+                             (math.pi / 2 * i / n for i in range(n + 1))] + [(a - r, h)]
+    out = []
+    for q in range(4):
+        c, s = ((1, 0), (0, 1), (-1, 0), (0, -1))[q]
+        out += [(x * c - y * s, x * s + y * c) for x, y in corner]
+    return out
+
+
 def arrow_pts(cx, cy, ux, uy, length, shaft, head_w, head_l):
     """build_holder_rev4.arrow()'s outline, without the CAD kernel."""
     vx, vy = -uy, ux
@@ -90,11 +101,10 @@ def main() -> None:
     ax = fig.add_subplot(2, 2, 2)
     so = g.S + j.SKIRT_T
     ax.add_patch(MPoly(rounded_square(so, g.BODY_FILLET + j.SKIRT_T), closed=True, fc="0.93", ec="0.55", lw=0.8))
-    ax.add_patch(MPoly(rounded_square(g.S, g.BODY_FILLET), closed=True, fc="0.85", ec=INK, lw=1.0))
     a, _ = g.PLATE_SCREW
+    ax.add_patch(MPoly(tower_outline(g.S, a, j.NOTCH_R), closed=True, fc="0.85", ec=INK, lw=1.0))
     for sx in (1, -1):
         for sy in (1, -1):
-            ax.add_patch(Circle((sx * a, sy * a), j.NOTCH_R, fc="white", ec=INK, lw=0.8))
             ax.add_patch(Circle((sx * a, sy * a), 1.9, fc="0.6", ec="0.3", lw=0.6))
     for k in range(8):
         ax.add_patch(MPoly(j.channel(k), closed=True, fc="white", ec=INK, lw=0.9))
@@ -105,9 +115,9 @@ def main() -> None:
         ax.text(bk.cx, bk.cy, g.NAMES[k], ha="center", va="center", fontsize=7, color=INK2)
     for p in j.pins():
         ax.plot([p.x0, p.x1], [p.y0, p.y1], color=BLUE, lw=2.2, alpha=0.75, solid_capstyle="butt")
-    ax.text(-so, so + 4.2, "loading face, from +z.  white: channels (each pocket + 0.1 mm), corner notches over the "
-            "M2 heads;  red: magnetisation;", fontsize=8, color=INK)
-    ax.text(-so, so + 2.2, f"blue: keeper-pin holes in the face plate ({j.PIN_HOLE_D:.1f} mm, for 1/8\" brass rod, "
+    ax.text(-so, so + 4.2, "white: the channels, and the corners cut away over the M2 heads;  "
+            "red: magnetisation;", fontsize=8, color=INK)
+    ax.text(-so, so + 2.2, f"blue: keeper-pin holes ({j.PIN_HOLE_D:.1f} mm, for 1/8\" brass rod, "
             f"{j.PIN_GAP + j.PIN_HOLE_D / 2:.1f} mm above the end face)", fontsize=8, color=INK)
     ax.set_aspect("equal"); ax.set_xlim(-27, 27); ax.set_ylim(-27, 31.5); ax.grid(alpha=0.15)
     ax.set_title("the guide's loading face", fontsize=10, color=INK)

@@ -32,13 +32,15 @@ def channel_profile(k: int, clear: float = j.GUIDE_CLEAR):
 
 
 def notches():
-    """The tower's corner notches: round each M2 head, open to the corner."""
+    """The tower's corners over the M2 heads: cut away square, so no knife edge is left beside them."""
     a, _ = g.PLATE_SCREW
     out = None
     for sx in (1, -1):
         for sy in (1, -1):
-            n = Pos(sx * a, sy * a) * Circle(j.NOTCH_R) + \
-                Pos(sx * (a + 6), sy * (a + 6)) * Rot(0, 0, 45 * sx * sy) * Rectangle(12 * math.sqrt(2), 2 * j.NOTCH_R)
+            r, far = j.NOTCH_R, g.S - a + 2.0                      # from the screw to past the tower's side
+            n = Pos(sx * a, sy * a) * Circle(r) + \
+                Pos(sx * (a + far / 2), sy * (a + (far - r) / 2)) * Rectangle(far, far + r) + \
+                Pos(sx * (a + (far - r) / 2), sy * (a + far / 2)) * Rectangle(far + r, far)
             out = n if out is None else out + n
     return out
 
@@ -48,6 +50,16 @@ def pin_hole(p: j.Pin, d: float = j.PIN_HOLE_D, extra: float = 0.0):
     L = math.hypot(p.x1 - p.x0, p.y1 - p.y0)
     ux, uy = (p.x1 - p.x0) / L, (p.y1 - p.y0) / L
     return hole(p.x0, p.y0, p.z, ux, uy, 0.0, d, L + 1.0 + extra, start_out=1.0)
+
+
+def pin_groove(p: j.Pin):
+    """From pin p's axis down to the end face, the hole's width and length: no thin wall under the hole."""
+    d, z = j.PIN_HOLE_D, (g.Z1 + p.z) / 2
+    if p.y0 == p.y1:
+        x0 = p.x0 + math.copysign(1.0, p.x0 - p.x1)
+        return Pos((x0 + p.x1) / 2, p.y0, z) * Box(abs(x0 - p.x1), d, p.z - g.Z1)
+    y0 = p.y0 + math.copysign(1.0, p.y0 - p.y1)
+    return Pos(p.x0, (y0 + p.y1) / 2, z) * Box(d, abs(y0 - p.y1), p.z - g.Z1)
 
 
 def build_guide(clear: float = j.GUIDE_CLEAR, engraved: bool = True):
@@ -70,7 +82,7 @@ def build_guide(clear: float = j.GUIDE_CLEAR, engraved: bool = True):
             guide -= Pos(sx * a, sy * a, g.Z1 - 0.5) * Cylinder(j.M2_CLEAR_D / 2, j.FACE_T + 1.0,
                                                                align=(Align.CENTER, Align.CENTER, Align.MIN))
     for p in j.pins():
-        guide -= pin_hole(p)
+        guide -= pin_hole(p) + pin_groove(p)
     if engraved:
         for k in range(8):
             cx, cy, mx, my = j.arrow_at(k)

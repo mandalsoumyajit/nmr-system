@@ -699,24 +699,26 @@ checked in CAD, but not printed or tried: try it with a brass bar before any mag
 
 The bars go in one at a time from the near (+z) end, with the far plate on, in the order of
 section 7: +x, -x, +y, -y, then the diagonal pairs.  `jig_rev4.py` holds the jig's dimensions,
-`build_jig_rev4.py` writes the parts, and `check_jig_rev4.py` runs 62 checks.  Every part is
+`build_jig_rev4.py` writes the parts, and `check_jig_rev4.py` runs 64 checks.  Every part is
 non-magnetic: PA12, brass pins, brass inserts and brass screws.
 
-* **Guide (PA12, 85 cm3).**  A block on the near end face with eight channels, 55 mm long, so a
+* **Guide (PA12, 79 cm3).**  A block on the near end face with eight channels, 55 mm long, so a
   whole bar sits in its channel before its leading end reaches the body.
-  * **Channels.**  Each is its pocket's outline, 0.1 mm larger all round.  It has a 0.8 mm
+  * **Channels.**  Each is its pocket's outline, 0.1 mm larger all round.  It has a 0.6 mm
     lead-in at the loading end.
   * **Location.**  A 6 mm skirt goes round the body's end with 0.1 mm clearance on the EDM
     outline.
-  * **Fixing.**  The near plate's four M2 holes hold the guide (M2 x 10, brass).  The screw
-    heads sit in notches at the tower's corners, so a long 1.5 mm hex key reaches them.
+  * **Fixing.**  The near plate's four M2 holes hold the guide (M2 x 10, brass).  The
+    tower's corners are cut away over the screw heads, so a long 1.5 mm hex key reaches them.
   * **Arrows.**  The loading face carries each bar's magnetisation arrow beside its channel, as
     the end plates do.  Mark each bar's north face when it is measured (section 10), and load it
     with the mark along its arrow.
 * **Keeper pins (eight lengths of 1/8" brass rod, 25 mm).**  Each goes through a cross hole in
-  the guide's face plate, across its channel, 0.4 mm above the end face.  A seated bar then
+  the guide's face plate, across its channel, 0.4 mm above the end face.  The hole is open
+  to the end face below, because 0.4 mm of nylon there would be too thin to print.  A seated bar then
   walks out by at most 0.8 mm before the pin stops it.  A pin goes in as soon as its bar is home
   and stays until the guide comes off.
+  * Take the pins out before the guide: with it off, nothing holds them.
   * The full ring pushes no bar along z, so the bars stay put when the guide comes off and the
     near plate goes on.
 * **Push rod (PA12, two printed in case one breaks).**  A 5 mm rod with a collar.  The collar

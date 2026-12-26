@@ -33,7 +33,7 @@ from magnet_holder import geometry_rev4 as g  # noqa: E402
 from magnet_holder import jig_rev4 as j  # noqa: E402
 from magnet_holder.build_holder_rev4 import arrow, build_body, build_plate  # noqa: E402
 from magnet_holder.build_jig_rev4 import (build_cradle, build_guide, build_rod, channel_profile, notches,  # noqa: E402
-                                          pin_hole)
+                                          pin_groove, pin_hole)
 from build123d import Cylinder, Polygon  # noqa: E402
 
 TOL = 1e-3          # mm^3 (mm^2 for faces)
@@ -118,7 +118,7 @@ def main() -> int:
     prisms = [Pos(0, 0, g.Z1 - 0.5) * extrude(c, j.GUIDE_L + 1.0) for c in ch]
     worst = (math.inf, "")
     for p in j.pins():
-        h = pin_hole(p)
+        h = pin_hole(p) + pin_groove(p)
         v = overlap(h, prisms[p.k])
         record(f"pin {p.name} crosses its channel", v > 1.0, f"{v:.2f} mm3 in it")
         for m in range(8):
@@ -132,8 +132,14 @@ def main() -> int:
     v = min(pin_hole(p1, extra=2.0).distance_to(prisms[m]) for m in range(8) if m != 1)
     record(f"pin {p1.name} 2 mm longer MUST break into another channel", v <= 0.0, f"{v:.2f} mm")
     lo, hi = j.PIN_Z - j.PIN_HOLE_D / 2, j.PIN_Z + j.PIN_HOLE_D / 2
-    record("pin holes inside the face plate", lo - g.Z1 >= 0.3 and g.Z1 + j.FACE_T - hi >= 0.8,
-           f"{lo - g.Z1:.2f} mm below, {g.Z1 + j.FACE_T - hi:.2f} mm above")
+    record(f"pin holes keep {j.MIN_WEB:.1f} mm of the face plate above them", g.Z1 + j.FACE_T - hi >= j.MIN_WEB,
+           f"{g.Z1 + j.FACE_T - hi:.2f} mm")
+    skin = [Pos((p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2, (g.Z1 + lo) / 2)
+            * Box(abs(p.x0 - p.x1) or 2.0, abs(p.y0 - p.y1) or 2.0, lo - g.Z1) for p in j.pins()]
+    v = max(overlap(s, guide) for s in skin)
+    record("no skin left between a pin hole and the end face", v < TOL, f"{v:.4f} mm3")
+    v = min(overlap(Pos(0, 0, j.PIN_HOLE_D + j.PIN_GAP) * s, guide) for s in skin)
+    record("the same boxes above the holes MUST find plastic", v > TOL, f"{v:.4f} mm3")
 
     # --- pins against the bars
     top = (j.PIN_HOLE_D - j.PIN_D) / 2                     # a pin pushed to the top of its hole
@@ -188,8 +194,8 @@ def main() -> int:
         record(f"arrow {g.NAMES[k]} along the bar's magnetisation", (mx, my) == (b.mx, b.my))
         worst = min(worst, (sk.distance_to(Rectangle(200, 200) - inner), f"{g.NAMES[k]} to the edge or a notch"))
         for m in range(8):
-            worst = min(worst, (sk.distance_to(ch[m]), f"{g.NAMES[k]} to channel {g.NAMES[m]}"))
-    record(f"arrows keep {j.ARROW_SET - 0.1:.1f} mm from the channels, notches and edge", worst[0] >= j.ARROW_SET - 0.1,
+            worst = min(worst, (sk.distance_to(ch[m]) - j.LEAD_IN, f"{g.NAMES[k]} to channel {g.NAMES[m]}'s lead-in"))
+    record(f"arrows keep {j.MIN_WEB:.1f} mm from the channels' lead-ins, the notches and the edge", worst[0] >= j.MIN_WEB,
            f"{worst[0]:.2f} mm ({worst[1]})")
 
     print(f"\n{n - len(fails)} of {n} checks pass")

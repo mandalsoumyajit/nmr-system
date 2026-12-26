@@ -7,7 +7,7 @@ is reported, grouped into spots with their location.
     python tools\\wall_check.py base\\out\\base_tile_A.stl [more.stl ...]
 
 THE LIMIT is 0.9 mm: JLC3DP's 0.8 (resin and nylon) and 0.1 over it.  Walls drawn at exactly 0.80 pass a
-0.8 mm limit here and are still flagged by JLC3DP, as v1.5's holder was on 2026-12-25.
+0.8 mm limit here and are still flagged by JLC3DP, as v1.5's holder was on 2026-12-25 (their review then accepted it).
 
 EVERY PRINTED PART HAS TO PASS.  ``--all`` scans the STLs in PARTS' folders and writes results/print_walls.json,
 with each file's hash; tests/test_print_walls.py fails for an STL that is not in it, has changed since, or has a
@@ -42,9 +42,7 @@ ALLOWED = {
     "magnet_holder/out/halbach_holder.stl": (0.79, "v1's holder as printed and in use: 0.80 mm beside the foot screws"),
     "magnet_holder/out/rev4_body.stl": (0.75, "wire-cut aluminium, not printed (docs/Magnet_Rev4_Eight_Bar_Halbach.md)"),
 }
-NOT_READY = {
-    "magnet_holder/out/rev4_jig_guide.stl": "0.4 mm under the pin holes and knife edges at the outer corners: fix before ordering",
-}
+NOT_READY: dict[str, str] = {}
 N_POINTS = 400_000
 CHUNK = 25_000
 

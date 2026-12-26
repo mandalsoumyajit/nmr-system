@@ -16,10 +16,11 @@ Parts (build_jig_rev4.py; checks in check_jig_rev4.py):
 * GUIDE (PA12): a block on the near end face with eight channels, each its pocket's outline
   0.1 mm bigger all round, long enough to hold a whole bar before it reaches the body.  A skirt
   round the body's end locates it (0.1 mm clearance on the EDM outline) and the near plate's four
-  M2 holes hold it; the screw heads sit in notches at the tower's corners.  The loading face
+  M2 holes hold it; the tower's corners are cut away over the screw heads.  The loading face
   carries each bar's magnetisation arrow beside its channel, as the end plates do.
 * KEEPER PINS: 1/8" brass rod through a cross hole in the guide's face plate, across each
   channel just outside the end face, so a seated bar can walk out by at most PIN_GAP + 0.2 mm.
+  Each hole is open to the end face below: PIN_GAP of PA12 there would be too thin to print.
 * PUSH ROD (PA12): round, with a collar that stops on the loading face when its tip is flush with
   the body's end face, so the rod never pushes a bar into the far plate.
 * CRADLE (PA12): a floor the body's bottom face sits on and a wall the far plate's outer face
@@ -41,15 +42,15 @@ GUIDE_CLEAR = 0.10              # channel over the pocket's outline, all round
 GUIDE_L = 55.0                  # body end face to loading face: a 50.8 mm bar fits whole before it enters
 FACE_T = 5.0                    # face plate on the end face (holds the M2 heads and the pin holes)
 SKIRT_T, SKIRT_L, SKIRT_CLEAR = 3.0, 6.0, 0.10   # round the body's end: wall, length down the sides, clearance
-LEAD_IN = 0.8                   # chamfer at each channel's loading end
-NOTCH_R = 2.6                   # the tower's corner notches round the M2 heads (socket head 3.8 mm)
+LEAD_IN = 0.6                   # chamfer at each channel's loading end
+NOTCH_R = 2.6                   # the tower's corners, cut away this far round the M2 heads (socket head 3.8 mm)
 M2_CLEAR_D = 2.4
 MIN_WEB = 1.0                   # PA12 between channels, notches, pin holes and the tower's edge
 
 # --- keeper pins: 1/8" brass rod
 PIN_D = 3.175
 PIN_HOLE_D = 3.4
-PIN_GAP = 0.4                   # end face to the bottom of the pin hole
+PIN_GAP = 0.4                   # end face to the bottom of the pin hole's round; a groove opens it to the face
 PIN_Z = g.Z1 + PIN_GAP + PIN_HOLE_D / 2
 PIN_BLIND = 1.5                 # the hole runs this far past its channel
 PIN_L = 25.0
@@ -63,8 +64,8 @@ COLLAR = (12.0, 4.0)            # diameter, height
 HANDLE = (10.0, 35.0)
 
 # --- loading-face arrows
-ARROW_L, ARROW_HEAD_W, ARROW_HEAD_L, ARROW_SHAFT = 4.0, 2.6, 1.6, 0.9
-ARROW_SET = 0.9                 # arrow to its channel
+ARROW_L, ARROW_HEAD_W, ARROW_HEAD_L, ARROW_SHAFT = 3.1, 2.6, 1.6, 0.9
+ARROW_SET = LEAD_IN + 1.05      # arrow to its channel: 1.05 mm of wall left beside the lead-in
 ENGRAVE = 0.6
 
 # --- cradle
