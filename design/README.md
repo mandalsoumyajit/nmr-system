@@ -55,6 +55,8 @@ in KiCad as it did (its library tables point at `kicad/libraries`).  The fit che
 filed as evidence were run with the CAD environment:
 `python magnet_holder/check_fit.py` (and `base/check_fit.py`,
 `magnet_holder/check_fit_rev4.py`), their output kept in `%TEMP%\nmr_checks\`.
+Only a new view needs its log there: once filed, a log is read from the store when that folder has
+been cleared.
 
 ## The libraries
 

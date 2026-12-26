@@ -195,29 +195,46 @@ def blob(rel: str) -> bytes:
     return subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=ROOT, capture_output=True, check=True).stdout
 
 
+def generated_bytes(src: Path, rel: str, prev: dict | None) -> bytes:
+    """A generated file's bytes.  Its work copy sits in a temporary folder that gets cleared, so once a
+    view has filed it, a missing copy is read from the store, if it still matches its recorded md5.  A copy
+    that exists is always the one used, and a file no view holds must exist."""
+    if src.is_file():
+        return src.read_bytes()
+    filed = next((f for f in (prev or {}).get("files", []) if f["path"] == rel), None)
+    if filed is None:
+        raise SystemExit(f"{rel} is not filed yet and {src} does not exist: run its check and save the output there")
+    kept = store_dir() / filed["path"]
+    data = kept.read_bytes() if kept.is_file() else None
+    if data is None or hashlib.md5(data).hexdigest() != filed["md5"]:
+        raise SystemExit(f"{src} does not exist, and the filed copy of {rel} is missing or does not match its md5")
+    return data
+
+
 def file_cell(lib: str, cell: str, views: dict, bom=(), pending=(), note: str = "") -> dict:
     """File a cell.  views: name -> {"type", "files": [repo-relative origins, or (path, origin label)],
     "provenance": {...}, "bound": bool}.  A filed view's bytes never change: re-filing the same bytes is
-    a no-op, different bytes are refused (a re-spin is a new view)."""
+    a no-op, different bytes are refused (a re-spin is a new view).  A generated file already filed need
+    not exist outside the store (generated_bytes)."""
     rec_path = design_dir() / lib / cell / "cell.json"
     old = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else {}
     out = {"library": lib, "cell": cell, "views": {}, "bound": {}, "bom": list(bom), "pending": list(pending)}
     if note:
         out["note"] = note
     for vname, spec in views.items():
+        prev = (old.get("views") or {}).get(vname)
         files = []
         for item in spec["files"]:
             if isinstance(item, tuple):                       # a generated file: (path, origin label)
                 src, label, commit = Path(item[0]), item[1], "generated"
                 rel = f"{spec.get('generated_dir', 'generated')}/{src.name}"
-                data = src.read_bytes()
+                data = generated_bytes(src, f"{lib}/{cell}/{vname}/{rel}", prev)
             else:                                             # the COMMITTED bytes, not this checkout's:
                 rel, label = item, item                       # git may give a work file CRLF endings here
                 commit = origin_commit(item)                  # and LF elsewhere; the store (-text in
                 data = blob(item)                             # .gitattributes) keeps the blob as it is
             files.append({"path": f"{lib}/{cell}/{vname}/{rel}", "origin": label, "commit": commit,
                           "bytes": len(data), "md5": hashlib.md5(data).hexdigest(), "_data": data})
-        prev = (old.get("views") or {}).get(vname)
         if prev is not None:
             same = sorted((f["path"], f["md5"]) for f in prev["files"]) == sorted((f["path"], f["md5"]) for f in files)
             if not same:

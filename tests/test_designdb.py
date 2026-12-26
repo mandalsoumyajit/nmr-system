@@ -3,6 +3,8 @@
 import json
 import shutil
 
+import pytest
+
 from designdb import db
 
 
@@ -49,6 +51,48 @@ def test_an_unbound_view_type_is_refused(tmp_path):
     blob["bound"] = {}
     rec.write_text(json.dumps(blob))
     assert any("none bound" in b for b in db.check(root))
+
+
+def file_log(log):
+    return db.file_cell("lib", "part", {"checks": {"type": "checks", "files": [(log, "check.py")],
+                                                   "generated_dir": "check", "provenance": {}}})
+
+
+@pytest.fixture
+def filed_log(tmp_path, monkeypatch):
+    """A cell whose one view holds a generated log, filed in a scratch tree; the log's work copy."""
+    monkeypatch.setattr(db, "design_dir", lambda root=None: tmp_path / "design")
+    monkeypatch.setattr(db, "store_dir", lambda root=None: tmp_path / "design_store")
+    log = tmp_path / "temp" / "fit.log"
+    log.parent.mkdir()
+    log.write_bytes(b"3 checks passed\n")
+    file_log(log)
+    return log
+
+
+def test_a_filed_log_outlives_its_temporary_copy(filed_log):
+    before = db.read_cell("lib", "part")
+    filed_log.unlink()
+    assert file_log(filed_log) == before == db.read_cell("lib", "part")
+
+
+def test_a_log_that_differs_from_the_filed_one_is_refused(filed_log):
+    filed_log.write_bytes(b"2 checks passed\n")
+    with pytest.raises(SystemExit, match="filed with other bytes"):
+        file_log(filed_log)
+
+
+def test_a_log_nothing_has_filed_must_exist(filed_log):
+    with pytest.raises(SystemExit, match="not filed yet"):
+        file_log(filed_log.with_name("new.log"))
+
+
+def test_a_damaged_filed_log_does_not_stand_in(filed_log):
+    filed_log.unlink()
+    kept = db.store_dir() / "lib/part/checks/check/fit.log"
+    kept.write_bytes(b"4 checks passed\n")
+    with pytest.raises(SystemExit, match="does not match its md5"):
+        file_log(filed_log)
 
 
 V2_FIRMWARE_CHANGES = {"nmr_ad3/prep.py",   # v2's split-sequence timer (DigitalOut)

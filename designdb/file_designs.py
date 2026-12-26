@@ -35,7 +35,8 @@ from pathlib import Path
 
 from designdb.db import ROOT, file_cell, git, write_json, design_dir
 
-CHECK_LOGS = Path(os.environ.get("TEMP", "/tmp")) / "nmr_checks"      # written by the fit checks (README)
+CHECK_LOGS = Path(os.environ.get("TEMP", "/tmp")) / "nmr_checks"      # the fit checks' output (README);
+# only a view not filed yet needs its log there: a filed one is read from the store when the folder has been cleared
 FILED = "designdb/file_designs.py, 2026-11-01"
 FILED_R2 = "designdb/file_designs.py, 2026-11-02"
 FILED_R3 = "designdb/file_designs.py, 2026-11-02, the AFE v2 drawn"
