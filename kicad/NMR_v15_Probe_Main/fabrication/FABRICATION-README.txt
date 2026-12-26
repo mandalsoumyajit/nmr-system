@@ -1,5 +1,5 @@
 NMR probe v1.5, main board (NMR_v15_Probe_Main): PCB fabrication files
-Exported with KiCad 10.0.6 by pcbgen/fabrication.py.
+Exported with KiCad 10.0.8 by pcbgen/fabrication.py.
 
 Upload NMR_v15_Probe_Main_Gerber_Drill.zip; it holds every file named below.
 
@@ -37,5 +37,5 @@ zones refilled -- 0 errors, 0 warnings, 0 unconnected, 0 schematic-parity issues
 The paste layers are for JLCPCB's SMT stencil; a bare-board order ignores them.
 This package is bare-PCB fabrication data; the assembly files are in ../assembly/.
 
-Board file sha256 (line endings normalised): e7f3e68f2407463a223dc21f53584084ad342553ffefcd60c6add32744a35cb9
+Board file sha256 (line endings normalised): 6a93f3fcdd7ffb646099fb9b6c7f38fedb53a54aa1d89029cea52b789edaea63
 export-manifest.json holds each file's sha256.

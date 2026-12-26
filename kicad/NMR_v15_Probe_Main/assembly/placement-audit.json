@@ -172,7 +172,7 @@
  {
   "ref": "C_TRIM",
   "value": "5-30pF_NonMag_Trim",
-  "lib_id": "Capacitor_SMD:C_Trimmer_Voltronics_JZ",
+  "lib_id": "NMR_v15_Custom:C_Trimmer_Voltronics_JZ",
   "side": "Top",
   "x": 149.0,
   "y": 106.0,

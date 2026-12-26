@@ -31,6 +31,8 @@ SWAPS = {
              ("28 mm from the coil", "74 mm from the coil"),
              ("NMR Main Probe Board (Bottom) — Hierarchy Overview", "NMR Main Probe Board v1.5 (Bottom) — Hierarchy Overview"),
              ("NMR_Probe_Main Hierarchy", "NMR_v15_Probe_Main: v1's circuit; longer paddle, new gradient winding. Hierarchy"),
+             ('"C_TRIM", "5-30pF_NonMag_Trim", G(60), G(34), {"1": "COIL_P", "2": "COIL_N"})',     # longer pads, to hand-solder
+              '"C_TRIM", "5-30pF_NonMag_Trim", G(60), G(34), {"1": "COIL_P", "2": "COIL_N"}, fp_override="NMR_v15_Custom:C_Trimmer_Voltronics_JZ")'),
              ("Sheet 4: Bottom 6-Wire z-Gradient & 6A RF Ferrite Beads", "Sheet 4: Bottom dBx/dx Winding & 6A RF Ferrite Beads"),
              ("3 Stacked Turns/Corner on L2 (In1), L3 (In2), L4 (B.Cu)", "Target-field winding: In1 // In2 spiral in, B.Cu out (gradients/winding_v15.py)"),
              ("Bottom 6-Wire z-Gradient Coil Loop (Top: Forward via FB1..L2..L3..L4..FB3 | Bottom: Return via FB4..FB2)",
@@ -67,7 +69,7 @@ BUILDERS = {"main": gk._build_project_1_probe_main, "aux": gk.build_project_2_pr
 
 
 def tables(proj_dir, proj_name: str) -> None:
-    """v1's project files, and the library of the gradient windings."""
+    """v1's project files, and v1.5's own footprints."""
     pj.write_project(proj_dir, proj_name, gk.LIB_DIR / "NMR_Custom.kicad_sym", gk.FP_LIB_DIR, gk.NETCLASSES,
                      gk.NETCLASS_PATTERNS, gk.DESIGN_RULES)
     pj.write_dru(proj_dir, proj_name, ["U1"] if proj_name == NAMES["main"] else [])
@@ -78,7 +80,7 @@ def tables(proj_dir, proj_name: str) -> None:
         fh.write(f'(rule "a winding and its own vias"\n  (condition "{own}")\n  (constraint hole_clearance (min 0mm))\n  (severity ignore))\n')
     t = proj_dir / "fp-lib-table"
     entry = (f'  (lib (name "{v15.FP_LIB}")(type "KiCad")(uri "{pj.library_uri(v15.FP_DIR, proj_dir)}")'
-             '(options "")(descr "EECS 397 NMR v1.5 footprints (gradient windings)"))\n')
+             '(options "")(descr "EECS 397 NMR v1.5 footprints"))\n')
     t.write_text(t.read_text(encoding="utf-8").rstrip().rstrip(")") + entry + ")\n", encoding="utf-8")
 
 

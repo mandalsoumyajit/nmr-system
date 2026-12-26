@@ -1,14 +1,14 @@
 {
     "$schema": "https://schemas.kicad.org/erc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-25T02:38:02",
+    "date": "2026-12-25T20:25:41",
     "ignored_checks": [],
     "included_severities": [
         "error",
         "warning",
         "exclusion"
     ],
-    "kicad_version": "10.0.6",
+    "kicad_version": "10.0.8",
     "sheets": [
         {
             "path": "/",
