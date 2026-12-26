@@ -119,8 +119,8 @@ Wear eye protection, keep fingers from between bars, and keep steel tools away. 
 
 The tube goes in from the far end.  Its hole is 5.45 mm, 0.15 mm more than v1's, which was drawn 5.3 mm but printed very snug
 round a standard 5 mm tube (4.95 mm).  The tube still clears the coil, whose opening is 5.8 mm.  To ease a v1 holder, turn a
-5.5 mm drill bit in its hole by hand, with the probe and tube out, and clear out the dust.  That face is now 28.6 mm from the coil's centre instead of 15.9, so **move the depth
-stop 12.7 mm**.
+5.5 mm drill bit in its hole by hand, with the probe and tube out, and clear out the dust.  That face is now 29.0 mm from the coil's centre instead of 15.9, so **move the depth
+stop 13.1 mm**.
 
 ## Files
 
@@ -147,6 +147,7 @@ To rebuild and check everything:
 | `magnet_holder/model_v15_probe.py` | reads the boards back: gradient, resistance, tuning |
 | `magnet_holder/build_holder_v15.py`, `jig_v15.py`, `check_v15.py` | CAD and fit checks |
 | `base_v15/run.py build`, `check`, `draw` | tile B |
+| `tools/wall_check.py --all` | **last, before ordering any print:** every part's walls, at least 0.9 mm (the print shop's limit is 0.8) |
 
 ## What to check first on the bench
 

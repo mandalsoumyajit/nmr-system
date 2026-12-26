@@ -50,7 +50,7 @@ LEAD_IN = 0.5                   # every pocket's mouth, all round
 # --- bore: v1's height; a little wider, and its corners squared, for the wider paddle (gradients/winding_v15.py)
 PADDLE_HALF = 4.4               # 8.8 mm paddle (v1: 5.2)
 Y_FLAT, X_FLAT, BORE_FILLET = g1.Y_FLAT, 4.7, 0.5      # v1: 4.88 x 4.245 inside an 11.0 mm circle
-END_WALL = 3.2                  # behind the bars (their axial stop)
+END_WALL = 3.6                  # behind the bars (their axial stop)
 OPEN_LIP = 0.3
 VENT_D = 3.0                    # through the end wall behind each bar: lets the powder out, and a rod push a bar back
 Z_FLOOR = -BAR_L / 2
@@ -59,9 +59,11 @@ Z_FAR = Z_FLOOR - END_WALL
 Z_BORE = g1.Z_FLOOR             # the bore's floor, where v1's is
 X_TIP_FROM_CENTRE, SLOT_CLEAR, SLOT_DEPTH_CLEAR = g1.X_TIP_FROM_CENTRE, g1.SLOT_CLEAR, g1.SLOT_DEPTH_CLEAR
 # v1's hole was drawn 5.3 mm and printed so small that a 4.95 mm tube was very snug; prints vary by tenths, so 0.15 more
-# (any wider leaves under 0.8 mm to the boards' slots)
+# (the walls between it and the boards' slots would be 0.8 mm in the middle: SLOT_NOTCH opens them there)
 TUBE_HOLE_D, TUBE_LAND = g1.TUBE_HOLE_D + 0.15, 3.2      # the close-fitting part, next to the bore
 TUBE_RELIEF_D = 6.3             # wider from there to the far face, so a long printed hole cannot bind the tube
+
+SLOT_NOTCH = 3.0                # the slots' inner walls are cut away this wide, where the round hole comes nearest; 1.25 mm is left beside it
 
 BOARD_T = g1.BOARD_T
 
@@ -72,12 +74,12 @@ SEAT_DROP = 3.0
 SEAT_HEIGHT = AXIS_HEIGHT + SEAT_DROP                           # the axis above the magnet's own seat: 22.48
 S_X, S_Y = 19.5, 20.5           # half-width and half-height: 4.9 mm behind the +-y bars; 1.98 of air underneath
 BODY_R = 5.0
-FOOT_T = 5.0
+FOOT_T = 5.8                    # 1.2 mm of wall each side of a screw hole (5.0 left 0.80: JLC3DP's review flags that)
 FOOT_TOP = -14.83 - SEAT_DROP   # as thick as v1's: v1's nylon M3 x 12 base screws fit
 FOOT_HALF_W = S_X + 6.0
 FOOT_HOLE_D = 3.4
 FOOT_HOLE_X = S_X + 3.0
-FOOT_Z = (Z_FAR, 8.5)           # the far foot flush with the far face, the front one clear of the ears
+FOOT_Z = (Z_FAR, 8.1)           # the far foot flush with the far face, the front one clear of the ears
 
 # --- set screws: M3 nylon, tapped after printing (as v1)
 SET_SCREW_TAP_D = g1.SET_SCREW_TAP_D

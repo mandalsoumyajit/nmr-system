@@ -37,6 +37,8 @@ _path = ROOT / "base" / "geometry.py"
 _src = swapped(_path, [
     ("from magnet_holder import geometry as mh", "from magnet_holder import geometry_v15 as mh"),
     ('PROBE_PCB = KICAD / "NMR_Probe_Main" / "NMR_Probe_Main.kicad_pcb"', 'PROBE_PCB = KICAD / "NMR_v15_Probe_Main" / "NMR_v15_Probe_Main.kicad_pcb"'),
+    # the tile was drawn for a holder whose far wall was 0.4 mm thinner; its feet's screws have not moved, so the tile stays as it was
+    ("X_C - mh.Z_FAR)", "X_C - mh.Z_FAR - 0.4)"),
     ("X_SPLIT = (X_START + X_END) / 2", f"X_SPLIT = {v1.X_SPLIT!r}"),
     ("(X_SPLIT + JOINT_WALL + 10.0 + RIB, -AFE_H + 14.0,", "(X_SPLIT + JOINT_WALL + RIB_PITCH + RIB, -AFE_H + 14.0,"),
     ('if __name__ == "__main__":', "if False:"),

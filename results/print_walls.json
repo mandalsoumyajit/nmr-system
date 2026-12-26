@@ -1,0 +1,584 @@
+{
+ "base/out/base_tile_A.stl": {
+  "sha256": "829c8025a18c34b626673bc0326d02cbcb814ac76f191e2ebba48a040b26d193",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "base/out/base_tile_B.stl": {
+  "sha256": "ee3393542375e60ed349996e34a89af3ab633a3e536e38eaf424465ce0616566",
+  "limit_mm": 0.85,
+  "why_lower": "resin; one 0.87 mm spot between engraved marks, past JLC3DP's 0.8",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "base_v15/out/base_v15_tile_B.stl": {
+  "sha256": "3cbd366cbce8cf912d94630d0129c43c4640f1549cc127b7f2a0e731c272296a",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "base_v2/out/base_tile_v2_A.stl": {
+  "sha256": "3dc9b2498f47e52f9dd42d5facc8d6440ba035e0f99ee0978ec34729e8a017bb",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "base_v2/out/base_tile_v2_B.stl": {
+  "sha256": "23ed18748ca70d253613d3428c0a78822f49243af5d25ff7f13bd2e63d6c3bda",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "base_v2/out/base_tile_v2_C.stl": {
+  "sha256": "b3581ab111a6378e8c25a5d4cd6b900eb61dff2293d285e2d23ef802d53f9983",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "base_v2/out/base_tile_v2_D.stl": {
+  "sha256": "33bfe4489292980a26abf3812aee2f54954b7bd58686a31136b89958e6e9fb4a",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "base_v2/out/fan_stand_v2.stl": {
+  "sha256": "5f338794d01098c99706cb460adf99ec38270852aca7210022864029c5ecf5f6",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "magnet_holder/out/halbach_holder.stl": {
+  "sha256": "dbaeaac7de5d1bd2c769af854732d45eec2aa4ce01d8b874bdc504dc5f0876c2",
+  "limit_mm": 0.79,
+  "why_lower": "v1's holder as printed and in use: 0.80 mm beside the foot screws",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "magnet_holder/out/rev4_body.stl": {
+  "sha256": "7cc0a278a4cb661a40d55ccb00bd97991cb842db3d4076f8036264d4e87be134",
+  "limit_mm": 0.75,
+  "why_lower": "wire-cut aluminium, not printed (docs/Magnet_Rev4_Eight_Bar_Halbach.md)",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "magnet_holder/out/rev4_jig_cradle.stl": {
+  "sha256": "1d8ccaacb236826169b230670a8456ddce241c268eb3c8b0fe78ccb6576acd8d",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "magnet_holder/out/rev4_jig_guide.stl": {
+  "sha256": "cec0b1fdd43c820c254983e76f4014e6c0871147b9ede352780c69836ed2bf70",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": [
+   {
+    "n": 1066,
+    "min_mm": 2.0347513649387577e-05,
+    "centre": [
+     18.35,
+     22.16,
+     55.5
+    ],
+    "extent": [
+     0.89,
+     0.64,
+     49.98
+    ]
+   },
+   {
+    "n": 1067,
+    "min_mm": 3.585129870726691e-05,
+    "centre": [
+     -22.16,
+     -18.35,
+     55.5
+    ],
+    "extent": [
+     0.63,
+     0.88,
+     49.76
+    ]
+   },
+   {
+    "n": 1085,
+    "min_mm": 0.00031720236960271463,
+    "centre": [
+     -18.35,
+     -22.16,
+     55.51
+    ],
+    "extent": [
+     0.88,
+     0.64,
+     49.96
+    ]
+   },
+   {
+    "n": 1053,
+    "min_mm": 0.0004425213286011241,
+    "centre": [
+     22.16,
+     -18.35,
+     55.48
+    ],
+    "extent": [
+     0.64,
+     0.89,
+     49.94
+    ]
+   },
+   {
+    "n": 1066,
+    "min_mm": 0.000608817294147622,
+    "centre": [
+     18.35,
+     -22.16,
+     55.47
+    ],
+    "extent": [
+     0.89,
+     0.63,
+     49.89
+    ]
+   },
+   {
+    "n": 1027,
+    "min_mm": 0.0006839052275732383,
+    "centre": [
+     -18.35,
+     22.16,
+     55.5
+    ],
+    "extent": [
+     0.89,
+     0.64,
+     49.96
+    ]
+   },
+   {
+    "n": 1061,
+    "min_mm": 0.0008887108996422652,
+    "centre": [
+     -22.16,
+     18.35,
+     55.48
+    ],
+    "extent": [
+     0.64,
+     0.89,
+     49.95
+    ]
+   },
+   {
+    "n": 1075,
+    "min_mm": 0.0012234766929427182,
+    "centre": [
+     22.16,
+     18.35,
+     55.5
+    ],
+    "extent": [
+     0.64,
+     0.89,
+     49.87
+    ]
+   },
+   {
+    "n": 8,
+    "min_mm": 0.14206246869725975,
+    "centre": [
+     17.39,
+     -0.06,
+     80.18
+    ],
+    "extent": [
+     0.33,
+     0.77,
+     0.55
+    ]
+   },
+   {
+    "n": 5,
+    "min_mm": 0.17099907042229082,
+    "centre": [
+     -0.56,
+     -17.45,
+     80.32
+    ],
+    "extent": [
+     0.27,
+     0.47,
+     0.36
+    ]
+   },
+   {
+    "n": 5,
+    "min_mm": 0.26418790586577073,
+    "centre": [
+     -0.62,
+     17.54,
+     80.31
+    ],
+    "extent": [
+     0.39,
+     0.5,
+     0.34
+    ]
+   },
+   {
+    "n": 4,
+    "min_mm": 0.291261330491893,
+    "centre": [
+     -14.07,
+     8.82,
+     80.34
+    ],
+    "extent": [
+     0.5,
+     0.37,
+     0.23
+    ]
+   },
+   {
+    "n": 4,
+    "min_mm": 0.3636925701546536,
+    "centre": [
+     14.07,
+     10.2,
+     80.25
+    ],
+    "extent": [
+     0.65,
+     0.45,
+     0.43
+    ]
+   },
+   {
+    "n": 322,
+    "min_mm": 0.39994997260722726,
+    "centre": [
+     -19.61,
+     -0.01,
+     25.87
+    ],
+    "extent": [
+     5.9,
+     2.39,
+     0.73
+    ]
+   },
+   {
+    "n": 526,
+    "min_mm": 0.39998115632319475,
+    "centre": [
+     17.83,
+     9.48,
+     25.86
+    ],
+    "extent": [
+     9.48,
+     2.4,
+     0.73
+    ]
+   },
+   {
+    "n": 83,
+    "min_mm": 0.4000099771191635,
+    "centre": [
+     8.93,
+     -0.0,
+     25.86
+    ],
+    "extent": [
+     1.41,
+     2.36,
+     0.73
+    ]
+   },
+   {
+    "n": 534,
+    "min_mm": 0.4000160069708139,
+    "centre": [
+     -17.82,
+     9.48,
+     25.86
+    ],
+    "extent": [
+     9.49,
+     2.4,
+     0.73
+    ]
+   },
+   {
+    "n": 556,
+    "min_mm": 0.40004128118802657,
+    "centre": [
+     17.82,
+     -9.49,
+     25.86
+    ],
+    "extent": [
+     9.51,
+     2.39,
+     0.73
+    ]
+   },
+   {
+    "n": 325,
+    "min_mm": 0.40004809222879323,
+    "centre": [
+     19.62,
+     0.0,
+     25.86
+    ],
+    "extent": [
+     5.92,
+     2.39,
+     0.73
+    ]
+   },
+   {
+    "n": 84,
+    "min_mm": 0.4000490461636591,
+    "centre": [
+     -5.46,
+     -9.48,
+     25.86
+    ],
+    "extent": [
+     1.49,
+     2.34,
+     0.71
+    ]
+   },
+   {
+    "n": 535,
+    "min_mm": 0.40004966483396504,
+    "centre": [
+     -17.84,
+     -9.49,
+     25.87
+    ],
+    "extent": [
+     9.46,
+     2.39,
+     0.73
+    ]
+   },
+   {
+    "n": 84,
+    "min_mm": 0.4000749520302997,
+    "centre": [
+     5.46,
+     -9.55,
+     25.86
+    ],
+    "extent": [
+     1.49,
+     2.26,
+     0.72
+    ]
+   },
+   {
+    "n": 335,
+    "min_mm": 0.4004279541015625,
+    "centre": [
+     -0.0,
+     19.56,
+     25.86
+    ],
+    "extent": [
+     2.38,
+     6.01,
+     0.72
+    ]
+   },
+   {
+    "n": 83,
+    "min_mm": 0.4004279541015627,
+    "centre": [
+     0.0,
+     8.79,
+     25.85
+    ],
+    "extent": [
+     2.36,
+     1.48,
+     0.7
+    ]
+   },
+   {
+    "n": 342,
+    "min_mm": 0.4004279541015627,
+    "centre": [
+     -0.01,
+     -19.56,
+     25.86
+    ],
+    "extent": [
+     2.38,
+     5.98,
+     0.72
+    ]
+   },
+   {
+    "n": 83,
+    "min_mm": 0.4004279541015627,
+    "centre": [
+     -0.0,
+     -8.79,
+     25.86
+    ],
+    "extent": [
+     2.39,
+     1.49,
+     0.72
+    ]
+   },
+   {
+    "n": 91,
+    "min_mm": 0.4005094685208835,
+    "centre": [
+     -8.91,
+     0.01,
+     25.85
+    ],
+    "extent": [
+     1.44,
+     2.36,
+     0.71
+    ]
+   },
+   {
+    "n": 79,
+    "min_mm": 0.4006712281882116,
+    "centre": [
+     -5.44,
+     9.5,
+     25.85
+    ],
+    "extent": [
+     1.46,
+     2.35,
+     0.7
+    ]
+   },
+   {
+    "n": 92,
+    "min_mm": 0.40092491730480956,
+    "centre": [
+     5.46,
+     9.49,
+     25.86
+    ],
+    "extent": [
+     1.44,
+     2.32,
+     0.73
+    ]
+   },
+   {
+    "n": 5,
+    "min_mm": 0.44535542548342155,
+    "centre": [
+     -14.08,
+     -8.73,
+     80.38
+    ],
+    "extent": [
+     0.86,
+     0.66,
+     0.25
+    ]
+   },
+   {
+    "n": 2,
+    "min_mm": 0.5664230674080447,
+    "centre": [
+     14.21,
+     -10.19,
+     80.36
+    ],
+    "extent": [
+     0.12,
+     0.15,
+     0.01
+    ]
+   }
+  ]
+ },
+ "magnet_holder/out/rev4_jig_rod.stl": {
+  "sha256": "0ba75cbd0eb50879ab200d23323746b88c115f6cbd4687b08c24fa0df8e890c6",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "magnet_holder/out/rev4_plate_far.stl": {
+  "sha256": "517d6f488c51c33d7e7d9de137a3f3fda696823ac23ebd06871586a2876d0f2c",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "magnet_holder/out/rev4_plate_near.stl": {
+  "sha256": "a68e188f9bcfcfcc288307408e59ecae756b789312df1ebdeba1b51c22c4cf47",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "magnet_holder/out/v15_cover.stl": {
+  "sha256": "da69b77c2deb85089bf204607916ccef2e8371123c8e0b570efcce46b7a12dff",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "magnet_holder/out/v15_holder.stl": {
+  "sha256": "674566c18d30101653ef7077f19979aed48b324559d6037b585d445269268e0a",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "magnet_holder/out/v15_jig_guide.stl": {
+  "sha256": "8443df5918b35d720ad8c3f5b5f94fcb226c9c205729aa6ee57f049f5e97666b",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "magnet_holder/out/v15_jig_rod.stl": {
+  "sha256": "10c6cf8dac16a4084179bf52173794c277a17105042e1bcacd864a17f7c90c4b",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "magnet_holder/out/v1_guide.stl": {
+  "sha256": "7c9430692a3739186f82ec7db873159d33ab6828e185474ce20b4785db7d8a60",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ },
+ "magnet_holder/out/v1_push_rod.stl": {
+  "sha256": "50d5b048b4a76231333c7af0a92cf2e80a6adeab620c26f104b4117124c1214d",
+  "limit_mm": 0.9,
+  "why_lower": "",
+  "points": 400000,
+  "thin_spots": []
+ }
+}

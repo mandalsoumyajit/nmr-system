@@ -90,6 +90,7 @@ def build_holder(engraved: bool = True):
     for s in (1, -1):
         body -= Pos(0, s * (y_in + y_out) / 2, z_slot) * extrude(Rectangle(2 * (g.PADDLE_HALF + g.SLOT_CLEAR), y_out - y_in),
                                                                  g.Z_BORE - z_slot + 0.5)
+    body -= Pos(0, 0, z_slot) * extrude(Rectangle(g.SLOT_NOTCH, 2 * y_in + 0.2), g.Z_BORE - z_slot + 0.5)      # no thin wall beside the tube's hole
     z_land = g.Z_BORE - g.TUBE_LAND
     body -= Pos(0, 0, g.Z_FAR - 1.0) * Cylinder(g.TUBE_HOLE_D / 2, g.Z_BORE - g.Z_FAR + 2.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
     lead = (g.TUBE_RELIEF_D - g.TUBE_HOLE_D) / 2                             # a 45-degree cone into the land

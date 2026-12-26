@@ -513,7 +513,7 @@
   },
   {
    "check": "MUST touch: a 5.7 mm tube",
-   "value": "7.1439 mm3",
+   "value": "5.8768 mm3",
    "ok": true
   },
   {
