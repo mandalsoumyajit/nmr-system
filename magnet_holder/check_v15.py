@@ -27,7 +27,8 @@ from tools import engraving  # noqa: E402
 
 OUT = HERE.parent / "results" / "magnet_v15_fit.json"
 TOL = 1e-3                      # mm^3
-SPACER_L, WASHER_T, SCREW_L = 7.0, 0.5, 4.0     # the spacer, the DIN 125 M2.5 washer on it, its screws
+SPACER_L, WASHER_T, SCREW_L = 7.0, 0.5, 5.0     # the spacer, the DIN 125 M2.5 washer on it, the screw on top
+STUD_L, NUT_H = 6.0, 1.6                        # the spacer's stud, down through the main board into a nut
 SPACER_R = 5.0 / math.sqrt(3)     # an M2.5 hexagonal spacer, 5 mm across flats: its corners
 LOW = (Align.CENTER, Align.CENTER, Align.MIN)
 G1 = g.g1
@@ -134,8 +135,9 @@ def main() -> int:
     fits("main board, half the spacers' extra gap down", loaded, Pos(0, -d, 0) * mb)
     fits("aux board, half the spacers' extra gap up", loaded, Pos(0, d, 0) * ab)
     hits("aux board on two washers a spacer, that much up", loaded, Pos(0, d + WASHER_T / 2, 0) * ab)
-    note("two M2.5 x 4 screws do not meet in a spacer", SPACER_L - (2 * (SCREW_L - g.BOARD_T) - WASHER_T) > 0.5,
-         f"{SPACER_L - (2 * (SCREW_L - g.BOARD_T) - WASHER_T):.1f} mm between them")
+    grip = SCREW_L - g.BOARD_T - 2 * WASHER_T                              # a washer under the head and one under the board
+    note("the screw's thread in the spacer: 1 diameter or more, and not to its bottom", 2.5 <= grip <= 4.0, f"{grip:.1f} mm")
+    note("the stud comes through the nut", STUD_L - g.BOARD_T - NUT_H > 0.45, f"{STUD_L - g.BOARD_T - NUT_H:.1f} mm past it")
     fits("coil", loaded, Box(G1.COIL_W - 0.004, G1.COIL_H - 0.004, 10.29))
     fits("coil on its way in", loaded, box(0, 0, -5, G1.COIL_W - 0.004, G1.COIL_H - 0.004, 60))
     fits("5 mm tube through everything", loaded, Pos(0, 0, -60) * Cylinder(G1.TUBE_OD / 2, 160, align=LOW))

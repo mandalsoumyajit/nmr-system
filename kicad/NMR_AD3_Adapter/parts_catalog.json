@@ -115,15 +115,15 @@
    "note": "2,606 in stock; or Sullins PPPC152LJBN-RC, as on the AFE"
   },
   {
-   "comment": "2.54-2*40P right angle",
+   "comment": "YXY-PZ2.54-2X15PIN-DIPWZ",
    "footprint": "PinHeader_2x15_P2.54mm_Horizontal",
    "values": [
     "AFE_2x15_Header"
    ],
-   "manufacturer": "BOOMELE",
-   "mpn": "2.54-2*40P right angle",
-   "lcsc": "C3410",
-   "note": "cut to 2x15; no 2x15 in stock"
+   "manufacturer": "YIXINYING",
+   "mpn": "YXY-PZ2.54-2X15PIN-DIPWZ",
+   "lcsc": "C56434820",
+   "note": "195 in stock 2026-12-26; its drawing matches the footprint"
   },
   {
    "comment": "PZ2.54-1x2P",

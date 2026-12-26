@@ -507,8 +507,13 @@
    "ok": true
   },
   {
-   "check": "two M2.5 x 4 screws do not meet in a spacer",
-   "value": "1.1 mm between them",
+   "check": "the screw's thread in the spacer: 1 diameter or more, and not to its bottom",
+   "value": "3.2 mm",
+   "ok": true
+  },
+  {
+   "check": "the stud comes through the nut",
+   "value": "3.6 mm past it",
    "ok": true
   },
   {

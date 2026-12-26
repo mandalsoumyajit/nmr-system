@@ -324,7 +324,7 @@
   "name": "PinHeader_2x15_P2.54mm_Horizontal",
   "smd": false,
   "listed": true,
-  "catalog": "2.54-2*40P right angle"
+  "catalog": "YXY-PZ2.54-2X15PIN-DIPWZ"
  },
  {
   "ref": "J_CH1",

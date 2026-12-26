@@ -74,19 +74,22 @@ stand 11.05 mm apart, so v1's posts have to be soldered straight through the upp
 v1.5 has no header.  **Three M2.5 brass spacers** stand between the boards, outside the magnet, 42 to 54 mm from the coil.
 Two of them (`H_P`, `H_N`) sit on plated pads and carry the gradient's current.  The third (`HS1`) only holds.
 
-* Use 7 mm female-female spacers, 5 mm across flats, such as Harwin R25-1000702
-  ([Farnell](https://ie.farnell.com/harwin/r25-1000702/standoff-brass-hex-f-f-m2-5-7mm/dp/3755669),
-  [stock](https://findchips.com/detail/r25-1000702/Harwin)) or Wurth 970070154
-  ([stock](https://www.findchips.com/detail/970070154/Wurth-Elektronik)).  Both are nickel-plated brass.  That is acceptable
-  here: 10 um of nickel on one spacer, fully magnetised 42 mm away, adds about 0.2 mT/m at the sample, against the magnet's 800.
-* Put one brass M2.5 flat washer (DIN 125: 6 mm across, 0.5 mm thick) on each spacer, **at the aux board's end**.  The
-  boards then stand 7.5 mm apart.  That takes a coil at the top of its tolerance, and the magnet's slots, which take up to
+| Part | Qty | From |
+|---|---|---|
+| Brass M2.5 spacer, 7 mm body, 6 mm stud (XHHD DTTZ4304) | 3 | [LCSC C50377847](https://www.lcsc.com/product-detail/C50377847.html) |
+| Brass M2.5 nut, 1.6 mm high | 3 | [McMaster 93187A112](https://www.mcmaster.com/93187A112/) |
+| Brass M2.5 flat washer, DIN 125, 0.5 mm thick | 6 | [McMaster 91635A180](https://www.mcmaster.com/91635A180/) |
+| Brass M2.5 x 5 pan-head screw | 3 | [McMaster 90928A205](https://www.mcmaster.com/90928A205/) |
+
+* Put each spacer's stud down through the main board, and a nut on it underneath.  These stay on.
+* Put one washer on top of each spacer, then the aux board, then a screw with a second washer under its head.  Undo the
+  three screws and the boards come apart.  If a screw stops before it clamps, put another washer under its head.
+* The boards then stand 7.5 mm apart.  That takes a coil at the top of its tolerance, and the magnet's slots, which take up to
   7.6 mm.  Nothing has to be measured, cut or filed.  A nominal coil has 0.2 mm free above it, and the gradient is 3.6 %
-  weaker than at 7.3 mm.  At the main board's end a washer could slide over the ground copper beside `H_P` and `H_N`.
-* Six brass M2.5 x **4** screws hold them.  Do not use 5 mm ones: two would meet inside the spacer before they clamp the
-  boards.  Undo the three upper ones and the boards come apart.
-* Try every screw, washer and spacer with a magnet first.  Cheap "brass" ones can be plated steel, which jumps to it;
-  nickel plating on brass pulls faintly at most.
+  weaker than at 7.3 mm.
+* The washer goes at the aux board's end only.  At the main board's it could slide over the ground copper beside `H_P` and `H_N`.
+* Try every part with a magnet first.  Some "brass" ones are plated steel, which jumps to it; nickel plating on brass pulls
+  faintly at most, and does no harm here.
 * Tighten the two current-carrying ones properly.  A loose one adds resistance and heats up.
 
 ## The base
@@ -140,8 +143,8 @@ from the coil's centre, so move the stop 12.7 mm.  Their check flagged its 0.80 
 | Probe boards, **0.8 mm thick**, 4 layers | `kicad/NMR_v15_Probe_Main/fabrication/`, `kicad/NMR_v15_Probe_Aux/fabrication/` |
 | Main probe board's parts: 16 placed by JLCPCB, the rest by hand (its README lists them) | `kicad/NMR_v15_Probe_Main/assembly/` |
 
-Also needed: a brass or aluminium push strip, 3/32 x 1/4 in or 3 x 6 mm; eight brass pins, 1/8 in; 16 nylon M3 set screws; four brass M3 x 10; four nylon M3 x 12; the spacers, shims and
-screws above.
+Also needed: a brass or aluminium push strip, 3/32 x 1/4 in or 3 x 6 mm; eight brass pins, 1/8 in; 16 nylon M3 set screws; four brass M3 x 10; four nylon M3 x 12; the spacers' parts
+in the table above.
 
 To rebuild and check everything:
 
@@ -164,4 +167,4 @@ To rebuild and check everything:
   with the bare coil and again between the boards.
 * **The balun.**  The new magnet's stray field there is about 0.9 mT, over the 0.4 mT v1 was held to.  Compare transmit level
   and receive noise with the magnet on and off the probe.
-* **The gap.**  Slide the probe in by hand before mounting it.  If it binds, check that each spacer has one washer, not two, and that both boards sit flat on them.
+* **The gap.**  Slide the probe in by hand before mounting it.  If it binds, check that there is one washer, not two, between each spacer and the aux board, and that both boards sit flat on them.
