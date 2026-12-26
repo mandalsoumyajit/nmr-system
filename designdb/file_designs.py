@@ -58,6 +58,8 @@ FILED_R20 = "designdb/file_designs.py, 2026-12-24, the static gradient corrected
 FILED_R21 = "designdb/file_designs.py, 2026-12-24, DIO12 holds W1 on through the 90"
 FILED_R22 = "designdb/file_designs.py, 2026-12-25, longer trimmer pads on the v2 probe's main board"
 FILED_R23 = "designdb/file_designs.py, 2026-12-25, v1's gate on Linux and its magnet's gradient"
+FILED_R24 = "designdb/file_designs.py, 2026-12-25, the v1 magnet's gradient models"
+FILED_R25 = "designdb/file_designs.py, 2026-12-25, the wall check every printed part must pass"
 FILED_R9 = "designdb/file_designs.py, 2026-12-23, the v1 magnet's insertion guide"
 
 
@@ -155,12 +157,21 @@ def nmr_v1() -> None:
                 "Superseded attempts: "
                 "design/ATTEMPTS.md."})
     file_cell(L, "halbach_magnet", {
-        # (the first "model" and "model_r2" stay filed, unbound: geometry.py now has the insertion guide's screws too)
-        "model_r3": view("model", ["magnet_holder/simulate_b0.py", "magnet_holder/geometry.py"],
-                      "B0 from the holder's own pocket positions (MRSpinDynamics), forces, tolerances; the face "
-                      "sampling was corrected 2026-10-31 (forces 10 % higher, field unchanged)", filed=FILED_R9),
-        "results": view("results", ["results/magnet_holder_b0.json", "results/magnet_holder_b0.png"],
-                        "B0 429.6 mT, f0 18.29 MHz, the spread over the water sample"),
+        # (the first "model" and "model_r2" stay filed, unbound: geometry.py now has the insertion guide's screws too; and so do
+        # "model_r3" and the first "results", without the static gradient)
+        "model_r4": view("model", [f"magnet_holder/{f}.py" for f in ("simulate_b0", "geometry", "model_v1_gradient",
+                                                                     "model_v1_pulse_length", "model_v1_size_scaling",
+                                                                     "geometry_rev4")],
+                      "as model_r3 (B0 from the holder's own pocket positions, forces, tolerances), plus the static gradient "
+                      "(doc sections 5.9 to 5.11): what a perfect magnet and misplaced bars read, longer pulses, and the "
+                      "magnet's size, with the v2 module that one imports; it checks itself against nmr_v2/halbach_magnet's "
+                      "results", filed=FILED_R24),
+        "results_r2": view("results", ["results/magnet_holder_b0.json", "results/magnet_holder_b0.png",
+                                       *(f"results/magnet_v1_{n}.{e}" for n in ("gradient", "pulse_length", "size_scaling")
+                                         for e in ("json", "png")),
+                                       *(f"measurements/v1_bringup/2026-12-24_gradient/{n}.json" for n in ("grad1", "grad2", "low1"))],
+                        "B0 429.6 mT, f0 18.29 MHz, the spread over the water sample; the static gradient models' runs, and "
+                        "the three diffusion scans they are compared with", filed=FILED_R24),
         # (the first "doc" and "doc_r2" to "doc_r5" stay filed, unbound: corrected 2026-11-08, the guide, the measured field and
         # sections 5.9 to 5.11 added since)
         "doc_r6": view("doc", ["docs/Halbach_Magnet_and_Coil_Analysis.md"], "the magnet and RF coil analysis; section 5 is this "
@@ -222,19 +233,21 @@ def nmr_v1() -> None:
     # 12.9) made AFE rev 4.1 (_r3), probe main rev 3.1 (_r2) and source_r3; a power LED on each
     # battery rail (2026-12-23, section 12.10) made AFE rev 4.2 (_r4) and source_r4; and longer
     # transformer pads (2026-12-23, section 12.11) AFE rev 4.3 (_r5), probe main rev 3.2 (_r3) and source_r5; and the
-    # label of the probe's pin 8 (section 12.12) probe main rev 3.3 (_r4) and source_r6.  The last are bound (source_r7, the same generators,
+    # label of the probe's pin 8 (section 12.12) probe main rev 3.3 (_r4) and source_r6.  The last are bound (source_r8, the same generators,
     # for source_r6); the rest stay filed.
     file_cell(L, "board_generator", {
         # (the first "source" and "source_r2" to "source_r5" stay filed, unbound: the generators of rev 3, AFE rev 4, 4.1, 4.2, 4.3;
-        # and "source_r6", whose tools/check_gate.py refused on Linux a gate record made on Windows.  The generators are source_r6's)
-        "source_r7": view("source", ["generate_kicad_projects.py", *tracked("pcbgen"),
+        # and "source_r6", whose tools/check_gate.py refused on Linux a gate record made on Windows; and "source_r7", whose
+        # tools/wall_check.py took a printed wall down to 0.8 mm.  The generators are still source_r6's)
+        "source_r8": view("source", ["generate_kicad_projects.py", *tracked("pcbgen"),
                                      *(f"tools/{t}.py" for t in ("check_gate", "check_gradient_logic",
                                                                  "check_schematic_layout", "engraving", "hand_parts",
                                                                  "jlc_parts", "wall_check"))],
                           "the generator as it built AFE rev 4.3 and probe main rev 3.3 (pin 8's label, longer transformer pads, on "
                           "4.2's power LEDs and the thermal reliefs of 4.1 and 3.1; the revisions in pcbgen/project.py) and the aux "
                           "board, unchanged; pcbgen as it now is, shared with nmr_v2/board_generator; source_r6 but for the "
-                          "commit gate (tools/check_gate.py), which now takes a record made on Windows or Linux", filed=FILED_R23),
+                          "commit gate (tools/check_gate.py), which now takes a record made on Windows or Linux, and the printed "
+                          "parts' wall check (tools/wall_check.py), now at 0.9 mm and over every part", filed=FILED_R25),
         "checks": view("checks", tracked(*(f"tests/test_{t}.py" for t in
                                             ("fab", "fabrication", "hand_parts", "jlc_parts", "sources"))),
                        "the fabrication, assembly and sourcing tests"),

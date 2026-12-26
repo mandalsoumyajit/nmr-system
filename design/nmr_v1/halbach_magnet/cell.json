@@ -2,8 +2,8 @@
  "bom": [],
  "bound": {
   "doc": "doc_r6",
-  "model": "model_r3",
-  "results": "results"
+  "model": "model_r4",
+  "results": "results_r2"
  },
  "cell": "halbach_magnet",
  "library": "nmr_v1",
@@ -175,6 +175,57 @@
    },
    "type": "model"
   },
+  "model_r4": {
+   "files": [
+    {
+     "bytes": 10149,
+     "commit": "1e2222c 2026-10-31",
+     "md5": "f4e805137198845f92d68d5832b9eaf3",
+     "origin": "magnet_holder/simulate_b0.py",
+     "path": "nmr_v1/halbach_magnet/model_r4/magnet_holder/simulate_b0.py"
+    },
+    {
+     "bytes": 10801,
+     "commit": "a0550ee 2026-12-23",
+     "md5": "38def5093a816ff567f547197aa21870",
+     "origin": "magnet_holder/geometry.py",
+     "path": "nmr_v1/halbach_magnet/model_r4/magnet_holder/geometry.py"
+    },
+    {
+     "bytes": 19600,
+     "commit": "237b2bd 2026-12-25",
+     "md5": "43f7c312d7f03ba741f0782fd061ffc8",
+     "origin": "magnet_holder/model_v1_gradient.py",
+     "path": "nmr_v1/halbach_magnet/model_r4/magnet_holder/model_v1_gradient.py"
+    },
+    {
+     "bytes": 7617,
+     "commit": "5b9338c 2026-12-25",
+     "md5": "2c37e8e37068760af6122d04e3c06d47",
+     "origin": "magnet_holder/model_v1_pulse_length.py",
+     "path": "nmr_v1/halbach_magnet/model_r4/magnet_holder/model_v1_pulse_length.py"
+    },
+    {
+     "bytes": 6882,
+     "commit": "5b9338c 2026-12-25",
+     "md5": "7f1d8e7a4adf7c9c474f2a4857dcb2b7",
+     "origin": "magnet_holder/model_v1_size_scaling.py",
+     "path": "nmr_v1/halbach_magnet/model_r4/magnet_holder/model_v1_size_scaling.py"
+    },
+    {
+     "bytes": 17200,
+     "commit": "49d0b45 2026-11-03",
+     "md5": "7572f2f1de6b0951cc93972b76888f96",
+     "origin": "magnet_holder/geometry_rev4.py",
+     "path": "nmr_v1/halbach_magnet/model_r4/magnet_holder/geometry_rev4.py"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-25, the v1 magnet's gradient models",
+    "note": "as model_r3 (B0 from the holder's own pocket positions, forces, tolerances), plus the static gradient (doc sections 5.9 to 5.11): what a perfect magnet and misplaced bars read, longer pulses, and the magnet's size, with the v2 module that one imports; it checks itself against nmr_v2/halbach_magnet's results"
+   },
+   "type": "model"
+  },
   "results": {
    "files": [
     {
@@ -195,6 +246,92 @@
    "provenance": {
     "from": "designdb/file_designs.py, 2026-11-01",
     "note": "B0 429.6 mT, f0 18.29 MHz, the spread over the water sample"
+   },
+   "type": "results"
+  },
+  "results_r2": {
+   "files": [
+    {
+     "bytes": 3759,
+     "commit": "1e2222c 2026-10-31",
+     "md5": "74647bb7c3a8ba95d5823afbad1897a1",
+     "origin": "results/magnet_holder_b0.json",
+     "path": "nmr_v1/halbach_magnet/results_r2/results/magnet_holder_b0.json"
+    },
+    {
+     "bytes": 126397,
+     "commit": "1e2222c 2026-10-31",
+     "md5": "884122cc0db9384c9c61c0a8c23dfe13",
+     "origin": "results/magnet_holder_b0.png",
+     "path": "nmr_v1/halbach_magnet/results_r2/results/magnet_holder_b0.png"
+    },
+    {
+     "bytes": 13600,
+     "commit": "237b2bd 2026-12-25",
+     "md5": "5f1ccd66af8a953f60fd6eba6d31e783",
+     "origin": "results/magnet_v1_gradient.json",
+     "path": "nmr_v1/halbach_magnet/results_r2/results/magnet_v1_gradient.json"
+    },
+    {
+     "bytes": 730601,
+     "commit": "237b2bd 2026-12-25",
+     "md5": "7a222bc47b056e153a307cd0ebff2ff9",
+     "origin": "results/magnet_v1_gradient.png",
+     "path": "nmr_v1/halbach_magnet/results_r2/results/magnet_v1_gradient.png"
+    },
+    {
+     "bytes": 11322,
+     "commit": "5b9338c 2026-12-25",
+     "md5": "a789a8a00487d75637531064697f7ce3",
+     "origin": "results/magnet_v1_pulse_length.json",
+     "path": "nmr_v1/halbach_magnet/results_r2/results/magnet_v1_pulse_length.json"
+    },
+    {
+     "bytes": 402294,
+     "commit": "0df9acc 2026-12-25",
+     "md5": "cb75615e9d4a78f4736adb4eefa85e5e",
+     "origin": "results/magnet_v1_pulse_length.png",
+     "path": "nmr_v1/halbach_magnet/results_r2/results/magnet_v1_pulse_length.png"
+    },
+    {
+     "bytes": 3647,
+     "commit": "5b9338c 2026-12-25",
+     "md5": "e6c5816eeb814d2eed1254d490e3daa0",
+     "origin": "results/magnet_v1_size_scaling.json",
+     "path": "nmr_v1/halbach_magnet/results_r2/results/magnet_v1_size_scaling.json"
+    },
+    {
+     "bytes": 183220,
+     "commit": "5b9338c 2026-12-25",
+     "md5": "602e9ae23579a9d3aa3ffbecf812b859",
+     "origin": "results/magnet_v1_size_scaling.png",
+     "path": "nmr_v1/halbach_magnet/results_r2/results/magnet_v1_size_scaling.png"
+    },
+    {
+     "bytes": 885,
+     "commit": "2ad93e2 2026-12-24",
+     "md5": "535ec68957186ac4efe61d583987b09b",
+     "origin": "measurements/v1_bringup/2026-12-24_gradient/grad1.json",
+     "path": "nmr_v1/halbach_magnet/results_r2/measurements/v1_bringup/2026-12-24_gradient/grad1.json"
+    },
+    {
+     "bytes": 884,
+     "commit": "2ad93e2 2026-12-24",
+     "md5": "960bf0c4c5cdac93e259788510800eb5",
+     "origin": "measurements/v1_bringup/2026-12-24_gradient/grad2.json",
+     "path": "nmr_v1/halbach_magnet/results_r2/measurements/v1_bringup/2026-12-24_gradient/grad2.json"
+    },
+    {
+     "bytes": 889,
+     "commit": "2ad93e2 2026-12-24",
+     "md5": "abd87a48de0addc0340b7e7b6f7dbf06",
+     "origin": "measurements/v1_bringup/2026-12-24_gradient/low1.json",
+     "path": "nmr_v1/halbach_magnet/results_r2/measurements/v1_bringup/2026-12-24_gradient/low1.json"
+    }
+   ],
+   "provenance": {
+    "from": "designdb/file_designs.py, 2026-12-25, the v1 magnet's gradient models",
+    "note": "B0 429.6 mT, f0 18.29 MHz, the spread over the water sample; the static gradient models' runs, and the three diffusion scans they are compared with"
    },
    "type": "results"
   }
