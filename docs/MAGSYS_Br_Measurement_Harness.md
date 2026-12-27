@@ -144,7 +144,7 @@ One more washer goes under each screw head in every case.
 
 ### Step 3: High-Throughput Batch $B_r$ Sorting (`S = 6 mm`) & $90^\circ$ Tilt Screening (`BZ`)
 1. Leave the $\varnothing 3.0\text{ mm}$ stop pin in the **`S = 6 mm`** hole (`(4.50, -7.00)`), lock `br_carriage` against it with `C1`, and lock the HGM09s in **Range 2 (`100 mT`, $10\ \mu\text{T}$ resolution)**.
-2. For each piece in the batch: drop straight into the open $53.5\text{ mm}$ top bay against `br_y_fence`, snug `C5` forward, snug `C2` laterally where it reaches (Section 4.3), press **`DATA`** on the HGM09s (USB HID spreadsheet entry) or log via `fit_br.py`, flip poles to measure the opposite face, and compute $B_r$ via `single_spacer_br()`.
+2. For each piece in the batch: drop straight into the open $53.5\text{ mm}$ top bay against `br_y_fence`, snug `C5` forward, snug `C2` laterally where it reaches (Section 4.3), press **`DATA`** on the HGM09s (with its USB mode on KEYBOARD, it types into a spreadsheet) or log via `fit_br.py`, flip poles to measure the opposite face, and compute $B_r$ via `single_spacer_br()`.
 3. To screen off-axis magnetization tilt ($\theta_z, \theta_y$) without swapping any parts: take the magnet out, loosen `B1` two turns, withdraw the probe about $42\text{ mm}$ until the blade is clear of the tower, rotate $90^\circ$ into the horizontal **`BZ`** arm of the cruciform slot (`Messseite` facing $+Z$), re-snug `B1`, re-zero `NULL`, record $B_z(0^\circ)$ and $B_z(180^\circ)$ (magnet flipped $180^\circ$ about $X$), and pass both readings to `estimate_magnetization_tilt_deg()`.
 
 ---

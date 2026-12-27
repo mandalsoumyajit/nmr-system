@@ -208,14 +208,32 @@ def estimate_magnetization_tilt_deg(
 class HGM09SerialClient:
     """Minimal client for the MAGSYS HGM09s's virtual serial port (operating manual, chapter 7).
 
-    The commands follow the manual but have not been tried on an instrument yet.  In the gaussmeter's setup
-    menu, set the USB mode to COMPUTER first."""
+    In the gaussmeter's setup menu, set the USB mode to serial first.  (On our HGM09s, firmware "151012 2.1",
+    COMPUTER is another mode, without a serial port; the 2010 manual knows only that name.)  Tried on that
+    instrument on 2026-12-27: a new reading comes every 100 ms, smoothed so that each closes a quarter of the gap to
+    the true value; a range change takes about 0.1 s to show; and :MODE DC goes back to the 4500 mT range, about
+    0.35 s later.  Automatic range did not work there: :RANG:AUTO changes nothing, and :PAR:RANG AUTO reports AUTO
+    but stays on the 4500 mT range.  So choose the range."""
 
+    USB_ID = (0x04D8, 0xFE78)             # vendor and product, from the maker's driver
     RANGES_MT = (10, 100, 1000, 4500)     # ranges 1 to 4; the instrument's own numbers are 0 to 3
     NULL_S = 5.0                          # the null balance takes about 4 s
+    SETTLE_S = 3.0                        # the smoothing is then within 0.1 % of a change
+    PERIOD_S = 0.1                        # a new reading
+    MODE_S = 1.0                          # :MODE resets the range within 0.35 s; a range set before that is lost
 
-    def __init__(self, port: str, baudrate: int = 9600, timeout: float = 2.0):
+    @classmethod
+    def find_port(cls) -> str:
+        """The gaussmeter's serial port, told from other instruments' by its USB identity."""
+        from serial.tools import list_ports
+        found = [p.device for p in list_ports.comports() if (p.vid, p.pid) == cls.USB_ID]
+        if len(found) != 1:
+            raise RuntimeError(f"{len(found)} gaussmeter ports found: is it connected, on, and in serial USB mode?")
+        return found[0]
+
+    def __init__(self, port: str | None = None, baudrate: int = 9600, timeout: float = 2.0):
         import serial  # lazy import so offline analysis requires no pyserial
+        port = port or self.find_port()
         self._ser = serial.Serial(port=port, baudrate=baudrate, timeout=timeout)
 
     def query(self, cmd: str) -> str:
@@ -225,21 +243,25 @@ class HGM09SerialClient:
     def send(self, cmd: str) -> None:
         self._ser.write((cmd.strip() + "\r\n").encode("ascii"))
 
-    def configure_dc_tesla(self, full_scale_mt: int | None = None) -> str:
-        """DC field in tesla, on the range with this full scale (10, 100, 1000 or 4500 mT); None: automatic range."""
-        if full_scale_mt is not None and full_scale_mt not in self.RANGES_MT:
+    def configure_dc_tesla(self, full_scale_mt: int) -> str:
+        """DC field in tesla, on the range with this full scale (10, 100, 1000 or 4500 mT)."""
+        if full_scale_mt not in self.RANGES_MT:
             raise ValueError(f"full_scale_mt must be one of {self.RANGES_MT}")
         idn = self.query("*IDN?")
         self.send(":MODE DC")
         self.send(":UNIT TESL")
-        if full_scale_mt is None:
-            self.send(":RANG:AUTO")
-        else:
-            index = self.RANGES_MT.index(full_scale_mt)
-            self.send(f":RANG:SET {index}")
+        time.sleep(self.MODE_S)
+        index = self.RANGES_MT.index(full_scale_mt)
+        self.send(f":RANG:SET {index}")
+        held = 0
+        for _ in range(30):
             got = self.query(":RANG?")
-            if got != str(index):
-                raise RuntimeError(f"asked for range {index}, the gaussmeter reports {got!r}")
+            held = held + 1 if got == str(index) else 0
+            if held == 5:                 # and it stays there
+                break
+            time.sleep(self.PERIOD_S)
+        else:
+            raise RuntimeError(f"asked for range {index}, the gaussmeter reports {got!r}")
         return idn
 
     def zero_null(self) -> None:
@@ -247,8 +269,13 @@ class HGM09SerialClient:
         self.send(":NULL")
         time.sleep(self.NULL_S)
 
-    def read_mt(self, n_avg: int = 5) -> float:
-        vals = [float(self.query(":MEAS?")) * 1e3 for _ in range(n_avg)]
+    def read_mt(self, n_avg: int = 10, settle_s: float = SETTLE_S) -> float:
+        """The field in mT: waits ``settle_s`` for the reading to settle, then averages ``n_avg`` new readings."""
+        time.sleep(settle_s)
+        vals = []
+        for _ in range(n_avg):
+            vals.append(float(self.query(":MEAS?")) * 1e3)
+            time.sleep(self.PERIOD_S)
         return float(np.mean(vals))
 
     def close(self) -> None:

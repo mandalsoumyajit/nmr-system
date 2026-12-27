@@ -56,7 +56,7 @@ screws and spacers ([limits](../docs/MAGSYS_Br_Measurement_Harness.md#43-commerc
 | File | What it does | Needs |
 |---|---|---|
 | `geometry.py` | Every dimension, and the magnets | |
-| `fit_br.py` | The field of a bar magnet, the Br and tilt calculations, and an untried USB reader for the gaussmeter.  Run it for a table of expected readings | `numpy`, `scipy`; `pyserial` for USB |
+| `fit_br.py` | The field of a bar magnet, the Br and tilt calculations, and a USB reader for the gaussmeter.  Run it for a table of expected readings | `numpy`, `scipy`; `pyserial` for USB |
 | `build_harness.py` | Builds the parts and the assembly into `out/` (STEP and STL) | `build123d` |
 | `check_harness.py` | 93 checks: fits, contacts, stops, inserts, engraving | `build123d`, `trimesh`, `rtree` |
 | `check_walls.py` | Wall thickness of the four parts, 0.9 mm or more everywhere | `trimesh`, `rtree`, `scipy` |

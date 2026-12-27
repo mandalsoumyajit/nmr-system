@@ -157,17 +157,28 @@ def test_every_printed_part_has_passed_the_wall_check():
 
 
 class FakeHGM09:
-    """Answers like the gaussmeter's manual says it does."""
+    """Answers as the real gaussmeter did on 2026-12-27."""
 
     def __init__(self):
-        self.sent, self.range, self.reply = [], "0", b""
+        self.sent, self.range, self.reply = [], "3", b""
+        self.pending = []           # a range change shows only at the third question, as on the instrument
+        self.now = self.mode_at = 0.0
+
+    def sleep(self, s):
+        self.now += s
 
     def write(self, data):
         cmd = data.decode("ascii")
         assert cmd.endswith("\r\n")
         self.sent.append(cmd.strip())
+        if cmd.startswith(":MODE "):                    # goes back to the largest range 0.35 s later
+            self.mode_at = self.now + 0.35
+        if self.mode_at and self.now >= self.mode_at:
+            self.range, self.pending, self.mode_at = "3", [], 0.0
         if cmd.startswith(":RANG:SET "):
-            self.range = cmd.split()[1]
+            self.pending = [self.range, self.range, cmd.split()[1]]
+        if cmd.startswith(":RANG?") and self.pending:
+            self.range = self.pending.pop(0)
         self.reply = {"*IDN?": b"MAGSYS-MAGNET-SYSTEME,HGM09,0,150310,VI\r\n", ":RANG?": self.range.encode() + b"\r\n",
                       ":MEAS?": b"4.931000e-02\r\n"}.get(cmd.strip(), b"")
 
@@ -175,16 +186,20 @@ class FakeHGM09:
         return self.reply
 
 
-def test_usb_commands_are_the_manuals(monkeypatch):
-    """The instrument numbers its ranges 0 to 3; :NULL and :RANG:AUTO take no parameter (manual, 7.6.2)."""
-    monkeypatch.setattr(fb.time, "sleep", lambda s: None)
+def test_usb_range_holds(monkeypatch):
+    """The instrument numbers its ranges 0 to 3, and :MODE undoes a range set too soon after it."""
     m = fb.HGM09SerialClient.__new__(fb.HGM09SerialClient)
     m._ser = FakeHGM09()
+    monkeypatch.setattr(fb.time, "sleep", m._ser.sleep)
     assert m.configure_dc_tesla(100).startswith("MAGSYS")
+    m._ser.sleep(1)
+    assert m.query(":RANG?") == "1"                     # still there after the mode change has finished
     m.zero_null()
     assert m.read_mt() == pytest.approx(49.31)
-    assert m._ser.sent[:6] == ["*IDN?", ":MODE DC", ":UNIT TESL", ":RANG:SET 1", ":RANG?", ":NULL"]
-    m.configure_dc_tesla()
-    assert m._ser.sent[-1] == ":RANG:AUTO"
+    others = [c for c in m._ser.sent if c not in (":RANG?", ":MEAS?")]
+    assert others == ["*IDN?", ":MODE DC", ":UNIT TESL", ":RANG:SET 1", ":NULL"]
     with pytest.raises(ValueError):
         m.configure_dc_tesla(2)
+    m._ser.write = lambda data: setattr(m._ser, "reply", b"3\r\n")      # an instrument that stays on its range
+    with pytest.raises(RuntimeError):
+        m.configure_dc_tesla(100)

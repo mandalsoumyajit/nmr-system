@@ -210,19 +210,20 @@ do not believe differences smaller than the scatter you find.
 ## 10. Reading over USB (optional)
 
 * **As a keyboard:** set the gaussmeter's USB mode to KEYBOARD in its setup menu and put the cursor in a spreadsheet.  Each press of **DATA** types the reading.
-* **From Python:** set the USB mode to COMPUTER and install the maker's driver and `pyserial`.  The commands follow the manual, but
-  **this has not been tried on the instrument.**
+* **From Python:** set the USB mode to the serial one, and install `pyserial`.  Windows 11 needs no driver.  The manual calls this
+  mode COMPUTER, but on our gaussmeter COMPUTER is another mode, which gives no serial port.  The script finds the port itself.
 
   ```python
   from br_harness.fit_br import HGM09SerialClient
-  meter = HGM09SerialClient("COM5")        # your port, from Device Manager
-  meter.configure_dc_tesla(100)            # the 100 mT range
-  meter.zero_null()                        # magnets away; takes 5 s
-  print(meter.read_mt())                   # mT, the average of 5 readings
+  meter = HGM09SerialClient()
+  meter.configure_dc_tesla(100)            # the 100 mT range; 1000 for S = 0
+  meter.zero_null()                        # every magnet at least 1 m away; takes 5 s
+  print(meter.read_mt())                   # mT; takes 4 s: 3 to settle, then the average of 10 readings
   meter.close()
   ```
 
-  Compare its first readings with the display before relying on it.
+  Tried on the instrument on 2026-12-27: finding the port, the four ranges and zeroing work.  Automatic range does not work over USB,
+  so choose the range.  The readings have not been compared with the display yet: do that before relying on them.
 
 ## 11. Troubleshooting
 
