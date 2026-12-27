@@ -222,8 +222,9 @@ do not believe differences smaller than the scatter you find.
   meter.close()
   ```
 
-  Tried on the instrument on 2026-12-27: finding the port, the four ranges and zeroing work.  Automatic range does not work over USB,
-  so choose the range.  The readings have not been compared with the display yet: do that before relying on them.
+  Tried on the instrument on 2026-12-27: finding the port, the four ranges and zeroing work, and the script read 1.163 mT when the
+  display showed 1.16 mT.  That is one comparison, in a weak field.  Automatic range does not work over USB, so choose the range.  Do not
+  use the 4500 mT range for the jig: it moves in steps of about 0.9 mT, and still read 1.7 mT after zeroing.
 
 ## 11. Troubleshooting
 
