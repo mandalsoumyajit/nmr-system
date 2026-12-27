@@ -198,6 +198,7 @@ above does not need it.
 | `docs/` | The [build guide](docs/Build_v1.md), the logo and the design write-ups: magnet, RF front end, software, sequences, v2's gradients and controller |
 | `kicad/`, `pcbgen/` | The boards, and the Python that generates them (`NMR_v2_*` are v2's, `NMR_v15_*` [v1.5](docs/Magnet_v1_5_Eight_Bar_Nylon.md)'s) |
 | `magnet_holder/`, `base/`, `base_v2/`, `gradients/` | Mechanics and gradient coils (`rev4` files are v2's magnet, `base_v2/` its [base](docs/Base_v2.md); `v15` files and `base_v15/` are v1.5's) |
+| `br_harness/` | A printed [jig](br_harness/README.md) that measures and matches the magnets with a gaussmeter ([user guide](docs/Br_Jig_User_Guide.md)); printed, not yet used |
 | `nmr_ad3/`, `labs/`, `tests/` | The software |
 | `measurements/` | Bench data, plots and scripts |
 | `design/`, `design_store/` | The archive of finished versions, `nmr_v1` and `nmr_v2` ([how it works](design/README.md)) |

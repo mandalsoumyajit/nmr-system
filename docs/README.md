@@ -20,5 +20,6 @@ save them under these names; git ignores them.
 | `docs/kmp_1400.pdf` | 1400 series inductors | Murata |
 | `docs/srr1210.pdf` | SRR1210 series inductors | Bourns |
 | `docs/ao3400a.pdf`, `docs/ao3407a.pdf`, `docs/ao4407a.pdf` | MOSFETs | Alpha & Omega Semiconductor |
+| `docs/MAGSYS/` | HGM09s gaussmeter: manual, probe drawings and USB driver (for the [magnet jig](Br_Jig_User_Guide.md)) | MAGSYS |
 
 The LTspice simulations use the ADGS5412, AD8045, LTC6269 and LT3042 models from LTspice's own library.

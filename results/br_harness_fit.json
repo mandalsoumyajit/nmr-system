@@ -1,0 +1,470 @@
+{
+  "checks": [
+    {
+      "check": "Exactly 4 printable PA12-HP parts in BOM",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "br_base: valid solid & fits JLC3DP PA12-HP bed (152.0x128.0x62.5)",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "br_carriage: valid solid & fits JLC3DP PA12-HP bed (94.0x70.0x57.8)",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "br_z_shelf: valid solid & fits JLC3DP PA12-HP bed (63.6x56.8x8.5)",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "br_y_fence: valid solid & fits JLC3DP PA12-HP bed (46.2x42.5x26.3)",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "BX probe (40.10.0010) seats cleanly in integral cruciform slot & V-tunnel",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "BX blade +0.22 mm in +X captured by cruciform BX datum wall (X = -2.70)",
+      "overlap_mm3": 17.9332,
+      "ok": true
+    },
+    {
+      "check": "BX probe tip -0.08 mm in Y MUST touch integral Y = -2.40 stop",
+      "overlap_mm3": 0.3952,
+      "ok": true
+    },
+    {
+      "check": "BZ probe (40.10.0010) seats cleanly in integral cruciform slot & V-tunnel",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "BZ blade +0.22 mm in +Z captured by cruciform BZ ceiling (Z = 48.80)",
+      "overlap_mm3": 5.4185,
+      "ok": true
+    },
+    {
+      "check": "BZ probe tip -0.08 mm in Y MUST touch integral Y = -2.40 stop",
+      "overlap_mm3": 0.3952,
+      "ok": true
+    },
+    {
+      "check": "Probe handle -0.12 mm in Z MUST seat on 45-deg pentagonal V-tunnel flats",
+      "overlap_mm3": 11.7774,
+      "ok": true
+    },
+    {
+      "check": "Insert B1 (br_base): \u00d83.6x7.0 bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert B1 (br_base): >= 3.0 mm solid boss wall full depth",
+      "overlap_mm3": 426.0482,
+      "ok": true
+    },
+    {
+      "check": "Insert B1 (br_base): 14x14 mm flat coplanar & unengraved",
+      "overlap_mm3": 218.7293,
+      "ok": true
+    },
+    {
+      "check": "Insert B1 (br_base): 14x14x200 mm press access unobstructed",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert B1 (br_base): \u00d83.4 clearance bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C1 (br_carriage): \u00d83.6x7.0 bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C1 (br_carriage): >= 3.0 mm solid boss wall full depth",
+      "overlap_mm3": 426.0482,
+      "ok": true
+    },
+    {
+      "check": "Insert C1 (br_carriage): 14x14 mm flat coplanar & unengraved",
+      "overlap_mm3": 218.7293,
+      "ok": true
+    },
+    {
+      "check": "Insert C1 (br_carriage): 14x14x200 mm press access unobstructed",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C1 (br_carriage): \u00d83.4 clearance bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C2 (br_carriage): \u00d83.6x7.0 bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C2 (br_carriage): >= 3.0 mm solid boss wall full depth",
+      "overlap_mm3": 426.0482,
+      "ok": true
+    },
+    {
+      "check": "Insert C2 (br_carriage): 14x14 mm flat coplanar & unengraved",
+      "overlap_mm3": 218.7293,
+      "ok": true
+    },
+    {
+      "check": "Insert C2 (br_carriage): 14x14x200 mm press access unobstructed",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C2 (br_carriage): \u00d83.4 clearance bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C3 (br_carriage): \u00d83.6x7.0 bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C3 (br_carriage): >= 3.0 mm solid boss wall full depth",
+      "overlap_mm3": 426.0482,
+      "ok": true
+    },
+    {
+      "check": "Insert C3 (br_carriage): 14x14 mm flat coplanar & unengraved",
+      "overlap_mm3": 218.7293,
+      "ok": true
+    },
+    {
+      "check": "Insert C3 (br_carriage): 14x14x200 mm press access unobstructed",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C3 (br_carriage): \u00d83.4 clearance bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C4 (br_carriage): \u00d83.6x7.0 bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C4 (br_carriage): >= 3.0 mm solid boss wall full depth",
+      "overlap_mm3": 426.0482,
+      "ok": true
+    },
+    {
+      "check": "Insert C4 (br_carriage): 14x14 mm flat coplanar & unengraved",
+      "overlap_mm3": 218.7293,
+      "ok": true
+    },
+    {
+      "check": "Insert C4 (br_carriage): 14x14x200 mm press access unobstructed",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C4 (br_carriage): \u00d83.4 clearance bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C5 (br_carriage): \u00d83.6x7.0 bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C5 (br_carriage): >= 3.0 mm solid boss wall full depth",
+      "overlap_mm3": 426.0482,
+      "ok": true
+    },
+    {
+      "check": "Insert C5 (br_carriage): 14x14 mm flat coplanar & unengraved",
+      "overlap_mm3": 218.7293,
+      "ok": true
+    },
+    {
+      "check": "Insert C5 (br_carriage): 14x14x200 mm press access unobstructed",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert C5 (br_carriage): \u00d83.4 clearance bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert Z1 (br_z_shelf): \u00d83.6x7.0 bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert Z1 (br_z_shelf): >= 3.0 mm solid boss wall full depth",
+      "overlap_mm3": 426.0482,
+      "ok": true
+    },
+    {
+      "check": "Insert Z1 (br_z_shelf): 14x14 mm flat coplanar & unengraved",
+      "overlap_mm3": 218.7293,
+      "ok": true
+    },
+    {
+      "check": "Insert Z1 (br_z_shelf): 14x14x200 mm press access unobstructed",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert Z2 (br_z_shelf): \u00d83.6x7.0 bore open",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Insert Z2 (br_z_shelf): >= 3.0 mm solid boss wall full depth",
+      "overlap_mm3": 426.0482,
+      "ok": true
+    },
+    {
+      "check": "Insert Z2 (br_z_shelf): 14x14 mm flat coplanar & unengraved",
+      "overlap_mm3": 218.7293,
+      "ok": true
+    },
+    {
+      "check": "Insert Z2 (br_z_shelf): 14x14x200 mm press access unobstructed",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Carriage at S = 0.0 mm clear of monolithic base & probe tunnel",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Carriage at S = 0 shifted -0.08 mm MUST touch tower anvil (X = 0)",
+      "overlap_mm3": 210.4799,
+      "ok": true
+    },
+    {
+      "check": "Stop pin \u00d83.0x20 at S =  6.0 mm (4.50, -7.0) seats cleanly in T-rail",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Carriage at S =  6.0 mm clear of base & stop pin",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Carriage shifted -0.08 mm at S =  6.0 mm MUST stop dead against \u00d83.0 pin",
+      "overlap_mm3": 0.5158,
+      "ok": true
+    },
+    {
+      "check": "Stop pin \u00d83.0x20 at S = 10.0 mm (8.50, +7.0) seats cleanly in T-rail",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Carriage at S = 10.0 mm clear of base & stop pin",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Carriage shifted -0.08 mm at S = 10.0 mm MUST stop dead against \u00d83.0 pin",
+      "overlap_mm3": 0.5158,
+      "ok": true
+    },
+    {
+      "check": "Stop pin \u00d83.0x20 at S = 16.0 mm (14.50, -7.0) seats cleanly in T-rail",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Carriage at S = 16.0 mm clear of base & stop pin",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Carriage shifted -0.08 mm at S = 16.0 mm MUST stop dead against \u00d83.0 pin",
+      "overlap_mm3": 0.5158,
+      "ok": true
+    },
+    {
+      "check": "Stop pin \u00d83.0x20 at S = 25.0 mm (23.50, +7.0) seats cleanly in T-rail",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Carriage at S = 25.0 mm clear of base & stop pin",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Carriage shifted -0.08 mm at S = 25.0 mm MUST stop dead against \u00d83.0 pin",
+      "overlap_mm3": 0.5158,
+      "ok": true
+    },
+    {
+      "check": "Magnet NMR_Rev3_BX044_N52 at S=0 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet NMR_Rev3_BX044_N52 at S=25 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet NMR_Rev3_BX044_N52: positive X-wall, Z-shelf & Y-fence contacts",
+      "overlap_mm3": 1.0363,
+      "ok": true
+    },
+    {
+      "check": "Magnet NMR_Rev4_NB051_N45_side at S=0 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet NMR_Rev4_NB051_N45_side at S=25 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet NMR_Rev4_NB051_N45_side: positive X-wall, Z-shelf & Y-fence contacts",
+      "overlap_mm3": 1.0363,
+      "ok": true
+    },
+    {
+      "check": "Magnet NMR_Rev4_NB051_N45_endon at S=0 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet NMR_Rev4_NB051_N45_endon at S=25 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet NMR_Rev4_NB051_N45_endon: positive X-wall, Z-shelf & Y-fence contacts",
+      "overlap_mm3": 2.2205,
+      "ok": true
+    },
+    {
+      "check": "Magnet ESR_M12CU_SmCo30_cube at S=0 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet ESR_M12CU_SmCo30_cube at S=25 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet ESR_M12CU_SmCo30_cube: positive X-wall, Z-shelf & Y-fence contacts",
+      "overlap_mm3": 6.256,
+      "ok": true
+    },
+    {
+      "check": "Magnet ESR_SmCo26_12x12x50 at S=0 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet ESR_SmCo26_12x12x50 at S=25 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet ESR_SmCo26_12x12x50: positive X-wall, Z-shelf & Y-fence contacts",
+      "overlap_mm3": 5.5224,
+      "ok": true
+    },
+    {
+      "check": "Magnet ESR_M11414_SmCo30_bar at S=0 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet ESR_M11414_SmCo30_bar at S=25 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet ESR_M11414_SmCo30_bar: positive X-wall, Z-shelf & Y-fence contacts",
+      "overlap_mm3": 2.2205,
+      "ok": true
+    },
+    {
+      "check": "Magnet Envelope_Max_60x26x55 at S=0 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet Envelope_Max_60x26x55 at S=25 mm: zero assembly interference",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Magnet Envelope_Max_60x26x55: positive X-wall, Z-shelf & Y-fence contacts",
+      "overlap_mm3": 58.5816,
+      "ok": true
+    },
+    {
+      "check": "Engraving 'base_hgm09': strokes & material gaps >= 0.96 mm",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Engraving 'carr_id': strokes & material gaps >= 0.96 mm",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Engraving 'zshelf_z': strokes & material gaps >= 0.96 mm",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "Engraving 'fence_y': strokes & material gaps >= 0.96 mm",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "br_base.stl: 0 solid walls or groove cusps < 0.90 mm (opposing ray audit)",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "br_carriage.stl: 0 solid walls or groove cusps < 0.90 mm (opposing ray audit)",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "br_z_shelf.stl: 0 solid walls or groove cusps < 0.90 mm (opposing ray audit)",
+      "overlap_mm3": 0.0,
+      "ok": true
+    },
+    {
+      "check": "br_y_fence.stl: 0 solid walls or groove cusps < 0.90 mm (opposing ray audit)",
+      "overlap_mm3": 0.0,
+      "ok": true
+    }
+  ],
+  "failed": 0
+}

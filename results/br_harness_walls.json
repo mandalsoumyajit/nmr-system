@@ -1,0 +1,26 @@
+{
+ "br_harness/out/br_base.stl": {
+  "sha256": "735773f59bbf4223788b7c0173ff2dca9d99e065dc01860ed90b71f8c4a3a3f9",
+  "limit_mm": 0.9,
+  "points": 400000,
+  "thin_spots": []
+ },
+ "br_harness/out/br_carriage.stl": {
+  "sha256": "7b9799ab8102167c782c18e3846c8b21831188ca97ac8642f54cb876076f4837",
+  "limit_mm": 0.9,
+  "points": 400000,
+  "thin_spots": []
+ },
+ "br_harness/out/br_z_shelf.stl": {
+  "sha256": "14e22b71f313960e6450216ebadc0aa9c1a9306e77446d8c92031fe21a67b4e3",
+  "limit_mm": 0.9,
+  "points": 400000,
+  "thin_spots": []
+ },
+ "br_harness/out/br_y_fence.stl": {
+  "sha256": "7c626e832ec98d61cb35606e43bed5385e37039b92447a24f49268394907d477",
+  "limit_mm": 0.9,
+  "points": 400000,
+  "thin_spots": []
+ }
+}

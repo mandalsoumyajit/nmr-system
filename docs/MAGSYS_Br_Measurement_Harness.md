@@ -1,5 +1,7 @@
 # MAGSYS HGM09 Transverse-Probe $B_r$ Measurement Harness (Streamlined 4-Piece Design)
 
+*These are the design notes.  To build and use the jig, see its [README](../br_harness/README.md) and [user guide](Br_Jig_User_Guide.md).*
+
 ## 1. Purpose & Streamlined 4-Piece Architecture
 
 Both the **NMR** (`NMR_System`) and **ESR** (`ESR_System`) permanent-magnet assemblies rely on piece-by-piece remanence ($B_r$) sorting and off-axis magnetization tilt screening prior to bonding/loading (see `ESR_System/docs/Permanent_Magnet_Matching_and_Low_Cost_Metrology.md` and `NMR_System/docs/Magnet_Rev4_Eight_Bar_Halbach.md`).
@@ -37,7 +39,7 @@ At the pole-face symmetry axis $(Y = 0, Z = Z_{\text{axis}} = 48.00\text{ mm})$,
 ### 2.3 Monolithic Cruciform (`+`) $0^\circ$ `BX` / $90^\circ$ `BZ` Blade Guide & Pentagonal V-Tunnel
 Because the Hall element ($0.60\text{ mm}$ inside `Messseite`) sits within $0.05\text{ mm}$ of the concentric $1.30\text{ mm}$ blade's midplane, clamping the $\varnothing 11.00\text{ mm}$ handle on the $45^\circ$ flats of `br_base`'s pentagonal V-tunnel at $(X_p = -3.50\text{ mm}, Z_{\text{axis}} = 48.00\text{ mm})$ indexes both orientations in a single monolithic tower with zero removable nose pieces:
 - **$0^\circ$ `BX` arm (vertical slot)**: Unmarked `Messseite` faces $+X$ toward the magnet behind the $1.45\text{ mm}$ shield wall, measuring normal $B_x$ for $B_r$ determination.
-- **$90^\circ$ `BZ` arm (horizontal slot)**: Loosen `B1` by half a turn, rotate the probe $90^\circ$ about its handle axis so `Messseite` faces upward ($+Z$), and re-snug `B1` to measure transverse $B_z$ at the exact same stand-off. Recording $B_z(0^\circ)$ and $B_z(180^\circ)$ (magnet flipped $180^\circ$ about $X$) cancels any small probe roll angle and isolates true magnetization tilt $\theta_z$ (and $\theta_y$ upon a $90^\circ$ magnet rotation).
+- **$90^\circ$ `BZ` arm (horizontal slot)**: Loosen `B1` by two turns, pull the probe back about $42\text{ mm}$ until the blade is clear of the tower (it cannot turn inside the slot), rotate it $90^\circ$ about its handle axis so `Messseite` faces upward ($+Z$), slide it back to the tip stop, and re-snug `B1` to measure transverse $B_z$ at the exact same stand-off. Recording $B_z(0^\circ)$ and $B_z(180^\circ)$ (magnet flipped $180^\circ$ about $X$) cancels any small probe roll angle and isolates true magnetization tilt $\theta_z$ (and $\theta_y$ upon a $90^\circ$ magnet rotation, for pieces with $L_y = H_z$).
 
 ---
 
@@ -132,7 +134,7 @@ One more washer goes under each screw head in every case.
 
 ### Step 1: Probe Installation & Background Zero (`NULL`)
 1. Slide the `40.10.0010` probe forward (`-Y`) through `br_base`'s pentagonal V-tunnel into the vertical (`0° BX`) arm of the cruciform tower slot with its **unmarked `Messseite` facing $+X$** (toward the carriage). Sight through the `-X` side window to confirm the FR-4 tip touches the molded $Y = -2.40\text{ mm}$ stop, and finger-snug the `B1` nylon thumbscrew.
-2. With all magnets $> 1\text{ m}$ away, set the HGM09s to `DC` / `Tesla` and press **`NULL`** (or call `HGM09SerialClient.zero_null()` in `br_harness/fit_br.py`) to cancel Earth's $\sim 50\ \mu\text{T}$ field and amplifier offset.
+2. With all magnets $> 1\text{ m}$ away, set the HGM09s to `DC` / `Tesla` and hold **`NULL`** for about 3 seconds (or call `HGM09SerialClient.zero_null()` in `br_harness/fit_br.py`) to cancel Earth's $\sim 50\ \mu\text{T}$ field and amplifier offset.
 
 ### Step 2: Carriage Sizing & One-Time $d_0$ Calibration
 1. With the carriage off the rail (the `Z` screw heads are underneath it), fit `br_z_shelf` with the spacer stack for this magnet height (Section 4.3). Slide the carriage back on and check by eye that a sample magnet is centered on the $\varnothing 4.00\text{ mm}$ front sighting bore ($Z = 48.00\text{ mm}$).
@@ -143,13 +145,13 @@ One more washer goes under each screw head in every case.
 ### Step 3: High-Throughput Batch $B_r$ Sorting (`S = 6 mm`) & $90^\circ$ Tilt Screening (`BZ`)
 1. Leave the $\varnothing 3.0\text{ mm}$ stop pin in the **`S = 6 mm`** hole (`(4.50, -7.00)`), lock `br_carriage` against it with `C1`, and lock the HGM09s in **Range 2 (`100 mT`, $10\ \mu\text{T}$ resolution)**.
 2. For each piece in the batch: drop straight into the open $53.5\text{ mm}$ top bay against `br_y_fence`, snug `C5` forward, snug `C2` laterally where it reaches (Section 4.3), press **`DATA`** on the HGM09s (USB HID spreadsheet entry) or log via `fit_br.py`, flip poles to measure the opposite face, and compute $B_r$ via `single_spacer_br()`.
-3. To screen off-axis magnetization tilt ($\theta_z, \theta_y$) without swapping any parts: loosen `B1` half a turn, withdraw the probe slightly, rotate $90^\circ$ into the horizontal **`BZ`** arm of the cruciform slot (`Messseite` facing $+Z$), re-snug `B1`, re-zero `NULL`, record $B_z(0^\circ)$ and $B_z(180^\circ)$ (magnet flipped $180^\circ$ about $X$), and pass both readings to `estimate_magnetization_tilt_deg()`.
+3. To screen off-axis magnetization tilt ($\theta_z, \theta_y$) without swapping any parts: take the magnet out, loosen `B1` two turns, withdraw the probe about $42\text{ mm}$ until the blade is clear of the tower, rotate $90^\circ$ into the horizontal **`BZ`** arm of the cruciform slot (`Messseite` facing $+Z$), re-snug `B1`, re-zero `NULL`, record $B_z(0^\circ)$ and $B_z(180^\circ)$ (magnet flipped $180^\circ$ about $X$), and pass both readings to `estimate_magnetization_tilt_deg()`.
 
 ---
 
 ## 6. Rebuilding & Running All Checks
 
-The jig's scripts and print files (`br_harness/`, `tests/test_br_harness.py`) are not in this repository yet. Run these from the repository's top folder. The CAD steps need a Python with `build123d`; the drawings and tests need `matplotlib` and `pytest`.
+Run these from the repository's top folder. The CAD steps need a Python with `build123d`; the drawings and tests need `matplotlib` and `pytest`.
 
 ```powershell
 # 1. Export all 4 STEP + STL parts and assembled STEP
@@ -158,9 +160,8 @@ python br_harness\build_harness.py
 # 2. Run boolean fit, positive contact, pinned-stop, JLC3DP M3*4*5 insert & engraving checks
 python br_harness\check_harness.py
 
-# 3. Verify >= 0.8 mm wall thickness across all 4 exported STLs
-$stls = (Get-ChildItem br_harness\out\*.stl).FullName
-python tools\wall_check.py --min 0.8 @stls
+# 3. Verify >= 0.9 mm wall thickness across all 4 exported STLs, and record it
+python br_harness\check_walls.py
 
 # 4. Generate JLC3DP factory threaded-insert PDFs/PNGs and 3D CAD views
 python br_harness\insert_drawing.py
