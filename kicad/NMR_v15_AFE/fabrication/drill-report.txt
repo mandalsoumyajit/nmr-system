@@ -12,9 +12,9 @@ Copper Layer Stackup:
 Drill file 'NMR_v15_AFE-PTH.drl' contains
     plated through holes:
     =============================================================
-    T1  0.200mm  0.0079"  (31 holes))
-    T2  0.250mm  0.0098"  (27 holes))
-    T3  0.300mm  0.0118"  (375 holes))
+    T1  0.200mm  0.0079"  (29 holes))
+    T2  0.250mm  0.0098"  (25 holes))
+    T3  0.300mm  0.0118"  (374 holes))
     T4  0.500mm  0.0197"  (32 holes))
     T5  1.000mm  0.0394"  (38 holes))
     T6  1.300mm  0.0512"  (8 holes))
@@ -22,7 +22,7 @@ Drill file 'NMR_v15_AFE-PTH.drl' contains
     T8  1.700mm  0.0669"  (28 holes))
     T9  3.200mm  0.1260"  (4 holes))
 
-    Total plated holes count 550
+    Total plated holes count 545
 
 
 Drill file 'NMR_v15_AFE-NPTH.drl' contains

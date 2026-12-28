@@ -10,11 +10,13 @@ from test_epc2152 import footprints, pads
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BOARD = "NMR_v15_AFE"
 P, N, GND = "+12V_GRAD", "-12V_GRAD", "GND_AD3"
-# pin: net, by each data sheet's pin table (OPA182 6-1, INA241 5-1, TMUX7219 4-1; DPAK: gate, drain = tab, source)
+# pin: net, by each data sheet's pin table (OPA182 6-1, INA241 5-1, TMUX7219 4-1, THS3091 6-1; DPAK: gate, drain = tab, source)
 PINS = {
     "U_EA": {"2": "EA_INN", "3": "EA_INP", "4": N, "6": "EA_OUT", "7": P},
     "U_CS": {"1": "GRAD_OUT_P", "2": N, "3": GND, "4": N, "5": "I_SENSE", "6": "V5_CS", "7": GND, "8": "GRAD_X"},
     "U_SW": {"1": "EA_OUT", "2": "EA_INN", "3": GND, "4": P, "5": P, "6": "GRAD_SEL", "7": N},
+    "U_TX_DRV": {"2": "TXD_INN", "3": "W1_RF_P", "4": "-5V_AD3", "6": "TXD_OUT", "7": "+5V_AD3", "9": GND},
+    "R_TXD_F": {"1": "TXD_OUT", "2": "TXD_INN"}, "R_TXD_G": {"1": GND, "2": "TXD_INN"},
     "Q_N": {"1": "GATE_DRV", "2": P, "3": "GRAD_X"}, "Q_P": {"1": "GATE_DRV", "2": N, "3": "GRAD_X"},
     "D_GP": {"1": P, "2": GND}, "D_GN": {"1": GND, "2": N}, "C_GP": {"1": P, "2": GND}, "C_GN": {"1": GND, "2": N},
     "D_RST": {"1": GND, "2": GND, "3": "GRAD_SEL"}, "R_SENSE": {"1": "GRAD_X", "2": "GRAD_OUT_P"},
@@ -103,6 +105,18 @@ def test_supplies_reach_their_planes_and_capacitors_directly():
     assert r["supply_traces"] == []
     assert r["bypass"]["U_TX.4"][1] == "C_TX_DN" and r["bypass"]["U_TX.4"][2] < 6.35
     assert r["bypass"]["U_TX.8"][1] == "C_TX_DP" and r["bypass"]["U_TX.8"][2] < 6.35
+
+
+def test_w1s_drive_stage_is_a_ths3091_with_ti_s_feedback(parts):
+    """Gain 2.5 as on v1, with the higher feedback resistor the THS3091 needs (SLOS423K table 8-1); short at the inverting input."""
+    value = {r: re.search(r'\(property "Value" "([^"]*)"', parts[r]).group(1) for r in ("U_TX_DRV", "U_TX", "R_TXD_F", "R_TXD_G", "R_TXD_S")}
+    assert value["U_TX_DRV"].startswith("THS3091") and value["U_TX"].startswith("THS3092")
+    assert value["R_TXD_F"] == "1.1k_1%" and value["R_TXD_G"] == "732R_1%"
+    assert value["R_TXD_S"] == "49.9R_1%"                          # the stage's phase margin; its load is almost open
+    assert "R_TXD_U" not in parts
+    r = json.loads((ROOT / "kicad" / BOARD / f"{BOARD}.emi.json").read_text(encoding="utf-8"))
+    assert r["nets"]["TXD_INN"]["length"] < 7 and r["nets"]["TXD_OUT"]["length"] < 30
+    assert r["nets"]["TXD_OUT"]["back"] == 0
 
 
 def test_every_smd_part_has_been_chosen():

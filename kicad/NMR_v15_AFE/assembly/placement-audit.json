@@ -735,9 +735,9 @@
   "value": "100nF_TXD_V+",
   "lib_id": "Capacitor_SMD:C_0805_2012Metric",
   "side": "Top",
-  "x": 139.4,
-  "y": 110.0,
-  "angle": 90.0,
+  "x": 136.6,
+  "y": 110.2,
+  "angle": 180.0,
   "attrs": [
    "smd"
   ],
@@ -2096,12 +2096,12 @@
  },
  {
   "ref": "R_TXD_F",
-  "value": "909R_1%",
+  "value": "1.1k_1%",
   "lib_id": "Resistor_SMD:R_0805_2012Metric",
   "side": "Top",
-  "x": 128.6,
-  "y": 112.0,
-  "angle": 90.0,
+  "x": 128.9,
+  "y": 112.4,
+  "angle": -90.0,
   "attrs": [
    "smd"
   ],
@@ -2109,16 +2109,16 @@
   "name": "R_0805_2012Metric",
   "smd": true,
   "listed": true,
-  "catalog": "FRC0805F9090TS"
+  "catalog": "FRC0805F1101TS"
  },
  {
   "ref": "R_TXD_G",
-  "value": "604R_1%",
+  "value": "732R_1%",
   "lib_id": "Resistor_SMD:R_0805_2012Metric",
   "side": "Top",
-  "x": 133.0,
-  "y": 109.6,
-  "angle": 0.0,
+  "x": 126.8,
+  "y": 112.4,
+  "angle": -90.0,
   "attrs": [
    "smd"
   ],
@@ -2126,15 +2126,15 @@
   "name": "R_0805_2012Metric",
   "smd": true,
   "listed": true,
-  "catalog": "604Ω 1% 0805"
+  "catalog": "0805W8F7320T5E"
  },
  {
   "ref": "R_TXD_S",
-  "value": "4.99R_1%",
+  "value": "49.9R_1%",
   "lib_id": "Resistor_SMD:R_0805_2012Metric",
   "side": "Top",
-  "x": 136.6,
-  "y": 109.4,
+  "x": 140.05,
+  "y": 106.4,
   "angle": 0.0,
   "attrs": [
    "smd"
@@ -2143,24 +2143,7 @@
   "name": "R_0805_2012Metric",
   "smd": true,
   "listed": true,
-  "catalog": "4.99Ω 1% 0805"
- },
- {
-  "ref": "R_TXD_U",
-  "value": "909R_1%",
-  "lib_id": "Resistor_SMD:R_0805_2012Metric",
-  "side": "Top",
-  "x": 139.6,
-  "y": 114.0,
-  "angle": 90.0,
-  "attrs": [
-   "smd"
-  ],
-  "origin_offset_mm": 0.0,
-  "name": "R_0805_2012Metric",
-  "smd": true,
-  "listed": true,
-  "catalog": "FRC0805F9090TS"
+  "catalog": "49.9Ω 1% 0805"
  },
  {
   "ref": "R_TX_F1",
@@ -2521,7 +2504,7 @@
  },
  {
   "ref": "U_TX_DRV",
-  "value": "THS3092DDA_+-5V",
+  "value": "THS3091DDA_+-5V",
   "lib_id": "Package_SO:TI_SO-PowerPAD-8",
   "side": "Top",
   "x": 134.0,
@@ -2534,6 +2517,6 @@
   "name": "TI_SO-PowerPAD-8",
   "smd": true,
   "listed": true,
-  "catalog": "THS3092DDA"
+  "catalog": "THS3091DDAR"
  }
 ]

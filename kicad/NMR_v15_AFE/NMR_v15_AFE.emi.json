@@ -1,80 +1,29 @@
 {
  "nets": {
-  "TX_OUT_P": {
-   "length": 56.5,
-   "need": 52.5,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "TX_COAX_P": {
-   "length": 7.9,
-   "need": 9.4,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.5,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "TXD_INN": {
-   "length": 8.8,
-   "need": 8.1,
-   "back": 3.9,
+  "BPF2_INN": {
+   "length": 13.8,
+   "need": 12.1,
+   "back": 5.1,
    "vias": 2,
-   "no_plane": 3.1,
+   "no_plane": 2.4,
    "crossings": 0,
    "where": [],
    "ground_via": [
     [
-     4.4,
-     29.9,
-     13.3
+     4.3,
+     82.7,
+     38.3
     ],
     [
-     2.5,
-     32.8,
-     10.9
+     3.1,
+     79.9,
+     42.2
     ]
    ]
   },
-  "V5_CS": {
-   "length": 53.1,
-   "need": 52.2,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "TXD_U_OUT": {
-   "length": 2.5,
-   "need": 3.2,
-   "back": 1.7,
-   "vias": 2,
-   "no_plane": 2.2,
-   "crossings": 0,
-   "where": [],
-   "ground_via": [
-    [
-     2.9,
-     38.1,
-     13.2
-    ],
-    [
-     2.6,
-     38.5,
-     14.7
-    ]
-   ]
-  },
-  "TXD_U_INN": {
-   "length": 1.7,
-   "need": 3.2,
+  "BPF2_OUT": {
+   "length": 44.0,
+   "need": 33.6,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -92,25 +41,9 @@
    "where": [],
    "ground_via": []
   },
-  "AD3_GRAD_EN": {
-   "length": 131.3,
-   "need": 118.4,
-   "back": 32.7,
-   "vias": 1,
-   "no_plane": 5.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": [
-    [
-     1.1,
-     28.3,
-     59.9
-    ]
-   ]
-  },
-  "GRAD_SEL": {
-   "length": 15.7,
-   "need": 11.7,
+  "LNA_OUT": {
+   "length": 11.8,
+   "need": 14.0,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -118,9 +51,9 @@
    "where": [],
    "ground_via": []
   },
-  "EA_INN": {
-   "length": 19.3,
-   "need": 20.0,
+  "RXF_IN": {
+   "length": 25.0,
+   "need": 21.1,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -128,9 +61,9 @@
    "where": [],
    "ground_via": []
   },
-  "BPF2_OUT": {
-   "length": 44.0,
-   "need": 33.6,
+  "CHD_VREF": {
+   "length": 8.5,
+   "need": 12.4,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -138,19 +71,9 @@
    "where": [],
    "ground_via": []
   },
-  "RX_T2_PRI": {
-   "length": 6.6,
-   "need": 6.6,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "QP_GATE": {
-   "length": 4.5,
-   "need": 7.1,
+  "BPF2_MID": {
+   "length": 16.5,
+   "need": 16.4,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -184,30 +107,9 @@
     ]
    ]
   },
-  "EA_OUT": {
-   "length": 32.8,
-   "need": 33.0,
-   "back": 17.4,
-   "vias": 2,
-   "no_plane": 2.7,
-   "crossings": 0,
-   "where": [],
-   "ground_via": [
-    [
-     4.5,
-     116.8,
-     69.1
-    ],
-    [
-     1.5,
-     104.3,
-     79.3
-    ]
-   ]
-  },
-  "CHD_VREF": {
-   "length": 8.5,
-   "need": 12.4,
+  "V5_CS": {
+   "length": 53.1,
+   "need": 52.2,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -215,66 +117,35 @@
    "where": [],
    "ground_via": []
   },
-  "TX_PRI": {
-   "length": 3.7,
-   "need": 5.0,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "TX_IN_N": {
-   "length": 15.2,
-   "need": 15.4,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "TX_IN_P": {
-   "length": 10.3,
-   "need": 11.4,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "LED_N_K": {
-   "length": 1.2,
-   "need": 2.6,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "QN_GATE": {
+  "LT3042_SET": {
    "length": 7.0,
-   "need": 8.9,
-   "back": 2.8,
-   "vias": 2,
-   "no_plane": 3.1,
+   "need": 7.0,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
    "crossings": 0,
    "where": [],
-   "ground_via": [
-    [
-     5.3,
-     76.3,
-     16.2
-    ],
-    [
-     4.1,
-     76.3,
-     13.4
-    ]
-   ]
+   "ground_via": []
+  },
+  "I_SENSE": {
+   "length": 8.5,
+   "need": 10.2,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "EA_INN": {
+   "length": 19.3,
+   "need": 20.0,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
   },
   "BPF1_INN": {
    "length": 13.2,
@@ -307,191 +178,21 @@
    "where": [],
    "ground_via": []
   },
-  "BPF2_INN": {
-   "length": 13.8,
-   "need": 12.1,
-   "back": 5.1,
-   "vias": 2,
-   "no_plane": 2.4,
+  "BAT_P12": {
+   "length": 8.5,
+   "need": 10.2,
+   "back": 7.7,
+   "vias": 1,
+   "no_plane": 1.6,
    "crossings": 0,
    "where": [],
    "ground_via": [
     [
-     4.3,
-     82.7,
-     38.3
-    ],
-    [
-     3.1,
-     79.9,
-     42.2
+     6.7,
+     102.5,
+     12.6
     ]
    ]
-  },
-  "CHD_INN": {
-   "length": 10.5,
-   "need": 10.5,
-   "back": 5.5,
-   "vias": 2,
-   "no_plane": 2.6,
-   "crossings": 0,
-   "where": [],
-   "ground_via": [
-    [
-     3.2,
-     33.8,
-     50.4
-    ],
-    [
-     2.8,
-     29.9,
-     46.5
-    ]
-   ]
-  },
-  "CHD_OUT": {
-   "length": 9.2,
-   "need": 8.2,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "BPF1_MID": {
-   "length": 15.3,
-   "need": 16.4,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "BAT_GRAD_P": {
-   "length": 7.6,
-   "need": 9.8,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.5,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "BAT_GRAD_N": {
-   "length": 7.6,
-   "need": 9.8,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.5,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "TX_PA_P": {
-   "length": 17.0,
-   "need": 15.9,
-   "back": 8.1,
-   "vias": 2,
-   "no_plane": 2.6,
-   "crossings": 0,
-   "where": [],
-   "ground_via": [
-    [
-     5.1,
-     67.7,
-     14.1
-    ],
-    [
-     2.9,
-     60.6,
-     11.8
-    ]
-   ]
-  },
-  "TX_FB_P": {
-   "length": 8.7,
-   "need": 9.7,
-   "back": 4.3,
-   "vias": 2,
-   "no_plane": 2.9,
-   "crossings": 0,
-   "where": [],
-   "ground_via": [
-    [
-     5.8,
-     57.9,
-     13.5
-    ],
-    [
-     3.8,
-     58.2,
-     17.7
-    ]
-   ]
-  },
-  "TX_FB_N": {
-   "length": 9.9,
-   "need": 11.6,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "TX_PA_N": {
-   "length": 9.6,
-   "need": 12.1,
-   "back": 5.3,
-   "vias": 2,
-   "no_plane": 2.9,
-   "crossings": 0,
-   "where": [],
-   "ground_via": [
-    [
-     6.5,
-     67.2,
-     12.2
-    ],
-    [
-     6.1,
-     71.8,
-     13.8
-    ]
-   ]
-  },
-  "EA_INP": {
-   "length": 4.5,
-   "need": 6.4,
-   "back": 2.4,
-   "vias": 2,
-   "no_plane": 2.1,
-   "crossings": 0,
-   "where": [],
-   "ground_via": [
-    [
-     5.2,
-     117.6,
-     69.3
-    ],
-    [
-     4.8,
-     117.0,
-     67.1
-    ]
-   ]
-  },
-  "TX_COAX_N": {
-   "length": 7.9,
-   "need": 9.4,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.5,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
   },
   "BAT_P12_F": {
    "length": 2.7,
@@ -503,9 +204,9 @@
    "where": [],
    "ground_via": []
   },
-  "LT3042_SET5": {
-   "length": 9.4,
-   "need": 8.6,
+  "LNA_BIAS_MID": {
+   "length": 2.7,
+   "need": 5.3,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -513,9 +214,19 @@
    "where": [],
    "ground_via": []
   },
-  "LNA_OUT": {
-   "length": 11.8,
-   "need": 14.0,
+  "TX_COAX_P": {
+   "length": 7.9,
+   "need": 9.4,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.5,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "TX_PRI": {
+   "length": 1.1,
+   "need": 2.5,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -523,9 +234,9 @@
    "where": [],
    "ground_via": []
   },
-  "RXF_IN": {
-   "length": 25.0,
-   "need": 21.1,
+  "TX_IN_N": {
+   "length": 15.2,
+   "need": 15.4,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -533,9 +244,9 @@
    "where": [],
    "ground_via": []
   },
-  "CHD_OUT_AC": {
-   "length": 5.4,
-   "need": 5.7,
+  "TX_IN_P": {
+   "length": 10.3,
+   "need": 11.4,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -543,12 +254,115 @@
    "where": [],
    "ground_via": []
   },
-  "CH1_SMA": {
-   "length": 40.6,
-   "need": 36.8,
+  "AD3_GRAD_EN": {
+   "length": 131.3,
+   "need": 118.4,
+   "back": 32.7,
+   "vias": 1,
+   "no_plane": 5.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     1.1,
+     28.3,
+     59.9
+    ]
+   ]
+  },
+  "GRAD_SEL": {
+   "length": 15.7,
+   "need": 11.7,
    "back": 0,
    "vias": 0,
-   "no_plane": 0.4,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "LED_N_K": {
+   "length": 1.2,
+   "need": 2.6,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "CH2_MON": {
+   "length": 25.5,
+   "need": 25.5,
+   "back": 24.2,
+   "vias": 1,
+   "no_plane": 2.9,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     1.0,
+     103.2,
+     63.2
+    ]
+   ]
+  },
+  "QP_GATE": {
+   "length": 4.5,
+   "need": 7.1,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "RXF_OUT": {
+   "length": 7.7,
+   "need": 12.7,
+   "back": 2.8,
+   "vias": 2,
+   "no_plane": 2.7,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     4.3,
+     107.1,
+     23.6
+    ],
+    [
+     1.9,
+     109.1,
+     21.6
+    ]
+   ]
+  },
+  "GRAD_OUT_P": {
+   "length": 23.4,
+   "need": 27.0,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.5,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "LED_P_A": {
+   "length": 1.2,
+   "need": 2.6,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "RX_T2_PRI": {
+   "length": 6.6,
+   "need": 6.6,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
    "crossings": 0,
    "where": [],
    "ground_via": []
@@ -563,29 +377,9 @@
    "where": [],
    "ground_via": []
   },
-  "CHD_INP": {
-   "length": 7.7,
-   "need": 9.8,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "GRAD_X": {
-   "length": 27.7,
-   "need": 23.7,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "GRAD_OUT_P": {
-   "length": 23.4,
-   "need": 27.0,
+  "TX_COAX_N": {
+   "length": 7.9,
+   "need": 9.4,
    "back": 0,
    "vias": 0,
    "no_plane": 0.5,
@@ -593,28 +387,8 @@
    "where": [],
    "ground_via": []
   },
-  "CHD_GND": {
-   "length": 3.5,
-   "need": 3.8,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "TXD_OUT": {
-   "length": 5.4,
-   "need": 8.0,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "LNA_IN": {
-   "length": 8.8,
+  "LT3042_SET5": {
+   "length": 9.4,
    "need": 8.6,
    "back": 0,
    "vias": 0,
@@ -623,66 +397,9 @@
    "where": [],
    "ground_via": []
   },
-  "BAT_N12": {
-   "length": 8.9,
-   "need": 11.0,
-   "back": 8.3,
-   "vias": 1,
-   "no_plane": 1.6,
-   "crossings": 0,
-   "where": [],
-   "ground_via": [
-    [
-     3.5,
-     81.1,
-     12.4
-    ]
-   ]
-  },
-  "BAT_N12_F": {
-   "length": 4.0,
-   "need": 5.3,
-   "back": 3.1,
-   "vias": 2,
-   "no_plane": 2.3,
-   "crossings": 0,
-   "where": [],
-   "ground_via": [
-    [
-     4.9,
-     82.4,
-     13.8
-    ],
-    [
-     3.9,
-     79.3,
-     13.8
-    ]
-   ]
-  },
-  "LED_GP_A": {
-   "length": 1.4,
-   "need": 2.4,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "GATE_DRV": {
-   "length": 15.3,
-   "need": 17.1,
-   "back": 0,
-   "vias": 0,
-   "no_plane": 0.0,
-   "crossings": 0,
-   "where": [],
-   "ground_via": []
-  },
-  "LT3042_SET": {
-   "length": 7.0,
-   "need": 7.0,
+  "CHD_INP": {
+   "length": 7.7,
+   "need": 9.8,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -808,42 +525,159 @@
     ]
    ]
   },
-  "BAT_P12": {
-   "length": 8.5,
-   "need": 10.2,
-   "back": 7.7,
-   "vias": 1,
-   "no_plane": 1.6,
+  "TXD_INN": {
+   "length": 4.4,
+   "need": 4.4,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
    "crossings": 0,
    "where": [],
-   "ground_via": [
-    [
-     6.7,
-     102.5,
-     12.6
-    ]
-   ]
+   "ground_via": []
   },
-  "RXF_OUT": {
-   "length": 7.7,
-   "need": 12.7,
-   "back": 2.8,
+  "TXD_OUT": {
+   "length": 22.4,
+   "need": 17.1,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "EA_OUT": {
+   "length": 32.8,
+   "need": 33.0,
+   "back": 17.4,
    "vias": 2,
    "no_plane": 2.7,
    "crossings": 0,
    "where": [],
    "ground_via": [
     [
-     4.3,
-     107.1,
-     23.6
+     4.5,
+     116.8,
+     69.1
     ],
     [
-     1.9,
-     109.1,
-     21.6
+     1.5,
+     104.3,
+     79.3
     ]
    ]
+  },
+  "TX_PA_P": {
+   "length": 17.0,
+   "need": 15.9,
+   "back": 8.1,
+   "vias": 2,
+   "no_plane": 2.6,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     5.1,
+     67.7,
+     14.1
+    ],
+    [
+     2.9,
+     60.6,
+     11.8
+    ]
+   ]
+  },
+  "TX_OUT_P": {
+   "length": 56.5,
+   "need": 52.5,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "TX_PA_N": {
+   "length": 9.6,
+   "need": 12.1,
+   "back": 5.3,
+   "vias": 2,
+   "no_plane": 2.9,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     6.5,
+     67.2,
+     12.2
+    ],
+    [
+     6.1,
+     71.8,
+     13.8
+    ]
+   ]
+  },
+  "TX_FB_N": {
+   "length": 9.9,
+   "need": 11.6,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "QN_GATE": {
+   "length": 7.0,
+   "need": 8.9,
+   "back": 2.8,
+   "vias": 2,
+   "no_plane": 3.1,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     5.3,
+     76.3,
+     16.2
+    ],
+    [
+     4.1,
+     76.3,
+     13.4
+    ]
+   ]
+  },
+  "LNA_IN": {
+   "length": 8.8,
+   "need": 8.6,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "LED_GN_K": {
+   "length": 1.4,
+   "need": 2.3,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "BPF1_MID": {
+   "length": 15.3,
+   "need": 16.4,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
   },
   "BPF1_S1": {
    "length": 13.2,
@@ -855,15 +689,46 @@
    "where": [],
    "ground_via": []
   },
-  "LNA_BIAS_MID": {
-   "length": 2.7,
-   "need": 5.3,
+  "GATE_DRV": {
+   "length": 15.3,
+   "need": 17.1,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
    "crossings": 0,
    "where": [],
    "ground_via": []
+  },
+  "GRAD_X": {
+   "length": 27.7,
+   "need": 23.7,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "TX_FB_P": {
+   "length": 8.7,
+   "need": 9.7,
+   "back": 4.3,
+   "vias": 2,
+   "no_plane": 2.9,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     5.8,
+     57.9,
+     13.5
+    ],
+    [
+     3.8,
+     58.2,
+     17.7
+    ]
+   ]
   },
   "RX_SMA_50": {
    "length": 6.9,
@@ -875,9 +740,9 @@
    "where": [],
    "ground_via": []
   },
-  "I_SENSE": {
-   "length": 8.5,
-   "need": 10.2,
+  "CHD_GND": {
+   "length": 3.5,
+   "need": 3.8,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -885,19 +750,24 @@
    "where": [],
    "ground_via": []
   },
-  "CH2_MON": {
-   "length": 25.5,
-   "need": 25.5,
-   "back": 24.2,
-   "vias": 1,
-   "no_plane": 2.9,
+  "CHD_INN": {
+   "length": 10.5,
+   "need": 10.5,
+   "back": 5.5,
+   "vias": 2,
+   "no_plane": 2.6,
    "crossings": 0,
    "where": [],
    "ground_via": [
     [
-     1.0,
-     103.2,
-     63.2
+     3.2,
+     33.8,
+     50.4
+    ],
+    [
+     2.8,
+     29.9,
+     46.5
     ]
    ]
   },
@@ -911,9 +781,9 @@
    "where": [],
    "ground_via": []
   },
-  "LED_P_A": {
-   "length": 1.2,
-   "need": 2.6,
+  "LED_GP_A": {
+   "length": 1.4,
+   "need": 2.4,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -921,9 +791,77 @@
    "where": [],
    "ground_via": []
   },
-  "LED_GN_K": {
-   "length": 1.4,
-   "need": 2.3,
+  "BAT_N12": {
+   "length": 8.9,
+   "need": 11.0,
+   "back": 8.3,
+   "vias": 1,
+   "no_plane": 1.6,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     3.5,
+     81.1,
+     12.4
+    ]
+   ]
+  },
+  "EA_INP": {
+   "length": 4.5,
+   "need": 6.4,
+   "back": 2.4,
+   "vias": 2,
+   "no_plane": 2.1,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     5.2,
+     117.6,
+     69.3
+    ],
+    [
+     4.8,
+     117.0,
+     67.1
+    ]
+   ]
+  },
+  "BAT_N12_F": {
+   "length": 4.0,
+   "need": 5.3,
+   "back": 3.1,
+   "vias": 2,
+   "no_plane": 2.3,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     4.9,
+     82.4,
+     13.8
+    ],
+    [
+     3.9,
+     79.3,
+     13.8
+    ]
+   ]
+  },
+  "CHD_OUT": {
+   "length": 9.2,
+   "need": 8.2,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "CHD_OUT_AC": {
+   "length": 5.4,
+   "need": 5.7,
    "back": 0,
    "vias": 0,
    "no_plane": 0.0,
@@ -947,26 +885,46 @@
     ]
    ]
   },
-  "BPF2_MID": {
-   "length": 16.5,
-   "need": 16.4,
+  "BAT_GRAD_N": {
+   "length": 7.6,
+   "need": 9.8,
    "back": 0,
    "vias": 0,
-   "no_plane": 0.0,
+   "no_plane": 0.5,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "BAT_GRAD_P": {
+   "length": 7.6,
+   "need": 9.8,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.5,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "CH1_SMA": {
+   "length": 40.6,
+   "need": 36.8,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.4,
    "crossings": 0,
    "where": [],
    "ground_via": []
   }
  },
  "pairs": {
-  "GRAD_X V5_CS F.Cu": 2.0,
   "AD3_GRAD_EN V5_CS F.Cu": 44.7,
+  "GRAD_X V5_CS F.Cu": 2.0,
   "AD3_GRAD_EN EA_INN F.Cu": 7.8,
-  "QN_GATE TX_OUT_N F.Cu": 2.2,
   "AD3_SPI_SCLK AD3_TR_GATE F.Cu": 7.8,
   "SPI_SDI_ISO TR_GATE_ISO B.Cu": 97.1,
   "SPI_CS_ISO TR_GATE_ISO B.Cu": 94.7,
-  "SPI_CS_ISO SPI_SCLK_ISO B.Cu": 94.8
+  "SPI_CS_ISO SPI_SCLK_ISO B.Cu": 94.8,
+  "QN_GATE TX_OUT_N F.Cu": 2.2
  },
  "supply_traces": [],
  "bypass": {
@@ -1130,10 +1088,10 @@
    "C_TXD_DN",
    3.1
   ],
-  "U_TX_DRV.8": [
+  "U_TX_DRV.7": [
    "+5V_AD3",
    "C_TXD_DP",
-   2.9
+   3.3
   ]
  }
 }

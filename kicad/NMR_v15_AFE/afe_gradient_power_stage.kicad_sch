@@ -7,7 +7,7 @@
 	(title_block
 		(title "Sheet 5: Two Batteries, Two MOSFETs, Current Shunt and Output")
 		(date "2026-12-27")
-		(rev "1.0")
+		(rev "1.2")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
 		(comment 1 "The N-MOSFET drives plus current, the P-MOSFET minus; 4.2 A at most")
 		(comment 2 "R_SENSE is on the driven side: it also sees a lead shorted to ground")

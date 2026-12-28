@@ -777,6 +777,36 @@
    "lcsc": "C107112"
   },
   {
+   "comment": "THS3091DDAR",
+   "footprint": "TI_SO-PowerPAD-8",
+   "values": [
+    "THS3091DDA_+-5V"
+   ],
+   "manufacturer": "Texas Instruments",
+   "mpn": "THS3091DDAR",
+   "lcsc": "C181226"
+  },
+  {
+   "comment": "FRC0805F1101TS",
+   "footprint": "R_0805_2012Metric",
+   "values": [
+    "1.1k_1%"
+   ],
+   "manufacturer": "FOJAN",
+   "mpn": "FRC0805F1101TS",
+   "lcsc": "C2933286"
+  },
+  {
+   "comment": "0805W8F7320T5E",
+   "footprint": "R_0805_2012Metric",
+   "values": [
+    "732R_1%"
+   ],
+   "manufacturer": "UNI-ROYAL",
+   "mpn": "0805W8F7320T5E",
+   "lcsc": "C37998"
+  },
+  {
    "comment": "1715734",
    "footprint": "TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
    "values": [

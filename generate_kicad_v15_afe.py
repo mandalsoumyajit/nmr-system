@@ -9,7 +9,7 @@ replacement below must match exactly once, or the build stops.  The layout is af
 
 The board goes through v1's checks (ERC, DRC with schematic parity, sheet layout) and exports.  v1's files are not touched.
 The new parts' pins were read from their data sheets: OPA182 (SBOS936E table 6-1), INA241 (SBOSA30D table 5-1),
-TMUX7219 (SCDS407F table 4-1), IRLR2905 and AOD409 (DPAK: gate, drain = tab, source).
+TMUX7219 (SCDS407F table 4-1), THS3091 (SLOS423K table 6-1), IRLR2905 and AOD409 (DPAK: gate, drain = tab, source).
 """
 
 from __future__ import annotations
@@ -48,6 +48,9 @@ PARTS = [
     ("C17429", "0805W8F1102T5E", "UNI-ROYAL", "R_0805_2012Metric", ["11k_1%"]),
     ("C2933391", "FRC0805F2741TS", "FOJAN", "R_0805_2012Metric", ["2.74k_1%"]),
     ("C107112", "CC0805JRNPO9BN221", "YAGEO", "C_0805_2012Metric", ["220pF_C0G"]),
+    ("C181226", "THS3091DDAR", "Texas Instruments", "TI_SO-PowerPAD-8", ["THS3091DDA_+-5V"]),
+    ("C2933286", "FRC0805F1101TS", "FOJAN", "R_0805_2012Metric", ["1.1k_1%"]),
+    ("C37998", "0805W8F7320T5E", "UNI-ROYAL", "R_0805_2012Metric", ["732R_1%"]),
     ("C480520", "1715734", "Phoenix Contact", "TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal", ["ScrewTerm_+-12V_Grad"]),
 ]
 # v1's choices that JLCPCB had almost run out of on that day (4 and 13 left), and what takes their place: same value, footprint
@@ -65,6 +68,9 @@ def add_symbols() -> None:
     ic("NMR:OPA182", "U", "OPA182IDR", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "TI OPA182 zero-drift op-amp, 5 MHz, 4.5 to 36 V",
        ["2", "3", "4", "1"], ["6", "7", "5", "8"],
        {"1": "NC", "2": "-IN", "3": "+IN", "4": "V-", "5": "NC", "6": "OUT", "7": "V+", "8": "NC"})
+    ic("NMR:THS3091", "U", "THS3091DDA", "Package_SO:TI_SO-PowerPAD-8", "TI THS3091 current-feedback amplifier, +-5 to +-15 V; its thermal pad touches no pin",
+       ["3", "2", "1", "5", "8"], ["6", "7", "4", "9"],
+       {"1": "NC", "2": "-IN", "3": "+IN", "4": "VS-", "5": "NC", "6": "OUT", "7": "VS+", "8": "NC", "9": "PAD"})
     ic("NMR:INA241", "U", "INA241A1IDR", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
        "TI INA241A1 current-sense amplifier, 10 V/V, common mode -5 to 110 V above its GND pin; pin 4 goes to that GND",
        ["8", "1", "2", "4"], ["5", "6", "7", "3"],
@@ -191,6 +197,19 @@ SWAPS = [
     ('proj_name = "NMR_AFE_Transceiver_Gradient"', f'proj_name = "{NAME}"'),
     ('"NMR AFE Board — Multi-Sheet Hierarchy Overview"', '"NMR AFE Board v1.5 — Multi-Sheet Hierarchy Overview"'),
     ("Domain B — Bang-Bang Gradient Driver & Direct AD3 Plug (GND_AD3)", "Domain B — Linear Gradient Driver & Direct AD3 Plug (GND_AD3)"),
+    # W1's drive stage: v1 uses one half of a THS3092 here, and JLCPCB had 3 of them on 2026-12-27.  The THS3091 is the single
+    # one; its feedback resistor is TI's for it (SLOS423K table 8-1: 1.15k at a gain of 2, 1k at 5), its gain v1's 2.5
+    ("W1 -> 49.9R -> THS3092 x2.5", "W1 -> 49.9R -> THS3091 x2.5"),
+    ('"R_TXD_G", "604R_1%"', '"R_TXD_G", "732R_1%"'), ('"R_TXD_F", "909R_1%"', '"R_TXD_F", "1.1k_1%"'),
+    # 49.9 ohm in series as on TI's evaluation board (v1 has 4.99): the transformer's load is almost open, and the THS3091 needs it
+    # for its phase margin (TI's chart: 38 ohm at 10 pF).  Next to no current flows, so the level stays the same.
+    ('"R_TXD_S", "4.99R_1%"', '"R_TXD_S", "49.9R_1%"'),
+    ('"NMR:THS3092", "U_TX_DRV", "THS3092DDA_+-5V"', '"NMR:THS3091", "U_TX_DRV", "THS3091DDA_+-5V"'),
+    ('''"1": "TXD_OUT", "2": "TXD_INN", "3": "W1_RF_P", "4": "-5V_AD3",
+            "5": "GND_AD3", "6": "TXD_U_INN", "7": "TXD_U_OUT", "8": "+5V_AD3", "9": "GND_AD3",''',
+     '''"1": "NC_TXD1", "2": "TXD_INN", "3": "W1_RF_P", "4": "-5V_AD3",
+            "5": "NC_TXD5", "6": "TXD_OUT", "7": "+5V_AD3", "8": "NC_TXD8", "9": "GND_AD3",'''),
+    ('''    s7.place("NMR:R_RL", "R_TXD_U", "909R_1%", G(42), G(38), {"1": "TXD_U_OUT", "2": "TXD_U_INN"})\n''', ""),
     ("pcb_path = afe_board.build(", "pcb_path = V15_BOARD.build("),
 ]
 

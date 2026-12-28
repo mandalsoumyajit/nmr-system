@@ -1,16 +1,16 @@
 {
  "board": "NMR_v15_AFE",
- "board_sha256": "0f5a19a4409e134518f15ec3fc928ec9b70f37b9fd672159a8050b3d9e2e2a0c",
+ "board_sha256": "4480ba303442fa035e0a1abc1e69075cddd839487c9de82cbea6c02097e8c0b4",
  "vendor": "JLCPCB",
  "smt_sides": "Top",
  "counts": {
-  "smt_top": 133,
+  "smt_top": 132,
   "smt_bottom": 0,
-  "smt_total": 133,
-  "bom_groups": 55,
+  "smt_total": 132,
+  "bom_groups": 57,
   "hand_solder": 12,
   "not_listed": 4,
-  "catalog_parts": 61
+  "catalog_parts": 63
  },
  "headers": {
   "BOM": [
@@ -32,8 +32,8 @@
    "bom": "NMR_v15_AFE_BOM-JLCPCB-top.csv",
    "cpl": "NMR_v15_AFE_CPL-JLCPCB-top.csv",
    "zip": "NMR_v15_AFE_JLCPCB_Assembly-top.zip",
-   "bom_rows": 55,
-   "parts": 133,
+   "bom_rows": 57,
+   "parts": 132,
    "without_lcsc": [
     "L_BIAS",
     "T_TX_ISO"
@@ -50,7 +50,7 @@
  "rotation": "KiCad's position-file rotation normalised to [0, 360); no vendor-library offsets applied.",
  "native_cross_check": {
   "native": true,
-  "compared": 133,
+  "compared": 132,
   "max_position_error_mm": 0.0
  },
  "build_checks": {

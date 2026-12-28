@@ -7,7 +7,7 @@
 	(title_block
 		(title "Sheet 6: Current Loop, Direct AD3 2x15 Plug & M3 Holes")
 		(date "2026-12-27")
-		(rev "1.0")
+		(rev "1.2")
 		(company "EECS 397 / 326 / 600 Pulsed NMR System")
 		(comment 1 "0.84 A per volt of W2, either sign; CH2 shows 0.5 V per ampere")
 		(comment 2 "DIO8 low shorts C_INT: both gates at 0 V, no current, whatever W2 and U_CS say")

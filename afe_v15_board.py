@@ -21,7 +21,7 @@ from pcbgen import project as pj
 from pcbgen.layout import Layout
 from pcbgen.router import NetClass
 
-NAME, REV, DATE = "NMR_v15_AFE", "1.0", "2026-12-27"
+NAME, REV, DATE = "NMR_v15_AFE", "1.2", "2026-12-27"
 W, H = A.W, A.H
 VP, VN = "+12V_GRAD", "-12V_GRAD"
 _PATTERNS = [(c, (p + ["-12V_GRAD", "BAT_GRAD_*"]) if c == "GRAD" else p) for c, p in pj._PATTERNS]
@@ -40,6 +40,10 @@ PLACES = {
     # the transmit amplifier's 100 nF capacitors: TI asks for less than 0.25 inch from the supply pins (ths3092.pdf p. 21), and
     # v1 has 6.9 mm on the +12 V side
     "C_TX_DP": (63.4, 9.0, 180), "C_TX_DN": (60.6, 19.2, 0),
+    # W1's drive stage, a THS3091: out on the right (pin 6), both gain resistors at the inverting input on the left (pin 2),
+    # the +5 V capacitor over the part
+    "U_TX_DRV": (34.0, 14.0, 0), "R_TXD_F": (28.9, 12.4, 270), "R_TXD_G": (26.8, 12.4, 270), "R_TXD_S": (40.05, 6.4, 0),
+    "C_TXD_DP": (36.6, 10.2, 180),
     "F_GP": (60.0, 74.2, 90), "F_GN": (70.2, 74.2, 90),                     # pad 1 (battery) down
     "D_GP": (64.0, 63.7, 0), "C_GP": (78.0, 65.4, 0),
     "D_GN": (80.0, 85.0, 180), "C_GN": (80.3, 76.4, 0),
@@ -55,7 +59,7 @@ PLACES = {
     "U_SW": (128.2, 64.6, 0), "C_SW_P": (124.8, 69.2, 90), "C_SW_N": (131.1, 69.2, 90),
     "C_RST": (127.4, 60.9, 0), "R_RST": (131.2, 60.9, 0), "D_RST": (127.8, 70.4, 0),      # DIO8 arrives along the top
 }
-GONE = {"U_LOGIC", "C_LOG_DEC", "U_INV", "C_INV_DEC", "U_OR", "C_OR_DEC", "R_PD_GEN", "R_PD_CLAMP", "U_CMP", "C_CMP_DEC", "C_CS_DEC",
+GONE = {"R_TXD_U", "U_LOGIC", "C_LOG_DEC", "U_INV", "C_INV_DEC", "U_OR", "C_OR_DEC", "R_PD_GEN", "R_PD_CLAMP", "U_CMP", "C_CMP_DEC", "C_CS_DEC",
         "R_HYST_IN", "R_REF_DIV", "R_HYST_FB", "U_HBA", "U_HBB", "C_VDD_A", "C_VDD_B", "C_BOOT_A", "C_BOOT_B", "C_VIN_A", "C_VIN_B",
         "C_GDEC1", "C_GDEC2", "F_GRAD", "Q_REV_G", "R_QG1", "R_QG2", "D_LED_G", "R_LED_G", "L_EXT", "FB_G1", "FB_G2"}
 
@@ -121,6 +125,17 @@ def rails(L) -> None:
     L._fanned.add("U_TX.9")
     (x, y), (cx, cy) = L.pad_xy("U_TX", "8"), L.pad_xy("C_TX_DP", "1")
     L.draw("+12V_AFE", "F.Cu", [(cx, cy), (x, cy + x - cx), (x, y)], 0.4)
+    # W1's drive stage: +5 V to its capacitor, the output to the transformer's resistor, and from there over the part to the
+    # feedback resistor, all on the top side over solid ground
+    (x, y), (cx, cy) = L.pad_xy("U_TX_DRV", "7"), L.pad_xy("C_TXD_DP", "1")
+    L.draw("+5V_AD3", "F.Cu", [(x, y), (38.2, y), (38.2, cy + 38.2 - cx), (cx, cy)], 0.4)
+    L.via("+5V_AD3", 38.2, cy + 38.2 - cx, 0.6, 0.3)
+    L._fanned.add("U_TX_DRV.7")
+    (x, y), (rx, ry), (fx, fy) = L.pad_xy("U_TX_DRV", "6"), L.pad_xy("R_TXD_S", "1"), L.pad_xy("R_TXD_F", "1")
+    L.draw("TXD_OUT", "F.Cu", [(x, y), (rx - 0.8, y), (rx, y - 0.8), (rx, ry)], 0.4)
+    L.draw("TXD_OUT", "F.Cu", [(rx, 8.7), (fx + 1.2, 8.7), (fx, 9.9), (fx, fy)], 0.25)
+    (x, y), (fx, fy), (gx, gy) = L.pad_xy("U_TX_DRV", "2"), L.pad_xy("R_TXD_F", "2"), L.pad_xy("R_TXD_G", "2")
+    L.draw("TXD_INN", "F.Cu", [(x, y), (fx, fy), (gx, gy)], 0.25)
     # the switch's EN (pin 5) tied to VDD (pin 4), straight across under the part
     L.draw(VP, "F.Cu", [L.pad_xy("U_SW", "4"), L.pad_xy("U_SW", "5")], 0.25)
     # the sense amplifier's -12 V and ground pins alternate: a short lead and a via for each
@@ -187,6 +202,8 @@ SWAPS = {
         ('"AD3_TR_GATE", "SPI_CS_ISO", "SPI_SCLK_ISO", "SPI_SDI_ISO", "TR_GATE_ISO",', '"AD3_TR_GATE",'),
         ('"HSIN_A", "LSIN_A", "HSIN_B", "LSIN_B", "VBOOT_A", "VBOOT_B",', ""),
         ('"CMP_OUT_N", "AD3_GRAD_EN_N", "LSA_PWM", "LSA_CLAMP", "QP_GATE", "QN_GATE", "QG_GATE",', '"QP_GATE", "QN_GATE",'),
+        ('("TXD_OUT", "rf"), ("TXD_INN", "rf"),', ""),               # drawn in rails()
+        ('"TXD_U_INN", "TXD_U_OUT", "CHD_VREF",', '"CHD_VREF",'),
         ('"LED_P_A", "LED_N_K", "LED_G_A"', '"LED_P_A", "LED_N_K", "LED_GP_A", "LED_GN_K"'),
         ('grad = [(n, "gsig") for n in paths] + ', "grad = "),      # GRAD_OUT_P's other pad is on its sense line
         ("sig = [(n, \"sig\") for n in", "sig = [(n, \"gsig\") for n in (\"EA_OUT\", \"GATE_DRV\")] + [(n, \"under\") for n in (\"V5_CS\",)] + [(n, \"sig\") for n in"),

@@ -79,7 +79,7 @@ What the pulse programs need:
 * `hardware.py` needs v1.5's constants (0.84 A/V, 4.2 A, 0.18 T/m/A, no precharge, some 10 us of discharge), the checks have to
   allow a negative current, and DIO9 is no longer used.
 
-The board, `kicad/NMR_v15_AFE` (rev 1.0, 2026-12-27; built by `generate_kicad_v15_afe.py`, laid out in `afe_v15_board.py`):
+The board, `kicad/NMR_v15_AFE` (rev 1.2, 2026-12-27; built by `generate_kicad_v15_afe.py`, laid out in `afe_v15_board.py`):
 
 * v1's RF half, isolators and AD3 interface, outline, holes and RF connector places are kept, so the same base and RF cables
   fit.  Every SMD part is on the top.
@@ -89,7 +89,11 @@ The board, `kicad/NMR_v15_AFE` (rev 1.0, 2026-12-27; built by `generate_kicad_v1
   board's bottom edge; W2's has to cross the board or go round it, so keep it off the receiver's end.
 * `tools/emi_audit.py` runs in every build of this board.  No signal of the loop and none of the probe's four control lines
   crosses from one supply plane to another; v1's control lines run under the receiver and cross up to five times.
-* In the RF half two things differ from v1, both at the transmit amplifier `U_TX`: v1's 44 mm loop of -12 V trace round its
+* In the RF half two things differ from v1.  W1's drive stage `U_TX_DRV` is a THS3091, the single version of the THS3092, of
+  which v1 uses only one half there.  Its feedback is 1.1k and 732 ohm, as TI's table asks for this part; the gain is still 2.5.
+  `R_TXD_S` is 49.9 ohm instead of 4.99, as on TI's evaluation board, because the transformer's load is almost open: in a
+  small-signal model fitted to TI's bandwidths the worst phase margin goes from 35 to 44 degrees and the gain stays within 1 %.
+  And at the transmit amplifier `U_TX`, v1's 44 mm loop of -12 V trace round its
   inputs is gone (its exposed pad has four vias to the plane instead), and its 100 nF capacitors are 3.1 and 3.3 mm from the
   supply pins instead of 6.9 and 5.9 mm (TI asks for less than 6.35 mm).
 * The gradient battery terminal has three poles, +12 V, ground and -12 V.  Each side has a 2 A slow-blow fuse, a diode that opens
@@ -98,7 +102,8 @@ The board, `kicad/NMR_v15_AFE` (rev 1.0, 2026-12-27; built by `generate_kicad_v1
 * The pulse current has its own copper up to the shunt.  Two thin traces go from the shunt's pads to the sense amplifier.
 * Stock values: 909 ohm, 2.74k and 499 ohm for the 917, 2.75k and 470 ohm calculated.  The table above is for those.
 * Disconnect the -12 V battery before charging it: above 15 V the sense amplifier's 20 V limit is reached.
-* JLCPCB had only 3 THS3092 on 2026-12-27, and each board takes two, in the RF half.  T_TX_ISO (Coilcraft PWB2010-1L) and L_BIAS
+* JLCPCB had only 3 THS3092 on 2026-12-27, and each board takes one (rev 1.0 took two), so they are
+  enough for three boards.  The THS3091 had 380.  T_TX_ISO (Coilcraft PWB2010-1L) and L_BIAS
   (Murata LQH32CN4R7M53L), the same parts as on v1, are soldered by hand.
 
 Still open:
