@@ -53,6 +53,10 @@ PARTS = [
 # v1's choices that JLCPCB had almost run out of on that day (4 and 13 left), and what takes their place: same value, footprint
 # and rating, tolerance the same or tighter.  Keyed by v1's schematic value
 INSTEAD = {"909R_1%": ("C3013230", "FRC0805F9090TS", "FOJAN"), "1.5nF_C0G_2%": ("C541572", "CC0805FRNPO9BN152", "YAGEO")}
+# v1's LNA bias choke, which v1's catalog leaves open and kicad/sourcing.json names.  Ratings from Murata's product page, 2026-12-27
+CHOKE = {"comment": "4.7uH RF choke 1210 Murata LQH32CN4R7M53L", "manufacturer": "Murata", "mpn": "LQH32CN4R7M53L",
+         "note": "the same part as on v1, soldered by hand, either way round: 4.7 uH 20%, 650 mA, 0.195 ohm max, self-resonance "
+                 "43 MHz min; JLCPCB had 1 on 2026-12-27 (C98017)"}
 
 
 def add_symbols() -> None:
@@ -215,6 +219,9 @@ def catalog(d: pathlib.Path) -> pathlib.Path:
         (part,) = [p for p in out["parts"] if value in p["values"]]
         # v1's choice is looked up by the list of values: another list, another part
         part.update({"comment": mpn, "mpn": mpn, "manufacturer": maker, "lcsc": lcsc, "values": [value, f"{value}_v15"]})
+    (part,) = [p for p in out["parts"] if "4.7uH_RF_Choke" in p["values"]]
+    del part["unresolved"]
+    part.update(CHOKE)
     for lcsc, mpn, maker, fp, vals in PARTS:
         out["parts"].append({"comment": mpn, "footprint": fp, "values": vals, "manufacturer": maker, "mpn": mpn, "lcsc": lcsc})
     p = d / "parts_catalog.json"

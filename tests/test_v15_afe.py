@@ -103,3 +103,16 @@ def test_supplies_reach_their_planes_and_capacitors_directly():
     assert r["supply_traces"] == []
     assert r["bypass"]["U_TX.4"][1] == "C_TX_DN" and r["bypass"]["U_TX.4"][2] < 6.35
     assert r["bypass"]["U_TX.8"][1] == "C_TX_DP" and r["bypass"]["U_TX.8"][2] < 6.35
+
+
+def test_every_smd_part_has_been_chosen():
+    """Only the two generic connectors are left open; the LNA's bias choke is the one v1 uses."""
+    import csv
+    with open(ROOT / "kicad/NMR_v15_AFE/assembly/NMR_v15_AFE_BOM-full.csv", encoding="utf-8-sig", newline="") as f:
+        head, *rows = csv.reader(f)
+    assert len(rows) > 50
+    ref, item, mpn = (head.index(c) for c in ("Designators", "Open item", "MPN"))
+    assert {r[ref] for r in rows if r[item] or not r[mpn]} == {"J_AD3_PLUG", "J_PROBE_CTRL"}
+    (choke,) = [r for r in rows if "L_BIAS" in r]
+    sourcing = json.loads((ROOT / "kicad/sourcing.json").read_text(encoding="utf-8"))
+    assert sourcing["parts"]["L_1210_3225Metric|4.7uH_RF_Choke"]["mpn"] in choke

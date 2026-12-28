@@ -98,7 +98,8 @@ The board, `kicad/NMR_v15_AFE` (rev 1.0, 2026-12-27; built by `generate_kicad_v1
 * The pulse current has its own copper up to the shunt.  Two thin traces go from the shunt's pads to the sense amplifier.
 * Stock values: 909 ohm, 2.74k and 499 ohm for the 917, 2.75k and 470 ohm calculated.  The table above is for those.
 * Disconnect the -12 V battery before charging it: above 15 V the sense amplifier's 20 V limit is reached.
-* JLCPCB had only 3 THS3092 on 2026-12-27, and each board takes two, in the RF half.  T_TX_ISO and L_BIAS are soldered by hand.
+* JLCPCB had only 3 THS3092 on 2026-12-27, and each board takes two, in the RF half.  T_TX_ISO (Coilcraft PWB2010-1L) and L_BIAS
+  (Murata LQH32CN4R7M53L), the same parts as on v1, are soldered by hand.
 
 Still open:
 

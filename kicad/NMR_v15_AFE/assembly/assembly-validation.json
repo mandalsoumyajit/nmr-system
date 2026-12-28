@@ -1,6 +1,6 @@
 {
  "board": "NMR_v15_AFE",
- "board_sha256": "13840b41dd10bf9f209eb4c3c46231c2ffaa7b1604e7fe3f654f648de1fddcef",
+ "board_sha256": "0f5a19a4409e134518f15ec3fc928ec9b70f37b9fd672159a8050b3d9e2e2a0c",
  "vendor": "JLCPCB",
  "smt_sides": "Top",
  "counts": {
@@ -66,11 +66,6 @@
  },
  "problems": [],
  "open_items": [
-  {
-   "refs": "L_BIAS",
-   "comment": "4.7uH RF choke 1210",
-   "item": "part to choose: the schematic gives the inductance only (needs SRF well above 18.3 MHz and the LNA's bias current)"
-  },
   {
    "refs": "J_PROBE_CTRL",
    "comment": "Box header 2x4 2.54mm vertical (IDC)",
@@ -181,6 +176,10 @@
   {
    "refs": "C_LDO5_IN,C_LDO_IN,C_LDO_OUT,C_TX_BN,C_TX_BP",
    "note": "C_GDEC1/C_GDEC2 are valued 10uF_25V_X7R_1210 but placed on 0805 footprints; 10 uF 25 V X7R in 0805 is scarce and derates heavily at 12 V. Decide between X5R 0805 and a 1210 footprint before ordering"
+  },
+  {
+   "refs": "L_BIAS",
+   "note": "the same part as on v1, soldered by hand, either way round: 4.7 uH 20%, 650 mA, 0.195 ohm max, self-resonance 43 MHz min; JLCPCB had 1 on 2026-12-27 (C98017)"
   },
   {
    "refs": "D_LED_GN,D_LED_GP,D_LED_N,D_LED_P",

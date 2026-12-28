@@ -37,5 +37,5 @@ zones refilled -- 0 errors, 0 warnings, 0 unconnected, 0 schematic-parity issues
 The paste layers are for JLCPCB's SMT stencil; a bare-board order ignores them.
 This package is bare-PCB fabrication data; the assembly files are in ../assembly/.
 
-Board file sha256 (line endings normalised): 13840b41dd10bf9f209eb4c3c46231c2ffaa7b1604e7fe3f654f648de1fddcef
+Board file sha256 (line endings normalised): 0f5a19a4409e134518f15ec3fc928ec9b70f37b9fd672159a8050b3d9e2e2a0c
 export-manifest.json holds each file's sha256.

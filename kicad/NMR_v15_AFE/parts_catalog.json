@@ -206,12 +206,14 @@
    "mpn": "PWB2010-1L"
   },
   {
-   "comment": "4.7uH RF choke 1210",
+   "comment": "4.7uH RF choke 1210 Murata LQH32CN4R7M53L",
    "footprint": "L_1210_3225Metric",
    "values": [
     "4.7uH_RF_Choke"
    ],
-   "unresolved": "part to choose: the schematic gives the inductance only (needs SRF well above 18.3 MHz and the LNA's bias current)"
+   "manufacturer": "Murata",
+   "mpn": "LQH32CN4R7M53L",
+   "note": "the same part as on v1, soldered by hand, either way round: 4.7 uH 20%, 650 mA, 0.195 ohm max, self-resonance 43 MHz min; JLCPCB had 1 on 2026-12-27 (C98017)"
   },
   {
    "comment": "Ferrite bead 100R@100MHz 6A 1812 Wurth 74279226101",
