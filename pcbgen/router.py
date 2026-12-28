@@ -583,7 +583,10 @@ class Router:
         self.last_expanded = expanded
         return None
 
-    def route_net(self, netname: str, ncname: str, order: list[pcbnew.PAD] | None = None) -> RouteResult:
+    def route_net(self, netname: str, ncname: str, order: list[pcbnew.PAD] | None = None,
+                  exits: dict[str, tuple[int, float, float]] | None = None) -> RouteResult:
+        """``exits``: {part: (layer, x, y)}, the free end (board mm) of copper drawn out from that
+        part's pads.  The route starts there at its full width, not at the pads, where it would neck."""
         nc = self.classes[ncname]
         if netname not in self.net_codes:
             return RouteResult(netname, False, reason="no such net")
@@ -591,8 +594,10 @@ class Router:
         pads = order or self._pads_of(netname)
         if len(pads) < 2:
             return RouteResult(netname, True)
-        pad_cells = [self._pad_cells(p) for p in pads]
-        necks = self._neck_cells(pads, nc)
+        exits = exits or {}
+        out = [exits.get(p.GetParentFootprint().GetReference()) for p in pads]
+        pad_cells = [self._pad_cells(p) if e is None else {(e[0], *self.to_idx(e[1], e[2]))} for p, e in zip(pads, out)]
+        necks = self._neck_cells([p for p, e in zip(pads, out) if e is None], nc)
         if self.margin is not None:
             m = int(round(self.margin / self.grid))
             xs = [c[1] for cs in pad_cells for c in cs]

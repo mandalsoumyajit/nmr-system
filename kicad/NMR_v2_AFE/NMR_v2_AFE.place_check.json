@@ -3,13 +3,13 @@
  "unrouted": [],
  "stray_fail": [],
  "probe_interface": {
+  "J_GRAD": [
+   10.78,
+   72.48
+  ],
   "J_TX_N": [
    4.6,
    42.57
-  ],
-  "J_AFE_CTRL": [
-   6.0,
-   56.47
   ],
   "J_TX_P": [
    4.6,
@@ -19,9 +19,9 @@
    4.6,
    25.57
   ],
-  "J_GRAD": [
-   10.78,
-   72.48
+  "J_AFE_CTRL": [
+   6.0,
+   56.47
   ]
  },
  "header_pin_miss_mm": {
@@ -33,8 +33,7 @@
   "J_GRAD_OUT": 180.0
  },
  "violations": {
-  "clearance": 406,
-  "starved_thermal": 1,
+  "clearance": 416,
   "track_not_centered_on_via": 4,
   "lib_footprint_mismatch": 2
  },

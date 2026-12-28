@@ -37,6 +37,22 @@ MODEL_ADD = {
     "Fuse:Fuse_Littelfuse-NANO2-451_453": 2.7,     # NANO2 2410 body (2.69 mm square section, nominal)
 }
 MODEL_VAR = "${KIPRJMOD}/../libraries/NMR_Custom.3dshapes"
+# the SMD parts JLCPCB does not place on v1's boards (kicad/hand_parts.csv), on land patterns an iron can
+# reach: KiCad's "HandSolder" variants, and v2's copy of the trimmer (KiCad's shows 0.15 mm of pad past the
+# part).  The Coilcraft transformers have theirs in custom_parts.py; the coil and the 0505 tank capacitors
+# already show 0.5 mm or more.  By project, so v1.5's probe and v2's AFE, built by the same code, keep theirs.
+HAND_TRIMMER = "NMR_Custom:C_Trimmer_Voltronics_JZ"
+_C0805 = "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+_R0805 = "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+HAND_PADS = {
+    "NMR_AFE_Transceiver_Gradient": {
+        "L_BIAS": "Inductor_SMD:L_1210_3225Metric_Pad1.42x2.65mm_HandSolder",
+        **dict.fromkeys(("C_INV_DEC", "C_OR_DEC", "C_VIN_A", "C_VIN_B"), _C0805), **dict.fromkeys(("R_QG1", "R_QG2"), _R0805)},
+    "NMR_Probe_Main": {
+        "C_TRIM": HAND_TRIMMER, **dict.fromkeys(("C3", "C4", "C6", "C7"), _C0805),     # not C5, C8: no room for the +5 V pour
+        **dict.fromkeys(("R_BLEED_P", "R_BLEED_N"), _R0805),
+        **dict.fromkeys(("FB1", "FB2", "FB3", "FB4"), "Inductor_SMD:L_1812_4532Metric_Pad1.30x3.40mm_HandSolder")},
+}
 
 
 def lib_fp(libname: str) -> str:
@@ -45,6 +61,8 @@ def lib_fp(libname: str) -> str:
 
 
 def write_fixed_copies(lib_dir: pathlib.Path) -> None:
+    trimmer = HAND_TRIMMER.split(":")[1] + ".kicad_mod"
+    (lib_dir / trimmer).write_bytes((lib_dir.parent / "NMR_v2_Custom.pretty" / trimmer).read_bytes())
     for libname in FIXED_LIB_FPS:
         lib, name = libname.split(":", 1)
         fp = pcbnew.FootprintLoad(str(STD_FP_DIR / f"{lib}.pretty"), name)

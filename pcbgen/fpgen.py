@@ -42,6 +42,7 @@ class Pad:
     drill: float | None = None        # None: SMD
     layers: str = "F"                 # SMD side
     rratio: float = 0.25
+    margin: float = 0.0               # mask and paste openings less the copper, per side; < 0: mask defined
 
 
 @dataclass
@@ -84,6 +85,8 @@ class CustomFootprint:
     model: bool = True
     model_body: bool = True                        # False: the 3D model is the extra bodies only
     silk_clip: tuple[float, float, float, float] | None = None   # keep silkscreen inside this box (board edge)
+    silk_segs: list[tuple[float, float, float, float]] | None = None   # the outline, given instead of derived
+    top_view: str = ""                             # the drawing the pin positions follow, seen from ABOVE
 
 
 # ---------------------------------------------------------------------------- silkscreen
@@ -139,6 +142,10 @@ def _dot_clear(x: float, y: float, pads: list[Pad]) -> bool:
 
 # ---------------------------------------------------------------------------- writer
 def write_footprint(fp: CustomFootprint, lib_dir: pathlib.Path, model_dir: pathlib.Path, model_var: str) -> None:
+    # a footprint is a top view.  A pin-side ("pad", "bottom") drawing is its mirror image, and pads that
+    # are symmetric hide the mistake from the assembler (the EPC2152 of AFE rev 3 to 4.3)
+    if fp.pin1 is not None and not fp.top_view:
+        raise ValueError(f"{fp.name}: name the top view its pin numbers were taken from (top_view)")
     lines = [
         f'(footprint "{fp.name}"',
         "\t(version 20241229)",
@@ -183,7 +190,7 @@ def write_footprint(fp: CustomFootprint, lib_dir: pathlib.Path, model_dir: pathl
     lines.append(f'\t(fp_text user "${{REFERENCE}}" (at {(b.x1 + b.x2) / 2:.3f} {(b.y1 + b.y2) / 2:.3f} 0) (layer "F.Fab") (uuid "{_uuid(fp.name + "fabref")}")\n\t\t(effects (font (size {min(0.8, 0.3 * (b.y2 - b.y1)):.2f} {min(0.8, 0.3 * (b.y2 - b.y1)):.2f}) (thickness 0.1)))\n\t)')
     # silkscreen outline, clipped around pads; grown slightly so it sits just outside the body
     if fp.attr != "board_only":
-        segs = silk_outline(b, fp.pads, grow=0.1)
+        segs = silk_outline(b, fp.pads, grow=0.1) if fp.silk_segs is None else fp.silk_segs
         if fp.silk_clip:
             cx1, cy1, cx2, cy2 = fp.silk_clip
             clipped = []
@@ -236,7 +243,8 @@ def write_footprint(fp: CustomFootprint, lib_dir: pathlib.Path, model_dir: pathl
             drill = f" (drill {p.drill:.3f})"
         shape = p.shape
         rr = f" (roundrect_rratio {p.rratio})" if shape == "roundrect" else ""
-        lines.append(f'\t(pad "{p.num}" {kind} {shape} (at {p.x:.3f} {p.y:.3f}) (size {p.w:.3f} {p.h:.3f}){drill} (layers {lyr}){rr} (uuid "{_uuid(fp.name + f"pad{i}")}"))')
+        mg = f" (solder_mask_margin {p.margin}) (solder_paste_margin {p.margin})" if p.margin else ""
+        lines.append(f'\t(pad "{p.num}" {kind} {shape} (at {p.x:.3f} {p.y:.3f}) (size {p.w:.3f} {p.h:.3f}){drill} (layers {lyr}){rr}{mg} (uuid "{_uuid(fp.name + f"pad{i}")}"))')
     if fp.model:
         lines.append(f'\t(model "{model_var}/{fp.name}.wrl"\n\t\t(offset (xyz 0 0 0))\n\t\t(scale (xyz 1 1 1))\n\t\t(rotate (xyz 0 0 0))\n\t)')
         write_vrml(fp, model_dir / f"{fp.name}.wrl")

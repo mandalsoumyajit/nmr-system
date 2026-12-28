@@ -395,6 +395,11 @@ def _holes_line(spec: dict) -> str:
     return ", ".join(groups) if groups else "none"
 
 
+# boards whose EPC2152s sit on solder-mask-defined pads: what to tell the board house (EPC's How2AppNote 008
+# and AN009; the datasheet's p. 10 for the stencil)
+MASK_DEFINED = {"NMR_AFE_Transceiver_Gradient": "U_HBA and U_HBB"}
+
+
 def readme(man: dict) -> str:
     name, size = man["board"], man["board_size_mm"]
     L = [f"{man['title']} ({name}): PCB fabrication files", f"Exported with KiCad {man['kicad']} by pcbgen/fabrication.py.", "",
@@ -427,6 +432,10 @@ def readme(man: dict) -> str:
                  + "; ERC and the schematic-layout check also 0.")
     else:
         L.append(f"DRC: {man['checks_from']}: {chk}")
+    if name in MASK_DEFINED:
+        L += [f"Put in the order notes: the pads of {MASK_DEFINED[name]} are SOLDER-MASK DEFINED, on purpose (the copper is",
+              "0.0375 mm larger than the mask opening all round).  Do not enlarge their mask openings.  ENIG finish, not HASL;",
+              "solder mask 25 um thick at most; vias beside these chips tented; stencil 0.1 mm, laser cut.", ""]
     L += ["The paste layers are for JLCPCB's SMT stencil; a bare-board order ignores them.",
           "This package is bare-PCB fabrication data; the assembly files are in ../assembly/.", ""]
     if man["problems"]:

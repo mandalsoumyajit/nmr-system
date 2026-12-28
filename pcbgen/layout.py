@@ -58,6 +58,8 @@ class Layout:
         self._no_extra: set[str] = set()
         self._fanned: set[str] = set()
         self._fanout_fail: list[tuple[str, str]] = []
+        # {part: (layer, x, y)}: where drawn power copper ends, for Router.route_net's ``exits``
+        self.exits: dict[str, tuple[int, float, float]] = {}
 
     def n(self, net: str) -> str:
         """Schematic (full, sheet-path) name of a net the layout code calls by its short name."""

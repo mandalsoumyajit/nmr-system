@@ -39,7 +39,12 @@ AFE_CLASSES = {
     "sig": NetClass("sig", 0.25, 0.20, via_dia=0.45, via_drill=0.2, layers=(0, 3)),
     "rf": NetClass("rf", 0.40, 0.30, via_dia=0.5, via_drill=0.25, layers=(0, 3)),
     "grad": NetClass("grad", 1.50, 0.35, via_dia=1.0, via_drill=0.5, layers=(0, 3), via_cost=3.0),
+    # the rest of a power net once its current path is drawn (sense taps, the bootstrap): GRAD's clearance
+    "gsig": NetClass("gsig", 0.40, 0.35, via_dia=0.6, via_drill=0.3, layers=(0, 3)),
     "stub": NetClass("stub", 0.40, 0.20),
+    # necked at the netclasses' own clearance: the router's 0.15 mm default is only right inside the
+    # fine-pitch rule areas, and a trace necked for U_OR passed another of its pads at 0.19 mm
+    "neck": NetClass("neck", 0.20, 0.20),
     "stitch": NetClass("stitch", 0.30, 0.20, via_dia=0.6, via_drill=0.3),
 }
 
@@ -232,13 +237,14 @@ def place(L) -> None:
     L.place("R_HYST_FB", 52.0, 89.6, 0, center=True)
     L.place("U_HBA", 70.0, 64.0, 0, center=True)
     L.place("U_HBB", 70.0, 76.0, 0, center=True)
-    L.place("C_VDD_A", 65.0, 63.5, 90, center=True)
-    L.place("C_VDD_B", 65.0, 75.5, 90, center=True)
-    L.place("C_BOOT_A", 65.5, 68.3, 0, center=True)
-    L.place("C_BOOT_B", 65.5, 79.6, 0, center=True)
+    # (seen from above VIN and VBOOT are the chips' top row and GND the bottom one: datasheet Figure 2)
+    L.place("C_VDD_A", 65.0, 64.5, 270, center=True)
+    L.place("C_VDD_B", 65.0, 76.5, 270, center=True)
+    L.place("C_BOOT_A", 65.5, 60.2, 0, center=True)
+    L.place("C_BOOT_B", 65.5, 72.2, 0, center=True)
     # VIN-to-GND loop capacitors right under the bridge, on the back
-    L.place("C_VIN_A", 70.4, 64.0, 90, bottom=True, center=True)
-    L.place("C_VIN_B", 70.4, 76.0, 90, bottom=True, center=True)
+    L.place("C_VIN_A", 70.4, 64.0, 270, bottom=True, center=True)
+    L.place("C_VIN_B", 70.4, 76.0, 270, bottom=True, center=True)
     L.place("C_GDEC1", 76.0, 70.0, 90, center=True)
     L.place("C_GDEC2", 79.0, 70.0, 90, center=True)
     # battery terminal on the bottom edge, wire entry outward (+y)
@@ -265,30 +271,32 @@ def place(L) -> None:
 # ---------------------------------------------------------------------------- copper
 def epc_power(L, ref: str, sw: str, vin: str, gnd: str) -> None:
     """The EPC2152's power copper, drawn rather than routed (a router would neck it down to
-    the 0.32 mm pads): the two VIN bars (5, 9) joined and taken down to vias, the two GND bars
-    (8, 12) joined and taken up to vias, and the four SW bars (6, 7, 10, 11) joined between
+    the 0.32 mm pads): the two VIN bars (5, 9) joined and taken out to vias, the two GND bars
+    (8, 12) joined and taken out the other side to vias, and the four SW bars (6, 7, 10, 11) joined between
     their rows and carried out to the right, where the routed SW net continues at full width.
     VDD (2) gets a short lead to its own via."""
     p = {n: L.pad_xy(ref, n) for n in ("2", "5", "6", "7", "8", "9", "10", "11", "12")}
     cx = (p["5"][0] + p["9"][0]) / 2
     yv, yg = p["5"][1], p["8"][1]
+    s = 1 if yv > yg else -1                             # the way out from the chip on the VIN side
     ys = (p["6"][1] + p["7"][1]) / 2
     b0, b1 = p["5"][0] - 0.625, p["9"][0] + 0.625        # bar ends (bars are 1.25 long)
     L.draw(vin, "F.Cu", [(b0 + 0.16, yv), (b1 - 0.16, yv)], 0.32)
-    L.draw(vin, "F.Cu", [(cx, yv + 0.45), (cx, yv + 2.2)], 0.9)
+    L.draw(vin, "F.Cu", [(cx, yv + s * 0.45), (cx, yv + s * 2.2)], 0.9)
     L.draw(gnd, "F.Cu", [(b0 + 0.16, yg), (b1 - 0.16, yg)], 0.32)
-    L.draw(gnd, "F.Cu", [(cx, yg - 0.45), (cx, yg - 2.2)], 0.9)
+    L.draw(gnd, "F.Cu", [(cx, yg - s * 0.45), (cx, yg - s * 2.2)], 0.9)
     # SW: 0.96 between the two SW rows (its round end stays inside the bars), widening to the
     # routed width only past the VIN/GND bar ends
     L.draw(sw, "F.Cu", [(b0 + 0.48, ys), (b1 + 0.9, ys)], 0.96)
     L.draw(sw, "F.Cu", [(b1 + 0.9, ys), (b1 + 3.9, ys)], 1.5)
+    L.exits[ref] = (L.layer_idx["F.Cu"], *L.g(b1 + 3.9, ys))         # the coil current leaves from here
     vx, vy = p["2"]
     L.draw(vin, "F.Cu", [(vx, vy), (vx - 1.6, vy)], 0.3)
     L.via(vin, vx - 1.6, vy, 0.6, 0.3)
     # two vias side by side inside the end of each 0.9 mm stub
     for dx in (-0.45, 0.45):
-        L.via(vin, cx + dx, yv + 2.2, 0.6, 0.3)
-        L.via(gnd, cx + dx, yg - 2.2, 0.6, 0.3)
+        L.via(vin, cx + dx, yv + s * 2.2, 0.6, 0.3)
+        L.via(gnd, cx + dx, yg - s * 2.2, 0.6, 0.3)
 
 
 def finish(L, pcb_path):
@@ -376,7 +384,10 @@ def finish(L, pcb_path):
           ("LNA_BIAS_MID", "rf"), ("RXF_IN", "rf"), ("RXF_OUT", "rf"), ("BPF1_S1", "rf"), ("BPF1_MID", "rf"), ("BPF1_INN", "rf"), ("BPF1_OUT", "rf"),
           ("BPF2_MID", "rf"), ("BPF2_INN", "rf"), ("BPF2_OUT", "rf"), ("RX_T2_PRI", "rf"), ("CH1_RF_OUT", "rf"),
           ("BPF_VREF", "rf")]
-    grad = [(n, "grad") for n in ("SW_A", "SW_B", "L_EXT_OUT", "GRAD_OUT_P", "GRAD_OUT_N", "SHUNT_P", "BAT_GRAD", "BAT_GRAD_F")]
+    # the bridge's current paths go down first at full width, from the end of its drawn copper: started at
+    # the 0.4 mm pads the router necked them to 0.2 mm (SW_B until rev 4.3); the rest of those nets is thin
+    paths = {"SW_A": (("U_HBA", "6"), ("L_EXT", "1")), "SW_B": (("U_HBB", "6"), ("R_SENSE", "2"))}
+    grad = [(n, "gsig") for n in paths] + [(n, "grad") for n in ("L_EXT_OUT", "GRAD_OUT_P", "GRAD_OUT_N", "SHUNT_P", "BAT_GRAD", "BAT_GRAD_F")]
     sig = [(n, "sig") for n in ("LT3042_SET", "LT3042_SET5", "AD3_SPI_CS", "AD3_SPI_SCLK", "AD3_SPI_SDI",
                                 "AD3_TR_GATE", "SPI_CS_ISO", "SPI_SCLK_ISO", "SPI_SDI_ISO", "TR_GATE_ISO",
                                 "AD3_GRAD_EN", "AD3_IDLE_CLAMP", "CMP_OUT", "CMP_INP", "W2_VREF", "VSENSE_OUT",
@@ -387,7 +398,14 @@ def finish(L, pcb_path):
     epc = {"U_HBA", "U_HBB"}
 
     def stage():
-        unrouted = L.route_all(grad + rf + sig)
+        unrouted = []
+        for net, pads in paths.items():
+            order = [next(q for q in L.fps[r].Pads() if q.GetNumber() == n) for r, n in pads]
+            res = L.router.route_net(L.n(net), "grad", order=order, exits=L.exits)
+            if not res.ok:
+                L.report.append(f"POWER FAIL {net}: {res.reason}")
+                unrouted.append(net)
+        unrouted += L.route_all(grad + rf + sig)
         L.fanout("GND_AFE", skip={"U_LDO", "U_LDO_5V"})
         L.fanout("GND_AD3", skip=epc)
         L.fanout("+12V_AFE", skip={"U_LDO", "U_LDO_5V"}, region=AFE)
@@ -399,7 +417,7 @@ def finish(L, pcb_path):
         L.fanout("-5V_AD3", skip={"J_AD3_PLUG"}, region=pm5)
         L.fanout("+12V_GRAD", skip=epc, region=pg)
         return unrouted
-    L.secure_pours(stage, classes=("sig", "rf", "grad"))
+    L.secure_pours(stage, classes=("sig", "rf", "grad", "gsig"))
 
     # via fences: each domain's ground along its side of the moat, and the AFE block's edges
     L.fence("GND_AFE", [(XM + 2.2, 0.8), (XM + 2.2, YM - 2.2), (W - 0.9, YM - 2.2)], pitch=2.0)

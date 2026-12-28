@@ -80,6 +80,9 @@
 (rule "one spoke R_HGP"
   (condition "A.memberOfFootprint('R_HGP') || B.memberOfFootprint('R_HGP')")
   (constraint min_resolved_spokes 1))
+(rule "one spoke C_BKX4"
+  (condition "A.memberOfFootprint('C_BKX4') || B.memberOfFootprint('C_BKX4')")
+  (constraint min_resolved_spokes 1))
 (rule "one spoke U_MONZ"
   (condition "A.memberOfFootprint('U_MONZ') || B.memberOfFootprint('U_MONZ')")
   (constraint min_resolved_spokes 1))

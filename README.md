@@ -94,10 +94,14 @@ reach 46 N.  It needs its own [assembly jig](docs/Magnet_Rev4_Eight_Bar_Halbach.
 * **Our boards were hard to hand-solder; the files here are fixed, but not yet built.**  On the boards
   we built (AFE rev 4.0 or earlier, probe main rev 3), the ground and supply pads join the copper planes
   directly, so the planes carry the heat away and they need a powerful iron.  The files here (AFE rev
-  4.3, probe main rev 3.3) add thermal reliefs to the hand-soldered pads, and lengthen the Coilcraft
+  4.4, probe main rev 3.4) add thermal reliefs to the hand-soldered pads, and lengthen the Coilcraft
   transformers' pads, which barely showed past the parts, so that an iron can reach them.  They pass
   every design check, but nobody has made these revisions yet.
-* **Our AFE does not show whether it is powered; the files here add lights.**  AFE rev 4.3 has a green LED
+* **The gradient driver does not work on our AFE; the files here are corrected, but not yet built.**  Up to rev 4.3 the two
+  bridge chips' footprint was a mirror image, which put 12 V on their ground pins.  Do not power the gradient on such a
+  board.  The RF side is separate and works.  Rev 4.4 corrects the footprint; v2's AFE had the same mistake and has the
+  same correction.
+* **Our AFE does not show whether it is powered; the files here add lights.**  AFE rev 4.4 has a green LED
   for each battery supply: +12 V and -12 V on the isolated RF side, and +12 V for the gradient driver.
   They sit after the fuses and the reverse-battery protection, so a dark LED also means a blown fuse or
   a battery connected backwards.  v2's AFE has the same three, and a fourth for its controller.

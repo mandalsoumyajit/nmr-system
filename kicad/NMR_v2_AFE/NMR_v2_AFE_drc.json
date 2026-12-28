@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-23T16:42:47",
+    "date": "2026-12-27T18:29:47",
     "ignored_checks": [],
     "included_severities": [
         "error",
@@ -17,35 +17,12 @@
             "description": "Track endpoint not centered on via",
             "items": [
                 {
-                    "description": "Track [GND_AFE] on F.Cu, length 0.9000 mm",
-                    "pos": {
-                        "x": 108.4,
-                        "y": 22.5
-                    },
-                    "uuid": "373796e4-188c-43fb-a1fc-72d15444b921"
-                },
-                {
-                    "description": "Via [GND_AFE] on F.Cu - B.Cu",
-                    "pos": {
-                        "x": 108.48,
-                        "y": 22.6
-                    },
-                    "uuid": "696ef8b5-b661-4e76-bb2a-52a522033b85"
-                }
-            ],
-            "severity": "warning",
-            "type": "track_not_centered_on_via"
-        },
-        {
-            "description": "Track endpoint not centered on via",
-            "items": [
-                {
                     "description": "Track [GND_AFE] on F.Cu, length 0.5657 mm",
                     "pos": {
                         "x": 120.0,
                         "y": 70.9
                     },
-                    "uuid": "3c805564-437d-4087-8bb8-1f9d98df5d06"
+                    "uuid": "585f9bdf-e56a-4b10-9b5c-10cb1954eeef"
                 },
                 {
                     "description": "Via [GND_AFE] on F.Cu - B.Cu",
@@ -53,30 +30,7 @@
                         "x": 119.52,
                         "y": 70.6
                     },
-                    "uuid": "2c19a1b6-6c38-4c8d-b52d-985e2190a60b"
-                }
-            ],
-            "severity": "warning",
-            "type": "track_not_centered_on_via"
-        },
-        {
-            "description": "Track endpoint not centered on via",
-            "items": [
-                {
-                    "description": "Track [GND_AFE] on F.Cu, length 0.9000 mm",
-                    "pos": {
-                        "x": 119.6,
-                        "y": 70.5
-                    },
-                    "uuid": "710b989b-f0fc-4543-890f-e2280b8c6938"
-                },
-                {
-                    "description": "Via [GND_AFE] on F.Cu - B.Cu",
-                    "pos": {
-                        "x": 119.52,
-                        "y": 70.6
-                    },
-                    "uuid": "2c19a1b6-6c38-4c8d-b52d-985e2190a60b"
+                    "uuid": "1645155a-a338-4ba2-acba-c5e53c9d30fb"
                 }
             ],
             "severity": "warning",
@@ -91,7 +45,7 @@
                         "x": 108.0,
                         "y": 22.9
                     },
-                    "uuid": "cddedfc7-873e-45ad-92d5-2683f3f888ce"
+                    "uuid": "76a66fa0-cfd6-440a-a4ef-b0cfb22bf400"
                 },
                 {
                     "description": "Via [GND_AFE] on F.Cu - B.Cu",
@@ -99,7 +53,53 @@
                         "x": 108.48,
                         "y": 22.6
                     },
-                    "uuid": "696ef8b5-b661-4e76-bb2a-52a522033b85"
+                    "uuid": "e73b82cd-ab8b-4b8d-8fba-82cfe8a4384a"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND_AFE] on F.Cu, length 0.9000 mm",
+                    "pos": {
+                        "x": 119.6,
+                        "y": 70.5
+                    },
+                    "uuid": "abc6c6ba-820f-40c3-b63d-becbeca732a9"
+                },
+                {
+                    "description": "Via [GND_AFE] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 119.52,
+                        "y": 70.6
+                    },
+                    "uuid": "1645155a-a338-4ba2-acba-c5e53c9d30fb"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_not_centered_on_via"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "items": [
+                {
+                    "description": "Track [GND_AFE] on F.Cu, length 0.9000 mm",
+                    "pos": {
+                        "x": 108.4,
+                        "y": 22.5
+                    },
+                    "uuid": "dacc1c3e-3662-43cb-a068-0af4e2cd2786"
+                },
+                {
+                    "description": "Via [GND_AFE] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 108.48,
+                        "y": 22.6
+                    },
+                    "uuid": "e73b82cd-ab8b-4b8d-8fba-82cfe8a4384a"
                 }
             ],
             "severity": "warning",
@@ -114,7 +114,7 @@
                         "x": 23.945,
                         "y": 94.0
                     },
-                    "uuid": "0ff41537-1ad0-4bd9-b869-a13836d8e328"
+                    "uuid": "7c3deaa9-8492-4375-8a16-0dcaa6953b2c"
                 }
             ],
             "severity": "warning",
@@ -129,7 +129,7 @@
                         "x": 149.27,
                         "y": 72.276666
                     },
-                    "uuid": "e5a7eeb7-303b-4441-aaf4-c20a62099d3e"
+                    "uuid": "c20851e0-cded-457a-adec-a8ce6889e8ff"
                 }
             ],
             "severity": "warning",

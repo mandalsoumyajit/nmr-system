@@ -8,7 +8,7 @@ You should be comfortable soldering 0805 parts and through-hole connectors, usin
 Python on Windows.  The fine-pitch chips are best left to the board house.
 
 > **What nobody has built yet.**  We built AFE rev 4.0 or earlier and probe main rev 3.  The files here are
-> AFE rev 4.3 and probe main rev 3.3, with easier soldering and supply LEDs.  The magnet insertion guide, the
+> AFE rev 4.4 and probe main rev 3.4, with easier soldering and supply LEDs.  The magnet insertion guide, the
 > holder with ears that it needs, and the base's drop-in screw joint are also new.  All of them pass their
 > design checks, but you would be the first to make them.
 
@@ -42,6 +42,12 @@ Upload `<board>_Gerber_Drill.zip` from each board's `fabrication/` folder.  We u
 * **`U_HBA` and `U_HBB` (EPC2152) are the gradient driver.**  The board house had none, so we bought them ourselves
   and consigned them.  The schematic shows nothing in the RF path that needs them, so an RF-only board should work
   without them, but we have not tried that.  They are too fine to add by hand later.
+* **On AFE rev 4.3 or earlier, do not power the gradient (`J_BAT_GRAD`): it cannot work.**  The EPC2152's footprint is mirrored top to
+  bottom, so 12 V goes to the chips' ground pins and ground to their 12 V input, and they conduct heavily at once.  We took
+  the pin numbers from page 9 of the datasheet (Rev. 2) as a top view.  That page is headed "pad view", from underneath;
+  the top view is Figure 2 on page 2.  Found on our board on 2026-12-27: 3 A at power-up, and 7.5 kilohm between the
+  `VBOOT_A` and `+12V_GRAD` nets, which is the chip's input pull-down.  The RF side does not use this supply and works.
+  Rev 4.4, the files here, corrects it, but nobody has built or powered that revision yet.
 * **Check stock before you pay.**  Several parts were scarce when we chose them (October 2026): `THS3092DDA`,
   `PWB1040L`, `ADGS5412BCPZ` and the 66.5 ohm 2512 resistor.  See [the list](../kicad/lcsc_choices.md).
 * **Check pin 1 and the LEDs' polarity** in the placement preview.

@@ -39,7 +39,7 @@
   "lib_id": "Capacitor_SMD:C_0805_2012Metric",
   "side": "Top",
   "x": 165.5,
-  "y": 168.3,
+  "y": 160.2,
   "angle": 0.0,
   "attrs": [
    "smd"
@@ -56,7 +56,7 @@
   "lib_id": "Capacitor_SMD:C_0805_2012Metric",
   "side": "Top",
   "x": 165.5,
-  "y": 179.6,
+  "y": 172.2,
   "angle": 0.0,
   "attrs": [
    "smd"
@@ -308,7 +308,7 @@
  {
   "ref": "C_INV_DEC",
   "value": "100nF_INV_Dec",
-  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
   "side": "Bottom",
   "x": 142.0,
   "y": 173.1,
@@ -529,7 +529,7 @@
  {
   "ref": "C_OR_DEC",
   "value": "100nF_OR_Dec",
-  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
   "side": "Bottom",
   "x": 159.2,
   "y": 169.0,
@@ -821,8 +821,8 @@
   "lib_id": "Capacitor_SMD:C_0805_2012Metric",
   "side": "Top",
   "x": 165.0,
-  "y": 163.5,
-  "angle": 90.0,
+  "y": 164.5,
+  "angle": -90.0,
   "attrs": [
    "smd"
   ],
@@ -838,8 +838,8 @@
   "lib_id": "Capacitor_SMD:C_0805_2012Metric",
   "side": "Top",
   "x": 165.0,
-  "y": 175.5,
-  "angle": 90.0,
+  "y": 176.5,
+  "angle": -90.0,
   "attrs": [
    "smd"
   ],
@@ -852,11 +852,11 @@
  {
   "ref": "C_VIN_A",
   "value": "100nF_VINA_Dec",
-  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
   "side": "Bottom",
   "x": 170.4,
   "y": 164.0,
-  "angle": -90.0,
+  "angle": 90.0,
   "attrs": [
    "smd"
   ],
@@ -869,11 +869,11 @@
  {
   "ref": "C_VIN_B",
   "value": "100nF_VINB_Dec",
-  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
   "side": "Bottom",
   "x": 170.4,
   "y": 176.0,
-  "angle": -90.0,
+  "angle": 90.0,
   "attrs": [
    "smd"
   ],
@@ -1383,7 +1383,7 @@
  {
   "ref": "L_BIAS",
   "value": "4.7uH_RF_Choke",
-  "lib_id": "Inductor_SMD:L_1210_3225Metric",
+  "lib_id": "Inductor_SMD:L_1210_3225Metric_Pad1.42x2.65mm_HandSolder",
   "side": "Top",
   "x": 214.0,
   "y": 131.5,
@@ -1893,7 +1893,7 @@
  {
   "ref": "R_QG1",
   "value": "470k",
-  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
   "side": "Bottom",
   "x": 180.0,
   "y": 175.2,
@@ -1910,7 +1910,7 @@
  {
   "ref": "R_QG2",
   "value": "470k",
-  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
   "side": "Bottom",
   "x": 183.0,
   "y": 175.2,

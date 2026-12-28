@@ -111,7 +111,8 @@ class Footprint:
 
     @property
     def name(self) -> str:
-        return self.lib_id.split(":")[-1]
+        """The footprint's name without KiCad's "_Pad1.18x1.45mm_HandSolder": longer pads, the same part."""
+        return re.sub(r"_Pad[\d.]+x[\d.]+mm_HandSolder$", "", self.lib_id.split(":")[-1])
 
     @property
     def smd(self) -> bool:

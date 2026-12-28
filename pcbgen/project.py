@@ -209,12 +209,14 @@ REV = "3.0"
 DATE = "2026-10-19"
 # the AFE board's own revision (its schematic title blocks and board label): rev 4 runs the bridge
 # logic on +3V3_AD3 and gives the +5 V LT3042 its own input capacitor; 4.1 adds thermal reliefs, the circuit unchanged;
-# 4.2 adds an LED on each battery rail; 4.3 lengthens the transformers' pads for hand soldering
-AFE_REV = "4.3"
-AFE_DATE = "2026-12-23"
-# the probe's main board: rev 3 with thermal reliefs (3.1) and longer transformer pads (3.2) and pin 8's label corrected (3.3) (the aux board has no pours, and stays rev 3)
-PROBE_MAIN_REV = "3.3"
-PROBE_MAIN_DATE = "2026-12-23"
+# 4.2 adds an LED on each battery rail; 4.3 lengthens the transformers' pads for hand soldering;
+# 4.4 corrects the EPC2152's footprint, mirrored until then (12 V on the gradient bridge's ground pins), carries the
+# bridge's output current at full width, and lengthens the pads of the other SMD parts soldered by hand
+AFE_REV = "4.4"
+AFE_DATE = "2026-12-27"
+# the probe's main board: rev 3 with thermal reliefs (3.1) and longer transformer pads (3.2), pin 8's label corrected (3.3) and longer pads for the trimmer and the other hand-soldered parts (3.4) (the aux board has no pours, and stays rev 3)
+PROBE_MAIN_REV = "3.4"
+PROBE_MAIN_DATE = "2026-12-27"
 
 DESIGN_RULES = {
     "min_clearance": 0.15, "min_copper_edge_clearance": 0.30, "min_hole_clearance": 0.20,

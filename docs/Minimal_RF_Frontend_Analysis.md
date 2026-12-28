@@ -1174,6 +1174,15 @@ The circuit is unchanged.  Checks, on both boards: ERC 0/0, DRC 0 errors / 0 war
 
 The silkscreen beside `J_AFE_CTRL` marked pin 8 `nc`.  It has carried `TR_GATE_ISO`, the receive clamp's control, since the clamp was added (§12.7 item 1), and the AFE's own label says `TRG`.  The probe now says `TRG` too.  **The boards as built (rev 3) have the wrong label**: leave the wire out and the receiver stays clamped.  Only the printed label and the revision changed.
 
+### 12.13 AFE rev 4.4 and probe main rev 3.4, 2026-12-27: the gradient bridge's footprint
+
+* **The EPC2152's footprint was a mirror image, top to bottom.**  It used the pin numbers on page 9 of the datasheet (Rev. 2) as a top view.  That page is headed "pad view", from underneath; the top view is Figure 2 on page 2.  +12 V_GRAD went to the chips' ground pins.  Found on the first board: 3 A at power-up, and 7.5 kΩ between `VBOOT_A` and `+12V_GRAD`.  A footprint with a pin 1 must now name the drawing its top view comes from, or `pcbgen/fpgen.py` refuses to write it.
+* **Its pads are now solder-mask defined, as EPC asks** (How2AppNote 008, AN009, datasheet p. 10): copper 0.0375 mm larger than the 0.32 mm mask openings all round, and an open silkscreen outline so flux can leave.  The order notes are in the fabrication README.
+* **The bridge's output copper was necked to 0.2 mm** at `SW_B`, and at all six outputs of v2.  It now keeps at least 0.96 mm, the width between the chip's own pads.
+* **Longer pads on the other SMD parts soldered by hand**, as the transformers got in §12.11: the probe's trimmer (0.15 mm showed, now 1.55 mm), and 0.6 mm instead of 0.45 mm for the AFE's `L_BIAS` and bottom-side parts and the probe's ferrites, bleed resistors and `C3`, `C4`, `C6`, `C7`.  `C5` and `C8` keep the standard pads: longer ones cut the +5 V pour.
+
+`tests/test_epc2152.py` reads all of this back from the built boards.  The v2 AFE has the first three changes.  None of these boards has been made or powered.
+
 ---
 
 ## 13. System Base (`base/`): One Printed Plate for the AD3, the AFE, the Probe and the Magnet

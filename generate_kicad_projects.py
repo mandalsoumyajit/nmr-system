@@ -524,7 +524,7 @@ def get_master_symbol_defs() -> dict[str, dict]:
         bw=20.32, bh=10.16, descr="AOS AO4407A -30 V -12 A P-MOSFET",
     )
 
-    # EPC2152 (docs/EPC2152_datasheet.pdf Rev. 2, pinout table and p. 9 land pattern): 1 VBOOT,
+    # EPC2152 (docs/EPC2152_datasheet.pdf Rev. 2, pinout table and Figure 2, the top view): 1 VBOOT,
     # 2 VDD (11-13 V), 3 HSIN, 4 LSIN, 5/9 VIN, 6/7/10/11 SW, 8/12 GND
     define(
         "NMR:EPC2152", "U", "EPC2152", "NMR_Custom:EPC2152",
@@ -773,7 +773,7 @@ class SubSheetBuilder:
 
     def place(self, sym_id: str, ref: str, val: str, x: float, y: float, pin_nets: dict[str, str], fp_override: str | None = None) -> None:
         sdef = MASTER_SYMBOLS[sym_id]
-        fp = pcb_board.lib_fp(fp_override or sdef["default_fp"])
+        fp = pcb_board.lib_fp(pcb_board.HAND_PADS.get(self.proj_name, {}).get(ref) or fp_override or sdef["default_fp"])
         # Snap placement to nearest 2.54 mm schematic grid point
         gx = round(x / 2.54) * 2.54
         gy = round(y / 2.54) * 2.54

@@ -208,9 +208,10 @@ def anchors(pi: dict[str, tuple[float, float]]) -> dict[str, tuple]:
             f"U_RS{c}P": (51.0, y + 22.0, 0, True),
         })
         for leg, ly in (("A", y + 7.0), ("B", y + 21.0)):
-            a.update({f"C_VD{c}{leg}": (X_EPC - 5.0, ly - 0.5, 90, True),
-                      f"C_BT{c}{leg}": (X_EPC - 4.5, ly + 4.3, 0, True),
-                      f"C_VI{c}{leg}": (X_EPC + 0.4, ly, 90, True, True)})
+            # seen from above VIN and VBOOT are the EPC2152's top row, GND its bottom one (datasheet Figure 2)
+            a.update({f"C_VD{c}{leg}": (X_EPC - 5.0, ly + 0.5, 270, True),
+                      f"C_BT{c}{leg}": (X_EPC - 4.5, ly - 4.3, 0, True),
+                      f"C_VI{c}{leg}": (X_EPC + 0.4, ly, 270, True, True)})
     return a
 
 
@@ -423,9 +424,10 @@ FINE = (["U_MCU", "U_DAC", "U_ADC", "U_LDO", "U_LDO_5V", "J_USB", "U_CG", "U_CGT
 
 # pads joined solidly to their pours; ONE_SPOKE: signal grounds hemmed in by their neighbours, where a
 # single spoke in a pour is enough (J_SWD's pin and the monitors' vias also reach the In1 plane; R_HGP is
-# the heater gate's 100 k pull-down, 0.1 mA, tied to Q_HTR's source too)
+# the heater gate's 100 k pull-down, 0.1 mA, tied to Q_HTR's source too; C_BKX4, one of Gx's four bulk
+# capacitors, has its own via to the In1 plane beside the pad)
 SOLID = {f"U_HB{c}{leg}" for c in CHANNELS for leg in "AB"} | {"U_LDO", "U_LDO_5V", "U_5V"}
-ONE_SPOKE = ("J_SWD", "R_HGP", *(f"U_MON{c}" for c in CHANNELS))
+ONE_SPOKE = ("J_SWD", "R_HGP", "C_BKX4", *(f"U_MON{c}" for c in CHANNELS))
 
 # planes.  GND on In1 in each domain, on F.Cu and B.Cu as pours (B.Cu is -12 V in the RF block, as
 # v1); In4 carries the domain's rails as islands, and a supply pad off its rail's island is routed
@@ -830,7 +832,7 @@ def route_power(L: Layout) -> list[str]:
     failed, retry = [], []
     for net, pads in power_paths().items():
         order = [next(q for q in L.fps[r].Pads() if q.GetNumber() == n) for r, n in pads]
-        res = R.route_net(L.n(net), "grad", order=order)
+        res = R.route_net(L.n(net), "grad", order=order, exits=L.exits)
         if not res.ok and pads[-1][0] == "J_GRAD_OUT":
             retry.append((-int(pads[-1][1]), net, order, res))
         elif not res.ok:

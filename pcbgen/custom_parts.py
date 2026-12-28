@@ -91,26 +91,43 @@ def coilcraft_pwb() -> CustomFootprint:
         terms.append(Terminal(sx * 6.77 / 2 - 0.05, p.y - 0.25, sx * 6.77 / 2 + 0.05, p.y + 0.25, 0.0, 1.0))
     return CustomFootprint("Coilcraft_PWB", "Coilcraft PWB wideband RF transformer, 6.77 x 6.48 x 4.45 mm, land pattern per Doc 591-1 with its pads lengthened outward for hand soldering",
                            pads, body, pin1=(-cx, -2.54 - 1.3), terminals=terms,
-                           datasheet="Coilcraft Document 591 (PWB Designer's Kit)")
+                           datasheet="Coilcraft Document 591 (PWB Designer's Kit)",
+                           top_view="Document 591-1 (revised 06/02/22), the marked top: pin 1 top left, 2 and 3 below it, "
+                                    "6-5-4 down the right; its land pattern is numbered the same way")
+
+
+# EPC2152 datasheet Rev. 2, Figure 2 (p. 2), "transparent top view": the pins by row, top to bottom,
+# each row left to right.  The p. 11 marking puts the die's dot at pin 1's corner, top left, as here.
+# NOT the numbers on p. 9: that page is a PAD VIEW (from below), upside down to this one.
+EPC2152_TOP_VIEW = (("1", "5", "9"), ("2", "6", "10"), ("3", "7", "11"), ("4", "8", "12"))
 
 
 def epc2152() -> CustomFootprint:
-    """EPC2152 ePower stage, chip-scale 3.85 x 2.59 x 0.52 mm (docs/EPC2152_datasheet.pdf, Rev. 2,
-    p. 9 "Recommended solder mask", top view): pins 1-4 are 0.32 x 0.32 mm at x = -1.650, pins
-    5-8 and 9-12 are 1.250 x 0.320 mm bars centred at x = -0.445 and +1.185; rows at y = 0.960
-    and 0.320 either side of the centre line, pin 1 at the bottom left (1 VBOOT, 2 VDD,
-    3 HSIN, 4 LSIN, 5/9 VIN, 6/7/10/11 SW, 8/12 GND).  The openings are solder-mask defined;
-    the pads here are the openings (copper flush with them)."""
-    rows = (0.960, 0.320, -0.320, -0.960)       # pin 1/5/9 row first (bottom in the top view)
+    """EPC2152 ePower stage, chip-scale 3.85 x 2.59 x 0.52 mm (docs/EPC2152_datasheet.pdf, Rev. 2):
+    1 VBOOT, 2 VDD, 3 HSIN, 4 LSIN, 5/9 VIN, 6/7/10/11 SW, 8/12 GND.
+
+    Pin positions: Figure 2 (EPC2152_TOP_VIEW); KiCad's y runs down, so the top row is y < 0.
+    Sizes: solder mask openings (p. 9) and stencil openings (p. 10) 0.320 x 0.320 and
+    1.250 x 0.320 mm, at x = -1.650, -0.445 and +1.185, rows 0.640 mm apart; copper (p. 10) 0.395 x 0.395 and
+    1.325 x 0.395 mm, so the mask defines the pad wherever it lands within 0.0375 mm (How2AppNote 008).
+    Silkscreen: corner marks and short dashes, open between them so the flux can leave (How2AppNote 008,
+    AN009), and the pin-1 dot outside the die's edge beside pin 1."""
+    over = 0.0375
     pads = []
-    for i, y in enumerate(rows):
-        pads.append(Pad(str(1 + i), -1.650, y, 0.320, 0.320, "roundrect", rratio=0.19))
-        pads.append(Pad(str(5 + i), -0.445, y, 1.250, 0.320, "roundrect", rratio=0.19))
-        pads.append(Pad(str(9 + i), 1.185, y, 1.250, 0.320, "roundrect", rratio=0.19))
+    for y, row in zip((-0.960, -0.320, 0.320, 0.960), EPC2152_TOP_VIEW):
+        for num, x, w in zip(row, (-1.650, -0.445, 1.185), (0.320, 1.250, 1.250)):
+            pads.append(Pad(num, x, y, w + 2 * over, 0.320 + 2 * over, "roundrect", rratio=0.19, margin=-over))
+    X, Y = 3.85 / 2 + 0.15, 2.59 / 2 + 0.15
+    silk = []
+    for s in (-1, 1):
+        silk += [(-X, s * Y, -X + 0.6, s * Y), (-0.3, s * Y, 0.3, s * Y), (X - 0.6, s * Y, X, s * Y)]
+        for t in (-1, 1):
+            silk.append((t * X, s * Y, t * X, s * (Y - 0.5)))
     body = Body(-3.85 / 2, -2.59 / 2, 3.85 / 2, 2.59 / 2, 0.52, BLACK)
     return CustomFootprint("EPC2152", "EPC2152 80 V 15 A eGaN half-bridge ePower stage, chip-scale 3.85 x 2.59 mm, "
-                           "land pattern per datasheet Rev. 2 p. 9", pads, body, pin1=(-2.25, 1.55),
-                           datasheet="docs/EPC2152_datasheet.pdf", courtyard_margin=0.2)
+                           "pins per datasheet Rev. 2 Figure 2 (top view), solder mask defined pads per pp. 9-10", pads, body,
+                           pin1=(-2.55, -0.96), datasheet="docs/EPC2152_datasheet.pdf", courtyard_margin=0.2,
+                           silk_segs=silk, top_view="datasheet Rev. 2, p. 2, Figure 2 (transparent top view)")
 
 
 def murata_1410460c() -> CustomFootprint:

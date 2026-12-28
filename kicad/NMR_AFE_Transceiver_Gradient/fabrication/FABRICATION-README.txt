@@ -20,7 +20,7 @@ Layer stack, TOP TO BOTTOM:
   NMR_AFE_Transceiver_Gradient-job.gbrjob: the Gerber job file (each file's function, the board size and thickness).
 
 Drill files (Excellon):
-  NMR_AFE_Transceiver_Gradient-PTH.drl: 563 plated holes (53 x 0.20 mm vias, 27 x 0.25 mm vias, 358 x 0.30 mm vias, 32 x 0.50 mm component holes, 7 x 0.50 mm vias, 38 x 1.00 mm component holes, 7 x 1.30 mm component holes, 7 x 1.50 mm component holes, 28 x 1.70 mm component holes, 2 x 2.40 mm component holes, 4 x 3.20 mm component holes)
+  NMR_AFE_Transceiver_Gradient-PTH.drl: 561 plated holes (57 x 0.20 mm vias, 27 x 0.25 mm vias, 356 x 0.30 mm vias, 32 x 0.50 mm component holes, 3 x 0.50 mm vias, 38 x 1.00 mm component holes, 7 x 1.30 mm component holes, 7 x 1.50 mm component holes, 28 x 1.70 mm component holes, 2 x 2.40 mm component holes, 4 x 3.20 mm component holes)
   NMR_AFE_Transceiver_Gradient-NPTH.drl: 0 unplated holes
   drill-report.txt: KiCad's hole report.
 Hole diameters are finished-hole design targets; the fab applies its plating/tool compensation.
@@ -34,8 +34,12 @@ Dates: KiCad's export-time stamps set to 2026-10-19T00:00:00+00:00 (pcbgen.proje
 
 DRC passed on the build that wrote this board: kicad-cli pcb drc --schematic-parity --severity-all with
 zones refilled -- 0 errors, 0 warnings, 0 unconnected, 0 schematic-parity issues; ERC and the schematic-layout check also 0.
+Put in the order notes: the pads of U_HBA and U_HBB are SOLDER-MASK DEFINED, on purpose (the copper is
+0.0375 mm larger than the mask opening all round).  Do not enlarge their mask openings.  ENIG finish, not HASL;
+solder mask 25 um thick at most; vias beside these chips tented; stencil 0.1 mm, laser cut.
+
 The paste layers are for JLCPCB's SMT stencil; a bare-board order ignores them.
 This package is bare-PCB fabrication data; the assembly files are in ../assembly/.
 
-Board file sha256 (line endings normalised): 14387250f33dd8d07dca0b5f4d36fb670e2cf4d973aa1a0cc1f93656d345b05e
+Board file sha256 (line endings normalised): 4eb4a861a670753307b602c0496da847fa7a30724b2301eda33177b5a267fe87
 export-manifest.json holds each file's sha256.

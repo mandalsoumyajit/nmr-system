@@ -53,7 +53,7 @@
  {
   "ref": "C3",
   "value": "100nF_VDD",
-  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
   "side": "Bottom",
   "x": 155.4,
   "y": 109.3,
@@ -70,7 +70,7 @@
  {
   "ref": "C4",
   "value": "100nF_VSS",
-  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
   "side": "Bottom",
   "x": 162.6,
   "y": 107.4,
@@ -104,7 +104,7 @@
  {
   "ref": "C6",
   "value": "4.7uF_25V_X7R_VDD",
-  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
   "side": "Bottom",
   "x": 155.4,
   "y": 111.6,
@@ -121,7 +121,7 @@
  {
   "ref": "C7",
   "value": "4.7uF_25V_X7R_VSS",
-  "lib_id": "Capacitor_SMD:C_0805_2012Metric",
+  "lib_id": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
   "side": "Bottom",
   "x": 165.2,
   "y": 107.4,
@@ -172,7 +172,7 @@
  {
   "ref": "C_TRIM",
   "value": "5-30pF_NonMag_Trim",
-  "lib_id": "Capacitor_SMD:C_Trimmer_Voltronics_JZ",
+  "lib_id": "NMR_Custom:C_Trimmer_Voltronics_JZ",
   "side": "Top",
   "x": 134.0,
   "y": 106.0,
@@ -189,7 +189,7 @@
  {
   "ref": "FB1",
   "value": "74279226101_100R_6A",
-  "lib_id": "Inductor_SMD:L_1812_4532Metric",
+  "lib_id": "Inductor_SMD:L_1812_4532Metric_Pad1.30x3.40mm_HandSolder",
   "side": "Bottom",
   "x": 147.5,
   "y": 94.4,
@@ -206,7 +206,7 @@
  {
   "ref": "FB2",
   "value": "74279226101_100R_6A",
-  "lib_id": "Inductor_SMD:L_1812_4532Metric",
+  "lib_id": "Inductor_SMD:L_1812_4532Metric_Pad1.30x3.40mm_HandSolder",
   "side": "Bottom",
   "x": 167.3,
   "y": 94.4,
@@ -223,7 +223,7 @@
  {
   "ref": "FB3",
   "value": "74279226101_100R_6A",
-  "lib_id": "Inductor_SMD:L_1812_4532Metric",
+  "lib_id": "Inductor_SMD:L_1812_4532Metric_Pad1.30x3.40mm_HandSolder",
   "side": "Bottom",
   "x": 154.1,
   "y": 94.4,
@@ -240,7 +240,7 @@
  {
   "ref": "FB4",
   "value": "74279226101_100R_6A",
-  "lib_id": "Inductor_SMD:L_1812_4532Metric",
+  "lib_id": "Inductor_SMD:L_1812_4532Metric_Pad1.30x3.40mm_HandSolder",
   "side": "Bottom",
   "x": 160.7,
   "y": 94.4,
@@ -508,7 +508,7 @@
  {
   "ref": "R_BLEED_N",
   "value": "100k_Bleed",
-  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
   "side": "Bottom",
   "x": 138.0,
   "y": 101.6,
@@ -525,7 +525,7 @@
  {
   "ref": "R_BLEED_P",
   "value": "100k_Bleed",
-  "lib_id": "Resistor_SMD:R_0805_2012Metric",
+  "lib_id": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
   "side": "Bottom",
   "x": 136.0,
   "y": 110.4,
