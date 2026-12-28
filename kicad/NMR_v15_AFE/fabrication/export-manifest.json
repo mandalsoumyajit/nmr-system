@@ -1,0 +1,223 @@
+{
+ "board": "NMR_v15_AFE",
+ "board_sha256": "13840b41dd10bf9f209eb4c3c46231c2ffaa7b1604e7fe3f654f648de1fddcef",
+ "board_sha256_note": "sha256 of the .kicad_pcb with line endings normalised, as in assembly-validation.json",
+ "title": "NMR AFE v1.5: RF transceiver and linear gradient driver",
+ "kicad": "10.0.8",
+ "board_size_mm": {
+  "width": 134.0,
+  "height": 92.0,
+  "thickness": 1.6
+ },
+ "format": {
+  "gerber": "Gerber X2, metric (mm), format 4.6, absolute, leading zeros omitted; silkscreen clipped against solder-mask openings",
+  "drill": "Excellon, metric (mm), decimal, absolute, unmirrored, PTH and NPTH in separate files"
+ },
+ "origin": "KiCad absolute origin, +Y up (Y negative), NOT the drill/place file origin: the frame of assembly/NMR_v15_AFE_CPL-JLCPCB-<side>.csv",
+ "creation_date": "KiCad's export-time stamps set to 2026-10-19T00:00:00+00:00 (pcbgen.project.DATE, the board revision date) so a rebuild of the same board writes the same bytes",
+ "layers": [
+  {
+   "file": "NMR_v15_AFE-F_Paste.gtp",
+   "function": "SolderPaste,Top",
+   "what": "top paste (SMT stencil only)"
+  },
+  {
+   "file": "NMR_v15_AFE-F_Silkscreen.gto",
+   "function": "Legend,Top",
+   "what": "top silkscreen"
+  },
+  {
+   "file": "NMR_v15_AFE-F_Mask.gts",
+   "function": "SolderMask,Top",
+   "what": "top solder mask"
+  },
+  {
+   "file": "NMR_v15_AFE-F_Cu.gtl",
+   "function": "Copper,L1,Top",
+   "what": "L1 top copper",
+   "layer": "F.Cu",
+   "zones": [
+    "+12V_GRAD",
+    "-12V_GRAD",
+    "GND_AD3",
+    "GND_AFE"
+   ]
+  },
+  {
+   "file": "NMR_v15_AFE-In1_Cu.g1",
+   "function": "Copper,L2,Inr",
+   "what": "L2 inner copper",
+   "layer": "In1.Cu",
+   "zones": [
+    "GND_AD3",
+    "GND_AFE"
+   ]
+  },
+  {
+   "file": "NMR_v15_AFE-In2_Cu.g2",
+   "function": "Copper,L3,Inr",
+   "what": "L3 inner copper",
+   "layer": "In2.Cu",
+   "zones": [
+    "+10V_LT3042",
+    "+12V_AFE",
+    "+12V_GRAD",
+    "+3V3_AD3",
+    "+5V_AD3",
+    "+5V_AFE",
+    "-12V_GRAD",
+    "-5V_AD3"
+   ]
+  },
+  {
+   "file": "NMR_v15_AFE-B_Cu.gbl",
+   "function": "Copper,L4,Bot",
+   "what": "L4 bottom copper",
+   "layer": "B.Cu",
+   "zones": [
+    "-12V_AFE",
+    "GND_AD3"
+   ]
+  },
+  {
+   "file": "NMR_v15_AFE-B_Mask.gbs",
+   "function": "SolderMask,Bot",
+   "what": "bottom solder mask"
+  },
+  {
+   "file": "NMR_v15_AFE-B_Silkscreen.gbo",
+   "function": "Legend,Bot",
+   "what": "bottom silkscreen"
+  },
+  {
+   "file": "NMR_v15_AFE-B_Paste.gbp",
+   "function": "SolderPaste,Bot",
+   "what": "bottom paste (SMT stencil only)"
+  },
+  {
+   "file": "NMR_v15_AFE-Edge_Cuts.gm1",
+   "function": "Profile",
+   "what": "board outline"
+  }
+ ],
+ "drill_counts": {
+  "NMR_v15_AFE-PTH.drl": 550,
+  "NMR_v15_AFE-NPTH.drl": 0
+ },
+ "drills": {
+  "NMR_v15_AFE-PTH.drl": {
+   "plated": true,
+   "holes": 550,
+   "slots": 0,
+   "by_diameter": [
+    {
+     "diameter_mm": 0.2,
+     "function": "ViaDrill",
+     "count": 31
+    },
+    {
+     "diameter_mm": 0.25,
+     "function": "ViaDrill",
+     "count": 27
+    },
+    {
+     "diameter_mm": 0.3,
+     "function": "ViaDrill",
+     "count": 375
+    },
+    {
+     "diameter_mm": 0.5,
+     "function": "ComponentDrill",
+     "count": 32
+    },
+    {
+     "diameter_mm": 1.0,
+     "function": "ComponentDrill",
+     "count": 38
+    },
+    {
+     "diameter_mm": 1.3,
+     "function": "ComponentDrill",
+     "count": 8
+    },
+    {
+     "diameter_mm": 1.5,
+     "function": "ComponentDrill",
+     "count": 7
+    },
+    {
+     "diameter_mm": 1.7,
+     "function": "ComponentDrill",
+     "count": 28
+    },
+    {
+     "diameter_mm": 3.2,
+     "function": "ComponentDrill",
+     "count": 4
+    }
+   ],
+   "positions_checked": 550
+  },
+  "NMR_v15_AFE-NPTH.drl": {
+   "plated": false,
+   "holes": 0,
+   "slots": 0,
+   "by_diameter": [],
+   "positions_checked": 0
+  }
+ },
+ "outline_check": {
+  "board_vertices": 16,
+  "found": 16,
+  "extent_mm": {
+   "x": [
+    100.0,
+    234.0
+   ],
+   "y": [
+    -192.0,
+    -100.0
+   ]
+  }
+ },
+ "checks": {
+  "erc_errors": 0,
+  "erc_warnings": 0,
+  "drc_errors": 0,
+  "drc_warnings": 0,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_drc_checks": 0,
+  "ignored_erc_checks": 0,
+  "sch_layout": 0
+ },
+ "checks_from": "the build that wrote this board",
+ "drc": {
+  "errors": 0,
+  "warnings": 0,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_checks": 0
+ },
+ "zip": "NMR_v15_AFE_Gerber_Drill.zip",
+ "problems": [],
+ "ready_files": true,
+ "files": {
+  "NMR_v15_AFE-F_Paste.gtp": "1ba51eb0e2df712617eae0831c9fe757462da6db4eb4342e396aba6ad7c9d43a",
+  "NMR_v15_AFE-F_Silkscreen.gto": "ecbf9923b294e3a66fd14d3b8497290f0f878694dfe610d5a45ddb7604ddd338",
+  "NMR_v15_AFE-F_Mask.gts": "c1f35ff2cf519a651aa14021e858a506786fc11672f8aeb2ca2d5f62eb8672ce",
+  "NMR_v15_AFE-F_Cu.gtl": "7ddd832e4cf3fa0c695819a36f1b8a546a67759393ede6300fd59d58d74e2d2b",
+  "NMR_v15_AFE-In1_Cu.g1": "88cb9c9c61db08d505ba8a6fc50a7d86b6839242c49d0c43bcba2c2c59f304e9",
+  "NMR_v15_AFE-In2_Cu.g2": "be7a4c8c38e25cda11150e74705065765835320ba15b37f32992b615bbd96fd1",
+  "NMR_v15_AFE-B_Cu.gbl": "63ce48b02053e8a693c2c285214502431e910473edff38c39165fefd73e724be",
+  "NMR_v15_AFE-B_Mask.gbs": "e2a9ed2d5270b4522e3dbaba1ee5886358e15b3ebc228185bc38fbdb2ec309de",
+  "NMR_v15_AFE-B_Silkscreen.gbo": "210f1d6787a751f339dcc4be0fbf24d4f02763b351900f4c4c5d1576ebb3ec19",
+  "NMR_v15_AFE-B_Paste.gbp": "1a528549ee7560190e145702c68b75dd7e126a24a660d8eadea9bfe9df5ed7b4",
+  "NMR_v15_AFE-Edge_Cuts.gm1": "49340893987572c33acf5ffd1903a18ded2921615f4ad621562f0fec55eb254b",
+  "NMR_v15_AFE-job.gbrjob": "2b5b213088647326796d6017921e1c77c737baae26b0e9c9d8179af066410c87",
+  "NMR_v15_AFE-NPTH.drl": "fbbb1c50f4f769980f5c11696912df617a24466db026baecc2e355e21757ff67",
+  "NMR_v15_AFE-PTH.drl": "9875db583e552e0d16a9e421ab1dd6745727ccc54045caa06efb901887423a64",
+  "drill-report.txt": "1cf5bfea6204dee9029963fafd5413600bbec5289a610594552496901cc25722",
+  "FABRICATION-README.txt": "9d84e05175b1183f9638482e9b8b15982d79a20260e6845860a2d15a9592a0d7"
+ }
+}

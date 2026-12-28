@@ -24,7 +24,9 @@ simulation package, [MRSpinDynamics](https://github.com/supertjhok/MRSpinDynamic
 
 **In between: [v1.5](docs/Magnet_v1_5_Eight_Bar_Nylon.md), designed but not built.**  It puts v2's eight 2 in bars in a printed
 nylon holder and keeps v1's electronics.  You replace the magnet, the two probe boards and one base tile.  The field
-should be about four times more uniform, and the new gradient coil gives twice the gradient per ampere.
+should be about four times more uniform, and the new gradient coil gives twice the gradient per ampere.  It also has its own
+AFE, `kicad/NMR_v15_AFE`: v1's RF half with a much simpler [gradient driver](docs/Gradient_Driver_v1_5_Options.md) that gives
+current of either sign from two more 12 V batteries.  It has only been simulated, and the pulse programs do not support it yet.
 
 ## What v1 has measured so far
 

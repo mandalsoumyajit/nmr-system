@@ -1,0 +1,62 @@
+[
+ {
+  "case": "0.02 A",
+  "crossover_kHz": 7.943282347242792,
+  "phase_margin_deg": 83.90897327042332,
+  "gain_margin_dB": 34.7935214520934
+ },
+ {
+  "case": "0.1 A",
+  "crossover_kHz": 16.46897865482862,
+  "phase_margin_deg": 76.52043196052395,
+  "gain_margin_dB": 28.104343582525473
+ },
+ {
+  "case": "1 A",
+  "crossover_kHz": 22.387211385683297,
+  "phase_margin_deg": 70.90075049210704,
+  "gain_margin_dB": 24.25113011855528
+ },
+ {
+  "case": "4.2 A",
+  "crossover_kHz": 23.26305067153616,
+  "phase_margin_deg": 69.6939085692852,
+  "gain_margin_dB": 23.279895152201966
+ },
+ {
+  "case": "0.1 A low battery, hot coil, highest threshold",
+  "crossover_kHz": 13.593563908785207,
+  "phase_margin_deg": 80.18646005594651,
+  "gain_margin_dB": 29.802381230350242
+ },
+ {
+  "case": "0.1 A long leads",
+  "crossover_kHz": 14.12537544622749,
+  "phase_margin_deg": 74.35238933865722,
+  "gain_margin_dB": 28.71197110383764
+ },
+ {
+  "case": "0.1 A leads shorted at the coil",
+  "crossover_kHz": 36.86945064519557,
+  "phase_margin_deg": 60.020614079550754,
+  "gain_margin_dB": 20.74336993685328
+ },
+ {
+  "case": "4.2 A low battery, hot coil, highest threshold",
+  "crossover_kHz": 1.0,
+  "phase_margin_deg": 177.1436084240669,
+  "gain_margin_dB": 53.56320526487829
+ },
+ {
+  "case": "4.2 A long leads",
+  "crossover_kHz": 19.201419386387936,
+  "phase_margin_deg": 65.82110419474078,
+  "gain_margin_dB": 24.380702671111404
+ },
+ {
+  "case": "4.2 A leads shorted at the coil",
+  "crossover_kHz": 85.76958985908888,
+  "phase_margin_deg": 16.003606141962194,
+  "gain_margin_dB": 6.856403260900579
+ }
+]

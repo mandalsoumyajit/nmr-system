@@ -1,0 +1,50 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-27T21:27:22",
+    "ignored_checks": [],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/f6bb76a2-5ffc-5928-b9ff-f61ef124095e",
+            "violations": []
+        },
+        {
+            "path": "/1_Isolated_THS3092_BTL_RF_Transmitter/",
+            "uuid_path": "/f6bb76a2-5ffc-5928-b9ff-f61ef124095e/5d90e42a-d8d1-57e3-ab0d-03478ae9da8c",
+            "violations": []
+        },
+        {
+            "path": "/2_Case5_RF_Receiver_GALI74_And_AD8045_MFB/",
+            "uuid_path": "/f6bb76a2-5ffc-5928-b9ff-f61ef124095e/0679afaa-1edc-50fc-b924-c409bc75625c",
+            "violations": []
+        },
+        {
+            "path": "/3_LT3042_LDO_And_ISO7740_SPI_Isolator/",
+            "uuid_path": "/f6bb76a2-5ffc-5928-b9ff-f61ef124095e/bdb1532b-107c-5b92-84d6-f6f9da028b0b",
+            "violations": []
+        },
+        {
+            "path": "/4_Gradient_Power_Stage/",
+            "uuid_path": "/f6bb76a2-5ffc-5928-b9ff-f61ef124095e/be098efe-9040-597c-935a-c4648a07ce97",
+            "violations": []
+        },
+        {
+            "path": "/5_Gradient_Loop_And_AD3_IO/",
+            "uuid_path": "/f6bb76a2-5ffc-5928-b9ff-f61ef124095e/fb750de2-d215-5535-b142-3b59d662b890",
+            "violations": []
+        },
+        {
+            "path": "/6_AD3_Analog_Interface_Matched_50R/",
+            "uuid_path": "/f6bb76a2-5ffc-5928-b9ff-f61ef124095e/efc8e4f6-be42-5fe0-ab3e-5f1be7cf2bd9",
+            "violations": []
+        }
+    ],
+    "source": "NMR_v15_AFE.kicad_sch"
+}

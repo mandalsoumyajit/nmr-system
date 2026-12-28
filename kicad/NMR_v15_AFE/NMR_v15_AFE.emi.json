@@ -1,0 +1,1139 @@
+{
+ "nets": {
+  "TXD_U_OUT": {
+   "length": 2.5,
+   "need": 3.2,
+   "back": 1.7,
+   "vias": 2,
+   "no_plane": 2.2,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     2.9,
+     38.1,
+     13.2
+    ],
+    [
+     2.6,
+     38.5,
+     14.7
+    ]
+   ]
+  },
+  "TXD_U_INN": {
+   "length": 1.7,
+   "need": 3.2,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "TX_COAX_P": {
+   "length": 7.9,
+   "need": 9.4,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.5,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "TX_OUT_P": {
+   "length": 56.5,
+   "need": 52.5,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "BPF1_MID": {
+   "length": 15.3,
+   "need": 16.4,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "BPF1_OUT": {
+   "length": 31.6,
+   "need": 24.3,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "BPF2_INN": {
+   "length": 13.8,
+   "need": 12.1,
+   "back": 5.1,
+   "vias": 2,
+   "no_plane": 2.4,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     4.3,
+     82.7,
+     38.3
+    ],
+    [
+     3.1,
+     79.9,
+     42.2
+    ]
+   ]
+  },
+  "BPF2_OUT": {
+   "length": 44.0,
+   "need": 33.6,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "LNA_OUT": {
+   "length": 11.8,
+   "need": 14.0,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "RXF_IN": {
+   "length": 25.0,
+   "need": 21.1,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "LNA_BIAS_MID": {
+   "length": 2.7,
+   "need": 5.3,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "I_SENSE": {
+   "length": 8.5,
+   "need": 10.2,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "CH2_MON": {
+   "length": 25.5,
+   "need": 25.5,
+   "back": 24.2,
+   "vias": 1,
+   "no_plane": 2.9,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     1.0,
+     103.2,
+     63.2
+    ]
+   ]
+  },
+  "SPI_CS_ISO": {
+   "length": 99.6,
+   "need": 77.0,
+   "back": 97.0,
+   "vias": 1,
+   "no_plane": 4.1,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     4.3,
+     53.2,
+     28.1
+    ]
+   ]
+  },
+  "SPI_SCLK_ISO": {
+   "length": 98.9,
+   "need": 76.0,
+   "back": 95.8,
+   "vias": 1,
+   "no_plane": 5.5,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     3.7,
+     53.8,
+     29.4
+    ]
+   ]
+  },
+  "SPI_SDI_ISO": {
+   "length": 102.0,
+   "need": 78.8,
+   "back": 100.5,
+   "vias": 1,
+   "no_plane": 3.2,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     3.9,
+     52.1,
+     30.6
+    ]
+   ]
+  },
+  "TR_GATE_ISO": {
+   "length": 101.3,
+   "need": 77.9,
+   "back": 99.3,
+   "vias": 1,
+   "no_plane": 5.3,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     3.9,
+     52.7,
+     31.9
+    ]
+   ]
+  },
+  "W1_RF_P": {
+   "length": 20.1,
+   "need": 22.0,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.4,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "GRAD_SEL": {
+   "length": 15.7,
+   "need": 11.7,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "GRAD_X": {
+   "length": 27.7,
+   "need": 23.7,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "GRAD_OUT_P": {
+   "length": 23.4,
+   "need": 27.0,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.5,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "TX_COAX_N": {
+   "length": 7.9,
+   "need": 9.4,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.5,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "TX_OUT_N": {
+   "length": 55.4,
+   "need": 51.4,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "QN_GATE": {
+   "length": 7.0,
+   "need": 8.9,
+   "back": 2.8,
+   "vias": 2,
+   "no_plane": 3.1,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     5.3,
+     76.3,
+     16.2
+    ],
+    [
+     4.1,
+     76.3,
+     13.4
+    ]
+   ]
+  },
+  "LED_N_K": {
+   "length": 1.2,
+   "need": 2.6,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "LT3042_SET5": {
+   "length": 9.4,
+   "need": 8.6,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "TXD_OUT": {
+   "length": 5.4,
+   "need": 8.0,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "TXD_INN": {
+   "length": 8.8,
+   "need": 8.1,
+   "back": 3.9,
+   "vias": 2,
+   "no_plane": 3.1,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     4.4,
+     29.9,
+     13.3
+    ],
+    [
+     2.5,
+     32.8,
+     10.9
+    ]
+   ]
+  },
+  "CHD_VREF": {
+   "length": 8.5,
+   "need": 12.4,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "QP_GATE": {
+   "length": 4.5,
+   "need": 7.1,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "RX_T2_PRI": {
+   "length": 6.6,
+   "need": 6.6,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "BPF1_INN": {
+   "length": 13.2,
+   "need": 12.1,
+   "back": 4.5,
+   "vias": 2,
+   "no_plane": 2.4,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     3.6,
+     103.0,
+     38.6
+    ],
+    [
+     3.1,
+     100.9,
+     42.2
+    ]
+   ]
+  },
+  "GATE_DRV": {
+   "length": 15.3,
+   "need": 17.1,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "BAT_P12": {
+   "length": 8.5,
+   "need": 10.2,
+   "back": 7.7,
+   "vias": 1,
+   "no_plane": 1.6,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     6.7,
+     102.5,
+     12.6
+    ]
+   ]
+  },
+  "BAT_N12": {
+   "length": 8.9,
+   "need": 11.0,
+   "back": 8.3,
+   "vias": 1,
+   "no_plane": 1.6,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     3.5,
+     81.1,
+     12.4
+    ]
+   ]
+  },
+  "EA_OUT": {
+   "length": 32.8,
+   "need": 33.0,
+   "back": 17.4,
+   "vias": 2,
+   "no_plane": 2.7,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     4.5,
+     116.8,
+     69.1
+    ],
+    [
+     1.5,
+     104.3,
+     79.3
+    ]
+   ]
+  },
+  "EA_INN": {
+   "length": 19.3,
+   "need": 20.0,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "V5_CS": {
+   "length": 53.1,
+   "need": 52.2,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "TX_PA_N": {
+   "length": 9.6,
+   "need": 12.1,
+   "back": 5.3,
+   "vias": 2,
+   "no_plane": 2.9,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     6.5,
+     67.2,
+     12.2
+    ],
+    [
+     6.1,
+     71.8,
+     13.8
+    ]
+   ]
+  },
+  "TX_FB_N": {
+   "length": 9.9,
+   "need": 11.6,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "CH1_RF_OUT": {
+   "length": 5.4,
+   "need": 8.4,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "CHD_GND": {
+   "length": 3.5,
+   "need": 3.8,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "TX_PA_P": {
+   "length": 17.0,
+   "need": 15.9,
+   "back": 8.1,
+   "vias": 2,
+   "no_plane": 2.6,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     5.1,
+     67.7,
+     14.1
+    ],
+    [
+     2.9,
+     60.6,
+     11.8
+    ]
+   ]
+  },
+  "TX_FB_P": {
+   "length": 8.7,
+   "need": 9.7,
+   "back": 4.3,
+   "vias": 2,
+   "no_plane": 2.9,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     5.8,
+     57.9,
+     13.5
+    ],
+    [
+     3.8,
+     58.2,
+     17.7
+    ]
+   ]
+  },
+  "EA_INP": {
+   "length": 4.5,
+   "need": 6.4,
+   "back": 2.4,
+   "vias": 2,
+   "no_plane": 2.1,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     5.2,
+     117.6,
+     69.3
+    ],
+    [
+     4.8,
+     117.0,
+     67.1
+    ]
+   ]
+  },
+  "RXF_OUT": {
+   "length": 7.7,
+   "need": 12.7,
+   "back": 2.8,
+   "vias": 2,
+   "no_plane": 2.7,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     4.3,
+     107.1,
+     23.6
+    ],
+    [
+     1.9,
+     109.1,
+     21.6
+    ]
+   ]
+  },
+  "LED_P_A": {
+   "length": 1.2,
+   "need": 2.6,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "CHD_OUT_AC": {
+   "length": 5.4,
+   "need": 5.7,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "CH1_SMA": {
+   "length": 40.6,
+   "need": 36.8,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.4,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "BPF_VREF": {
+   "length": 52.1,
+   "need": 44.9,
+   "back": 49.2,
+   "vias": 7,
+   "no_plane": 9.7,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     6.4,
+     105.0,
+     42.7
+    ],
+    [
+     6.3,
+     83.4,
+     43.4
+    ],
+    [
+     3.9,
+     71.6,
+     42.0
+    ]
+   ]
+  },
+  "BPF1_S1": {
+   "length": 13.2,
+   "need": 13.7,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "CHD_INP": {
+   "length": 7.7,
+   "need": 9.8,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "AD3_SPI_SDI": {
+   "length": 27.4,
+   "need": 28.5,
+   "back": 24.9,
+   "vias": 1,
+   "no_plane": 2.4,
+   "crossings": 1,
+   "where": [
+    [
+     "B.Cu",
+     18.5,
+     32.7,
+     "+3V3_AD3",
+     "+5V_AD3"
+    ]
+   ],
+   "ground_via": [
+    [
+     3.6,
+     38.6,
+     32.7
+    ]
+   ]
+  },
+  "AD3_TR_GATE": {
+   "length": 43.9,
+   "need": 31.0,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 2.9,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "AD3_SPI_SCLK": {
+   "length": 38.8,
+   "need": 29.1,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 4.5,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "AD3_SPI_CS": {
+   "length": 31.2,
+   "need": 30.1,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.5,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "AD3_GRAD_EN": {
+   "length": 131.3,
+   "need": 118.4,
+   "back": 32.7,
+   "vias": 1,
+   "no_plane": 5.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     1.1,
+     28.3,
+     59.9
+    ]
+   ]
+  },
+  "LNA_IN": {
+   "length": 8.8,
+   "need": 8.6,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "BAT_P12_F": {
+   "length": 2.7,
+   "need": 4.1,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "BPF2_MID": {
+   "length": 16.5,
+   "need": 16.4,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "W2_VREF": {
+   "length": 18.6,
+   "need": 17.1,
+   "back": 17.3,
+   "vias": 1,
+   "no_plane": 2.9,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     2.7,
+     114.7,
+     70.4
+    ]
+   ]
+  },
+  "LED_GN_K": {
+   "length": 1.4,
+   "need": 2.3,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "LT3042_SET": {
+   "length": 7.0,
+   "need": 7.0,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "RX_SMA_50": {
+   "length": 6.9,
+   "need": 7.3,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.4,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "LED_GP_A": {
+   "length": 1.4,
+   "need": 2.4,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "CHD_INN": {
+   "length": 10.5,
+   "need": 10.5,
+   "back": 5.5,
+   "vias": 2,
+   "no_plane": 2.6,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     3.2,
+     33.8,
+     50.4
+    ],
+    [
+     2.8,
+     29.9,
+     46.5
+    ]
+   ]
+  },
+  "TX_PRI": {
+   "length": 3.7,
+   "need": 5.0,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "TX_IN_N": {
+   "length": 15.2,
+   "need": 15.4,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "TX_IN_P": {
+   "length": 10.3,
+   "need": 11.4,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "BAT_GRAD_P": {
+   "length": 7.6,
+   "need": 9.8,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.5,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "BAT_GRAD_N": {
+   "length": 7.6,
+   "need": 9.8,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.5,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  },
+  "BAT_N12_F": {
+   "length": 4.0,
+   "need": 5.3,
+   "back": 3.1,
+   "vias": 2,
+   "no_plane": 2.3,
+   "crossings": 0,
+   "where": [],
+   "ground_via": [
+    [
+     4.9,
+     82.4,
+     13.8
+    ],
+    [
+     3.9,
+     79.3,
+     13.8
+    ]
+   ]
+  },
+  "CHD_OUT": {
+   "length": 9.2,
+   "need": 8.2,
+   "back": 0,
+   "vias": 0,
+   "no_plane": 0.0,
+   "crossings": 0,
+   "where": [],
+   "ground_via": []
+  }
+ },
+ "pairs": {
+  "SPI_CS_ISO SPI_SCLK_ISO B.Cu": 94.8,
+  "SPI_CS_ISO TR_GATE_ISO B.Cu": 94.7,
+  "SPI_SDI_ISO TR_GATE_ISO B.Cu": 97.1,
+  "GRAD_X V5_CS F.Cu": 2.0,
+  "QN_GATE TX_OUT_N F.Cu": 2.2,
+  "AD3_GRAD_EN EA_INN F.Cu": 7.8,
+  "AD3_GRAD_EN V5_CS F.Cu": 44.7,
+  "AD3_SPI_SCLK AD3_TR_GATE F.Cu": 7.8
+ },
+ "supply_traces": [],
+ "bypass": {
+  "U_BPF1.7": [
+   "+10V_LT3042",
+   "C_BPF1_DEC",
+   4.4
+  ],
+  "U_BPF2.7": [
+   "+10V_LT3042",
+   "C_BPF2_DEC",
+   4.4
+  ],
+  "U_CH1_DRV.7": [
+   "+5V_AD3",
+   "C_CHD_DEC",
+   5.7
+  ],
+  "U_CS.2": [
+   "-12V_GRAD",
+   "C_EA_N",
+   5.1
+  ],
+  "U_CS.4": [
+   "-12V_GRAD",
+   "C_EA_N",
+   7.4
+  ],
+  "U_EA.4": [
+   "-12V_GRAD",
+   "C_EA_N",
+   4.1
+  ],
+  "U_EA.7": [
+   "+12V_GRAD",
+   "C_EA_P",
+   3.4
+  ],
+  "U_ISO.1": [
+   "+3V3_AD3",
+   "C_ISO_D1",
+   3.2
+  ],
+  "U_ISO.10": [
+   "+5V_AFE",
+   "C_ISO_D2",
+   10.4
+  ],
+  "U_ISO.16": [
+   "+5V_AFE",
+   "C_ISO_D2",
+   3.2
+  ],
+  "U_ISO.7": [
+   "+3V3_AD3",
+   "C_ISO_D1",
+   10.4
+  ],
+  "U_LDO.1": [
+   "+12V_AFE",
+   "C_LDO_IN",
+   7.8
+  ],
+  "U_LDO.10": [
+   "+10V_LT3042",
+   "C_LDO_OUT",
+   3.5
+  ],
+  "U_LDO.2": [
+   "+12V_AFE",
+   "C_LDO_IN",
+   7.7
+  ],
+  "U_LDO.3": [
+   "+12V_AFE",
+   "C_LDO_IN",
+   7.6
+  ],
+  "U_LDO.6": [
+   "+12V_AFE",
+   "C_LDO_IN",
+   10.5
+  ],
+  "U_LDO.9": [
+   "+10V_LT3042",
+   "C_LDO_OUT",
+   4.0
+  ],
+  "U_LDO_5V.1": [
+   "+12V_AFE",
+   "C_LDO5_IN",
+   4.1
+  ],
+  "U_LDO_5V.10": [
+   "+5V_AFE",
+   "C_5V_OUT",
+   3.5
+  ],
+  "U_LDO_5V.2": [
+   "+12V_AFE",
+   "C_LDO5_IN",
+   4.0
+  ],
+  "U_LDO_5V.3": [
+   "+12V_AFE",
+   "C_LDO5_IN",
+   4.0
+  ],
+  "U_LDO_5V.6": [
+   "+12V_AFE",
+   "C_LDO5_IN",
+   6.9
+  ],
+  "U_LDO_5V.9": [
+   "+5V_AFE",
+   "C_5V_OUT",
+   4.0
+  ],
+  "U_REG_3V3.2": [
+   "+3V3_AD3",
+   "C_3V3_OUT",
+   5.4
+  ],
+  "U_REG_3V3.3": [
+   "+5V_AD3",
+   "C_CHD_DEC",
+   9.1
+  ],
+  "U_SW.4": [
+   "+12V_GRAD",
+   "C_EA_P",
+   3.5
+  ],
+  "U_SW.5": [
+   "+12V_GRAD",
+   "C_SW_P",
+   7.2
+  ],
+  "U_SW.7": [
+   "-12V_GRAD",
+   "C_SW_N",
+   5.9
+  ],
+  "U_TX.4": [
+   "-12V_AFE",
+   "C_TX_DN",
+   3.3
+  ],
+  "U_TX.8": [
+   "+12V_AFE",
+   "C_TX_DP",
+   3.1
+  ],
+  "U_TX.9": [
+   "-12V_AFE",
+   "C_TX_DN",
+   4.8
+  ],
+  "U_TX_DRV.4": [
+   "-5V_AD3",
+   "C_TXD_DN",
+   3.1
+  ],
+  "U_TX_DRV.8": [
+   "+5V_AD3",
+   "C_TXD_DP",
+   2.9
+  ]
+ }
+}

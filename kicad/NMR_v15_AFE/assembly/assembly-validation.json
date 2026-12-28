@@ -1,0 +1,320 @@
+{
+ "board": "NMR_v15_AFE",
+ "board_sha256": "13840b41dd10bf9f209eb4c3c46231c2ffaa7b1604e7fe3f654f648de1fddcef",
+ "vendor": "JLCPCB",
+ "smt_sides": "Top",
+ "counts": {
+  "smt_top": 133,
+  "smt_bottom": 0,
+  "smt_total": 133,
+  "bom_groups": 55,
+  "hand_solder": 12,
+  "not_listed": 4,
+  "catalog_parts": 61
+ },
+ "headers": {
+  "BOM": [
+   "Comment",
+   "Designator",
+   "Footprint",
+   "JLCPCB Part #（optional）"
+  ],
+  "CPL": [
+   "Designator",
+   "Mid X",
+   "Mid Y",
+   "Layer",
+   "Rotation"
+  ]
+ },
+ "jlc_sets": {
+  "top": {
+   "bom": "NMR_v15_AFE_BOM-JLCPCB-top.csv",
+   "cpl": "NMR_v15_AFE_CPL-JLCPCB-top.csv",
+   "zip": "NMR_v15_AFE_JLCPCB_Assembly-top.zip",
+   "bom_rows": 55,
+   "parts": 133,
+   "without_lcsc": [
+    "L_BIAS",
+    "T_TX_ISO"
+   ]
+  }
+ },
+ "files": [
+  "NMR_v15_AFE-pos-native.csv",
+  "NMR_v15_AFE_BOM-JLCPCB-top.csv",
+  "NMR_v15_AFE_BOM-full.csv",
+  "NMR_v15_AFE_CPL-JLCPCB-top.csv"
+ ],
+ "coordinate_system": "KiCad absolute origin, mm, +X right, +Y up (Y negative); the Gerbers' frame when plotted without the drill/place file origin. Bottom placements are not mirrored.",
+ "rotation": "KiCad's position-file rotation normalised to [0, 360); no vendor-library offsets applied.",
+ "native_cross_check": {
+  "native": true,
+  "compared": 133,
+  "max_position_error_mm": 0.0
+ },
+ "build_checks": {
+  "erc_errors": 0,
+  "erc_warnings": 0,
+  "drc_errors": 0,
+  "drc_warnings": 0,
+  "unconnected": 0,
+  "parity": 0,
+  "ignored_drc_checks": 0,
+  "ignored_erc_checks": 0,
+  "sch_layout": 0
+ },
+ "problems": [],
+ "open_items": [
+  {
+   "refs": "L_BIAS",
+   "comment": "4.7uH RF choke 1210",
+   "item": "part to choose: the schematic gives the inductance only (needs SRF well above 18.3 MHz and the LNA's bias current)"
+  },
+  {
+   "refs": "J_PROBE_CTRL",
+   "comment": "Box header 2x4 2.54mm vertical (IDC)",
+   "item": "generic part: any shrouded 2x4 2.54 mm box header"
+  },
+  {
+   "refs": "J_AD3_PLUG",
+   "comment": "Pin socket 2x15 2.54mm right-angle",
+   "item": "generic part: a 2x15 2.54 mm right-angle socket that mates with the AD3's header"
+  }
+ ],
+ "smt_without_lcsc_part": [
+  "L_BIAS",
+  "T_TX_ISO"
+ ],
+ "assumed_ratings": [
+  {
+   "refs": "C_BPF1_DEC,C_BPF2_DEC,C_CHD_DEC,C_CHD_V,C_CS_P,C_EA_N,C_EA_P,C_ISO_D1,C_ISO_D2,C_LNA_DEC,C_SW_N,C_SW_P,C_TXD_DN,C_TXD_DP,C_TX_DN,C_TX_DP,C_VREF",
+   "comment": "100nF 50V X7R 10% 0805",
+   "assumed": "50 V, X7R, 10%: the schematic gives the value only"
+  },
+  {
+   "refs": "C_3V3_OUT,C_BPF1_BLK,C_BPF2_BLK,C_CHD_BLK,C_RST,C_SET_5V",
+   "comment": "1uF 25V X7R 10% 0805",
+   "assumed": "25 V, X7R, 10%"
+  },
+  {
+   "refs": "C_SET,C_TXD_BN,C_TXD_BP",
+   "comment": "4.7uF 25V X7R 10% 0805",
+   "assumed": "25 V and 10% where not stated"
+  },
+  {
+   "refs": "C_LDO5_IN,C_LDO_IN,C_LDO_OUT,C_TX_BN,C_TX_BP",
+   "comment": "10uF 25V X7R 10% 0805",
+   "assumed": "25 V and 10% where not stated"
+  },
+  {
+   "refs": "C_5V_OUT",
+   "comment": "10uF 16V X7R 10% 0805",
+   "assumed": "10%"
+  },
+  {
+   "refs": "C_CHD_G,C_CHD_IN,C_CHD_OUT,C_LNA_OUT,C_RXF_DC,C_RX_IN",
+   "comment": "10nF 50V C0G 5% 0805",
+   "assumed": "50 V, 5%"
+  },
+  {
+   "refs": "C_RX_T2",
+   "comment": "470pF 50V C0G 5% 0805",
+   "assumed": "50 V, 5%"
+  },
+  {
+   "refs": "C_MFB1_A,C_MFB1_B,C_MFB2_A,C_MFB2_B",
+   "comment": "33pF 50V C0G 2% 0805",
+   "assumed": "50 V"
+  },
+  {
+   "refs": "C_RXF12",
+   "comment": "200pF 50V C0G 2% 0805",
+   "assumed": "50 V"
+  },
+  {
+   "refs": "C_RXF2",
+   "comment": "1.2nF 50V C0G 2% 0805",
+   "assumed": "50 V"
+  },
+  {
+   "refs": "C_RXF1",
+   "comment": "CC0805FRNPO9BN152",
+   "assumed": "50 V"
+  },
+  {
+   "refs": "R_LOAD,R_MFB1_3,R_MFB2_3",
+   "comment": "1kΩ 1% 0805",
+   "assumed": "1% where not stated"
+  },
+  {
+   "refs": "R_CHD_B,R_CHD_V1,R_CHD_V2,R_LED_GN,R_LED_GP,R_LED_N,R_LED_P,R_RST,R_SP1,R_VREF1,R_VREF2",
+   "comment": "10kΩ 1% 0805",
+   "assumed": "1%"
+  },
+  {
+   "refs": "R_MFB1_2,R_MFB2_2",
+   "comment": "240Ω 1% 0805",
+   "assumed": "1%"
+  },
+  {
+   "refs": "R_QN1,R_QN2,R_QP1,R_QP2",
+   "comment": "470kΩ 1% 0805",
+   "assumed": "1%"
+  },
+  {
+   "refs": "R_MFB1_1,R_MFB2_1",
+   "comment": "56Ω 1% 0805",
+   "assumed": "1%"
+  },
+  {
+   "refs": "R_SENSE",
+   "comment": "50mΩ 1% 1W 2512 current sense",
+   "assumed": "1%"
+  }
+ ],
+ "notes": [
+  {
+   "refs": "C_SET,C_TXD_BN,C_TXD_BP",
+   "note": "0805 X7R loses much of its capacitance at DC bias: check the parts on the +-15 V and +12 V rails"
+  },
+  {
+   "refs": "C_LDO5_IN,C_LDO_IN,C_LDO_OUT,C_TX_BN,C_TX_BP",
+   "note": "C_GDEC1/C_GDEC2 are valued 10uF_25V_X7R_1210 but placed on 0805 footprints; 10 uF 25 V X7R in 0805 is scarce and derates heavily at 12 V. Decide between X5R 0805 and a 1210 footprint before ordering"
+  },
+  {
+   "refs": "D_LED_GN,D_LED_GP,D_LED_N,D_LED_P",
+   "note": "supply indicators, about 0.9 mA through 10k from 12 V; 30 mA and 5 V reverse at most. KiCad's pad 1 is the CATHODE, the end with the green corner mark; Kento's own drawing numbers it 2, so check the polarity in the assembler's preview"
+  },
+  {
+   "refs": "U_REG_3V3",
+   "note": "/TT is the SOT-23 package the footprint is"
+  },
+  {
+   "refs": "R_SET",
+   "note": "LT3042 SET resistor: its tempco sets the output's drift"
+  },
+  {
+   "refs": "R_SET_5V",
+   "note": "LT3042 SET resistor: its tempco sets the output's drift"
+  }
+ ],
+ "origin_offsets": [
+  {
+   "ref": "Q_N",
+   "footprint": "TO-252-2",
+   "offset_mm": 0.84
+  },
+  {
+   "ref": "Q_P",
+   "footprint": "TO-252-2",
+   "offset_mm": 0.84
+  },
+  {
+   "ref": "U_LNA",
+   "footprint": "SOT-89-3",
+   "offset_mm": 0.3
+  }
+ ],
+ "hand_solder": [
+  {
+   "ref": "J_AD3_PLUG",
+   "value": "AD3_2x15_Direct_Plug",
+   "footprint": "PinSocket_2x15_P2.54mm_Horizontal"
+  },
+  {
+   "ref": "J_BAT_AFE",
+   "value": "ScrewTerm_+-12V_AFE",
+   "footprint": "TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
+  },
+  {
+   "ref": "J_BAT_GRAD",
+   "value": "ScrewTerm_+-12V_Grad",
+   "footprint": "TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
+  },
+  {
+   "ref": "J_CH1_OUT",
+   "value": "SMA_AD3_CH1_Coax",
+   "footprint": "SMA_Amphenol_132134_Vertical"
+  },
+  {
+   "ref": "J_CH2_MON",
+   "value": "SMA_AD3_CH2_Coax",
+   "footprint": "SMA_Amphenol_132134_Vertical"
+  },
+  {
+   "ref": "J_GRAD_OUT",
+   "value": "ScrewTerm_To_Probe_Grad",
+   "footprint": "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+  },
+  {
+   "ref": "J_PROBE_CTRL",
+   "value": "Header_To_Probe_IsoSPI",
+   "footprint": "IDC-Header_2x04_P2.54mm_Vertical"
+  },
+  {
+   "ref": "J_RX_IN",
+   "value": "SMA_From_Probe_RX",
+   "footprint": "SMA_Amphenol_132134_Vertical"
+  },
+  {
+   "ref": "J_TX_N",
+   "value": "SMA_To_Probe_TX_N_Coax",
+   "footprint": "SMA_Amphenol_132134_Vertical"
+  },
+  {
+   "ref": "J_TX_P",
+   "value": "SMA_To_Probe_TX_P_Coax",
+   "footprint": "SMA_Amphenol_132134_Vertical"
+  },
+  {
+   "ref": "J_W1_IN",
+   "value": "SMA_AD3_W1_Coax",
+   "footprint": "SMA_Amphenol_132134_Vertical"
+  },
+  {
+   "ref": "J_W2_IN",
+   "value": "SMA_AD3_W2_Coax",
+   "footprint": "SMA_Amphenol_132134_Vertical"
+  }
+ ],
+ "not_listed": [
+  {
+   "ref": "H1",
+   "value": "M3_Standoff",
+   "footprint": "MountingHole_3.2mm_M3_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "H2",
+   "value": "M3_Standoff",
+   "footprint": "MountingHole_3.2mm_M3_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "H3",
+   "value": "M3_Standoff",
+   "footprint": "MountingHole_3.2mm_M3_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  },
+  {
+   "ref": "H4",
+   "value": "M3_Standoff",
+   "footprint": "MountingHole_3.2mm_M3_Pad_Via",
+   "attrs": [
+    "exclude_from_pos_files",
+    "exclude_from_bom"
+   ]
+  }
+ ],
+ "ready_files": true
+}
