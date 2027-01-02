@@ -32,30 +32,47 @@ length.**  Do this 1 m or more from the jig, with safety glasses and gloves on.
 
 *Calculated for two bars, not measured; a longer stack pulls a little harder.  Friction may add 15 to 25 N at the start, and fades as the bar slides off.*
 
-You need a wooden bench, an aluminum clamp, a piece of wood about 20 mm (3/4 in) thick and no longer than the bars, a wooden block, a wooden
-or plastic stick, and thin rubber or card.  The clamp goes straight over the stack, and the wood keeps its steel screw away from the magnets:
+The clamp goes straight over the stack, with wood between its steel screw and the magnets.  You need:
+
+* **Two small aluminum C-clamps** with soft pads.  The sizes here suit one that opens to 45 mm, such as K&F Concept's desk clamp.
+* **A plywood base, 3/8 in (9.5 mm) thick,** about 6 x 12 in.  It replaces the bench top, which is usually too thick for the clamp.
+* **Wood blocks, 2 x 2 x 1/2 in:** two to go on top of the bars, one to take the push, and a few as spacers.  A 3 in block is too big for the top of a
+  short stack: the screw then presses beside the bars, and the block tips.
+* For the 12.7 mm cubes, one 3/4 in (19 mm) thick piece of wood instead of the two blocks on top.
+* Thin rubber or card, and a wooden or plastic stick.
 
 ```text
    +-----------+
-   |           |      clamp, reaching in over the bench edge
+   |           |         clamp
    |           V
    |       +-------+
-   |       | wood  |  20 mm thick, rubber or card underneath
+   |       | wood  |     two 1/2 in blocks, rubber or card underneath
    |       +-------+-+
-   |       |1|2|3|4|5|    bars, seen from their ends
-   |   +======================
-   |   |   bench              bar 5 is not under the wood:
-   |   +======================  it slides out towards you
-   |           ^
-   +-----------+
+   |       |1|2|3|4|5|   bars, seen from their ends; bar 5 is not under
+   |   +=======================      the wood and slides out towards you
+   |   |   plywood base
+   |   +=======================
+   |           ^     +---------
+   +-----------+     |  bench
 ```
 
-1. Lay the stack on the bench as a row of bars side by side, parallel to the bench edge, with the bar you want farthest from the edge.
-2. Fix the block against the ends of all the bars **except the last one**, on the side the last bar will slide towards.  It takes the push.
-3. Put the rubber or card and then the wood on top of the same bars, with the wood's edge at the last joint.  The bars differ slightly in size,
-   and hard wood alone grips only the thickest.  Clamp the wood down to the bench, just until the bars do not move.  Two things matter:
-   * **Keep steel 20 mm or more from the magnets** on every side, the clamp's screw and pad included.  At that distance they pull on an 8 mm steel
-     screw with 3 N at most (calculated).  The clamp's frame should be aluminum: a steel one is pulled much harder.
+| In the clamp | 6.35 mm bars | 12.7 mm cubes |
+|---|---:|---:|
+| Plywood base | 9.5 mm | 9.5 mm |
+| Magnets | 6.4 mm | 12.7 mm |
+| Rubber or card, about | 1.5 mm | 1.5 mm |
+| Wood on top | 25.4 mm (two blocks) | 19 mm (one piece) |
+| **Total, of 45 mm** | **about 43 mm** | **about 43 mm** |
+
+1. Let one edge of the base hang over the bench edge, far enough for the clamp's lower jaw to fit underneath.  Hold the base still with the
+   second clamp, or with a helper if the bench is too thick for it.  Lay the stack on the overhanging part as a row of bars side by side, parallel to
+   the bench edge, with the bar you want farthest from the edge.
+2. Fix a block against the ends of all the bars **except the last one**, on the side the last bar will slide towards.  It takes the push.
+3. Put the rubber or card and then the wood on top of the same bars.  Its edge goes at the last joint, and its end level with the bar ends at the
+   block.  The bars differ slightly in size, and hard wood alone grips only the thickest.  Clamp it down, just until the bars do not move:
+   * **Put the screw over the bars,** not over the middle of the wood.
+   * **Keep steel about 20 mm or more from the magnets** on every side, the clamp's screw and pad included.  At that distance they pull on a 10 mm
+     steel screw with 5 N at most (calculated for the 6.35 mm bars).  The clamp's frame should be aluminum: a steel one is pulled much harder.
    * **Press down only.**  Squeezing the row together makes the last joint harder to slide, and a bare clamp tip can crack a bar.
 4. Push the last bar lengthwise, past the block, with the stick.  Keep your fingertips out of the joint.
 5. **Keep hold of the bar as it comes free:** it tries to twist and snap back.  Move it on the same way until it is 20 to 30 cm from the stack.
@@ -64,7 +81,8 @@ or plastic stick, and thin rubber or card.  The clamp goes straight over the sta
    Part the last two the same way, with one of them clamped.
 
 A plastic or wooden wedge is only a help: once the bar has slid partway, a flat spacer keeps the joint from closing again.  Two 2 in bars still
-pull with about 45 N across a 3 mm spacer, and 9 N across 10 mm.  If the vendor put spacers between the bars, leave them in while you slide.
+pull with about 45 N across a 3 mm spacer, and 9 N across 10 mm, so tape a 1/2 in block between any two that you store together.
+If the vendor put spacers between the bars, leave them in while you slide.
 
 Go slowest with the SmCo pieces, which chip most easily.  The 12.7 mm cube has no long side, so it is harder to slide; its force was not calculated.
 
