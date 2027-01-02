@@ -19,6 +19,55 @@ Read [how to handle the magnets](../README.md#handle-the-magnets-with-care) firs
 * The probe's blade is thin and breaks easily.  Hold the probe by its handle, and never turn or push the blade while it is stuck.
 * The magnets are brittle, SmCo most of all.  Tighten the screws that touch them with two fingers, only until the magnet stops moving.
 
+### Take one magnet off the stack
+
+The magnets arrive stuck together, pole to pole.  **Do not pull or pry them apart: clamp the rest and slide the last one off along its
+length.**  Do this 1 m or more from the jig, with safety glasses and gloves on.
+
+| To part two bars | BX044 (1 in long) | NB051-2 (2 in long) |
+|---|---:|---:|
+| Pull straight apart | over 75 N | over 120 N |
+| Slide across the short side | about 45 N, plus friction | about 75 N, plus friction |
+| **Slide along the long side** | **about 10 N, plus friction** | **about 9 N, plus friction** |
+
+*Calculated for two bars, not measured; a longer stack pulls a little harder.  Friction may add 15 to 25 N at the start, and fades as the bar slides off.*
+
+You need a wooden bench, an aluminum clamp, a piece of wood about 20 mm (3/4 in) thick and no longer than the bars, a wooden block, a wooden
+or plastic stick, and thin rubber or card.  The clamp goes straight over the stack, and the wood keeps its steel screw away from the magnets:
+
+```text
+   +-----------+
+   |           |      clamp, reaching in over the bench edge
+   |           V
+   |       +-------+
+   |       | wood  |  20 mm thick, rubber or card underneath
+   |       +-------+-+
+   |       |1|2|3|4|5|    bars, seen from their ends
+   |   +======================
+   |   |   bench              bar 5 is not under the wood:
+   |   +======================  it slides out towards you
+   |           ^
+   +-----------+
+```
+
+1. Lay the stack on the bench as a row of bars side by side, parallel to the bench edge, with the bar you want farthest from the edge.
+2. Fix the block against the ends of all the bars **except the last one**, on the side the last bar will slide towards.  It takes the push.
+3. Put the rubber or card and then the wood on top of the same bars, with the wood's edge at the last joint.  The bars differ slightly in size,
+   and hard wood alone grips only the thickest.  Clamp the wood down to the bench, just until the bars do not move.  Two things matter:
+   * **Keep steel 20 mm or more from the magnets** on every side, the clamp's screw and pad included.  At that distance they pull on an 8 mm steel
+     screw with 3 N at most (calculated).  The clamp's frame should be aluminum: a steel one is pulled much harder.
+   * **Press down only.**  Squeezing the row together makes the last joint harder to slide, and a bare clamp tip can crack a bar.
+4. Push the last bar lengthwise, past the block, with the stick.  Keep your fingertips out of the joint.
+5. **Keep hold of the bar as it comes free:** it tries to twist and snap back.  Move it on the same way until it is 20 to 30 cm from the stack.
+6. Number it on a side that is not a pole, with an arrow pointing the same way along the stack on every bar.
+7. Take the rest of the stack 1 m or more away before you measure.  For the next bar, move the block and the wood back by one.
+   Part the last two the same way, with one of them clamped.
+
+A plastic or wooden wedge is only a help: once the bar has slid partway, a flat spacer keeps the joint from closing again.  Two 2 in bars still
+pull with about 45 N across a 3 mm spacer, and 9 N across 10 mm.  If the vendor put spacers between the bars, leave them in while you slide.
+
+Go slowest with the SmCo pieces, which chip most easily.  The 12.7 mm cube has no long side, so it is harder to slide; its force was not calculated.
+
 ## 2. The parts and their names
 
 ![The assembled jig and its section](../results/br_harness_views.png)
@@ -79,7 +128,7 @@ Do this without any magnet nearby.
 
 ## 5. Load the first magnet
 
-This sets the fence, once for each kind of magnet.
+This sets the fence, once for each kind of magnet.  Take one magnet [off the stack](#take-one-magnet-off-the-stack) first.
 
 1. Put the pin in the S = 6 hole, slide the carriage against it and tighten C1.
 2. Stand the magnet on the shelf, one pole facing the front wall.  Centre it by eye on the sighting hole, looking from the front with
@@ -141,7 +190,7 @@ This finds how deep the sensor really sits (d0, close to 5 mm).  Do it again whe
 1. Put the pin in the S = 6 hole, slide the carriage against it, tighten C1, and select the 100 mT range.  Do not touch C1, C3 or C4 again.
 2. Zero the gaussmeter with all magnets away, as in step 4.6.
 3. For each magnet:
-   1. Mark it with a number, on a face that is not a pole.
+   1. Take it [off the stack](#take-one-magnet-off-the-stack), and number it on a face that is not a pole.
    2. Drop it in against the fence, turn C5 until it is flat against the front wall, snug C2 if it is fitted, and read.
    3. Loosen, turn the magnet end for end so that the other pole faces the probe, and read again.
    4. Average the two readings without their signs.  This also cancels what is left of the zero error.
